@@ -2,7 +2,7 @@ import { getT } from "@/lib/i18n-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getBiometricLogs, getBiometricInsights, type BiometricLog } from "@/utils/biometrics";
 import { getClientDailyLogs } from "@/utils/daily-logs";
-import { getSleepSchedule } from "@/lib/daily-gate";
+import { getSleepSchedule } from "@/lib/sleep-schedule";
 import { BILAN_BACKFILL_DAYS, todayInParis } from "@/lib/dates";
 import { isOuraConfigured } from "@/lib/oura";
 import TrackingClient from "@/components/tracking/TrackingClient";

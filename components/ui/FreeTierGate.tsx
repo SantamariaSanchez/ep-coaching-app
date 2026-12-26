@@ -11,10 +11,6 @@ import { useT } from "@/components/i18n/I18nProvider";
 // tant qu'aucun coach n'est pris. `locked` fait disparaître automatiquement
 // cet écran dès que subscription_status repasse à "active" (prochain rendu
 // serveur), sans action manuelle de personne.
-//
-// Volontairement un composant séparé de DailyGateOverlay (bilan quotidien) :
-// celui-ci est fermable, celui-ci ne l'est pas — les deux ne doivent jamais
-// partager d'état ou de logique de fermeture par erreur.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

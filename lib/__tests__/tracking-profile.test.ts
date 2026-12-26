@@ -24,7 +24,6 @@ test("Inès : Simple, peu de champs, rien de bloquant, repas cochés sans chiffr
   assert.equal(p.training.effort, "none");
   assert.equal(p.photos.cadence, "monthly");
   assert.equal(p.checkin.depth, "short");
-  assert.deepEqual(p.gate, { morning: false, meal: false, evening: false });
   assert.equal(p.reminders.maxPerDay, 1);
   assert.ok(p.bilan.fields.length <= 4);
   assert.equal(p.tone, "encourageant");
@@ -68,8 +67,6 @@ test("Intermédiaire qui a fait prise de muscle et déficit : Standard (profil c
   assert.equal(p.nutrition.detail, "calories");
   assert.equal(p.training.effort, "rir");
   assert.equal(p.weighIn.mode, "daily");
-  assert.equal(p.gate.morning, true);
-  assert.equal(p.gate.meal, false);
 });
 
 test("Composite : débutant mais compétiteur dans l'âme reste lisible (le score s'additionne)", () => {

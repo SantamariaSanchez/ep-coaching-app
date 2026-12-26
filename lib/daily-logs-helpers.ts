@@ -19,7 +19,7 @@ export interface DailyLog {
   sleep_hours: number | null;
   sleep_rating: number | null;
   // Heures réelles de coucher/lever, à comparer à profiles.target_bedtime /
-  // target_wake_time pour la régularité — voir lib/daily-gate.ts.
+  // target_wake_time pour la régularité (lib/sleep-schedule.ts).
   bedtime_actual: string | null;
   wake_time_actual: string | null;
   digestion: string | null;

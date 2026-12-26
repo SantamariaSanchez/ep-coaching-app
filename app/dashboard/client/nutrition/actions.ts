@@ -202,9 +202,7 @@ export async function addFoodLog(params: {
     // coach non suivi par un autre coach) — requireClient() rejette
     // spécifiquement ce cas (role="coach" ET coach_id vide). Résultat concret :
     // l'insert échouait silencieusement, l'optimistic update revenait en
-    // arrière, et le verrou quotidien (lib/daily-gate.ts) restait bloqué sur
-    // "meal" indéfiniment puisque food_logs ne recevait jamais la ligne
-    // attendue. Cette action n'accepte aucun clientId externe — elle écrit
+    // arrière. Cette action n'accepte aucun clientId externe — elle écrit
     // toujours sur guard.userId — donc l'ouvrir à tout compte authentifié ne
     // relâche aucune frontière de sécurité, contrairement à un guard qui
     // accepterait un id de client tiers.
