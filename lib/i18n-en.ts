@@ -7258,6 +7258,7 @@ export const EN: Record<string, string> = {
   "Avant le prix": "Before the price",
   "L'offre": "The offer",
   "Le prix": "The price",
+  "Elle demande": "She asks",
   "Elle hésite": "She hesitates",
   "Elle dit oui": "She says yes",
   "Elle raconte, tu écoutes. Le concret est déjà dans son questionnaire.": "She talks, you listen. The practical part is already in her questionnaire.",

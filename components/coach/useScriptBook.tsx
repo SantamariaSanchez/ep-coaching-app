@@ -85,7 +85,7 @@ export function useScriptBook(initial: ScriptBook, readOnly = false) {
       {form && (
         <Sheet label={t(isNew ? "Ajouter" : "Modifier")} onClose={() => setForm(null)} footer={<button type="submit" form="ligne" className="ep-btn-primary w-full" disabled={!form.line.text.trim()}>{t("Enregistrer")}</button>}>
           <form id="ligne" className="ep-form" style={{ paddingTop: 44 }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-            {form.call && <label className="ep-field"><span>{t("Quand elle dit")}</span><input className="ep-input" value={form.line.says ?? ""} maxLength={120} onChange={(e) => patch({ says: e.target.value })} placeholder={t("C'est trop cher")} /></label>}
+            {(form.call || form.key === "setting:demande" || form.line.says) && <label className="ep-field"><span>{t("Quand elle dit")}</span><input className="ep-input" value={form.line.says ?? ""} maxLength={120} onChange={(e) => patch({ says: e.target.value })} placeholder={t("C'est trop cher")} /></label>}
             <label className="ep-field"><span>{t(form.call ? "Ma question" : "Mon message")}</span><textarea className="ep-input" rows={form.call ? 4 : 6} value={form.line.text} maxLength={1500} onChange={(e) => patch({ text: e.target.value })} autoFocus /></label>
             {form.call && <label className="ep-field"><span>{t("À quoi elle sert")}</span><textarea className="ep-input" rows={3} value={form.line.why ?? ""} maxLength={800} onChange={(e) => patch({ why: e.target.value })} /></label>}
             {!form.line.text.includes("[prénom]") && <div className="ep-chips"><button type="button" className="ep-chip" onClick={() => patch({ text: `${form.line.text.trimEnd()} [prénom]`.trim() })}>+ {t("Son prénom")}</button></div>}

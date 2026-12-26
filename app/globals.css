@@ -2353,6 +2353,7 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-chip > svg { vertical-align: -3px; }
 .ep-copyline { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; border-radius: 20px 20px 20px 6px; background: var(--ep-s2); color: var(--ep-ink); font: inherit; font-size: 16px; line-height: 1.42; text-align: left; cursor: pointer; transition: background-color 0.2s, scale 0.22s var(--ep-ease-out); }
 .ep-copyline span { flex: 1; min-width: 0; }
+.ep-copyline em { display: block; margin-bottom: 3px; font-size: 14px; font-style: normal; color: var(--ep-muted); }
 .ep-copyline svg { flex-shrink: 0; color: var(--ep-muted); }
 .ep-copyline:active { scale: 0.98; }
 .ep-copyline[data-done] { background: color-mix(in srgb, var(--ep-accent) 20%, var(--ep-s2)); }

@@ -26,7 +26,7 @@ function Messages({ step, firstName, book }: { step: string; firstName?: string 
         const { onContextMenu, ...hold } = book.holdLine({ key, lines: s.lines, line });
         return (
           <div key={line.id} className="ep-mine" {...hold} onContextMenu={onContextMenu}>
-            <CopyLine text={fillMessage(line.text, firstName)} />
+            <CopyLine text={fillMessage(line.text, firstName)} says={line.says} />
             {!book.readOnly && <button type="button" className="ep-line-more" onClick={onContextMenu} aria-label={t("Modifier, déplacer, supprimer")} title={t("Modifier, déplacer, supprimer")}><MoreHorizontal size={19} aria-hidden /></button>}
           </div>
         );

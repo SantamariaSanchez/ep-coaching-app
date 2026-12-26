@@ -2,9 +2,17 @@
 // appel » du Notion). On filtre, on ne vend pas par message, on ne force
 // jamais ; un message = une question. Fichier pur.
 
+import { TRAINING_RULES } from "./coaching-knowledge";
+import { FREE_TIER_DAYS } from "./free-tier";
 import { AUDIT_BOOKING_URL } from "./source-links";
 
-export interface SettingStep { id: string; label: string; messages: string[] }
+export interface SettingStep {
+  id: string;
+  label: string;
+  messages: string[];
+  /** Ce qu'elle vient d'écrire, message par message (étape « Elle demande »). */
+  says?: string[];
+}
 
 /** L'agenda d'Emmanuel, tout simple : plus de lien avec « /s/instagram » au bout (Emmanuel, 25/12/2026). */
 export const SETTING_BOOKING_LINK = AUDIT_BOOKING_URL;
@@ -40,6 +48,21 @@ export const SETTING_STEPS: SettingStep[] = [
       "Le conseil est bon, il reste à le caler sur ta semaine. Tu t'entraînes quels jours ?",
       "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui coince c'est surtout [blocage]. C'est ça ?",
       "Ça se règle, mais pas en 2 messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
+    ],
+  },
+  {
+    // Ce qui revient avant même l'appel. On répond pour de vrai, on ne « casse »
+    // rien : si c'est non, c'est non.
+    id: "demande",
+    label: "Elle demande",
+    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?"],
+    messages: [
+      `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
+      "30 minutes en visio avec moi. Tu me racontes où t'en es, je te dis ce que je ferais à ta place, et tu repars avec, même si tu continues de ton côté.",
+      `Avec ${TRAINING_RULES.frequencyPerMuscle.start} séances par semaine, tu avances déjà. T'as quels jours où t'es à peu près tranquille ?`,
+      "C'était quoi, le dernier truc que t'as essayé, et ça a lâché à quel moment ?",
+      "C'est plutôt les gens, ou pas savoir quelle machine prendre ?",
+      `Je comprends que tu te méfies. Regarde mes vidéos, essaie l'appli ${FREE_TIER_DAYS} jours sans mettre ta carte, et on s'appelle seulement si t'en as envie.`,
     ],
   },
   {
