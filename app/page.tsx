@@ -20,6 +20,7 @@ import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
+import { ACCOUNT_PHRASE } from "@/lib/account-phrase";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
@@ -164,6 +165,7 @@ export default async function HomePage() {
 
         <section id="etapes" className="lp-wrap lp-steps" aria-labelledby="lp-etapes">
           <h2 id="lp-etapes" className="lp-h2">Tu commences comme ça</h2>
+          <p className="lp-sub">{ACCOUNT_PHRASE}</p>
           <ol>
             {STEPS.map((s) => (
               <li key={s.img}>
