@@ -208,6 +208,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Côté vitamines, les surgelés valent souvent les frais. Les conserves, égoutte-les et rince-les, ça enlève une partie du sel. Des haricots verts en boîte, du riz en sachet et du thon, c'est un vrai repas, prêt en 5 minutes, même le soir où t'as pas envie de cuisiner.",
   },
   {
+    id: "ventre-gonfle", theme: "manger", q: "J'ai le ventre gonflé depuis que je mange mieux ?", short: "Souvent, c'est trop de légumes d'un coup.",
+    a: "Doubler les légumes, les lentilles ou les pois chiches du jour au lendemain, ton ventre a du mal à suivre. Reviens à ta quantité d'avant, puis rajoutes-en un peu chaque semaine, et bois assez. Si ça dure, si t'as mal ou si tu vois du sang, va voir ton médecin.",
+  },
+  {
     id: "faim", theme: "manger", q: "J'ai tout le temps faim, c'est normal ?", short: "Un peu oui, tout le temps non.",
     a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
   },
@@ -224,6 +228,12 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "kilo-pris", theme: "poids", q: "J'ai pris un kilo depuis hier, c'est du gras ?", short: "Presque sûrement pas.",
     a: "C'est de l'eau, du sel, tes règles qui arrivent ou le repas d'hier encore dans ton ventre. Regarde la moyenne de ta semaine, jamais un seul matin.",
     him: { a: "C'est de l'eau, du sel ou le repas d'hier encore dans ton ventre. Regarde la moyenne de ta semaine, jamais un seul matin." },
+    link: { path: "progress", label: "Ma courbe" },
+  },
+  {
+    id: "premiere-semaine", theme: "poids", q: "Ça fait une semaine et mon poids bouge pas ?", short: "Une semaine, c'est trop court.",
+    a: "Au début, il peut même monter : un repas salé, tes règles qui arrivent, plus de légumes que d'habitude. Garde le même plan encore une semaine, sans manger moins, puis compare la moyenne de tes 2 semaines. Et si tu te sens vidée, mange plus.",
+    him: { a: "Au début, il peut même monter : un repas salé, plus de légumes que d'habitude, une mauvaise nuit. Garde le même plan encore une semaine, sans manger moins, puis compare la moyenne de tes 2 semaines. Et si tu te sens vidé, mange plus." },
     link: { path: "progress", label: "Ma courbe" },
   },
   {

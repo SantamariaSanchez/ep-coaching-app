@@ -10,11 +10,14 @@ import { yearCardFacts, type YearCard } from "@/lib/year-card";
 const font = readFile(join(process.cwd(), "assets/inter-semibold.ttf"));
 const satin = readFile(join(process.cwd(), "assets/partage-annee.jpg"), "base64");
 
+/** « de 20 à 25 kg » ne se coupe pas en 2 lignes. */
+const together = (s: string) => s.replace(/, [^,]+$/, (end) => `, ${end.slice(2).replaceAll(" ", "\u00a0")}`);
+
 export const YEAR_IMAGE = { width: 1080, height: 1920 };
 
 export async function yearCardImage(card: YearCard, t: Translator) {
   const facts = yearCardFacts(card, t);
-  const size = facts.length > 3 ? 112 : 132;
+  const size = facts.length > 3 ? 108 : 124;
   return new ImageResponse(
     (
       <div style={{ display: "flex", ...YEAR_IMAGE, position: "relative", fontFamily: "Inter", color: "#2c0e1a" }}>
@@ -24,9 +27,9 @@ export async function yearCardImage(card: YearCard, t: Translator) {
           <div style={{ display: "flex", fontSize: 54, letterSpacing: "-0.02em" }}>{t("Mon année {y} à la salle").replace("{y}", String(card.year))}</div>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1, gap: facts.length > 3 ? 44 : 54 }}>
             {facts.map((f) => (
-              <div key={f.small} style={{ display: "flex", flexDirection: "column" }}>
-                <div style={{ display: "flex", fontSize: f.big.length > 13 ? 100 : size, lineHeight: 1, letterSpacing: "-0.045em" }}>{f.big}</div>
-                <div style={{ display: "flex", marginTop: 12, fontSize: 46, lineHeight: 1.15, color: "#5d2f42" }}>{f.small}</div>
+              <div key={f.big + f.small} style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", fontSize: size, lineHeight: 1, letterSpacing: "-0.045em" }}>{f.big}</div>
+                <div style={{ display: "flex", marginTop: 12, fontSize: 46, lineHeight: 1.15, color: "#5d2f42" }}>{together(f.small)}</div>
               </div>
             ))}
           </div>

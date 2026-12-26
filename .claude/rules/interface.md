@@ -24,6 +24,7 @@ Appli Android : `native/twa`, fichier servi `public/ep-coaching.apk`.
 Agenda : au téléphone, la journée est une liste (`components/agenda/DayList.tsx`), la grille sert à la semaine et à l'ordinateur. Un tap ouvre l'unique fiche, où tout se change ; appui long puis glisser pour déplacer. Un changement vaut « Tous les jours » (par défaut), « Chaque jeudi » ou « Ce jour », et le reste de la journée s'ajuste : le travail raccourcit, le reste se décale (`lib/agenda-flow.ts`).
 Barre du bas : ovale en verre, flottante, qui se réduit quand on ne la touche pas. Sur ordinateur, les mêmes onglets dans un rail à gauche, nom au survol.
 Ce qui passe par-dessus la page bloque le défilement avec `lib/scroll-lock.ts`, jamais avec `body.style.overflow`.
+Un chiffre montré à une membre dit ce qu'elle sait faire maintenant et pas avant (même exercice, plus lourd ou plus de répétitions). Jamais un total de kilos soulevés : ça sert à rien (Emmanuel, 26/12/2026).
 Avant de livrer un écran, le regarder avec Playwright sur mobile (390 px) et sur ordinateur (1440 px, à la souris et à la molette).
 
 <!-- BEGIN:nextjs-agent-upgrade -->
