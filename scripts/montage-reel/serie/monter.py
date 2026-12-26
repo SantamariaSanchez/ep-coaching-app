@@ -355,10 +355,10 @@ class Reel:
             ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
 
     def recul(self, f, a):
-        """Le mur passe au second plan : flou, sombre, presque sans couleur. La personne est ôtée avant le flou, sinon elle laisse un halo."""
-        p, v = cv2.resize(f, (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32), 1 - cv2.dilate(cv2.resize(a, (270, 480), interpolation=cv2.INTER_AREA), np.ones((9, 9), np.uint8))
-        v = np.clip(v, 0, 1) + 1e-3
-        q = cv2.GaussianBlur(p * v[..., None], (0, 0), 9) / cv2.GaussianBlur(v, (0, 0), 9)[..., None]
+        """Le mur passe au second plan : à peine flou (Emmanuel, 26/12/2026 : 30 % au plus de l'ancien flou, on reconnaît la pièce), plus sombre. La personne est ôtée avant, sinon elle laisse un halo."""
+        p, v = cv2.resize(f, (540, 960), interpolation=cv2.INTER_AREA).astype(np.float32), 1 - cv2.dilate(cv2.resize(a, (540, 960), interpolation=cv2.INTER_AREA), np.ones((11, 11), np.uint8))
+        v = np.clip(v, 0, 1)
+        q = cv2.GaussianBlur(sans_lui(p, v), (0, 0), 18 * FLOU)
         gris = q @ np.float32([.114, .587, .299])
         q = (q * .62 + gris[..., None] * .38) * VOILE
         return cv2.resize(np.clip(q, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC)
@@ -415,7 +415,7 @@ class Reel:
             c.restore()
         k3 = k4
         if fl > 0:
-            q = cv2.GaussianBlur(cv2.resize(k3, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), .5 + 9 * fl)
+            q = cv2.GaussianBlur(cv2.resize(k3, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), .5 + 2.5 * fl)
             k3 = cv2.addWeighted(k3, 1 - borne(fl * 1.6), cv2.resize(q, (W, H)), .82 * borne(fl * 1.6), 0)
         if ecl > .03:
             k3 = cv2.convertScaleAbs(k3, alpha=1 + .5 * ecl)
@@ -460,7 +460,8 @@ def boucher(a):
     return cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6), (W, a.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
-VOILE = np.float32(.24 + .34 * np.exp(-(((np.mgrid[:480, :270][1] - 135) / 150) ** 2 + ((np.mgrid[:480, :270][0] - 150) / 190) ** 2)))[..., None]
+FLOU = .2  # part de l'ancien flou ; jamais plus de .3
+VOILE = np.float32(.24 + .34 * np.exp(-(((np.mgrid[:960, :540][1] - 270) / 300) ** 2 + ((np.mgrid[:960, :540][0] - 300) / 380) ** 2)))[..., None]
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
 NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 136)]))

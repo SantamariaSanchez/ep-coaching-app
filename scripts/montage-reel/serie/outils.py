@@ -3,6 +3,7 @@ import math
 import os
 import pathlib
 
+import cv2
 import numpy as np
 import skia
 
@@ -221,3 +222,17 @@ def tracer(c, d, a, coul=BLANC, trait=9, boil=0, alpha=1.):
     bout = skia.TrimPathEffect.Make(0, a, skia.TrimPathEffect.Mode.kNormal) if a < 1 else None
     p.setPathEffect(skia.PathEffect.MakeCompose(e, bout) if bout else e)
     c.drawPath(_i[k], p)
+
+
+def sans_lui(p, v):
+    """La pièce sans la personne (v : 1 = pièce, 0 = lui). Le trou se remplit de proche en proche avec ce qui le touche : au bord, la couleur est celle du mur juste à côté, donc aucune silhouette ne reste."""
+    h, w = v.shape
+    k = max(w, h) // 160
+    m, n = (w // k, h // k)
+    q, u = cv2.resize(p * v[..., None], (m, n), interpolation=cv2.INTER_AREA), cv2.resize(v, (m, n), interpolation=cv2.INTER_AREA)
+    r = np.zeros_like(q)
+    for s in (40, 16, 7, 3, 1.3):
+        g = cv2.GaussianBlur(u, (0, 0), s)
+        x = np.clip(g / .12, 0, 1)[..., None]
+        r = r * (1 - x) + x * cv2.GaussianBlur(q, (0, 0), s) / (g[..., None] + 1e-4)
+    return p * v[..., None] + cv2.resize(r, (w, h), interpolation=cv2.INTER_CUBIC) * (1 - v[..., None])

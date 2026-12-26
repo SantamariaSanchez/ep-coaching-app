@@ -26,7 +26,7 @@ $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la sui
 
 ## Style épuré : celui par défaut depuis le 25/12/2026
 
-`style: epure`. Le mur devient flou et sombre, sa personne ressort, 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
+`style: epure`. Le mur s'assombrit et devient à peine flou (`FLOU` = .2, jamais plus de .3 : on reconnaît la pièce), sa personne ressort, 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
 
 ```
 style: epure
@@ -221,6 +221,8 @@ Une correction d'Emmanuel qui vaut pour la suite se met dans le moteur, pas dans
 Un reel d'exception (3D, objets animés) : `scripts/montage-reel/STYLE.md` et `README.md`. Compter 1 heure, seulement s'il le demande.
 
 ## La miniature YouTube
+
+Emmanuel préfère de loin `tableau` (26/12/2026). `fleche` et `phrase` font « juste une capture de la vidéo » : une miniature est dessinée, avec un geste, un fond créé et des croquis du sujet. Ne livrer que des miniatures de ce niveau.
 
 Exemples choisis par Emmanuel le 26/12/2026 : la chaîne d'Alex Hormozi. On prend la forme, jamais son visage ni ses images.
 

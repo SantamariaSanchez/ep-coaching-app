@@ -238,16 +238,15 @@ class Film:
         return z, k * (1385 - x), x
 
     def fond(self, im, al, z, dx):
-        """Sa pièce, au second plan : floue, plus sombre. On l'ôte avant le flou, sinon il laisse un halo."""
-        p = cv2.resize(im, (AW, AH), interpolation=cv2.INTER_AREA).astype(np.float32)
-        v = 1 - cv2.dilate(al, np.ones((13, 13), np.uint8)).astype(np.float32) / 255
+        """Sa pièce, au second plan : à peine floue (30 % au plus de l'ancien flou, 26/12/2026), plus sombre. On l'ôte avant le flou, sinon il laisse un halo."""
+        w, h = AW * 2, AH * 2
+        p = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+        v = 1 - cv2.resize(cv2.dilate(al, np.ones((7, 7), np.uint8)), (w, h)).astype(np.float32) / 255
         # Le trou qu'il laisse se remplit avec la pièce autour, sinon son fantôme reste quand il glisse sur le côté.
-        petit, vp = cv2.resize(p * v[..., None], (120, 68), interpolation=cv2.INTER_AREA), cv2.resize(v, (120, 68), interpolation=cv2.INTER_AREA)
-        loin = cv2.GaussianBlur(petit, (0, 0), 14) / (cv2.GaussianBlur(vp, (0, 0), 14)[..., None] + 1e-4)
-        q = cv2.GaussianBlur(p * v[..., None] + cv2.resize(loin, (AW, AH)) * (1 - v[..., None]), (0, 0), 5)
-        k = L / AW
+        q = cv2.GaussianBlur(sans_lui(p, v), (0, 0), 10 * FLOU)
+        k = L / w
         M = np.float32([[z, 0, (960 * (1 - z) + dx * .55) / k], [0, z, 0]])  # le fond bouge moins que lui : de la profondeur
-        q = cv2.warpAffine(q, M, (AW, AH), borderMode=cv2.BORDER_REFLECT)
+        q = cv2.warpAffine(q, M, (w, h), borderMode=cv2.BORDER_REFLECT)
         gris = q @ np.float32([.114, .587, .299])
         q = (q * .8 + gris[..., None] * .2) * VOILE
         # Un grain fin, qui bouge : sans lui, le fond flou et sombre se compresse en carrés.
@@ -313,8 +312,9 @@ class Film:
 
 
 LIENS = set("de du des le la les un une et a au aux en sur dans par pour avec sans que qui ce cette ces ton ta tes tu te t il elle on ne pas plus ou si se son sa est es as".split())
-g_ = np.mgrid[:AH, :AW]
-VOILE = np.float32(.46 + .4 * np.exp(-(((g_[1] - 250) / 210) ** 2 + ((g_[0] - 90) / 150) ** 2)))[..., None]
+g_ = np.mgrid[:AH * 2, :AW * 2]
+FLOU = .2  # part de l'ancien flou ; jamais plus de .3
+VOILE = np.float32(.46 + .4 * np.exp(-(((g_[1] - 500) / 420) ** 2 + ((g_[0] - 180) / 300) ** 2)))[..., None]
 GRAIN = np.repeat((np.random.default_rng(2).normal(0, 7, (H + 220, L + 220, 1))).astype(np.int16), 3, 2)
 CLAIR = (255 * (np.arange(256) / 255) ** .88).astype(np.uint8)  # lui, à peine plus lumineux que sa pièce
 BAS = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 700), skia.Point(0, 1080)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 190)]))
