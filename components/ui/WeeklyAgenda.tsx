@@ -206,6 +206,7 @@ export default function WeeklyAgenda({
   space = "client",
   settings,
   context,
+  menuExtra,
   ...actions
 }: AgendaActions & {
   blocks: ScheduleBlock[];
@@ -220,6 +221,8 @@ export default function WeeklyAgenda({
   settings?: AgendaSettingsProp;
   /** Programme et diète actifs, pour les blocs liés. */
   context?: AgendaContext;
+  /** Une ligne de plus dans le menu « … » (« Je pars » pour une membre). */
+  menuExtra?: React.ReactNode;
 }) {
   const t = useT();
   const locale = useLocale() === "en" ? "en-GB" : "fr-FR";
@@ -1461,6 +1464,7 @@ export default function WeeklyAgenda({
             })}
             {canDrag && !big && selAll.length > 0 && <button type="button" className="ep-group-row" onClick={() => { setMenuOpen(false); setCopyDay(sel); }}><CopyPlus size={20} aria-hidden /><span className="ep-group-text"><strong>{t("Copier {jour} sur d'autres jours", { jour: t(DAY_LABELS[sel]).toLowerCase() })}</strong></span></button>}
             {actions.saveAgendaWindow && <button type="button" className="ep-group-row" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}><Clock size={20} aria-hidden /><span className="ep-group-text"><strong>{t("Mes heures")}</strong></span><span className="ep-group-side">{clockLabel(ws)} à {clockLabel(we)}</span></button>}
+            {menuExtra}
           </div>
         </Sheet>
       )}
