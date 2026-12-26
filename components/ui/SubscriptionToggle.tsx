@@ -106,7 +106,7 @@ export default function SubscriptionToggle({ clientId, currentStatus, currentPla
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
             {active
               ? <button type="button" className="ep-link-danger" disabled={busy} onClick={() => void save("free", "Repassée en gratuit")}>{t("Repasser en gratuit")}</button>
-              : [7, 14].map((d) => <button key={d} type="button" className="ep-btn-secondary" style={{ flex: 1 }} disabled={busy} onClick={() => void trial(d)}>{t("Essai")} {d} {t("jours")}</button>)}
+              : [7, 14, 30].map((d) => <button key={d} type="button" className="ep-btn-secondary" style={{ flex: 1 }} disabled={busy} onClick={() => void trial(d)}>{t("Essai")} {d} {t("jours")}</button>)}
           </div>
           {history && history.length > 0 && (
             <ul className="ep-group" data-inset style={{ marginTop: 18 }}>

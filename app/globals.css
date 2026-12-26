@@ -307,7 +307,7 @@ html:not([data-theme])[data-accent="bleu"] {
   --ep-s5-rgb: 1, 5, 20;
 }
 html:not([data-theme])[data-accent="vert"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #00180B;
   --ep-accent: #19B36B;
   --ep-accent-rgb: 25, 179, 107;
   --ep-accent-2: #0E8A50;
@@ -365,7 +365,7 @@ html:not([data-theme])[data-accent="violet"] {
   --ep-s5-rgb: 9, 1, 20;
 }
 html:not([data-theme])[data-accent="orange"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #1C0A00;
   --ep-accent: #F97316;
   --ep-accent-rgb: 249, 115, 22;
   --ep-accent-2: #C2560C;
