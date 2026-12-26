@@ -242,5 +242,5 @@ Demandé par Emmanuel le 26/12/2026, sans qu'il ait à le redire. Tout se copie 
 - Vérifier que le code dit ouvre le bon guide (`lead_magnets.keyword`). Sinon le lui dire tout de suite, avec le bon lien `/g/[code]`.
 
 **Une vidéo YouTube** : la vidéo, sa miniature, 1 titre conseillé (2 autres au plus) et sa description.
-- Titre : lire d'abord les titres rangés dans Notion et leurs vues. Forme qui marche dans sa niche : « Tu [ce qu'elle vit] ? [ce que la vidéo montre] ». Fidèle à la vidéo, sans répéter les mots de la miniature.
+- Titre : jamais inventé, jamais cherché dans vidIQ (26/12/2026). Ouvrir dans Notion « Vrais titres et débuts des créatrices », puis les fiches du Dépôt sur le même sujet. Prendre 1 vrai titre, garder sa forme et ses mots, changer seulement le sujet. Donner à Emmanuel le vrai titre d'origine, son créateur et ses vues si elles sont connues. Fidèle à la vidéo, sans répéter les mots de la miniature.
 - Description : ligne 1, `https://ep-coaching.vercel.app/s/youtube/auth/client` ; ligne 2, la question de la débutante ; ligne 3, la réponse comme il la dit. Puis seulement les liens qu'il annonce dans la vidéo, testés. Ni chapitres ni minutages.

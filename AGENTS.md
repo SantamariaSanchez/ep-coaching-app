@@ -66,7 +66,7 @@ Il vise 20 à 50 reels par jour (25/12/2026) : le montage passe par le moteur de
 Style par défaut depuis le 25/12/2026 : `style: epure`, minimaliste comme Leila Hormozi (vrai mur à peine flou et assombri, 1 dessin au trait fin, petits sous-titres blancs). Peu de choses, mais belles. Le bloc empilé derrière la tête sert quand il demande de l'énergie. Jamais d'arrière-plan très flou (26/12/2026) : 30 % au plus de l'ancien réglage, on doit reconnaître la pièce (`FLOU` dans `monter.py` et `youtube.py`).
 Le plus important : l'accroche, le son, les sous-titres. Sa voix n'est jamais retraitée ; dessous, une musique d'ambiance et de vrais bruitages, peu (`scripts/montage-reel/bande_son.py`). Jamais de banque d'images. La vidéo IA (Higgsfield) est permise depuis le 25/12/2026 une fois son compte payant : 1 clip par reel au plus, jamais de fausse cliente (`scripts/montage-reel/IA.md`). Ne rien couper sans demande, ne monter un reel que quand il en envoie un.
 
-Livraison (26/12/2026) : un reel monté part toujours avec sa description, une vidéo YouTube avec sa miniature, son titre et sa description. Le code dit à l'oral est vérifié dans `lead_magnets` avant de livrer. Détail : `.claude/skills/monter-un-reel/SKILL.md`, « Ce qui part avec la vidéo ».
+Livraison (26/12/2026) : un reel monté part toujours avec sa description, une vidéo YouTube avec sa miniature, son titre et sa description. Le titre reprend un vrai titre rangé dans Notion, jamais vidIQ. Le code dit à l'oral est vérifié dans `lead_magnets` avant de livrer. Détail : `.claude/skills/monter-un-reel/SKILL.md`, « Ce qui part avec la vidéo ».
 
 # Guides (lead magnets)
 
