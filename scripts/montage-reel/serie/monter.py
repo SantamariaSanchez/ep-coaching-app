@@ -29,8 +29,9 @@ from scenes_epure import FORMATS as EPURES  # noqa: E402
 from scenes_cartes import FORMATS as CARTES  # noqa: E402
 from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
 from scenes_textures import FORMATS as TEXTURES  # noqa: E402
+from scenes_trait import FORMATS as TRAITS  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -381,6 +382,7 @@ class Reel:
             # Une main rapide devant le torse troue le détourage : au milieu du buste, c'est toujours lui.
             y = int(self.geo(t)[1]) + 130
             if y < H:
+                a[y:] = np.maximum(a[y:], boucher(a[y:]))
                 a[y:, 330:750] = np.maximum(a[y:, 330:750], np.clip(np.arange(H - y) / 60, 0, 1)[:, None].astype(np.float32))
         elif self.mur:
             q = teinte(self.mur)
@@ -444,6 +446,20 @@ class Reel:
 
 
 # La lumière tombe derrière la tête, les bords s'éteignent.
+def boucher(a):
+    """Les trous dans son maillot (chiffres blancs devant un mur clair) : tout ce que sa silhouette entoure est à lui."""
+    p = cv2.resize(a, (W // 4, a.shape[0] // 4), interpolation=cv2.INTER_AREA)
+    m = cv2.copyMakeBorder((p > .35).astype(np.uint8), 0, 14, 14, 14, cv2.BORDER_CONSTANT)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+    m[-14:, 50 + 14:W // 4 - 50 + 14] = 1  # le bas de l'image ferme la silhouette
+    plein = np.zeros_like(m)
+    cv2.drawContours(plein, cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], -1, 1, -1)
+    q = cv2.erode(plein, np.ones((5, 5), np.uint8))[:-14, 14:-14].astype(np.float32)
+    q[:, :40] = q[:, -40:] = 0
+    q *= np.clip(np.arange(len(q)) / 15, 0, 1)[:, None].astype(np.float32)
+    return cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6), (W, a.shape[0]), interpolation=cv2.INTER_LINEAR)
+
+
 VOILE = np.float32(.24 + .34 * np.exp(-(((np.mgrid[:480, :270][1] - 135) / 150) ** 2 + ((np.mgrid[:480, :270][0] - 150) / 190) ** 2)))[..., None]
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 

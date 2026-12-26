@@ -97,6 +97,8 @@ def lire(texte, mots):
         if not s["blocs"]:
             raise SystemExit(f"Ligne {s['ligne']} : la scène @{s['nom']} n'a aucun texte dessous.")
         s["a"], s["z"] = s["blocs"][0]["a"], s["blocs"][-1]["z"]
+        if s is scenes[0] and s["a"] < .3:
+            s["a"] = 0.  # l'accroche est là dès la toute 1re image, celle qu'on voit avant de lancer
         s["dits"] = [(nu(m), v[0]) for b in s["blocs"] for p in b["parts"] for g in p for m, v in zip(g["mots"], g["t"])]
     return regl, blocs, scenes, oublis, corriges
 

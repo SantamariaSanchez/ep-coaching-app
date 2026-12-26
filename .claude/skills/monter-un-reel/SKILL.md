@@ -55,11 +55,26 @@ et t'y es / *quand même
 | une œuvre, un prix qui change | `@toile 60 $` · `@toile 60 $ > 200 000 $ : plus` (le mot juste avant le nombre, pour laisser le temps de lire) · `@toile 60 $ + Banksy : signés` |
 | un nom qu'on révèle | `@signature Banksy` |
 | des gens qui passent, qui s'arrêtent | `@stand passent \| 2>2 \| 4>4` |
+| une phrase à arrêter, une autre à la place | `@dire 1 \| j'ai craqué > j'ai mangé un gâteau` |
+| « 4 phrases », 4 choses à choisir | `@quatre a \| b \| c \| d : arrêter` (barrées au mot) · sans mot : un curseur les parcourt (la fin, « mets le numéro ») |
+| « 4 raisons, 3 sont fausses » | `@cartes 4 : 3` · plus tard `@cartes 4 > cacher` |
+| une excuse qui revient toujours | `@roue exams \| vacances \| rentrée \| exams` |
+| une liste de signes, de cases | `@signes sucré : envie de sucré \| dors : tu dors mal` |
+| une vidéo qu'on voit passer | `@apercu ventre à cortisol > vidéo` |
+| ce que les gens demandent, répondent | `@bulle tu fais quoi dans la vie ? > change` · `@bulles a \| b \| c` |
+| ça parle à tout le monde | `@constellation horoscope \| reconnaît` |
+| des moments de la journée, des hausses | `@pics stressé : stress \| matins : réveil` |
+| un lien faible entre 2 choses | `@lien cortisol \| poids : petit` |
+| garder son argent | `@piece garde` |
+| des gens chacun dans son coin | `@seuls presque` |
+| écrire son plan dans le téléphone | `@noter choisis \| écris \| rentres` |
+| un métier dehors, des foyers | `@maison pluie` · `@maison rentrent \| voient` |
+| se préparer pour rien | `@piscine nager` |
 
 - **La 1re image est déjà composée** : l'objet du sujet est là à 0 s, puis il bouge dans les 2 premières secondes (l'heure bascule, le pot tourne). C'est l'accroche.
 - **La fin répond au début** : même objet, changé. La vidéo tourne en boucle sans qu'on le voie.
 - 1 objet toutes les 4 à 6 secondes, et des passages sans rien entre 2.
-- Une idée n'a pas son dessin : l'ajouter dans `serie/scenes_epure.py`, au trait, 20 lignes.
+- Une idée n'a pas son dessin : l'ajouter dans `serie/scenes_trait.py`, au trait, 20 lignes.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
 
 ## La bande son

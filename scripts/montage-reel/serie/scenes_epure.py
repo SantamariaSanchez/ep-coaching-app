@@ -4,7 +4,7 @@ Un seul objet au trait fin au-dessus de sa tête, qui joue ce qu'il dit. Pas de 
 
     @heure 26 décembre | 8:59 > 9:00          l'écran verrouillé du téléphone, sa tête passe devant l'heure, elle change au mot dit (« 9h »)
     @ticket gratin = ×2 | à payer = tapis     un ticket s'imprime ligne à ligne, chaque ligne à son mot
-    @dessin gratin | salade                   un objet se dessine au mot dit, le suivant le remplace (gratin, salade, pot, haltere, lune, bol)
+    @dessin gratin | salade                   un objet se dessine au mot dit, le suivant le remplace (gratin, salade, haltere, lune, bol, assiette, basket)
     @choix oui : ta séance normale | sinon : pyjama      un trait se sépare en 2, chaque branche s'allume au mot dit
     @pot riche en protéines > derrière        un pot tourne sur lui-même au mot dit et montre son dos (sans > : il reste de face, « * » souligne)
     @part 20 : 20%                            un anneau se remplit jusqu'à 20 % au mot dit
@@ -67,6 +67,9 @@ DESSINS = {
     "haltere": [("M84 85H156", 0), ("M60 45H84V125H60ZM36 60H60V110H36ZM22 74H36V96H22Z", 0), ("M156 45H180V125H156ZM180 60H204V110H180ZM204 74H218V96H204Z", 0)],
     "lune": [("M150 40C112 44 88 74 94 106C100 136 132 152 164 142C140 170 86 160 72 118C58 76 98 30 150 40Z", 0), ("M176 58l5 14l14 5l-14 5l-5 14l-5 -14l-14 -5l14 -5z", 1), ("M204 96l3 9l9 3l-9 3l-3 9l-3 -9l-9 -3l9 -3z", 1)],
     "bol": [("M34 80H206C206 122 168 148 120 148S34 122 34 80Z", 0), ("M58 100C64 118 78 130 96 136", 0)],
+    "assiette": [("M120 23C154 23 182 51 182 85S154 147 120 147S58 119 58 85S86 23 120 23Z", 0), ("M120 45C142 45 160 63 160 85S142 125 120 125S80 107 80 85S98 45 120 45Z", 1),
+                 ("M22 24V56Q22 66 32 66V146M32 24V66M42 24V56Q42 66 32 66", 0), ("M210 146V24Q194 40 196 88H210", 0)],
+    "basket": [("M26 128V60Q26 50 36 52Q48 66 66 58L84 42L132 84Q146 94 174 96Q214 100 214 128Z", 0), ("M26 128H214V142Q214 148 208 148H34Q26 148 26 140Z", 0), ("M92 50L76 66M106 62L90 78M120 74L104 90", 1)],
 }
 VAPEUR = ("gratin", "bol")
 
