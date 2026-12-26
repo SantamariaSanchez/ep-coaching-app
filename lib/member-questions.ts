@@ -189,6 +189,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "En moyenne, ça donne à peu près le même résultat que manger un peu moins sans jeûner. Si manger plus tard te va bien, garde-le. Si tu passes ta matinée à penser à midi, oublie.",
   },
   {
+    id: "conserves", theme: "manger", q: "Les légumes surgelés ou en conserve, c'est bien ?", short: "Oui, vas-y.",
+    a: "Côté vitamines, les surgelés valent souvent les frais. Les conserves, égoutte-les et rince-les, ça enlève une partie du sel. Des haricots verts en boîte, du riz en sachet et du thon, c'est un vrai repas, prêt en 5 minutes, même le soir où t'as pas envie de cuisiner.",
+  },
+  {
     id: "faim", theme: "manger", q: "J'ai tout le temps faim, c'est normal ?", short: "Un peu oui, tout le temps non.",
     a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
   },
