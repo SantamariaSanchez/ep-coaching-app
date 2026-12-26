@@ -33,7 +33,7 @@ test("le questionnaire d'inscription suit le thème choisi", () => {
 });
 
 // Un bouton se lit dans toutes les couleurs : en sombre, le vert et l'orange
-// portaient un texte blanc à 2,7 et 2,8 (vu le 26/12/2026). 3 au moins partout.
+// portaient un texte blanc à 2,7 et 2,8 (vu le 26/12/2026). 4,5 au moins partout.
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -48,7 +48,7 @@ test("le texte d'un bouton se lit sur chaque couleur choisie", () => {
     const on = body.match(/--ep-on-accent: (#[0-9a-f]{6})/i)?.[1];
     if (!accent || !on) continue;
     seen++;
-    assert.ok(contrast(accent, on) >= 3, `${name} : ${contrast(accent, on).toFixed(2)}`);
+    assert.ok(contrast(accent, on) >= 4.5, `${name} : ${contrast(accent, on).toFixed(2)}`);
   }
   assert.ok(seen >= 9, `${seen} couleurs lues`);
 });

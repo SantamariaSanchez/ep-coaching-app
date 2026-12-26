@@ -249,7 +249,7 @@ html[data-theme="douce"] {
    d'origine (aucun attribut). En sombre, les fonds prennent une teinte de
    la couleur choisie ; en clair, seuls l'accent et les traits changent. */
 html:not([data-theme])[data-accent="rose"] {
-  --ep-on-accent: #FFFFFF;
+  --ep-on-accent: #1A0010;
   --ep-accent: #EC4899;
   --ep-accent-rgb: 236, 72, 153;
   --ep-accent-2: #BE2B76;
@@ -279,8 +279,8 @@ html:not([data-theme])[data-accent="rose"] {
 }
 html:not([data-theme])[data-accent="bleu"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #2F7BF6;
-  --ep-accent-rgb: 47, 123, 246;
+  --ep-accent: #1A6EF5;
+  --ep-accent-rgb: 26, 110, 245;
   --ep-accent-2: #1D5FD1;
   --ep-accent-2-rgb: 29, 95, 209;
   --ep-accent-hi: #5B9BFF;
@@ -337,8 +337,8 @@ html:not([data-theme])[data-accent="vert"] {
 }
 html:not([data-theme])[data-accent="violet"] {
   --ep-on-accent: #FFFFFF;
-  --ep-accent: #8B5CF6;
-  --ep-accent-rgb: 139, 92, 246;
+  --ep-accent: #8554F6;
+  --ep-accent-rgb: 133, 84, 246;
   --ep-accent-2: #6D3FD9;
   --ep-accent-2-rgb: 109, 63, 217;
   --ep-accent-hi: #A78BFA;
