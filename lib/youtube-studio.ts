@@ -516,7 +516,6 @@ export const YT_WHO =
   "Je suis Emmanuel Santamaria Sanchéz, coach en ligne et fondateur d'EP Coaching. J'accompagne des femmes qui débutent la muscu, avec un vrai suivi dans la durée.";
 
 export interface DescriptionInput {
-  /** Slug réel du guide qui prolonge la vidéo (lead_magnets). */
   /** Phrase qui donne envie, avant le lien. */
   firstLine?: string;
   falseProblem: string;
@@ -621,7 +620,7 @@ const AUDIENCE = /(?:filles?|femmes?|celles?|gens|personnes?) qui (?:d[ée]but|c
 const END_ASKS: { label: string; re: RegExp }[] = [
   { label: "abonnement", re: /abonne[- ]toi|t'abonner/i },
   { label: "commentaire", re: /en commentaires?|dans les commentaires|laisse[- ]moi un commentaire/i },
-  { label: "guide", re: /(?:guide|quiz|test|checklist|liste)[^.]*description|description[^.]*(?:guide|quiz|test|checklist|liste)/i },
+  { label: "appli", re: /appli[^\n]*description/i },
   { label: "appel", re: /r[ée]server (?:un|ton|une) |audit (?:gratuit|strat[ée]gique)/i },
   { label: "partage", re: /envoie[- ]lui|partage cette vid[ée]o/i },
   { label: "vidéo suivante", re: /vid[ée]o (?:qui s'affiche|juste ici|juste l[àa])/i },
@@ -659,6 +658,26 @@ export function titleKeywords(title: string): string[] {
 
 /** Un élément concret : un nombre, un exemple, une situation à imaginer. */
 const CONCRETE_RE = /\d|par exemple|imagine|prenons|concr[èe]tement|exemple :|\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|cent|mille)\s+(?:kilos?|grammes?|calories?|s[ée]ries?|s[ée]ances?|minutes?|pas|jours?|semaines?|mois|r[ée]p[ée]titions?|repas)/i;
+
+const plainWords = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").split(/[^a-z0-9]+/).filter(Boolean);
+
+/**
+ * La phrase de la vidéo : 7 mots d'affilée de l'ouverture qui reviennent au
+ * milieu et dans le dernier cinquième. C'est ce qu'elle retient. Rien si elle
+ * n'est dite qu'une fois.
+ */
+export function centralPhrase(content: string, size = 7): string | null {
+  const w = plainWords(content);
+  const a = Math.round(w.length * 0.15);
+  const b = Math.round(w.length * 0.8);
+  const middle = ` ${w.slice(a, b).join(" ")} `;
+  const end = ` ${w.slice(b).join(" ")} `;
+  for (let i = 0; i + size <= a; i++) {
+    const run = ` ${w.slice(i, i + size).join(" ")} `;
+    if (middle.includes(run) && end.includes(run)) return run.trim();
+  }
+  return null;
+}
 
 export function analyzeYoutubeScript(input: { content: string | null | undefined; durationSec?: number | null; title?: string | null }): ScriptAnalysis {
   const content = (input.content ?? "").trim();
@@ -709,10 +728,15 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
   add("loop_close", "La boucle est refermée avant la fin", !openLoop || closeLoop, openLoop && !closeLoop ? "Tu as ouvert une boucle : referme-la (« le point que je t'avais annoncé »)." : "", 6);
 
-  // 4. Le guide est cité quand la question se pose, une fois, avant la toute fin
-  const guideAt = paras.filter((p) => /description/i.test(p.text)).map((p) => p.startWord);
-  const guideOk = guideAt.length >= 1 && guideAt.length <= 2 && guideAt[0] < wordsAt(0.95);
-  add("resource", "Le guide est cité au moment où il sert", guideOk, guideAt.length === 0 ? "Aucun guide cité : dis lequel l'aide, au moment où elle se pose la question." : guideAt.length > 2 ? "Le guide revient trop souvent : une fois suffit." : "Le guide arrive tout à la fin : place-le là où elle se pose la question.", 8);
+  // 4. L'appli est citée quand elle sert, une fois, jamais un guide (un guide ne s'ouvre qu'avec le lien envoyé en DM)
+  const linkAt = paras.filter((p) => /description/i.test(p.text)).length;
+  add("resource", "L'appli est citée 2 fois au plus, au moment où elle sert", linkAt <= 2, linkAt > 2 ? "Le lien en description revient trop souvent : une fois suffit." : "", 8);
+
+  // 4 bis. La phrase de la vidéo revient mot pour mot : au début, au milieu, avant la fin.
+  if (words >= 600) {
+    const refrain = centralPhrase(content);
+    add("refrain", "La phrase de la vidéo est redite mot pour mot au milieu et avant la fin", !!refrain, refrain ? "" : "Choisis la phrase qu'elle doit garder, celle de ton ouverture, et redis-la telle quelle au milieu et juste avant la fin.", 8);
+  }
 
   // 5. Du neuf : pas plus de 90 secondes sans question, chiffre, exemple ou avis
   const markers: number[] = [0];
@@ -891,7 +915,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque nouvelle idée" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
-  { id: "description_collee", group: "publication", label: "Description collée : lien du guide en première ligne, liens nus, 3 à 5 hashtags" },
+  { id: "description_collee", group: "publication", label: "Description collée : lien de l'appli en première ligne, liens nus, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
@@ -912,7 +936,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
 export const PUBLISH_STEPS: { id: string; label: string }[] = [
   { id: "miniature_posee", label: "Miniature posée" },
   { id: "description_collee", label: "Description collée" },
-  { id: "commentaire_epingle", label: "Commentaire épinglé avec le guide" },
+  { id: "commentaire_epingle", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", label: "Écran de fin vers une seule vidéo" },
   { id: "clips_poses", label: "3 extraits sortis en reels" },
 ];
@@ -1009,9 +1033,7 @@ export interface JournalRow {
   "Script id": string;
 }
 
-export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; sourceReference?: string | null; plan: VideoPlan }): JournalRow {
-  const ref = input.sourceReference ?? "";
-  const m = ref.match(/lead_magnets:(\d{3,4})/);
+export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; plan: VideoPlan }): JournalRow {
   return {
     Sujet: input.title,
     Plateforme: "youtube",
@@ -1021,7 +1043,7 @@ export function journalRow(input: { id: string; title: string; pillar?: string |
     "ID hook": input.plan.hookId ?? "",
     Pilier: input.pillar ?? "",
     "Source d'inspiration": "",
-    Appel: m ? m[1] : "description",
+    Appel: "description",
     "Script id": input.id,
   };
 }

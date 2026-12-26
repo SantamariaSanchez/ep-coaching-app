@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, withYoutubeAppLink,
+  YT_LINKS, analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
+  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withYoutubeAppLink,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -14,7 +14,7 @@ function script(): string {
     `Premier point : le gras ne part pas là où tu travailles. ${filler(180)} 2 kilos, 500 calories, 3 séances.`,
     `Et si tu manges 1 800 calories sur 7 jours ? ${filler(150)}`,
     `Deuxième point : le déficit décide. ${filler(180)} 10 000 pas.`,
-    `Si tu te demandes combien manger, le guide est dans la description. ${filler(120)}`,
+    `Si tu te demandes combien manger, mon appli te le calcule, le lien est en description. ${filler(120)}`,
     `Moi je pense que tu te compliques la vie. ${filler(160)}`,
     `Troisième point, celui que je t'ai annoncé : ton tour de taille. ${filler(180)}`,
     `Ce soir, mesure ton tour de taille et note le chiffre. ${filler(60)}`,
@@ -222,7 +222,7 @@ test("la vidéo tient seule et le sujet passe le filtre de l'offre", () => {
 
 test("fin de vidéo : deux demandes au plus, l'intro dit pour qui", () => {
   const base = script();
-  const four = base.replace("Abonne-toi si tu veux la suite.", "Abonne-toi, le guide est dans la description, dis-moi en commentaire ce que tu en penses, et tu peux réserver un audit gratuit.");
+  const four = base.replace("Abonne-toi si tu veux la suite.", "Abonne-toi, mon appli est en description, dis-moi en commentaire ce que tu en penses, et tu peux réserver un audit gratuit.");
   const end = (c: string) => analyzeYoutubeScript({ content: c, durationSec: 720 }).checks.find((x) => x.id === "end_asks")!;
   assert.equal(end(base).ok, true);
   assert.equal(end(four).ok, false);
@@ -253,4 +253,19 @@ test("l'adresse nue de l'appli devient le lien d'inscription YouTube, les autres
   assert.equal(after, `Mon appli :\n${YT_LINKS.app}\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et ${YT_LINKS.app} puis https://www.instagram.com/x/`);
   assert.equal(withYoutubeAppLink(after), after);
   assert.equal(withYoutubeAppLink(null), null);
+});
+
+test("la phrase de la vidéo revient mot pour mot au milieu et avant la fin", () => {
+  const phrase = "La salle à prendre, c'est une salle banale à 10 minutes de chez toi.";
+  const build = (mid: string, end: string) => [phrase, filler(300, "a"), mid, filler(300, "b"), end, filler(20, "c")].join("\n\n");
+  assert.match(centralPhrase(build(`Donc ${phrase.toLowerCase()}`, phrase)) ?? "", /salle/);
+  assert.equal(centralPhrase(build("Rien.", phrase)), null);
+  assert.equal(centralPhrase(build(phrase, "Rien.")), null);
+  const check = (c: string) => analyzeYoutubeScript({ content: c }).checks.find((x) => x.id === "refrain")!.ok;
+  assert.equal(check(build(phrase, phrase)), true);
+  assert.equal(check(build("Rien.", "Rien.")), false);
+});
+
+test("le jour de la mise en ligne ne renvoie jamais à un guide", () => {
+  for (const s of [...PUBLISH_CHECKLIST, ...PUBLISH_STEPS]) assert.doesNotMatch(s.label, /lien du guide|avec le guide/, s.id);
 });

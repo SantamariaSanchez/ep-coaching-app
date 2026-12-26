@@ -210,7 +210,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       const { error } = await admin.from("coach_scripts").update({ video_plan: next, updated_at: new Date().toISOString() }).eq("id", script.id).eq("coach_id", ownerId);
       if (error && isMissingColumnError(error)) return text("Le plan de vidéo n'est pas encore activé dans la base EP Coaching.");
       if (error) return text("Enregistrement impossible, réessaie.");
-      const row = journalRow({ id: script.id, title: script.title, pillar: script.pillar, contentFormat: script.content_format, sourceReference: script.source_reference, plan: next });
+      const row = journalRow({ id: script.id, title: script.title, pillar: script.pillar, contentFormat: script.content_format, plan: next });
       return text(`Plan enregistré sur « ${script.title} ».\nLigne du Journal de rotation :\n${Object.entries(row).map(([k, v]) => `${k} : ${v}`).join("\n")}`);
     }
   }
