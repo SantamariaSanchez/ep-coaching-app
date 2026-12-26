@@ -23,6 +23,7 @@ import Pic from "@/components/ui/Pic";
 import { sessionPic } from "@/lib/pics";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
 
 interface Props {
@@ -293,6 +294,7 @@ export default function LogbookClient({
   accessoriesByName = {},
 }: Props) {
   const t = useT();
+  const quiet = useQuietFood();
   const router = useRouter();
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -453,7 +455,7 @@ export default function LogbookClient({
         </div>
       </details>
 
-      {checkins.length > 0 && (
+      {!quiet && checkins.length > 0 && (
         <details className="ep-disclosure">
           <summary>
             <span className="ep-disclosure-icon" aria-hidden><Scale size={20} strokeWidth={1.9} /></span>

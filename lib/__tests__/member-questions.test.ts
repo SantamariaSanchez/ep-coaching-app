@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { MEMBER_QUESTIONS, QUESTION_THEMES, questionsFor, questionText } from "../member-questions";
 import { SUPPLEMENT_RULES, TRAINING_RULES } from "../coaching-knowledge";
@@ -66,4 +67,23 @@ test("un homme ne lit ni règles, ni filles", () => {
   assert.ok(his.length >= MEMBER_QUESTIONS.length - 3);
   assert.ok(his.some((x) => x.id === "creatine"));
   for (const x of his) assert.doesNotMatch(questionText(x).join(" "), /\b(celles|filles?|règles|musclée|certaines|précises)\b/i, x.id);
+});
+
+test("relation difficile à la nourriture : rien sur perdre, compter ou se peser, et le médecin d'abord", () => {
+  for (const gender of ["Femme", "Homme", null]) {
+    const list = questionsFor(gender, true);
+    assert.equal(list[0].id, "culpabilite");
+    assert.match(list[0].a, /médecin/);
+    for (const x of list) {
+      assert.notEqual(x.theme, "poids", x.id);
+      assert.doesNotMatch(questionText(x).join(" "), /maigrir|perdre du gras|calories|affiner|jeûne|\bpar kilo\b/i, x.id);
+    }
+    assert.ok(list.some((x) => x.id === "faim") && list.some((x) => x.id === "trop-mange"));
+  }
+});
+
+test("la page et la recherche posent toutes les 2 la question du profil", () => {
+  assert.match(readFileSync("components/science/AnswersView.tsx", "utf8"), /questionsFor\(gender, quiet\)/);
+  assert.match(readFileSync("app/api/library-search/route.ts", "utf8"), /questionsFor\(intake\?\.gender, eatingSafetyLevel\(eating\) === "stop"\)/);
+  assert.match(readFileSync("components/client/LogbookClient.tsx", "utf8"), /!quiet && checkins\.length > 0/);
 });

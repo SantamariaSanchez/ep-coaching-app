@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { MessageCircleQuestion, Search, X } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { QUESTION_THEMES, questionsFor, questionText, type MemberQuestion } from "@/lib/member-questions";
 
@@ -15,13 +16,14 @@ const ask = (q: string) => q.replace(/ \?$/, "\u00a0?");
 // courte est déjà sous la question. Un tap ouvre la suite.
 export default function AnswersView({ query = "", gender = null }: { query?: string; gender?: string | null }) {
   const t = useT();
+  const quiet = useQuietFood();
   const [q, setQ] = useState(query);
   const [open, setOpen] = useState<MemberQuestion | null>(null);
   const found = useMemo(() => {
     const s = q.trim();
-    const mine = questionsFor(gender);
+    const mine = questionsFor(gender, quiet);
     return s ? mine.filter((x) => fuzzyMatchAny(questionText(x), s)) : mine;
-  }, [q, gender]);
+  }, [q, gender, quiet]);
 
   const row = (x: MemberQuestion) => (
     <button key={x.id} type="button" className="ep-group-row" onClick={() => setOpen(x)}>

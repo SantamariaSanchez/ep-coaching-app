@@ -43,10 +43,17 @@ export function questionText(x: MemberQuestion): string[] {
   return [x.q, x.short, x.a];
 }
 
-/** Les questions de cette personne. */
-export function questionsFor(gender: string | null | undefined): MemberQuestion[] {
-  if (gender !== "Homme") return MEMBER_QUESTIONS;
-  return MEMBER_QUESTIONS.filter((x) => !x.her).map((x) => ({ ...x, ...x.him }));
+/** Perdre, compter, sauter un repas, se peser : pas à quelqu'un qui a signalé une
+ * relation difficile à la nourriture, même avec une bonne réponse. */
+const NOT_WHEN_QUIET = new Set(["muscu-ou-cardio", "ventre", "series-longues", "proteines", "compter", "sauter-repas", "petit-dejeuner", "jeune"]);
+
+/** Les questions de cette personne. `quiet` : relation à la nourriture signalée
+ * (useQuietFood) ; celle qui oriente vers son médecin passe alors en premier. */
+export function questionsFor(gender: string | null | undefined, quiet = false): MemberQuestion[] {
+  const mine = gender === "Homme" ? MEMBER_QUESTIONS.filter((x) => !x.her).map((x) => ({ ...x, ...x.him })) : MEMBER_QUESTIONS;
+  if (!quiet) return mine;
+  const kept = mine.filter((x) => x.theme !== "poids" && !NOT_WHEN_QUIET.has(x.id));
+  return [...kept.filter((x) => x.id === "culpabilite"), ...kept.filter((x) => x.id !== "culpabilite")];
 }
 
 const fr = (n: number) => frNumber(n);

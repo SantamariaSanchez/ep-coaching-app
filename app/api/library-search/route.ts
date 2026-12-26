@@ -4,7 +4,10 @@ import { getAllFoods } from "@/utils/nutrition";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { getScienceArticles } from "@/utils/science";
 import { articleHeadline } from "@/utils/science-types";
-import { MEMBER_QUESTIONS, questionText } from "@/lib/member-questions";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
+import { questionsFor, questionText } from "@/lib/member-questions";
+import { getClientIntake } from "@/utils/client-intake";
 import { RECIPES } from "@/lib/recipes-data";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { cleanText, LIMITS } from "@/lib/sanitize";
@@ -41,11 +44,13 @@ export async function GET(req: Request) {
   const q = cleanText(searchParams.get("q"), LIMITS.searchQuery)?.toLowerCase().trim();
   if (!q || q.length < 2) return NextResponse.json({ results: [] });
 
-  const [foods, exercises, articles, communityRecipes] = await Promise.all([
+  const [foods, exercises, articles, communityRecipes, intake, eating] = await Promise.all([
     getAllFoods(),
     getExerciseLibrary(),
     isCoach ? getScienceArticles() : [],
     getCommunityRecipes(),
+    isCoach ? null : getClientIntake(guard.userId).catch(() => null),
+    isCoach ? null : getEatingRelation(guard.userId),
   ]);
   // Recettes (item 38 étendu, 2026-09-18) : RECIPES (bibliothèque figée,
   // lib/recipes-data.ts) + les recettes communauté déjà chargées via
@@ -76,7 +81,7 @@ export async function GET(req: Request) {
           .filter((a) => a.summary_fr && fuzzyMatchAny([a.title_fr, a.summary_fr, a.title], q))
           .slice(0, 5)
           .map((a) => ({ key: `sci-${a.id}`, label: articleHeadline(a), category: "Étude" as const }))
-      : MEMBER_QUESTIONS.filter((x) => fuzzyMatchAny(questionText(x), q))
+      : questionsFor(intake?.gender, eatingSafetyLevel(eating) === "stop").filter((x) => fuzzyMatchAny(questionText(x), q))
           .slice(0, 5)
           .map((x) => ({ key: `q-${x.id}`, label: x.q, category: "Question" as const }))),
     ...recipes
