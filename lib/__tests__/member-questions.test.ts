@@ -64,7 +64,9 @@ test("un homme ne lit ni règles, ni filles", () => {
   assert.equal(questionsFor("Femme").length, MEMBER_QUESTIONS.length);
   assert.equal(questionsFor(null).length, MEMBER_QUESTIONS.length);
   const his = questionsFor("Homme");
-  assert.ok(his.length >= MEMBER_QUESTIONS.length - 4);
+  // Seules les questions écrites pour les femmes disparaissent (la cellulite, 26/12/2026).
+  assert.equal(his.length, MEMBER_QUESTIONS.filter((x) => !x.her).length);
+  assert.deepEqual(MEMBER_QUESTIONS.filter((x) => x.her).map((x) => x.id), ["trop-musclee", "regles", "programme-cycle", "cellulite", "comparer"]);
   assert.ok(his.some((x) => x.id === "creatine"));
   for (const x of his) assert.doesNotMatch(questionText(x).join(" "), /\b(celles|filles?|règles|musclée|certaines|précises)\b/i, x.id);
 });

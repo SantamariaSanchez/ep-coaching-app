@@ -32,6 +32,7 @@ import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getCo
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
 import { daysLeftToFilm, daysLeftToPost, seasonLabel } from "@/lib/reel-season";
 import { studioOrder } from "@/lib/shooting-session";
+import { filmedAtGym } from "@/lib/shoot-place";
 import { COMMENT_SENT_REPLY, commentFollowUp, postedReelCaption } from "@/lib/reel-caption";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
@@ -244,6 +245,7 @@ export default function MyScripts({
   const [platformFilter, setPlatformFilter] = useState<string | null>(null);
   const [whenFilter, setWhenFilter] = useState<"new" | "soon" | null>(null);
   const [themeFilter, setThemeFilter] = useState<string | null>(null);
+  const [gymOnly, setGymOnly] = useState(false);
   const clearFilters = () => { setPlatformFilter(null); setWhenFilter(null); setThemeFilter(null); };
   // Lien depuis la recherche globale (?script=) : le script visé doit être
   // visible, donc on lève recherche et filtres en cours, puis on fait
@@ -273,10 +275,14 @@ export default function MyScripts({
   const daysLeft = (s: CoachScript) => (s.platform !== "reel" ? null : (s.status === "tourne" ? daysLeftToPost : daysLeftToFilm)(s.title, new Date(now), s.content));
   const isNew = (s: CoachScript) => now - new Date(s.updated_at).getTime() < NEW_DAYS * 86400000;
   const isSoon = (s: CoachScript) => { const left = daysLeft(s); return left !== null && left >= 0; };
-  const fits = (s: CoachScript, skip?: "platform" | "when" | "theme") =>
+  // « À la salle » ne sert qu'avant de tourner (lib/shoot-place.ts).
+  const gym = gymOnly && stage === "a_tourner";
+  const atGym = (s: CoachScript) => s.status === "a_tourner" && filmedAtGym(s.bullets);
+  const fits = (s: CoachScript, skip?: "platform" | "when" | "theme" | "place") =>
     (skip === "platform" || !platformFilter || s.platform === platformFilter) &&
     (skip === "when" || !whenFilter || (whenFilter === "new" ? isNew(s) : isSoon(s))) &&
-    (skip === "theme" || !themeFilter || groupOf(s.pillar) === themeFilter);
+    (skip === "theme" || !themeFilter || groupOf(s.pillar) === themeFilter) &&
+    (skip === "place" || !gym || atGym(s));
   // L'ordre du Studio (lib/shooting-session.ts), calculé une fois : cocher un
   // script ne fait pas bouger les autres. Un script arrivé depuis passe en haut.
   const [rank] = useState(() => new Map((["a_tourner", "tourne"] as const).flatMap((st) => studioOrder(scripts.filter((s) => s.status === st), new Date(now))).map((s, i) => [s.id, i])));
@@ -286,6 +292,7 @@ export default function MyScripts({
     ...Object.entries(PLATFORM_LABELS).map(([id, { label }]) => ({ id, label, group: "platform" as const, test: (s: CoachScript) => s.platform === id, on: platformFilter === id, toggle: () => setPlatformFilter(platformFilter === id ? null : id) })),
     { id: "new", label: "Nouveaux", group: "when" as const, test: isNew, on: whenFilter === "new", toggle: () => setWhenFilter(whenFilter === "new" ? null : "new") },
     { id: "soon", label: "À faire vite", group: "when" as const, test: isSoon, on: whenFilter === "soon", toggle: () => setWhenFilter(whenFilter === "soon" ? null : "soon") },
+    { id: "gym", label: "À la salle", group: "place" as const, test: atGym, on: gym, toggle: () => setGymOnly(!gymOnly) },
     ...STUDIO_GROUPS.map((g) => ({ id: g.id, label: g.label, group: "theme" as const, test: (s: CoachScript) => groupOf(s.pillar) === g.id, on: themeFilter === g.id, toggle: () => setThemeFilter(themeFilter === g.id ? null : g.id) })),
   ]
     .map((c) => { const pool = inStage.filter((s) => fits(s, c.group)); return { ...c, n: pool.filter(c.test).length, all: pool.length }; })
@@ -493,7 +500,7 @@ export default function MyScripts({
       ],
     };
   });
-  const filtering = !!(platformFilter || whenFilter || themeFilter || searchQuery.trim());
+  const filtering = !!(platformFilter || whenFilter || themeFilter || gym || searchQuery.trim());
   const openScript = expandedId ? scripts.find((s) => s.id === expandedId) ?? null : null;
 
   return (

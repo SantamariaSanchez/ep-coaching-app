@@ -245,6 +245,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "On ne choisit pas où le gras part. Garde tes séances pendant ce temps, avec du hip thrust ou de la presse, et essaie de mettre un peu plus lourd. C'est ce qui protège tes fessiers, et quand on débute, on peut construire du muscle en même temps.",
   },
   {
+    id: "cellulite", her: true, theme: "poids", q: "Comment enlever ma cellulite ?", short: "On peut pas l'enlever, et c'est normal.",
+    a: "La plupart des femmes en ont, même minces. Une crème change très peu de choses. La muscu ne l'enlève pas non plus, mais tu prends du muscle en dessous. Ne te lance pas dans une diète juste pour ça : perdre du gras aide beaucoup de femmes, et chez certaines elle se voit plus. Si ça te prend la tête, parles-en à ton médecin.",
+  },
+  {
     id: "apres-perte", theme: "poids", q: "J'ai fini de perdre du gras, et après ?", short: "Tu remanges un peu plus, doucement.",
     a: "Pas d'un coup : sur quelques semaines, rajoute un peu de riz, de pâtes ou de pain à tes repas. Ton poids monte un peu au début, c'est de l'eau et ce que tu viens de manger, pas du gras. Garde tes séances et tes protéines, c'est ce qui fait tenir ton résultat.",
     link: { path: "progress", label: "Ma courbe" },
