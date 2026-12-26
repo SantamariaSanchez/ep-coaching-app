@@ -19,6 +19,11 @@ export function extractCtaKeywords(text: string | null | undefined): string[] {
   return [...found];
 }
 
+/** Le script demande l'appli (« commente APPLI ») : le lien à envoyer est l'adresse de l'appli, sans rien derrière. */
+export function asksForApp(text: string | null | undefined): boolean {
+  return extractCtaKeywords(text).includes("APPLI");
+}
+
 /** Mots-clés cités qui ne correspondent ni à un guide connu ni à un mot logique. `isKnownGuide` reçoit le mot tel qu'écrit. */
 export async function findUnknownCtaKeywords(
   text: string | null | undefined,

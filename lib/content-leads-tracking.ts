@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { extractLeadMagnetKeywords, getLeadMagnetSlugByAnyKeyword } from "@/lib/lead-magnets";
-import { extractCtaKeywords } from "@/lib/cta-keywords";
+import { asksForApp, extractCtaKeywords } from "@/lib/cta-keywords";
 import { guideDmLink } from "@/lib/guide-access";
 import type { CoachScript } from "@/lib/coach-ideation";
 import { LEAD_ORIGIN_PLATFORMS } from "@/lib/lead-origin";
@@ -33,7 +33,7 @@ export interface SlugLeadCounts {
 /** Lien suivi par script (numéro → slug) et leads réellement amenés par ce lien. */
 export interface LeadTracking {
   slugByScriptId: Record<string, string>;
-  /** Lien à envoyer en DM pour le guide du script (lib/guide-access.ts). */
+  /** Lien à envoyer en DM : le guide du script (lib/guide-access.ts), ou l'appli. */
   dmLinkByScriptId: Record<string, string>;
   trackedByScriptId: Record<string, SlugLeadCounts>;
   /** Guide cité en fin de script (« commente 797 ») : numéro, titre, clics sur /g/797 sur 30 jours. */
@@ -233,8 +233,8 @@ export async function getLeadMagnetSlugByScriptId(scripts: CoachScript[]): Promi
   return out;
 }
 
-/** Le lien signé à envoyer en DM, par script (le premier guide que le script demande). */
-export async function getGuideDmLinkByScriptId(scripts: CoachScript[], appUrl: string): Promise<Record<string, string>> {
+/** Le lien à envoyer en DM, par script : le premier guide demandé, sinon l'appli (« commente APPLI »). */
+export async function getDmLinkByScriptId(scripts: CoachScript[], appUrl: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   const cache = new Map<string, string | null>();
   for (const script of scripts) {
@@ -245,6 +245,7 @@ export async function getGuideDmLinkByScriptId(scripts: CoachScript[], appUrl: s
       out[script.id] = guideDmLink(appUrl, slug, keyword);
       break;
     }
+    if (!out[script.id] && asksForApp(`${script.cta ?? ""}\n${script.content ?? ""}`)) out[script.id] = appUrl;
   }
   return out;
 }

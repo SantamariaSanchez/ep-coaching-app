@@ -679,7 +679,7 @@ export default function MyScripts({
             {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
 
             <div className="ep-group" style={{ marginTop: 28 }}>
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
+              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr(link.includes("/g/") ? "Lien du guide, à envoyer en DM" : "Lien de l'appli, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
               <div className="ep-group-row">
                 <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
                 <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">
