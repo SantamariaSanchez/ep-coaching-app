@@ -104,6 +104,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "program", label: "Voir ma séance" },
   },
   {
+    // Regarder vers le bas plie plus les hanches au squat (Donnelly 2006).
+    id: "ou-regarder", theme: "salle", q: "Je regarde où pendant un exercice ?", short: "Droit devant toi, pas tes pieds.",
+    a: "Au squat, un point fixe devant toi, à la hauteur de tes yeux : regarder tes pieds te penche en avant. Au hip thrust, tes genoux, jamais le plafond. Quand tu te penches avec tes haltères, le sol à 1 mètre devant toi. Sur une machine avec un dossier, pose ta tête dessus. Entre 2 séries, ton téléphone, pour noter ta charge.",
+  },
+  {
     id: "mains-lachent", theme: "salle", q: "Mes mains lâchent avant mon dos ?", short: "Prends des sangles de tirage.",
     a: "C'est 2 bandes en tissu, on dit aussi straps. Tu en enroules une par main autour de la barre, et elles aident tes mains à tenir. Comme ça, ta série s'arrête quand ton dos ou tes fessiers ont fini, plus quand tes doigts s'ouvrent. Tant que ta prise tient jusqu'au bout, tu n'en as pas besoin.",
   },

@@ -55,7 +55,7 @@ export const SETTING_STEPS: SettingStep[] = [
     // rien : si c'est non, c'est non.
     id: "demande",
     label: "Elle demande",
-    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?"],
+    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour"],
     messages: [
       `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
       "30 minutes en visio avec moi. Tu me racontes où t'en es, je te dis ce que je ferais à ta place, et tu repars avec, même si tu continues de ton côté.",
@@ -65,7 +65,8 @@ export const SETTING_STEPS: SettingStep[] = [
       `Je comprends que tu te méfies. Regarde mes vidéos, essaie l'appli ${FREE_TIER_DAYS} jours sans mettre ta carte, et on s'appelle seulement si t'en as envie.`,
       "Oui. Je démarre, tu serais une de mes premières, et c'est moi qui te réponds, personne d'autre.",
       "Qui t'a dit ça, quelqu'un qui s'entraîne ? Raconte-moi, et je te dis franchement ce que j'en pense.",
-      "Oui. Y'a des choses que je vis pas, alors je te pose la question au lieu de deviner. Et si t'es plus à l'aise avec une femme, je le comprends, t'as pas à te justifier.",
+      "Oui. Y'a des choses que je vis pas, alors je te pose la question au lieu de deviner. Et si tu te sens mieux avec une femme, je le comprends, t'as pas à te justifier.",
+      "C'est normal qu'ils se posent des questions, ils me connaissent pas. Montre-leur mes vidéos, et s'ils veulent, ils peuvent être là pendant l'appel. Après, c'est toi qui décides.",
     ],
   },
   {
