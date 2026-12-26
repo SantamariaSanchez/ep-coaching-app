@@ -3887,6 +3887,7 @@ export const EN: Record<string, string> = {
   "La suite du guide": "The rest of the guide",
   "Ouvrir ce guide": "Open this guide",
   "Ce guide s'ouvre avec mon lien": "This guide opens with my link",
+  "Je l'envoie en message, sur Instagram. En attendant, l'appli te donne ton programme et tes repas, 60 jours d'essai.": "I send it by message, on Instagram. In the meantime, the app gives you your program and your meals, 60-day trial.",
   "Je l'envoie en message quand tu commentes le numéro sous le reel.": "I send it by message when you comment the number under the reel.",
   "Commencer dans l'appli": "Start in the app",
   "Ton programme et tes repas, 60 jours d'essai": "Your programme and your meals, 60-day trial",
