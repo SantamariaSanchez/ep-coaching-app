@@ -15,7 +15,7 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
-import { APP_URL } from "@/lib/app-url";
+import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
 
@@ -505,6 +505,12 @@ export const YT_LINKS = {
   site: "https://santamariasanchez.github.io/EPCoaching/",
   instagram: "https://www.instagram.com/santamariasanchezep_/",
 };
+
+/** L'adresse nue de l'appli dans une description devient le lien d'inscription
+ * YouTube : elle arrive au bon endroit, et on sait qu'elle vient d'une vidéo. */
+export function withYoutubeAppLink(description: string | null): string | null {
+  return description?.replace(/https:\/\/[^\s)]+/g, (url) => ([APP_URL, FIRST_APP_URL].includes(url.replace(/\/$/, "")) ? YT_LINKS.app : url)) ?? null;
+}
 
 export const YT_WHO =
   "Je suis Emmanuel Santamaria Sanchéz, coach en ligne et fondateur d'EP Coaching. J'accompagne des femmes qui débutent la muscu, avec un vrai suivi dans la durée.";

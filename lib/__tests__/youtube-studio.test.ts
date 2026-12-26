@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST,
+  deriveClips, generateTitles, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, withYoutubeAppLink,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -245,4 +245,12 @@ test("ouverture au montage : des phrases du script, avec le moment où elles son
   assert.deepEqual(cleanVideoPlan({ opening: ["  a ", "", 3, "b", "c", "d", "e"] }).opening, ["a", "b", "c", "d"]);
   assert.equal(cleanVideoPlan({ opening: [] }).opening, undefined);
   assert.deepEqual(openingCuts(undefined, null), []);
+});
+
+test("l'adresse nue de l'appli devient le lien d'inscription YouTube, les autres liens ne bougent pas", () => {
+  const before = "Mon appli :\nhttps://ep-coaching.vercel.app\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et https://ep-coaching.vercel.app/ puis https://www.instagram.com/x/";
+  const after = withYoutubeAppLink(before)!;
+  assert.equal(after, `Mon appli :\n${YT_LINKS.app}\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et ${YT_LINKS.app} puis https://www.instagram.com/x/`);
+  assert.equal(withYoutubeAppLink(after), after);
+  assert.equal(withYoutubeAppLink(null), null);
 });
