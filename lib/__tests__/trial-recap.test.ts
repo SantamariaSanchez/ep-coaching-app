@@ -20,3 +20,7 @@ test("rien de noté : on ne dit rien, jamais un 0 ni une charge qui a pas bougé
   assert.equal(trialRecap(0, [L("Presse à cuisses", 40, "2026-10-28")]), null);
   assert.deepEqual(trialRecapLines(trialRecap(1, [L("Presse à cuisses", 40, "2026-10-28"), L("Presse à cuisses", 35, "2026-11-28")])), ["T'as fait ta première séance."]);
 });
+
+test("une charge multipliée par plus de 3 vient d'une autre machine : on ne la fête pas", () => {
+  assert.equal(trialRecap(2, [L("Élévations latérales", 12.5, "2026-09-17"), L("Élévations latérales", 55, "2026-11-03")])?.lift, null);
+});

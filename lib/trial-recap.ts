@@ -9,6 +9,13 @@ export interface TrialRecap {
   lift: { name: string; from: number; to: number } | null;
 }
 
+/**
+ * Au-delà, ce n'est plus elle qui a progressé : une autre machine, une autre
+ * salle ou une faute de frappe (26/12/2026 : « de 12,5 à 55 kg » aux
+ * élévations, sur 2 machines différentes).
+ */
+export const MAX_TRUE_RISE = 3;
+
 export function trialRecap(
   sessions: number,
   loads: { exercise_name: string; weight_kg: number | null; achieved_at: string }[],
@@ -24,7 +31,7 @@ export function trialRecap(
   }
   let lift: TrialRecap["lift"] = null;
   for (const l of byName.values()) {
-    if (l.to > l.from && (!lift || l.to / l.from > lift.to / lift.from)) lift = l;
+    if (l.to > l.from && l.to <= l.from * MAX_TRUE_RISE && (!lift || l.to / l.from > lift.to / lift.from)) lift = l;
   }
   return sessions > 0 || lift ? { sessions, lift } : null;
 }
