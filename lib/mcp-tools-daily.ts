@@ -15,7 +15,7 @@ import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
-import { REEL_RESULTS_RULE, claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
+import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
@@ -444,7 +444,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (tooLong) return text(tooLong);
         // Contenu réécrit sans nouvelle accroche : l'accroche suit la première ligne dite.
         if (typeof args.accroche !== "string") {
-          const derived = hookFromContent(patch.content);
+          const derived = currentHook(patch.content, script.hook);
           if (derived) patch.hook = derived;
         }
       }

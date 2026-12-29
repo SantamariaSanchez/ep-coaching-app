@@ -45,6 +45,9 @@ test("hookFromContent : première ligne dite, jamais une étiquette de format", 
   assert.equal(hookFromContent(null), null);
   assert.equal(currentHook("Tu manges autant que ton mec, et c'est normal.", "À 18 heures, ta machine est prise."), "Tu manges autant que ton mec, et c'est normal.");
   assert.equal(currentHook("Plan : la salle", "Ancienne accroche"), "Ancienne accroche");
+  // Un mot corrigé plus loin dans le texte ne coupe plus une accroche de 2 phrases ou de plus de 25 mots.
+  const long = `« Je fais pas vraiment de sport. » Tu vas à la salle 2 fois par semaine, ${"et encore ".repeat(12)}tu dis ça.`;
+  assert.equal(currentHook(`${long} La suite.`, long), long);
 });
 
 test("un reel coupé au milieu est refusé", () => {

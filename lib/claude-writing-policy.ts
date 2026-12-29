@@ -149,8 +149,19 @@ export function hookFromContent(content: string | null | undefined): string | nu
   return words.length <= 25 ? out : `${words.slice(0, 25).join(" ").replace(/[,;:]$/, "")}…`;
 }
 
-/** L'accroche d'un script : ce qu'il dit en premier, sinon celle qui est enregistrée. */
+/** L'accroche enregistrée est-elle toujours ce qu'on dit en premier ? */
+function opensWith(content: string | null | undefined, hook: string | null | undefined): boolean {
+  const flat = (t: string) => t.replace(/[’]/g, "'").replace(/[«»"]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  return !!hook?.trim() && !!content && flat(content).startsWith(flat(hook));
+}
+
+/**
+ * L'accroche d'un script : celle qui est enregistrée tant que le texte commence
+ * par elle (29/12 : un mot corrigé dans le texte la coupait à 25 mots), sinon ce
+ * qu'il dit en premier.
+ */
 export function currentHook(content: string | null | undefined, hook: string | null | undefined): string | null {
+  if (opensWith(content, hook)) return hook!.trim();
   return hookFromContent(content) ?? (hook?.trim() || null);
 }
 
