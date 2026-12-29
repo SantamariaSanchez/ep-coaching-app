@@ -26,6 +26,7 @@ export const CREATOR_SWAPS: Swap[] = [
   { rare: /(?<!\p{L})kcal(?!\p{L})/giu, label: "kcal", said: 11, instead: "« calories » (460)" },
   { rare: /(?<!\p{L})constance(?!\p{L})/giu, label: "constance", said: 6, instead: "« habitude » (175), « tenir » (148), « discipline » (87)" },
   { rare: /(?<!\p{L})craqu(er|é|ée|es|e|age)(?!\p{L})/giu, label: "craquer", said: 19, instead: "« un écart » (41), ou dire ce qui s'est passé : « t'as mangé un burger »" },
+  { rare: /(?<!\p{L})(pas|plus) de jus(?!\p{L}| de | d')/giu, label: "pas de jus", said: 0, instead: "« t'as pas d'énergie », « t'es fatigué »" },
 ];
 
 /** Mots d'oral : fois pour 1 000 mots dans les reels des créateurs (95 010 mots). */

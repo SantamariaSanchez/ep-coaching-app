@@ -17,6 +17,8 @@ Lis `.claude/skills/ecrire-un-reel/SKILL.md`, puis pour chaque script : le texte
 
 **Relis à voix haute** : est-ce qu'un homme le dit d'un souffle ? Est-ce que chaque « tu » est la même personne ? Est-ce que la première phrase dit de quoi ça parle, sans nommer personne ? Est-ce que ça commence là où ça devient intéressant ?
 
+**Les mots que tu ajoutes** : `npx tsx scripts/dit.mts "expression"`. Jamais dit dans les transcriptions : tu ne l'écris pas.
+
 **Enregistre** avec `modifier_script` : contenu, accroche, points_cles, et la légende si elle ne suit plus. Redonne la source avec seulement les phrases vraiment gardées. Un refus dit quoi corriger : reviens au texte de la transcription, ne remplis jamais. 2 refus de suite sur le même point : laisse le script tel quel et dis-le.
 
 Rends une ligne par script : fait ou laissé, et pourquoi.

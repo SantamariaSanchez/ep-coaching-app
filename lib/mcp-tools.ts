@@ -15,6 +15,7 @@ import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/li
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
+import { unsaidWordsNote } from "@/lib/spoken-index-server";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -544,7 +545,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const origin = cleanTitleOrigin(args.titre_origine);
       notes.push(titleOriginRefusal(platform, title, origin));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
-      notes.push(...creatorWordNotes(content, source?.passages.join("\n")));
+      notes.push(...creatorWordNotes(content, source?.passages.join("\n")), await unsaidWordsNote(content, source?.passages.join("\n")));
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
       notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), strangerRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content, source?.passages.join("\n")), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));

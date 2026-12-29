@@ -23,6 +23,7 @@ import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/li
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
+import { saidReport, unsaidWordsNote } from "@/lib/spoken-index-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -139,6 +140,12 @@ export const DAILY_TOOLS: ToolDef[] = [
     roles: ["coach"],
     description: "Marque un script du Studio comme publié : il quitte la liste à produire et part à la corbeille du Studio, avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF, annuler: { type: "boolean", description: "Rouvre un script publié par erreur" } }, required: ["script"] },
+  },
+  {
+    name: "verifier_tournures",
+    roles: ["coach"],
+    description: "Dit si une expression se dit vraiment dans les transcriptions déposées par le coach (« pas de jus » : jamais, « pas d'énergie » : souvent). À passer AVANT d'enregistrer un script, un post, un mail ou un guide, sur chaque image, chaque expression et chaque mot rare que tu ajoutes toi-même. Jamais dit ou presque : tu le supprimes ou tu prends ce que les créateurs disent à la place.",
+    inputSchema: { type: "object", properties: { expressions: { type: "array", items: { type: "string" }, description: "1 à 40 expressions de 1 à 4 mots, sans la phrase autour" } }, required: ["expressions"] },
   },
   {
     name: "lister_guides",
@@ -528,7 +535,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
-      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content, source?.passages.join("\n")));
+      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content, source?.passages.join("\n")), await unsaidWordsNote(patch.content, source?.passages.join("\n")));
       // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
       if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
         const { data: cur } = await admin.from("coach_scripts").select("content, cta, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
@@ -576,6 +583,13 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (res.error) return text(res.error);
       if (res.already) return text(`« ${script.title} » était déjà publié.`);
       return text(`« ${script.title} » marqué publié : il part à la corbeille du Studio, récupérable pendant 30 jours.`);
+    }
+
+    case "verifier_tournures": {
+      const asked = Array.isArray(args.expressions) ? args.expressions : [args.expressions];
+      const list = asked.map((e) => str(e, 80)).filter(Boolean).slice(0, 40);
+      if (!list.length) return text("Donne au moins une expression.");
+      return text(await saidReport(list));
     }
 
     case "lister_guides": {

@@ -17,6 +17,7 @@ import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal
 import { middleNote } from "../lib/script-middle";
 import { asNote } from "../lib/script-notes";
 import { creatorWordNotes } from "../lib/creator-words";
+import { unsaidWordsNote } from "../lib/spoken-index-server";
 
 type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; titre_origine?: unknown; source?: { fichier?: string } & Record<string, unknown> };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
@@ -60,6 +61,7 @@ for (const r of reels) {
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
     ...creatorWordNotes(spoken(r), said),
+    await unsaidWordsNote(spoken(r), r.source?.fichier ? fs.readFileSync(r.source.fichier, "utf8") : said),
     middleNote(platform, r.content),
     openingNote(platform, sanitizeBullets(r.bullets ?? stock.get(r.id)?.bullets)),
   ].map(asNote).filter(Boolean);

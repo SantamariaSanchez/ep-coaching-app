@@ -61,6 +61,8 @@ scripts/*
 !scripts/demo-accounts.ts
 !scripts/screenshots.ts
 !scripts/check-reel.mts
+!scripts/dit.mts
+!scripts/build-spoken-index.mts
 .claude/*
 !.claude/agents/
 !.claude/skills/

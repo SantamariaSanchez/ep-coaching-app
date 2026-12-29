@@ -51,6 +51,8 @@ Ces reels ne demandent pas de guide de muscu. Ils finissent sur leur dernière p
 
 Page Notion « Les mots qu'ils disent » et `lib/creator-words.ts` : comptés sur 704 transcriptions. Un mot qu'ils ne disent presque jamais se remplace par celui qu'ils disent (« perdre du gras », « diète », « quand tu commences », « ton physique »), sauf si la transcription suivie l'emploie. Ça parle : « en fait », « du coup », « tu vois », « les gens », « est-ce que ».
 
+Une image, une expression ou un mot rare que tu ajoutes toi-même passe par le compteur avant d'être enregistré : l'outil `verifier_tournures` du connecteur, ou `npx tsx scripts/dit.mts "pas de jus" "pas d'énergie"`. « Jamais » ou « presque jamais » : tu le supprimes, ou tu prends ce qu'ils disent à la place. Emmanuel, 29/12/2026, sur « à la salle t'as pas de jus » : « ça se dit pas, car dans les transcriptions y'a pas ça, donc c'est à supprimer ». Ça vaut aussi pour le titre, l'accroche, les points clés, la légende, un post LinkedIn, un mail et un guide. Une phrase nouvelle faite de mots ordinaires reste permise, un aliment ou une machine aussi.
+
 ## 4. Ce qui se répète
 
 Une seule demande par reel : commenter, ou prendre le guide, ou s'abonner à voix haute, jamais 2.

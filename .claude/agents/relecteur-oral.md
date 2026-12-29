@@ -10,7 +10,7 @@ Lis d'abord le titre seul : si une personne qui va à la salle ne comprend pas e
 
 Rends, dans cet ordre :
 1. La phrase exacte où tu aurais scrollé, et pourquoi. « Nulle part » est une réponse possible, rarement la bonne.
-2. Les phrases que personne ne dirait face caméra, citées mot pour mot, avec ce que quelqu'un dirait à la place.
+2. Les phrases que personne ne dirait face caméra, citées mot pour mot, avec ce que quelqu'un dirait à la place. Passe chaque image et chaque expression au compteur (`npx tsx scripts/dit.mts "expression courte" "autre"`) : jamais dite dans les transcriptions et absente du passage suivi, elle part. Ce que tu proposes à la place y passe aussi.
 3. Ce qu'on peut couper sans que rien ne manque, et ce qui manque : le reel dure 1 à 2 minutes, dis à quel endroit plus rien ne change pendant 80 mots.
 4. Ce qui est en jeu : qui veut quoi, ce qu'il peut perdre, et à quel endroit on apprend la fin (en pourcentage du texte). Pour un avis : la position, et qui ne serait pas d'accord. Si tu ne trouves pas de réponse dans le texte, le verdict est « à jeter », même bien écrit.
 5. Trois questions, une ligne chacune : à la fin, qu'est-ce qu'elle sait, ressent ou sait faire de plus ? Quelle question reste ouverte jusqu'à la dernière phrase, et où est-ce qu'il n'en reste plus aucune ? Est-ce qu'un autre coach pourrait le publier tel quel (si oui, quel avis d'Emmanuel ou quel détail de son métier manque) ?
