@@ -484,9 +484,9 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
   {
     key: "parrainage-06",
     category: "parrainage",
-    name: "Fin de période promotionnelle parrainage",
-    subject: "Derniers jours pour ce bonus de parrainage",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Le bonus de parrainage actuel se termine bientôt. Si tu as quelqu'un en tête, c'est le moment d'envoyer ton lien avant la fin de la période.</p><p>Après ça revient au fonctionnement standard, toujours actif mais sans le bonus.</p>",
+    name: "Rappel parrainage",
+    subject: "Tu connais quelqu'un qui veut s'y mettre ?",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Si quelqu'un autour de toi va à la salle et n'a pas ce qu'il veut, ou n'ose pas s'y mettre, tu peux lui envoyer ton lien.</p><p>Il n'y a pas de date limite. Tu l'envoies quand tu veux.</p>",
   },
 
   // ─────────────────────────── SAISONNIER ───────────────────────────
