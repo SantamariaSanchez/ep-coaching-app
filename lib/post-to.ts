@@ -15,6 +15,12 @@ export function networkName(platform: string): string {
   return platform === "linkedin" ? "LinkedIn" : platform === "threads" ? "Threads" : platform === "youtube" ? "YouTube" : "Instagram";
 }
 
+/** Ce que c'est, en un mot, sur une ligne : Reel, YouTube, LinkedIn… */
+export function networkLabel(platform: string): string {
+  const names: Record<string, string> = { youtube: "YouTube", linkedin: "LinkedIn", threads: "Threads", post_insta: "Post Insta", story_insta: "Story Insta" };
+  return names[platform] ?? "Reel";
+}
+
 /** À appeler dans le geste lui-même : Safari refuse la copie et l'ouverture après une attente. */
 export function sendToNetwork(platform: string, text: string): void {
   if (text) void navigator.clipboard?.writeText(text).catch(() => {});

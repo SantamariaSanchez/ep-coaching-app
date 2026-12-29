@@ -781,7 +781,8 @@ export default function DashboardNav({
                   data-locked={locked || undefined}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={24} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
+                  <Icon size={active ? 18 : 22} strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                  {active && <span aria-hidden>{t(label)}</span>}
                   {count > 0 && <span className="ep-subtab-dot" aria-hidden>{count > 9 ? "9+" : count}</span>}
                 </Link>
               );

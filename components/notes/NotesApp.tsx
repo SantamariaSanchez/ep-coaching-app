@@ -27,13 +27,15 @@ const isTemp = (id: string) => id.startsWith("tmp-");
 const noSubscribe = () => () => {};
 const LOST = "Connexion perdue, réessaie.";
 
-export default function NotesApp({ initialNotes, canScript = false, embedded = false }: {
+export default function NotesApp({ initialNotes, canScript = false, embedded = false, front = true }: {
   initialNotes: Note[];
   tags?: NoteTag[];
   /** Espace coach : une note peut devenir un script du Studio. */
   canScript?: boolean;
   /** Dans un onglet du Studio : sans marges de page. */
   embedded?: boolean;
+  /** Onglet affiché : le bouton flottant ne reste pas sur les autres. */
+  front?: boolean;
 }) {
   const t = useT();
   const params = useSearchParams();
@@ -197,7 +199,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
         </section>
       ))}
 
-      {!page && visible.length > 0 && <Fab onClick={write} label={t("Nouvelle note")}><SquarePen size={23} aria-hidden /></Fab>}
+      {front && !page && visible.length > 0 && <Fab onClick={write} label={t("Nouvelle note")}><SquarePen size={23} aria-hidden /></Fab>}
 
       {holdMenu}
       {page && mounted && (page.id === null || open) && (

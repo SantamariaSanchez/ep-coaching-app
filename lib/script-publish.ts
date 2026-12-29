@@ -1,15 +1,16 @@
 import type { createAdminClient } from "@/lib/supabase-admin";
-import { isWrittenPlatform } from "@/lib/written-content";
-import { trashCutoff } from "@/lib/script-trash";
+import { WRITTEN_PLATFORMS, isWrittenPlatform } from "@/lib/written-content";
+import { postedCutoff } from "@/lib/script-trash";
 import { currentHook } from "@/lib/claude-writing-policy";
 
 // Publier et rouvrir un script (23/12/2026). Avant, « Publié » supprimait la
 // ligne : le filtre Publié restait vide, un clic par erreur perdait le texte,
 // et les leads amenés par ce reel perdaient leur origine (clé étrangère remise
-// à null). Désormais le script passe au statut « publie » : il quitte les listes,
-// se récupère cinq jours dans la corbeille, puis s'efface. Une seule implémentation pour le Studio et
+// à null). Désormais le script passe au statut « publie » : il quitte la liste à
+// faire et se retrouve dans « Postés » (lib/script-trash.ts). Une seule implémentation pour le Studio et
 // le connecteur Claude.
 
+const WRITTEN_IDS = WRITTEN_PLATFORMS.map((w) => w.id as string);
 type Admin = ReturnType<typeof createAdminClient>;
 
 export interface PublishResult {
@@ -55,18 +56,21 @@ export async function markScriptPublished(admin: Admin, coachId: string, id: str
 }
 
 export async function reopenPublishedScript(admin: Admin, coachId: string, id: string, to?: "a_tourner" | "tourne"): Promise<{ error?: string; status?: "a_tourner" | "tourne" }> {
-  const { data: script } = await admin.from("coach_scripts").select("title, platform").eq("id", id).eq("coach_id", coachId).eq("status", "publie").maybeSingle();
+  const { data: script } = await admin.from("coach_scripts").select("title, platform, status").eq("id", id).eq("coach_id", coachId).maybeSingle();
   if (!script) return { error: "Script introuvable." };
+  const from = script.status as string;
   const status = to ?? reopenedStatus(script.platform as string | null);
   const { data: moved, error } = await admin
     .from("coach_scripts")
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("coach_id", coachId)
-    .eq("status", "publie")
+    .eq("status", from)
     .select("id")
     .maybeSingle();
   if (error || !moved) return { error: "Impossible de le rouvrir, réessaie." };
+  // Tourné puis remis à tourner : il n'avait pas été posté, le journal n'a rien.
+  if (from !== "publie") return { status };
 
   // La publication n'a pas eu lieu : sa ligne la plus récente sort du journal,
   // sinon l'objectif du jour resterait compté.
@@ -78,12 +82,12 @@ export async function reopenPublishedScript(admin: Admin, coachId: string, id: s
 }
 
 /**
- * Efface les scripts sortis de la corbeille (lib/script-trash.ts). Ceux qui ont
- * amené un lead gardent leur ligne, invisible dans le Studio : la supprimer
+ * Efface les posts écrits publiés depuis plus de 30 jours (lib/script-trash.ts),
+ * jamais une vidéo. Ceux qui ont amené un lead restent : les supprimer
  * ferait perdre au lead le reel d'où il vient (origin_script_id repasse à null).
  */
-export async function purgeScriptTrash(admin: Admin, now = new Date()): Promise<{ deleted: number; kept: number; error?: string }> {
-  const { data, error } = await admin.from("coach_scripts").select("id").eq("status", "publie").lt("updated_at", trashCutoff(now)).order("updated_at").limit(200);
+export async function purgeOldPosts(admin: Admin, now = new Date()): Promise<{ deleted: number; kept: number; error?: string }> {
+  const { data, error } = await admin.from("coach_scripts").select("id").eq("status", "publie").in("platform", WRITTEN_IDS).lt("updated_at", postedCutoff(now)).order("updated_at").limit(200);
   if (error) return { deleted: 0, kept: 0, error: error.message };
   const ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
   if (!ids.length) return { deleted: 0, kept: 0 };
@@ -94,6 +98,6 @@ export async function purgeScriptTrash(admin: Admin, now = new Date()): Promise<
   const gone = ids.filter((id) => !used.has(id));
   if (!gone.length) return { deleted: 0, kept: used.size };
   // Le statut et la date sont revérifiés : un script rouvert entre-temps reste.
-  const { error: delError } = await admin.from("coach_scripts").delete().in("id", gone).eq("status", "publie").lt("updated_at", trashCutoff(now));
+  const { error: delError } = await admin.from("coach_scripts").delete().in("id", gone).eq("status", "publie").lt("updated_at", postedCutoff(now));
   return delError ? { deleted: 0, kept: used.size, error: delError.message } : { deleted: gone.length, kept: used.size };
 }

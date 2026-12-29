@@ -166,9 +166,9 @@ export const GUIDES: Guide[] = [
     title: "Suivre tes scripts",
     for: ["coach"],
     steps: [
-      "Dans le Studio, choisis Réel ou YouTube et touche un script pour le lire.",
-      "Quand c'est filmé, coche-le. Il passe dans ceux à poster.",
-      "Quand c'est posté, coche-le encore. Il reste 5 jours dans la corbeille, au cas où.",
+      "En haut du Studio, choisis ce que tu cherches (Reels, YouTube, LinkedIn), puis « À tourner », « Tournés » ou « Postés ».",
+      "Quand c'est filmé, glisse le script vers la droite. Il passe dans « Tournés ».",
+      "Reste appuyé sur un script pour le ranger dans une de tes catégories, le corriger ou le supprimer.",
     ],
     href: "studio",
     cta: "Ouvrir le Studio",

@@ -1,19 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isInTrash, trashDaysLeft, trashCutoff, TRASH_DAYS } from "../script-trash";
-import { markScriptPublished, purgeScriptTrash, reopenPublishedScript, reopenedStatus } from "../script-publish";
+import { postedCutoff, postedDaysAgo } from "../script-trash";
+import { markScriptPublished, purgeOldPosts, reopenPublishedScript, reopenedStatus } from "../script-publish";
+import { emptyBin, listBin, moveToBin, purgeBin, restoreFromBin } from "../script-bin";
 
 const now = new Date("2026-12-23T12:00:00Z");
 const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
 
-test("un script publié reste cinq jours dans la corbeille", () => {
-  assert.equal(TRASH_DAYS, 5);
-  assert.ok(isInTrash({ status: "publie", updated_at: ago(4.9) }, now));
-  assert.ok(!isInTrash({ status: "publie", updated_at: ago(5.1) }, now));
-  assert.ok(!isInTrash({ status: "a_tourner", updated_at: ago(1) }, now));
-  assert.equal(trashDaysLeft(ago(0), now), 5);
-  assert.equal(trashDaysLeft(ago(3.5), now), 2);
-  assert.equal(trashDaysLeft(ago(4.9), now), 1);
+test("« hier » se compte en jours de Paris, pas en 24 heures", () => {
+  assert.equal(postedDaysAgo("2026-12-22T22:30:00Z", now), 1);
+  assert.equal(postedDaysAgo("2026-12-22T23:30:00Z", now), 0);
+  assert.equal(postedDaysAgo(ago(3), now), 3);
 });
 
 type Row = Record<string, unknown>;
@@ -28,7 +25,7 @@ function fakeAdmin(db: Record<string, Row[]>, failOn?: string) {
       let order: { key: string; asc: boolean } | null = null;
       const run = () => {
         if (failOn === table) return { data: null, error: { message: "panne" } };
-        if (op === "insert") { db[table].push({ id: `n${++n}`, ...patch }); return { data: null, error: null }; }
+        if (op === "insert") { const rows = (Array.isArray(patch) ? patch : [patch]).map((r: Row) => ({ id: `n${++n}`, created_at: now.toISOString(), ...r })); db[table].push(...rows); return { data: rows, error: null }; }
         let hit = db[table].filter((r) => tests.every((f) => f(r)));
         if (order) { const o = order; hit = hit.slice().sort((a, b) => String(a[o.key]).localeCompare(String(b[o.key])) * (o.asc ? 1 : -1)); }
         if (op === "update") hit.forEach((r) => Object.assign(r, patch));
@@ -43,6 +40,7 @@ function fakeAdmin(db: Record<string, Row[]>, failOn?: string) {
         eq: (k: string, v: unknown) => (tests.push((r) => r[k] === v), q),
         neq: (k: string, v: unknown) => (tests.push((r) => r[k] !== v), q),
         lt: (k: string, v: string) => (tests.push((r) => String(r[k]) < v), q),
+        like: (k: string, v: string) => (tests.push((r) => String(r[k] ?? "").startsWith(v.replace(/%$/, ""))), q),
         in: (k: string, v: unknown[]) => (tests.push((r) => v.includes(r[k])), q),
         order: (key: string, o?: { ascending?: boolean }) => ((order = { key, asc: o?.ascending !== false }), q),
         limit: () => q,
@@ -51,27 +49,72 @@ function fakeAdmin(db: Record<string, Row[]>, failOn?: string) {
       };
       return q;
     },
-  } as unknown as Parameters<typeof purgeScriptTrash>[0];
+  } as unknown as Parameters<typeof purgeOldPosts>[0];
 }
 
 const script = (id: string, o: Row = {}): Row => ({ id, coach_id: "c", title: `T ${id}`, hook: null, pillar: null, platform: "reel", source_reference: null, status: "publie", updated_at: ago(9), ...o });
 
-test("purge : efface les vieux publiés, garde ceux qui ont amené un lead et tout le reste", async () => {
+test("une vidéo postée ne s'efface jamais ; un vieux post écrit oui, sauf s'il a amené un lead", async () => {
+  const old = { updated_at: ago(40), platform: "linkedin" };
   const db = {
-    coach_scripts: [script("vieux"), script("lead"), script("recent", { updated_at: ago(2) }), script("tourne", { status: "tourne" }), script("atourner", { status: "a_tourner" })],
+    coach_scripts: [script("reel", { updated_at: ago(400) }), script("vieux", old), script("lead", old), script("recent", { platform: "linkedin" }), script("afaire", { ...old, status: "a_tourner" })],
     leads: [{ origin_script_id: "lead" }],
   };
-  const res = await purgeScriptTrash(fakeAdmin(db), now);
-  assert.deepEqual(res, { deleted: 1, kept: 1 });
-  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["lead", "recent", "tourne", "atourner"]);
-  assert.ok(trashCutoff(now) < ago(2));
+  assert.deepEqual(await purgeOldPosts(fakeAdmin(db), now), { deleted: 1, kept: 1 });
+  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["reel", "lead", "recent", "afaire"]);
+  assert.ok(postedCutoff(now) < ago(29));
 });
 
 test("purge : si les leads ne se lisent pas, rien n'est effacé", async () => {
-  const db = { coach_scripts: [script("vieux")], leads: [] };
-  const res = await purgeScriptTrash(fakeAdmin(db, "leads"), now);
+  const db = { coach_scripts: [script("vieux", { updated_at: ago(40), platform: "linkedin" })], leads: [] };
+  const res = await purgeOldPosts(fakeAdmin(db, "leads"), now);
   assert.equal(res.error, "panne");
   assert.equal(db.coach_scripts.length, 1);
+});
+
+const J = "coach_script_deletion_reasons";
+const binDb = () => ({ coach_scripts: [script("a", { status: "tourne", content: "texte" }), script("b"), script("autre", { coach_id: "x" })], leads: [{ id: "l1", origin_script_id: "a" }] as Row[], [J]: [] as Row[] });
+
+test("corbeille : supprimé puis remis, à l'identique, avec ses leads", async () => {
+  const db = binDb();
+  const admin = fakeAdmin(db);
+  const { bin } = await moveToBin(admin, "c", ["a", "autre"], "sujet_nul");
+  assert.equal(bin?.length, 1);
+  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["b", "autre"]);
+  assert.equal((await listBin(admin, "c"))[0].title, "T a");
+  db.leads[0].origin_script_id = null;
+  assert.deepEqual(await restoreFromBin(admin, "c", [bin![0].id]), {});
+  assert.equal(db.coach_scripts.find((r) => r.id === "a")?.content, "texte");
+  assert.equal(db.coach_scripts.find((r) => r.id === "a")?.status, "tourne");
+  assert.equal(db.leads[0].origin_script_id, "a");
+  assert.equal((await listBin(admin, "c")).length, 0);
+});
+
+test("corbeille : sans copie gardée, rien n'est supprimé", async () => {
+  const db = binDb();
+  assert.ok((await moveToBin(fakeAdmin(db, J), "c", ["a"], "autre")).error);
+  assert.equal(db.coach_scripts.length, 3);
+});
+
+test("tout supprimer : le texte part, la raison reste, un autre coach garde la sienne", async () => {
+  const db = binDb();
+  const admin = fakeAdmin(db);
+  await moveToBin(admin, "c", ["a", "b"], "info_fausse");
+  await moveToBin(admin, "x", ["autre"], "autre");
+  await emptyBin(admin, "c");
+  assert.equal((await listBin(admin, "c")).length, 0);
+  assert.equal(db[J].length, 3);
+  assert.equal(db[J][0].reason, "info_fausse");
+  assert.equal((await listBin(admin, "x")).length, 1);
+  await purgeBin(admin, new Date(now.getTime() + 31 * 86_400_000));
+  assert.equal((await listBin(admin, "x")).length, 0);
+});
+
+test("tourné par erreur : il revient à tourner sans toucher au journal", async () => {
+  const db = { coach_scripts: [script("a", { status: "tourne" })], content_published_log: [{ id: "l", coach_id: "c", title: "T a", platform: "reel", published_at: ago(9) }] as Row[] };
+  assert.equal((await reopenPublishedScript(fakeAdmin(db), "c", "a", "a_tourner")).status, "a_tourner");
+  assert.equal(db.coach_scripts[0].status, "a_tourner");
+  assert.equal(db.content_published_log.length, 1);
 });
 
 test("publier puis récupérer : rien n'est perdu, le journal suit, un double clic compte une fois", async () => {

@@ -3,6 +3,8 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { coachPlatforms } from "@/lib/app-setup";
 import { getCoachScripts } from "@/lib/coach-ideation";
+import { listBin } from "@/lib/script-bin";
+import { cleanStudio } from "@/lib/studio-cats";
 import { getNotes } from "@/lib/notes";
 import { getBusinessCanvas } from "@/lib/coach-business-canvas";
 import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId, getDmLinkByScriptId } from "@/lib/content-leads-tracking";
@@ -31,7 +33,7 @@ export default async function CoachStudioPage({
   const profile = await getProfile(user.id);
   if (!profile || profile.role === "client") redirect("/dashboard/client");
 
-  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, voice] = await Promise.all([
+  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, voice, bin] = await Promise.all([
     getNotes(user.id),
     getCoachScripts(user.id),
     // Personnalisation de l'onglet Prompts (retour direct 2026-09-10) : le
@@ -43,6 +45,7 @@ export default async function CoachStudioPage({
     // « Ce que tes clientes te demandent » (lib/client-voice.ts). Best-effort :
     // en cas de panne, le bouton s'affiche sans thème.
     getClientVoice(user.id, !!profile.is_platform_owner, 30).catch(() => ({ themes: [], total: 0, days: 30, reasons: [] })),
+    listBin(createAdminClient(), user.id).catch(() => []),
   ]);
   // Objectifs du jour : ce qui est déjà parti aujourd'hui (journal rempli
   // par publishScript). Lecture best-effort : sans elle, les compteurs
@@ -83,6 +86,8 @@ export default async function CoachStudioPage({
         captionIntro={profile.is_platform_owner ? REEL_CAPTION_INTRO : null}
         platforms={appSetup.completed ? coachPlatforms(appSetup) : undefined}
         montageProcesses={(appSetup.answers.montage_processes as Record<string, string> | undefined) ?? {}}
+        studio={cleanStudio(appSetup.answers.studio)}
+        bin={bin}
         initialTab={onglet}
         focusScriptId={focusScriptId}
         publishedToday={publishedToday}

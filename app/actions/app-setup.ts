@@ -5,6 +5,7 @@ import { getUser, getProfile } from "@/utils/auth";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { isMaternity } from "@/lib/maternity";
 import { onMaternity } from "@/lib/maternity-server";
+import type { StudioChange } from "@/lib/studio-cats";
 import { COACH_QUESTIONS, MEMBER_QUESTIONS, modulesFromAnswers, type SetupQuestion } from "@/lib/app-setup";
 
 // Enregistre le questionnaire "Mon appli". Les modules sont recalculés côté
@@ -128,6 +129,32 @@ export async function saveScriptBookAction(raw: unknown): Promise<{ error?: stri
     .upsert({ user_id: user.id, answers: { ...((row?.answers as Record<string, unknown>) ?? {}), script_book: cleanBook(raw) }, modules: row?.modules ?? {}, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { error: "Enregistrement impossible, réessaie." };
   return {};
+}
+
+/** Catégories du Studio et scripts rangés à la main (lib/studio-cats.ts). Un geste à la fois. */
+export async function saveStudioCatsAction(change: StudioChange): Promise<{ error?: string }> {
+  const user = await getUser();
+  if (!user) return { error: "Non authentifié." };
+  if (change?.type !== "mark" && change?.type !== "cats") return { error: "Enregistrement impossible, réessaie." };
+  const { applyStudio, cleanStudio } = await import("@/lib/studio-cats");
+  const admin = createAdminClient();
+  // D'autres réglages vivent dans la même colonne (téléphone et ordinateur ouverts
+  // en même temps) : on n'écrit que si personne n'est passé entre-temps, sinon on relit.
+  for (let i = 0; i < 4; i++) {
+    const { data: row, error: readError } = await admin.from("user_app_setup").select("answers, updated_at").eq("user_id", user.id).maybeSingle();
+    if (readError) break;
+    const answers = (row?.answers as Record<string, unknown>) ?? {};
+    const next = { answers: { ...answers, studio: applyStudio(cleanStudio(answers.studio), change) }, updated_at: new Date().toISOString() };
+    if (!row) {
+      const { error } = await admin.from("user_app_setup").insert({ user_id: user.id, modules: {}, ...next });
+      if (!error) return {};
+      continue;
+    }
+    const { data: done, error } = await admin.from("user_app_setup").update(next).eq("user_id", user.id).eq("updated_at", row.updated_at).select("user_id").maybeSingle();
+    if (error) break;
+    if (done) return {}; // Pas de revalidatePath : l'écran a déjà changé.
+  }
+  return { error: "Enregistrement impossible, réessaie." };
 }
 
 // Objectifs de contenu du jour (2026-11-15) : chaque coach fixe les siens
