@@ -49,7 +49,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "Et ça, ça changerait quoi dans tes journées ?" },
       ] },
       { id: "finir", label: "Pour finir", questions: [
-        { text: "Ce que j'ai compris : [sa situation], tu veux [son envie], et ce qui coince c'est [le blocage]. J'oublie quelque chose ?" },
+        { text: "Ce que j'ai compris : [sa situation], tu veux [son envie], et ce qui bloque c'est [le blocage]. J'oublie quelque chose ?" },
         { text: "Le mieux, c'est qu'on prenne 30 minutes pour écrire ton plan. Mardi soir ou jeudi midi ?", why: "2 créneaux, et tu le cales avant de raccrocher. " + MINOR },
         { text: "Je suis pas la bonne personne pour ça, et je préfère te le dire. À ta place, je commencerais par [une piste].", why: CARE },
       ] },
@@ -67,7 +67,7 @@ export const CALL_SCRIPTS: CallScript[] = [
       ] },
       { id: "semaine", label: "Sa semaine", questions: [
         { text: "Raconte-moi ta semaine, celle d'avant, pas une semaine parfaite." },
-        { text: "Ça coince à quel moment ?" },
+        { text: "Ça bloque à quel moment ?" },
         { text: "Donne-moi un exemple. La dernière fois, il s'est passé quoi ?", why: "Tant que c'est vague, redemande un exemple. C'est là que tu trouves la priorité." },
         { text: "Et hier, t'as mangé quoi ?" },
         { text: "Quand tu rates une séance, tu fais quoi derrière ?", why: "Si elle rattrape tout ou si elle arrête tout, son plan commence par là." },
@@ -78,7 +78,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "Sur 10, t'as envie de t'y mettre à combien ? Et pourquoi pas 2 de moins ?", why: "La deuxième question lui fait dire ses raisons à elle." },
       ] },
       { id: "plan", label: "Son plan", questions: [
-        { text: "Si j'ai bien compris : [sa situation], [son envie], [ce qui coince]. C'est bien ça ?", why: "Tu attends son oui avant de conseiller quoi que ce soit." },
+        { text: "Si j'ai bien compris : [sa situation], [son envie], [ce qui bloque]. C'est bien ça ?", why: "Tu attends son oui avant de conseiller quoi que ce soit." },
         { text: "Ta priorité, c'est [une seule chose]. Le reste attend." },
         { text: "La première semaine, tu fais [action]. Ensuite [action]. Et seulement après, [action].", why: "Un vrai plan qu'elle peut suivre seule. On ne retient rien pour vendre." },
         { text: "On met ta première séance dans l'appli, là, ensemble. T'as envie de commencer par quoi ?", why: "Tu la construis devant elle, avec sa salle et ses jours. Elle la garde, qu'elle continue avec toi ou pas." },
@@ -99,7 +99,7 @@ export const CALL_SCRIPTS: CallScript[] = [
     id: "vente", label: "Vente", minutes: 30, goal: "Elle décide librement, avec tout ce qu'il faut savoir.",
     steps: [
       { id: "avant", label: "Avant le prix", questions: [
-        { text: "Tu veux [son envie], ça coince sur [le blocage], et t'as déjà essayé [ce qu'elle a fait]. C'est bien ça ?" },
+        { text: "Tu veux [son envie], ça bloque sur [le blocage], et t'as déjà essayé [ce qu'elle a fait]. C'est bien ça ?" },
         { text: "C'est toi qui décides, ou tu veux que quelqu'un soit là pour en parler ?", why: "Si quelqu'un d'autre décide, refais l'appel avec cette personne. " + MINOR },
         { text: "Tu te vois vraiment caler tes séances avec tes cours ou ton boulot, ces prochains mois ?", why: "Engagement sans argent avant le prix. Si c'est non, on allège le programme d'abord." },
       ] },

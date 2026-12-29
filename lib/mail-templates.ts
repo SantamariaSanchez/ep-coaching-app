@@ -115,7 +115,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "relance",
     name: "Relance séance manquée",
     subject: "Séance manquée cette semaine, on ajuste ?",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>J'ai vu que la séance prévue n'a pas été faite. Si c'est ponctuel, aucun problème, ça arrive à tout le monde.</p><p>Si c'est le planning qui coince en ce moment, dis-le-moi, on peut réorganiser la semaine ensemble plutôt que de la sauter en silence.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>J'ai vu que la séance prévue n'a pas été faite. Si c'est ponctuel, aucun problème, ça arrive à tout le monde.</p><p>Si c'est le planning qui bloque en ce moment, dis-le-moi, on peut réorganiser la semaine ensemble plutôt que de la sauter en silence.</p>",
   },
   {
     key: "relance-04",

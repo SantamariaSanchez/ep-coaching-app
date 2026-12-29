@@ -922,7 +922,7 @@ export const STAFF_ROLES: StaffRoleConfig[] = [
     modules: ["equipe", "livrables", "calendrier", "campagnes", "calculateur", "agenda", "taches", "rapports"],
     team: ["createur-contenu-videaste", "community-manager", "copywriter", "personal-brand-manager", "growth-traffic-manager"],
     reportMetrics: [n("contenus_valides", "Contenus validés"), n("reunions", "Points avec l'équipe")],
-    focus: "La notoriété et l'acquisition du mois, et le canal qui coince vraiment.",
+    focus: "La notoriété et l'acquisition du mois, et le canal qui bloque vraiment.",
   },
   {
     key: "developpeur-saas",

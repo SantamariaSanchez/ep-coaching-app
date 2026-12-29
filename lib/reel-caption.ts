@@ -55,7 +55,7 @@ const FOLLOW_UP_BY_SERIES: Record<ReelSeriesId, string> = {
   on_te_le_vend: "Et toi, on t'a déjà vendu un truc comme ça ?",
   histoire_vraie: "Toi, à sa place, t'aurais fait quoi ?",
   ca_t_est_arrive: "Et toi, t'as fait quoi à ce moment-là ?",
-  on_fait_le_point: "Et toi, c'est quoi qui coince le plus en ce moment ?",
+  on_fait_le_point: "Et toi, c'est quoi qui bloque le plus en ce moment ?",
   argent_et_travail: "Et toi, t'y penses, ou t'as déjà commencé ?",
 };
 export function commentFollowUp(pillar: string | null | undefined): string {

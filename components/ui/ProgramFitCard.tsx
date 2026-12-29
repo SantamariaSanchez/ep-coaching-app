@@ -1,7 +1,7 @@
 "use client";
 
 // « L'appli s'adapte à ce que tu tiens » (24/12) : quand les séances ne se
-// font plus, on demande d'abord ce qui coince (26/12). Le temps : les mêmes
+// font plus, on demande d'abord ce qui bloque (26/12). Le temps : les mêmes
 // exercices en 2 ou 3 séances, vues avant, appliquées en un tap, « Annuler »
 // remet tout. Un exercice : on le remplace. La fatigue : y aller ou alléger.
 // Avec un coach, la réponse devient un message déjà écrit, qu'elle envoie ou non.
@@ -138,7 +138,7 @@ function WhatBlocks({ rows }: { rows: Row[] }) {
   const t = useT();
   return (
     <section className="ep-sec">
-      <div className="ep-sec-head"><h2>{t("Qu'est-ce qui coince en ce moment ?")}</h2></div>
+      <div className="ep-sec-head"><h2>{t("Qu'est-ce qui bloque en ce moment ?")}</h2></div>
       <div className="ep-group">
         {rows.map((r) => {
           const inside = <><span className="ep-group-text"><strong>{t(r.label)}</strong><small>{t(r.hint)}</small></span><ChevronRight size={18} className="ep-tile-chev" aria-hidden /></>;

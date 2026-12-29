@@ -289,9 +289,9 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "flemme-ou-fatigue", theme: "tete", q: "C'est la flemme ou je suis vraiment fatiguée ?", short: "Regarde tes dernières nuits.",
-    a: "T'as dormi normalement et ça coince juste en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : allège. T'es malade : repose-toi, ta séance attend. Et si t'es épuisée depuis des semaines, parles-en à ton médecin.",
+    a: "T'as dormi normalement et t'as juste la flemme en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : mets moins lourd. T'es malade : repose-toi, ta séance attend. Et si t'es épuisée depuis des semaines, parles-en à ton médecin.",
     link: { path: "program", label: "Voir ma séance" },
-    him: { q: "C'est la flemme ou je suis vraiment fatigué ?", a: "T'as dormi normalement et ça coince juste en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : allège. T'es malade : repose-toi, ta séance attend. Et si t'es épuisé depuis des semaines, parles-en à ton médecin." },
+    him: { q: "C'est la flemme ou je suis vraiment fatigué ?", a: "T'as dormi normalement et t'as juste la flemme en sortant du boulot : commence par 10 minutes. T'as mal dormi plusieurs nuits et tes poids habituels te paraissent très lourds : mets moins lourd. T'es malade : repose-toi, ta séance attend. Et si t'es épuisé depuis des semaines, parles-en à ton médecin." },
   },
   {
     id: "jour-de-repos", theme: "tete", q: "Je culpabilise les jours où je me repose ?", short: "Ton muscle se construit ces jours-là.",

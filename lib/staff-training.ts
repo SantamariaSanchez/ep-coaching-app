@@ -500,7 +500,7 @@ function routineLesson(roleKey: string): Lesson | null {
       ...pb.routine.map((b) => `${b.start} à ${b.end}, ${b.title} : ${b.detail}`),
       ...pb.logRules.map((r) => `${r.when} : ${r.what}`),
     ],
-    actions: ["Suis cette routine une journée complète et note ce qui coince dans ton rapport."],
+    actions: ["Suis cette routine une journée complète et note ce qui bloque dans ton rapport."],
   };
 }
 

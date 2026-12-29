@@ -72,7 +72,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Bilan hebdo des campagnes", "interne", "Chaque jeudi", "Dépense : [montant]\nLeads : [nombre], coût par lead : [montant]\nROAS : [valeur]\nGardé : [campagnes]\nCoupé : [campagnes et raison]\nProchain test : [test]"),
   ],
   "head-of-marketing": [
-    T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Contenus livrés : [nombre]\nLeads générés : [nombre]\nROAS : [valeur]\nCanal qui coince : [canal]\nDécision proposée : [action]"),
+    T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Contenus livrés : [nombre]\nLeads générés : [nombre]\nROAS : [valeur]\nCanal qui bloque : [canal]\nDécision proposée : [action]"),
   ],
   "developpeur-saas": [
     T("Note de livraison", "interne", "À chaque mise en production", "Livré : [fonctionnalité]\nCe qui change pour les utilisateurs : [description]\nTesté sur : [cas testés]\nMigration à exécuter : [oui / non, fichier]\nPoint de vigilance : [s'il y en a]"),

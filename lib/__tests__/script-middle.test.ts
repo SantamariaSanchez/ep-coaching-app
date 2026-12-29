@@ -10,7 +10,7 @@ test("un milieu plat est signalé, avec la phrase où ça se passe", () => {
 });
 
 test("une question, une objection ou un retournement au milieu suffit", () => {
-  for (const turn of ["Et le pire, c'est la semaine d'après.", "Tu sais ce qui coince ?", "« J'ai pas le temps. »", "Tu vas me dire que c'est court."]) {
+  for (const turn of ["Et le pire, c'est la semaine d'après.", "Tu sais ce qui bloque ?", "« J'ai pas le temps. »", "Tu vas me dire que c'est court."]) {
     assert.equal(middleNote("reel", flat.replace("Tu fais 10 répétitions.", turn)), null, turn);
   }
 });

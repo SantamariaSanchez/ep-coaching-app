@@ -46,7 +46,7 @@ export default function StagnationBanner() {
       >
         <div>
           <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 600, color: "var(--ep-ink)" }}>
-            {t("On dirait que ça coince depuis")}{" "}{status.daysSince}j
+            {t("On dirait que ça bloque depuis")}{" "}{status.daysSince}j
           </p>
           <p style={{ margin: 0, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>
             {t("Ton coach est prévenu. Un échange règle plus vite qu'une appli : réserve un créneau, 2 minutes.")}

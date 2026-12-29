@@ -128,7 +128,7 @@ export const STEPS: Step[] = [
       const pra = phase(pr, "pratique");
       return (
         title(roleTitle(m), "Mi-parcours") +
-        p(`Tu es à la moitié de la pratique accompagnée (${pra?.done ?? 0}/${pra?.total ?? 0} leçons). C'est le moment de regarder tes chiffres dans ton tableau de bord et de noter dans ton rapport ce qui coince.`) +
+        p(`Tu es à la moitié de la pratique accompagnée (${pra?.done ?? 0}/${pra?.total ?? 0} leçons). C'est le moment de regarder tes chiffres dans ton tableau de bord et de noter dans ton rapport ce qui bloque.`) +
         (pra?.next.length ? list(lessonItems(pra.next.slice(0, 3))) : p("Pratique terminée : place à l'autonomie encadrée.")) +
         button("Mon tableau de bord", "/equipe")
       );

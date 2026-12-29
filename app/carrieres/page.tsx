@@ -82,7 +82,7 @@ export default async function CarrieresPage() {
         <p className="ep-tagline mb-3">Tu gagnes un outil. On gagne tes retours.</p>
         <p className="text-sm text-(--ep-muted) leading-relaxed max-w-md mx-auto">
           On ne recrute pas pour l&apos;instant. On cherche des coachs qui suivent leurs propres
-          clients dans EP Coaching et qui nous disent ce qui marche et ce qui coince.
+          clients dans EP Coaching et qui nous disent ce qui marche et ce qui bloque.
         </p>
       </div>
 

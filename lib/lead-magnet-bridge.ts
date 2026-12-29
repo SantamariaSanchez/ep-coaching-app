@@ -27,7 +27,7 @@ const BRIDGES: Partial<Record<ResourceCategory, GuideBridge>> = {
   },
   "Nutrition": {
     title: "Tu sais quoi manger. Maintenant, faut tenir.",
-    text: "6 questions pour savoir où ça coince : ton assiette, ton programme ou ton suivi.",
+    text: "6 questions pour savoir où ça bloque : ton assiette, ton programme ou ton suivi.",
   },
   "Récupération": {
     title: "Tu récupères mieux. Pour progresser sur quoi ?",

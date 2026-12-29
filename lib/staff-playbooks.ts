@@ -237,7 +237,7 @@ export const PLAYBOOKS: Record<string, Playbook> = {
     routine: [
       { start: "09:00", end: "09:30", title: "Revue de l'équipe", detail: "Livrables en retard, rapports reçus, campagnes.", href: "/equipe/equipe" },
       { start: "09:30", end: "11:00", title: "Validation des contenus", detail: "Tout ce qui est en relecture chez l'équipe.", href: "/equipe/livrables" },
-      { start: "14:00", end: "15:30", title: "Stratégie et budget", detail: "Canal qui coince, contenu d'acquisition ou de conversion." },
+      { start: "14:00", end: "15:30", title: "Stratégie et budget", detail: "Canal qui bloque, contenu d'acquisition ou de conversion." },
       { start: "16:00", end: "16:30", title: "Point growth", detail: "Coût par lead, ROAS, arbitrages de budget.", href: "/equipe/campagnes" },
       REPORT_BLOCK("17:30"),
     ],

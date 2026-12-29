@@ -42,14 +42,14 @@ export const COACHING_INCLUDES: string[] = [
  * (lib/member-questions.ts, « quand-ca-se-voit »). */
 export const COACHING_STAGES: { when: string; what: string }[] = [
   { when: "Les 3 premières semaines", what: "On cale ton plan dans ta vraie semaine, et je corrige tes mouvements." },
-  { when: "Ensuite", what: "Tu mets plus lourd, et on change ce qui coince au fur et à mesure." },
+  { when: "Ensuite", what: "Tu mets plus lourd, et on change ce qui bloque au fur et à mesure." },
   { when: "Vers 3 à 4 mois", what: "En général, c'est là que ça commence à se voir. Ça dépend de toi et de ton point de départ." },
   { when: "Le dernier mois", what: "On fait le bilan, et tu sais continuer sans moi." },
 ];
 
 /** Ce qui se passe pendant les 30 minutes, dit simplement (script Audit, lib/call-scripts.ts). */
 export const AUDIT_STEPS_TEXT: string[] = [
-  "Tu me racontes ta semaine, et on trouve ce qui coince.",
+  "Tu me racontes ta semaine, et on trouve ce qui bloque.",
   "J'écris ton plan avec toi : une priorité, et ce que tu fais la première semaine.",
   "On met ta première séance dans l'appli. Elle est à toi, coaching ou pas.",
 ];
@@ -58,9 +58,9 @@ export const AUDIT_STEPS_TEXT: string[] = [
  * moins fréquent. Aucune garantie de résultat : la dernière réponse reprend les
  * CGV (articles 8 et 9), et « je démarre » se dit tant que c'est vrai. */
 export const AUDIT_FAQ: { q: string; a: string }[] = [
-  { q: "Je m'entraîne déjà, ça sert à quoi ?", a: "Si tu vas à la salle et que t'as pas ce que tu veux, c'est justement pour ça. On regarde ton programme, ce que tu manges et ta semaine, et on trouve ce qui coince." },
+  { q: "Je m'entraîne déjà, ça sert à quoi ?", a: "Si tu vas à la salle et que t'as pas ce que tu veux, c'est justement pour ça. On regarde ton programme, ce que tu manges et ta semaine, et on trouve ce qui bloque." },
   { q: "Et si je débute complètement ?", a: "On part de ce que tu sais faire aujourd'hui, et si je dis un mot que tu ne connais pas, tu m'arrêtes. Tu n'as rien à réviser avant l'appel." },
-  { q: "Il faut que je prépare quelque chose ?", a: "Non. Ta chambre, ta cuisine en bazar, ta pause au travail, je m'en fiche complètement. Je ne suis pas là pour juger, je suis là pour comprendre ta semaine et trouver ce qui coince." },
+  { q: "Il faut que je prépare quelque chose ?", a: "Non. Ta chambre, ta cuisine en bazar, ta pause au travail, je m'en fiche complètement. Je ne suis pas là pour juger, je suis là pour comprendre ta semaine et trouver ce qui bloque." },
   { q: "C'est vraiment fait pour moi ?", a: "Ton plan part de ta semaine et de ce que tu as déjà essayé, et on l'ajuste à chaque point de la semaine. Si je ne peux pas t'aider, je te le dis pendant l'appel." },
   { q: "Je devrais y arriver sans aide, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
   { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },

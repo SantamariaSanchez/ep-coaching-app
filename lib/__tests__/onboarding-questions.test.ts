@@ -63,7 +63,7 @@ test("une douleur dite à l'arrivée compte dès le premier programme, sans êtr
   assert.equal(basicIntakeFrom({}).health_issues, undefined);
 });
 
-test("un écran facultatif ne coince jamais : une seule réponse suffit", () => {
+test("un écran facultatif ne bloque jamais : une seule réponse suffit", () => {
   const jours = PRIORITY_QUESTIONS.find((q) => q.id === "quotidien")!;
   assert.equal(canContinue(jours, {}), false);
   assert.equal(canContinue(jours, { coucher: "08:00" }), true);
