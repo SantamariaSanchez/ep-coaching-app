@@ -62,5 +62,5 @@ export function copyReport(index: Bloom, text: string, ours: string[] = []): Cop
 /** Refus quand le texte est la vidéo de quelqu'un d'autre avec 3 mots changés. */
 export function copyRefusal(report: CopyReport): string | null {
   if (report.longest <= COPY_MAX_RUN && report.share <= COPY_MAX_SHARE) return null;
-  return `Refusé : ${Math.round(report.share * 100)} % du texte reprend des phrases déjà dites par un créateur (le plus long : ${report.longest} mots d'affilée). Une transcription apprend, elle ne donne pas un script. Garde l'idée, change la phrase, la comparaison ou l'exemple, avec ce qu'Emmanuel en pense. À réécrire : ${report.runs.slice(0, 6).map((r) => `« ${r} »`).join(" ")} Rien n'a été enregistré.`;
+  return `Refusé : ${Math.round(report.share * 100)} % du texte reprend des phrases déjà dites par un créateur (le plus long : ${report.longest} mots d'affilée). Garde la matière (l'argument, l'exemple, l'ordre) et redis-la comme Emmanuel la dirait, avec ce qu'il en pense. N'invente pas une image à la place. À réécrire : ${report.runs.slice(0, 6).map((r) => `« ${r} »`).join(" ")} Rien n'a été enregistré.`;
 }

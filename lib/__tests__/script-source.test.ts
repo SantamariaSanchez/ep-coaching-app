@@ -6,7 +6,13 @@ import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, SCRIPT_SOURCE_RU
 
 const url = "https://app.notion.com/p/43e7c035d8f0000000000000000000aa";
 const lesson = "Il dit la peur tout haut avant de donner la solution : je fais pareil avec la peur du regard des autres à la salle.";
-const source = { url, creator: "@quelquun", lesson };
+const matter = [
+  "le gras du ventre il part en dernier chez la plupart des gens",
+  "tu te regardes dans le miroir et t'as l'impression que rien change",
+  "ton jean il est plus grand et toi tu le vois même pas",
+  "prends des photos toutes les 2 semaines à la même heure",
+];
+const source = { url, creator: "@quelquun", lesson, matter };
 const text = "Le gras du ventre part en dernier chez beaucoup de gens. Tu te regardes dans la glace et tu vois rien changer, alors que ton jean flotte déjà un peu à la taille.";
 
 test("un script dit la fiche lue et ce qu'elle lui a appris", () => {
@@ -20,9 +26,22 @@ test("un script dit la fiche lue et ce qu'elle lui a appris", () => {
   assert.equal(sourceRefusal("reel", null, null), null);
 });
 
+test("une scène ou un exemple sans passage derrière est refusé (Emmanuel, 30/12/2026)", () => {
+  assert.match(sourceRefusal("reel", { ...source, matter: undefined }, text) ?? "", /matiere a 0 passage sur 4/);
+  assert.match(sourceRefusal("reel", { ...source, matter: matter.slice(0, 3) }, text) ?? "", /3 passages sur 4/);
+  assert.match(sourceRefusal("reel", { ...source, matter: [matter[0], matter[0], matter[1], "il pleut"] }, text) ?? "", /2 passages sur 4/);
+  assert.match(sourceRefusal("youtube", source, text) ?? "", /4 passages sur 6/);
+  assert.equal(sourceRefusal("linkedin", { ...source, matter: matter.slice(0, 2) }, text), null);
+  assert.match(SCRIPT_SOURCE_RULE, /personne ne dit dans les fiches ne s'écrit pas/);
+  assert.match(sourceReference(source), /\nMatière : le gras du ventre/);
+  for (const file of ["lib/claude-writing-policy.ts", ".claude/skills/ecrire-un-reel/SKILL.md", ".claude/agents/scenariste.md"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /comparaison trouvée pour ce sujet|(?:la|sa) comparaison et (?:l'|son )exemple sont/i, file);
+  }
+});
+
 test("plus rien ne demande de recopier les phrases d'un créateur (Emmanuel, 29/12/2026)", () => {
   assert.equal("passages" in SOURCE_SCHEMA.properties, false);
-  assert.match(SCRIPT_SOURCE_RULE, /entièrement à toi/);
+  assert.match(SCRIPT_SOURCE_RULE, /Les phrases, elles, sont à toi/);
   for (const file of ["lib/script-source.ts", "lib/claude-writing-policy.ts", "lib/content-vocabulary.ts", "lib/mcp-tools.ts", "lib/mcp-tools-daily.ts", "lib/reel-series.ts", "lib/ai-agents.ts", ".claude/skills/ecrire-un-reel/SKILL.md", ".claude/agents/scenariste.md", ".claude/agents/relecteur-oral.md"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /mots EXACTS|ses mots exacts, sa fin|jamais un synonyme|jamais (?:avec )?tes phrases|garde (?:ses|les) mots de la/, file);
   }
@@ -59,7 +78,7 @@ test("une faute corrigée ne redemande pas la source, un texte réécrit si", ()
 });
 
 test("une source mal formée ou envoyée en texte se lit sans casser", () => {
-  const sent = { lien: url, createur: "@quelquun", lecon: lesson };
+  const sent = { lien: url, createur: "@quelquun", lecon: lesson, matiere: matter };
   assert.equal(cleanSource("x"), null);
   assert.equal(cleanSource("[1"), null);
   assert.deepEqual(cleanSource({ lecon: 3 }), { url: "", creator: "", lesson: "" });

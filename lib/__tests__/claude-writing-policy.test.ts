@@ -27,7 +27,7 @@ test("LinkedIn reste en post texte", () => {
 test("un script part d'un autre créateur, jamais des reels d'Emmanuel", () => {
   const refusal = claudeFormatRefusal("reel", "tier_list") ?? "";
   assert.ok(refusal.includes(REAL_SOURCE_RULE));
-  assert.match(REAL_SOURCE_RULE, /elles ne donnent pas un script/);
+  assert.match(REAL_SOURCE_RULE, /vient des transcriptions de Notion, les phrases sont à Emmanuel/);
   assert.match(REAL_SOURCE_RULE, /reels d'Emmanuel ne servent pas de modèle/);
 });
 

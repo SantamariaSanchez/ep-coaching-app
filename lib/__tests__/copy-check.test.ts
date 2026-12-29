@@ -10,7 +10,7 @@ const index = unpackCopyIndex(packCopyIndex(buildCopyIndex([said])));
 test("une phrase recopiée est retrouvée, même passée de « je » à « tu »", () => {
   const same = copyReport(index, said);
   assert.ok(same.share > 0.95);
-  assert.match(copyRefusal(same) ?? "", /Refusé[\s\S]*Une transcription apprend/);
+  assert.match(copyRefusal(same) ?? "", /Refusé[\s\S]*N'invente pas une image/);
   const person = buildCopyIndex(["J'arrivais à la salle et je regardais mon téléphone entre mes séries pendant dix minutes."]);
   assert.ok(copyReport(person, "T'arrives à la salle et tu regardes ton téléphone entre tes séries pendant dix minutes.").longest >= 8);
 });

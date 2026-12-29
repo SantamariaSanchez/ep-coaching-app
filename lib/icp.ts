@@ -17,7 +17,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Qui elle est",
     items: [
       "Toute personne qui va à la salle ou veut y aller, femme ou homme, 18 ans et plus, quel que soit l'objectif",
-      "Elle fait des efforts et n'arrive pas à son objectif : elle commence, elle recommence, ou elle stagne depuis des mois",
+      "On parle d'abord à quelqu'un qui débute ou à qui il manque des bases : elle commence, elle recommence, ou elle stagne depuis des mois",
       "Un travail, des études ou des enfants : l'emploi du temps bouge",
     ],
   },
@@ -28,7 +28,7 @@ export const ICP_SECTIONS: IcpSection[] = [
       "Perdre du gras, surtout le ventre",
       "Prendre du muscle là où elle veut : fessiers, épaules, dos, bras",
       "Un objectif clair qu'elle atteint en 6 mois",
-      "Aimer son corps et arrêter de se comparer",
+      "Un corps harmonieux et reprendre confiance en elle, sans se comparer",
     ],
   },
   {

@@ -35,7 +35,7 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 
 # Cible
 
-Toute personne qui va à la salle et n'arrive pas à son objectif, femme ou homme, quel que soit l'objectif (Emmanuel, 29/12/2026, page « Nouvelle direction » de Notion). La marque, c'est Emmanuel Santamaria Sanchéz ; EP Coaching est le nom de l'entreprise et de l'appli. Le repère est dans `lib/icp.ts`.
+Toute personne qui va à la salle et n'arrive pas à son objectif, femme ou homme, quel que soit l'objectif (Emmanuel, 29/12/2026, page « Nouvelle direction » de Notion). On parle d'abord à un débutant adulte : un corps harmonieux et la confiance qui revient (sa bio). La marque, c'est Emmanuel Santamaria Sanchéz ; EP Coaching est le nom de l'entreprise et de l'appli. Le repère est dans `lib/icp.ts`.
 
 # Adaptation à la vraie vie
 
@@ -56,11 +56,12 @@ Une info d'entraînement, de nutrition ou de santé vient du Mastermind, sinon o
 Ce qu'Emmanuel dépose dans Notion est ce qu'il pense : un avis ou une valeur de ces transcriptions est le sien (« moi je pense »), jamais une scène vécue inventée. Jamais ses propres reels comme modèle.
 Sur dix reels : quatre avis (« Ce que je pense »), quatre d'aide, un raconté, un « Argent et travail » vu par un coach sportif (`MONEY_RULE`, jamais une promesse de gain). Le client d'un autre créateur, même changé en « tu », ne s'écrit pas. Il parle brut, avec les mots que disent les créateurs (`lib/creator-words.ts`).
 Un mot ou une tournure que personne ne dit dans les transcriptions ne s'écrit nulle part (« pas de jus », 29/12/2026) : `npx tsx scripts/dit.mts "tournure"` ou l'outil `verifier_tournures` (`lib/spoken-index.ts`).
-Une transcription apprend, elle ne donne pas un script (29/12/2026) : on prend l'idée et pourquoi ça marche, on ferme la fiche, on écrit la version d'Emmanuel avec sa comparaison et son exemple. Aucune phrase reprise, même avec 3 mots changés : `lib/copy-check.ts` refuse un texte recopié.
+La matière vient des transcriptions, les phrases sont à Emmanuel (30/12/2026) : chaque situation, argument, exemple ou comparaison a un vrai passage derrière (`matiere` dans `lib/script-source.ts`), rien d'inventé pour décorer (« il pleut le mardi » a été refusé). Aucune phrase reprise, même avec 3 mots changés : `lib/copy-check.ts` refuse un texte recopié.
 Un reel vise un résultat (être reconnu, faire commenter, convertir, aider, raconter) avec des mécanismes sortis des transcriptions qui enseignent (base Notion « Mécanismes qui donnent des résultats »). Un bon créateur se répète : pas de liste d'interdits, le style ne bloque plus un script (`lib/script-notes.ts`).
 Il filme tous les matins : ne jamais lui demander ni lui rappeler de filmer. Objectif : 20 à 50 reels, 20 posts LinkedIn et 1 vidéo YouTube par jour. Objectifs, jours avant de corriger, jours avant la corbeille et maximum se règlent dans le Studio, « … » puis « Réglages » (`lib/studio-rules.ts`, `lib/content-targets.ts`) : les lire avec `mes_objectifs_contenu`, jamais les recopier. Posts et stories : uniquement les textes.
+Une vidéo YouTube : skill `ecrire-une-video-youtube`. Avant d'enregistrer et après avoir posté : `controler-un-contenu`. D'une plateforme à l'autre : `decliner-un-contenu`. Une réponse à quelqu'un : `repondre-et-convertir`.
 Un choix business difficile à annuler passe par l'agent `jury-business`.
-Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (README d'abord). On pose des motion designs, on ne touche ni au son ni aux coupes.
+Montage : seulement quand il envoie un reel, skill `monter-un-reel`. On pose des motion designs, on ne touche ni au son ni aux coupes.
 
 # Guides (lead magnets)
 
