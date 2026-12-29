@@ -257,6 +257,8 @@ export const TRAINING_RULES = {
   /** Séries difficiles par groupe musculaire et par semaine. */
   weeklyHardSetsStart: { min: 8, max: 12 },
   weeklyHardSetsRange: { min: 10, max: 25 },
+  /** Séries difficiles d'un même muscle dans une séance : au-delà, la fatigue monte plus vite que le gain. */
+  sessionHardSetsPerMuscle: { min: 6, max: 8 },
   /** Fréquence par groupe musculaire, séances par semaine. */
   frequencyPerMuscle: { min: 2, max: 3, start: 2 },
   /** Répétitions : plage viable puis plage pratique. */

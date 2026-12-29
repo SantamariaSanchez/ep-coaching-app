@@ -16,7 +16,7 @@ export const REEL_CAPTION_FOLLOW = "Follow si tu vas à la salle et que tu veux 
  */
 const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
   ce_que_je_pense: "Abonne-toi si t'es d'accord, et si t'es pas d'accord dis-le en commentaire",
-  sous_tes_yeux: "Abonne-toi si t'aimes apprendre des trucs que tu vas ressortir à table",
+  sous_tes_yeux: "Abonne-toi si t'aimes apprendre des trucs",
   on_te_le_vend: "Abonne-toi si tu veux savoir ce qu'il y a derrière ce qu'on te vend",
   histoire_vraie: "Abonne-toi si t'aimes les histoires vraies, il y en a d'autres sur le compte",
   ca_t_est_arrive: "Abonne-toi si ça t'est déjà arrivé, on parle de tout ça ici",

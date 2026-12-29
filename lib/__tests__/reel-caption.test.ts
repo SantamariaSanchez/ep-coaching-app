@@ -25,7 +25,7 @@ test("une description qui demande un autre numéro que la vidéo est refusée", 
 
 test("un reel sans lien avec le coaching ne promet pas de perte de gras", () => {
   const maths = buildReelCaption("Envoie ça à ton pote", { title: "Personne a résolu ce calcul", content: "Prends un nombre, disons 57.", pillar: "Sous tes yeux" });
-  assert.match(maths ?? "", /à table$/);
+  assert.match(maths ?? "", /apprendre des trucs$/);
   assert.doesNotMatch(maths ?? "", /gras/);
   assert.match(buildReelCaption("T'es laquelle ?", { content: "Deux filles rigolent au fond de la salle.", pillar: "Ça t'est arrivé" }) ?? "", /déjà arrivé/);
 });
@@ -49,7 +49,7 @@ test("le sujet se pose sous la demande et remplace l'ancien", () => {
   assert.equal(captionSubject(once), "Pourquoi les chats blancs aux yeux bleus sont souvent sourds.");
   const twice = withCaptionSubject(once, "La surdité du chat blanc expliquée simplement.");
   assert.equal(twice?.split("\n\n").length, 3);
-  assert.match(twice ?? "", /à table$/);
+  assert.match(twice ?? "", /apprendre des trucs$/);
 });
 
 test("la ligne d'aide 3114 survit au changement de sujet", () => {

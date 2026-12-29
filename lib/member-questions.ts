@@ -1,4 +1,4 @@
-import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
+import { HABIT_RULES, NUTRITION_RULES, PROGRESSION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
 import { frNumber } from "./fr-number";
 
 // « Réponses » (24/12/2026) : les questions que se posent les gens qui vont à la
@@ -62,6 +62,7 @@ const prot = NUTRITION_RULES.proteinGPerKg;
 const rir = TRAINING_RULES.rirBeginner;
 const rest = TRAINING_RULES.restSeconds;
 const reps = TRAINING_RULES.repRangeViable;
+const perSession = TRAINING_RULES.sessionHardSetsPerMuscle;
 const EXAMPLE_KG = 60;
 
 export const MEMBER_QUESTIONS: MemberQuestion[] = [
@@ -154,6 +155,40 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "semaine-ratee", theme: "salle", q: "J'ai raté 2 semaines, j'ai tout perdu ?", short: "Non.",
     a: "2 semaines sans salle, tu perds très peu. Même après une longue pause, ça revient beaucoup plus vite que la première fois. Reprends un peu plus léger, et laisse-toi 2 ou 3 séances pour retrouver tes marques. Après 3 semaines sans un exercice, ta séance baisse la charge pour toi.",
     link: { path: "program", label: "Reprendre ma séance" },
+  },
+  // Les objections qui reviennent le plus dans les transcriptions (29/12/2026).
+  {
+    id: "salle-pleine", theme: "salle", q: "Y'a trop de monde à la salle, je fais quoi ?", short: "Passe à l'exercice d'après.",
+    a: "Tu reviendras à celui-là quand la machine sera libre, l'ordre peut changer un jour. Tu peux aussi demander à la personne combien de séries il lui reste. Et si ça se libère pas, touche « Occupée » dans ta séance : l'appli te propose un exercice qui travaille le même muscle.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "peu-de-temps", theme: "salle", q: "J'ai que 30 minutes, ça vaut le coup ?", short: "Oui, fais tes 2 premiers exercices.",
+    a: "C'est eux qui comptent le plus, c'est pour ça qu'ils sont en premier. Échauffe-toi un peu, garde ton repos normal, et rentre chez toi. Le reste, t'as pas besoin de le rattraper le lendemain. Dans ta séance, touche « J'ai peu de temps », l'appli te dit quoi garder.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "noter", theme: "salle", q: "Je dois vraiment noter mes séances ?", short: "Oui, le poids et les répétitions.",
+    a: "C'est comme ça que tu sais si tu progresses. La semaine d'après, tu regardes ce que t'as fait, et t'essaies de faire une répétition de plus. Sinon tu peux mettre le même poids pendant 3 mois sans t'en rendre compte. Fais-le pendant ton repos, ça prend 5 secondes.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "stagne", theme: "salle", q: "Je stagne à la salle, je fais quoi ?", short: "Change une seule chose.",
+    a: `Regarde d'abord si tu dors et si tu manges assez. Si ça fait ${PROGRESSION_RULES.stagnationSessions} séances que t'as pas gagné une répétition sur un exercice, change un seul truc : le nombre de répétitions, ton temps de repos, ou l'exercice. Si tu changes tout d'un coup, tu sauras jamais ce qui a marché.`,
+    link: { path: "logbook", label: "Mes records" },
+  },
+  {
+    id: "plus-exercices", theme: "salle", q: "Si je rajoute des exercices, ça va plus vite ?", short: "Pas forcément.",
+    a: `Au-delà de ${perSession.min} à ${perSession.max} séries sur le même muscle dans une séance, tu te fatigues plus que tu progresses. Fais d'abord les tiennes à fond, avec un vrai repos. Et si tu récupères bien, rajoute une série, sur un autre jour.`,
+  },
+  {
+    id: "programme-des-autres", theme: "salle", q: "Je peux faire le programme de quelqu'un d'autre ?", short: "Oui, si tu peux le tenir.",
+    a: "Regarde 3 choses : combien de jours ça demande, si ta salle a les machines, et combien de temps dure la séance. S'il demande 5 jours et que t'en as 2, tu vas lâcher. Garde les exercices que tu peux faire, enlève les autres, et reste dessus assez longtemps pour voir si ça marche sur toi.",
+    link: { path: "program", label: "Voir mon programme" },
+  },
+  {
+    id: "moins-lourd", theme: "salle", q: "J'ai dû mettre moins lourd, je régresse ?", short: "Non, pas sur une séance.",
+    a: "Une mauvaise nuit, pas assez mangé ou moins de repos que d'habitude, et ton poids normal paraît plus lourd. Tu mets moins lourd ce jour-là, tu gardes ta technique, et c'est tout. Si ça dure depuis plusieurs semaines, regarde ton sommeil et ce que tu manges.",
   },
   {
     id: "vacances", theme: "salle", q: "Je pars en vacances, je fais quoi ?", short: "Tu profites.",
@@ -312,6 +347,19 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Et tu changes de sujet. T'as pas à expliquer ton assiette ni à dire que tu fais attention. Plus tu te justifies, plus ça devient une discussion. Avec tes proches, dis-leur une fois, au calme, que ces remarques te gênent.",
   },
   {
+    id: "trop-tard", theme: "tete", q: "C'est trop tard pour commencer ?", short: "Non.",
+    a: `Tu peux prendre du muscle et de la force à n'importe quel âge. Tu commences léger, ${TRAINING_RULES.frequencyPerMuscle.start} fois par semaine, et tu montes petit à petit. Si t'as un problème de santé, un traitement, ou si t'as rien fait depuis des années, demande d'abord à ton médecin.`,
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "tout-et-son-contraire", theme: "tete", q: "On me dit tout et son contraire, je crois qui ?", short: "Teste un seul conseil à la fois.",
+    a: "Tu gardes tout le reste pareil, tu notes, et tu regardes au bout de quelques semaines. Tes poids montent : tu gardes. Ça bouge pas : tu changes. Et si quelqu'un te promet un physique en 2 semaines, t'as même pas besoin de tester.",
+  },
+  {
+    id: "proches", theme: "tete", q: "On se moque de moi parce que je vais à la salle ?", short: "T'as pas besoin de leur accord.",
+    a: "Dis-leur une fois que ça te gêne, et après t'en parles plus. Tu gardes tes jours, et t'y vas. Si ça te touche beaucoup, parles-en à quelqu'un en qui t'as confiance.",
+  },
+  {
     id: "abandon", theme: "tete", q: "J'abandonne toujours au bout d'un mois ?", short: "Ton plan est sûrement trop lourd.",
     a: "On commence souvent avec 5 séances, un menu et plus aucun resto, et ça tient jusqu'à la première grosse semaine. Garde 2 séances et une seule habitude pendant 14 jours. Quand ça se fait tout seul, tu ajoutes la suite.",
     link: { path: "mindset", label: "Choisir une habitude" },
@@ -324,6 +372,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "whey", theme: "complements", q: "Il me faut de la whey ?", short: "Non.",
     a: "C'est pratique quand t'as pas le temps, et c'est tout. 200 g de skyr ou une boîte de thon font le même travail.",
+  },
+  {
+    id: "shake-apres", theme: "complements", q: "Je dois boire mon shake juste après la séance ?", short: "Non.",
+    a: `T'as pas 30 minutes pour le boire, ton muscle en profite encore le lendemain. Ce qui compte, c'est tes protéines sur toute la journée, en ${NUTRITION_RULES.proteinMeals.min} à ${NUTRITION_RULES.proteinMeals.max} fois. Tu rentres, tu manges normalement, et c'est bon.`,
   },
   {
     id: "bruleurs", theme: "complements", q: "Les brûleurs de graisse, ça marche ?", short: "Garde ton argent.",

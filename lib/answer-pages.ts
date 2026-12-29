@@ -1,8 +1,8 @@
-import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
+import { HABIT_RULES, NUTRITION_RULES, PROGRESSION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
 import { frNumber } from "./fr-number";
 
 // Les pages « Réponses » du site (25/12/2026) : une vraie page par question que
-// tape une femme qui débute la muscu. C'est elles qui font venir de Google et des
+// tape quelqu'un qui va à la salle. C'est elles qui font venir de Google et des
 // IA. Les questions viennent des recherches relevées sur Google France, le fond
 // vient des scripts YouTube d'Emmanuel, déjà relus et vérifiés.
 //
@@ -56,6 +56,8 @@ const fr = (n: number) => frNumber(n);
 const rir = TRAINING_RULES.rirBeginner;
 const rest = Math.round(TRAINING_RULES.restSeconds.compound.min / 60);
 const start = TRAINING_RULES.frequencyPerMuscle.start;
+const stuck = PROGRESSION_RULES.stagnationSessions;
+const perSession = TRAINING_RULES.sessionHardSetsPerMuscle;
 const prot = NUTRITION_RULES.proteinGPerKg;
 const KG = 60;
 const protLow = Math.round(prot.min * KG);
@@ -164,7 +166,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         ],
       },
     ],
-    next: ["programme-musculation-femme-debutante", "musculation-combien-de-temps-resultats", "musculation-maison-femme"],
+    next: ["programme-musculation-femme-debutante", "musculation-combien-de-temps-resultats", "seance-de-30-minutes"],
     published: "2026-12-26",
     updated: "2026-12-26",
   },
@@ -388,7 +390,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         link: "combien-de-proteines-femme",
       },
     ],
-    next: ["poids-qui-ne-bouge-pas", "perdre-du-gras-et-prendre-du-muscle", "programme-musculation-femme-debutante"],
+    next: ["poids-qui-ne-bouge-pas", "perdre-du-gras-et-prendre-du-muscle", "stagner-en-musculation"],
     published: "2026-12-26",
     updated: "2026-12-26",
   },
@@ -660,6 +662,159 @@ export const ANSWER_PAGES: AnswerPage[] = [
     published: "2026-12-26",
     updated: "2026-12-26",
   },
+  // Pour tous ceux qui vont déjà à la salle (29/12/2026) : les 3 objections qui
+  // reviennent le plus dans les transcriptions et que le site ne traitait pas.
+  {
+    slug: "stagner-en-musculation",
+    theme: "resultats",
+    h1: "Je stagne en musculation, je fais quoi ?",
+    title: "Je stagne en musculation : quoi changer, et dans quel ordre",
+    description: "Tu mets le même poids depuis des semaines. Comment savoir si tu stagnes vraiment, quoi regarder en premier, et la seule chose à changer.",
+    short: `Regarde d'abord ton sommeil et ce que tu manges. Si un exercice n'a pas bougé depuis ${stuck} séances, change une seule chose dessus, et garde tout le reste.`,
+    sections: [
+      {
+        h: "Est-ce que tu stagnes vraiment ?",
+        p: [
+          "Si tu notes rien, tu peux pas le savoir. Beaucoup de gens pensent qu'ils stagnent alors qu'ils ont pris 2 répétitions en un mois, et d'autres mettent le même poids depuis l'été sans s'en rendre compte.",
+          "Donc à ta prochaine séance, tu notes le poids et les répétitions de chaque série. Une séance moins bonne, ça veut rien dire : t'as mal dormi, t'as sauté un repas, ça arrive à tout le monde.",
+          `Par contre, ${stuck} séances de suite sans une seule répétition en plus sur le même exercice, là tu stagnes.`,
+        ],
+      },
+      {
+        h: "Ce que tu regardes avant de toucher à ton programme",
+        list: [
+          `Ton sommeil : si tu dors moins de ${HABIT_RULES.sleepHoursMin} heures depuis des semaines, commence par là.`,
+          "Ce que tu manges : si t'es en train de perdre du gras, c'est normal que tes poids montent moins vite. Garder les mêmes, c'est déjà bien.",
+          `Ton repos entre les séries : avec une minute, ta 2e série est déjà moins bonne. Prends au moins ${rest} minutes.`,
+          `La fin de tes séries : si tu t'arrêtes alors que t'aurais pu en faire encore 6, ton muscle a pas de raison de changer. Arrête-toi quand il t'en reste ${rir.min} ou ${rir.max}.`,
+        ],
+      },
+      {
+        h: "Ensuite, tu changes une seule chose",
+        steps: [
+          "Le nombre de répétitions : t'étais entre 8 et 12, tu mets un peu moins lourd et tu passes entre 12 et 15.",
+          "Ou l'exercice : tu prends une autre machine qui travaille le même muscle, par exemple le tirage horizontal à la place du tirage vertical.",
+          `Tu gardes ça ${stuck} séances, tu notes, et tu regardes.`,
+        ],
+        after: ["Si tu changes tout en même temps, ça va peut-être marcher, mais tu sauras jamais pourquoi. Et la prochaine fois que tu stagnes, tu sauras pas quoi faire non plus."],
+      },
+      {
+        h: "Pourquoi rajouter des exercices ne règle pas le problème",
+        p: [
+          `C'est le premier réflexe : ça bouge pas, donc j'en rajoute. Mais au-delà de ${perSession.min} à ${perSession.max} séries sur le même muscle dans une séance, tu te fatigues plus vite que tu progresses.`,
+          "Souvent, c'est même l'inverse qu'il faut faire : enlever 2 exercices, et faire les autres à fond, avec un vrai repos.",
+        ],
+        link: "musculation-2-fois-par-semaine",
+      },
+      {
+        h: "Quand demander de l'aide",
+        p: ["Si t'as une douleur qui part pas sur cet exercice, tu l'arrêtes et tu vas voir un médecin ou un kiné. Et si t'as tout regardé, que tu notes depuis 2 mois et que rien ne bouge, montre tes notes à quelqu'un dont c'est le métier. De l'extérieur, ça se voit souvent en 5 minutes."],
+        link: "coach-sportif-en-ligne-femme",
+      },
+    ],
+    next: ["musculation-combien-de-temps-resultats", "seance-de-30-minutes", "programme-de-quelqu-un-d-autre"],
+    published: "2026-12-29",
+    updated: "2026-12-29",
+  },
+  {
+    slug: "seance-de-30-minutes",
+    theme: "salle",
+    h1: "Une séance de 30 minutes, ça vaut le coup ?",
+    title: "Séance de musculation de 30 minutes : est-ce que ça suffit ?",
+    description: "Oui, à condition de garder les bons exercices. Quoi faire en 30 minutes, quoi enlever, et pourquoi il ne faut rien rattraper le lendemain.",
+    short: "Oui. Fais les 2 premiers exercices de ta séance, avec ton repos normal, et rentre chez toi. Le reste peut attendre la prochaine fois.",
+    sections: [
+      {
+        h: "Ce qui rentre vraiment en 30 minutes",
+        p: [
+          `Une série, avec ${rest} minutes de repos derrière, ça prend environ 4 minutes. En 30 minutes, avec l'échauffement, tu peux donc faire 5 ou 6 vraies séries. C'est 2 exercices.`,
+          "Ça paraît rien. Mais ton programme commence par ce qui compte le plus pour toi, donc avec ces 2 exercices, t'as fait la partie la plus importante de ta séance.",
+        ],
+      },
+      {
+        h: "La séance, minute par minute",
+        table: {
+          head: ["Quoi", "Combien de temps"],
+          rows: [
+            ["Échauffement : une série très légère, puis une un peu plus lourde", "5 minutes"],
+            ["Ton 1er exercice, 3 séries", "12 minutes"],
+            ["Ton 2e exercice, 3 séries", "12 minutes"],
+          ],
+        },
+        after: ["Et tu notes tes poids pendant ton repos, comme d'habitude."],
+      },
+      {
+        h: "Ce que t'enlèves, et ce que tu gardes",
+        list: [
+          "Tu enlèves les exercices de la fin de ta séance. Une fois, ça change rien.",
+          "Tu gardes tes temps de repos. Si tu les coupes pour tout faire rentrer, tu fais 4 exercices à moitié.",
+          "Tu gardes l'échauffement, même court.",
+        ],
+      },
+      {
+        h: "Est-ce qu'il faut rattraper le reste ?",
+        p: ["Non. Tu fais la séance d'après normalement. Mettre 2 séances en une, ça te fait surtout 2 heures à la salle et 3 jours de courbatures."],
+      },
+      {
+        h: "Et si t'as jamais plus de 30 minutes ?",
+        p: [
+          "Alors c'est ton programme qu'il faut changer, pas ta semaine. Fais 3 séances de 30 minutes, avec 2 exercices à chaque fois et des muscles différents. Dans la semaine, ça te fait autant de séries que 2 séances de 45 minutes.",
+          "Un programme qui rentre dans ta vie, tu le fais encore dans 6 mois. Celui qui demande une heure et demie, tu le lâches à la première grosse semaine au boulot.",
+        ],
+        link: "musculation-2-fois-par-semaine",
+      },
+    ],
+    next: ["musculation-2-fois-par-semaine", "stagner-en-musculation", "premiere-fois-a-la-salle-de-sport"],
+    published: "2026-12-29",
+    updated: "2026-12-29",
+  },
+  {
+    slug: "programme-de-quelqu-un-d-autre",
+    theme: "salle",
+    h1: "Je peux faire le programme de quelqu'un d'autre ?",
+    title: "Copier le programme de quelqu'un : ce qu'il faut changer",
+    description: "Tu as enregistré le programme d'un influenceur ou d'un ami. 4 choses à vérifier avant de le faire, et comment en faire le tien.",
+    short: "Oui, si tu peux le tenir. Regarde combien de jours il demande, combien de temps dure la séance, et si ta salle a les machines. Ensuite, enlève ce que tu ne peux pas faire.",
+    sections: [
+      {
+        h: "Pourquoi ça marche sur lui et pas sur toi",
+        p: [
+          "La personne que tu suis s'entraîne peut-être depuis 10 ans, 5 fois par semaine, dans une salle où y'a tout. Elle dort, elle mange pour ça, et des fois c'est son métier.",
+          "Son programme est pas mauvais. Il est fait pour sa vie, et toi t'as la tienne. Quand t'arrives pas à le suivre, tu crois que c'est toi le problème, alors que t'as juste pris un programme trop gros pour ta semaine.",
+        ],
+      },
+      {
+        h: "4 choses à regarder avant de commencer",
+        steps: [
+          "Combien de jours ? Regarde tes 4 dernières semaines, pas celle dont tu rêves. Si t'y vas 2 fois par semaine, il te faut un programme de 2 jours.",
+          "Combien de temps ? Compte 4 minutes par série, repos compris. 20 séries, ça fait déjà 1 heure 20.",
+          "Est-ce que ta salle a les machines ? Si y'en a la moitié que tu connais pas, tu vas passer ta séance à chercher.",
+          "Est-ce qu'un exercice te fait mal ? Tu l'enlèves tout de suite, et si la douleur reste, tu vas voir un médecin ou un kiné.",
+        ],
+      },
+      {
+        h: "Comment en faire le tien",
+        list: [
+          "Garde un ou 2 exercices par muscle, ceux que tu peux faire dans ta salle.",
+          "Mets en premier le muscle que tu veux le plus développer.",
+          `Si t'as moins de jours que lui, mets tout le corps dans chaque séance, ${start} fois par semaine.`,
+          "Enlève les techniques compliquées de la fin. T'en as pas besoin pour progresser.",
+        ],
+        link: "programme-musculation-femme-debutante",
+      },
+      {
+        h: "Et après, tu le gardes",
+        p: [
+          "Le vrai problème, c'est souvent d'en avoir 12 enregistrés et d'en changer toutes les 2 semaines. Chaque fois, tu réapprends des gestes, tu notes de nouveaux poids, et tu peux comparer à rien.",
+          "Prends-en un, même moyen. Note tes poids, garde-le au moins 2 mois, et change un exercice seulement s'il te fait mal, s'il bloque ou s'il t'ennuie. Au bout de 2 mois, c'est plus le sien, c'est le tien.",
+        ],
+        link: "stagner-en-musculation",
+      },
+    ],
+    next: ["programme-musculation-femme-debutante", "seance-de-30-minutes", "stagner-en-musculation"],
+    published: "2026-12-29",
+    updated: "2026-12-29",
+  },
 ];
 
 export const answerPage = (slug: string) => ANSWER_PAGES.find((x) => x.slug === slug);
@@ -668,6 +823,7 @@ export const answerPage = (slug: string) => ANSWER_PAGES.find((x) => x.slug === 
 export const QUESTIONS_WITH_PAGE = new Set([
   "trop-musclee", "combien-seances", "quand-ca-se-voit", "ventre", "quel-poids", "quand-monter", "series-longues", "muscu-ou-cardio",
   "proteines", "kilo-pris", "poids-bouge-pas", "se-peser", "regard", "creatine", "whey", "bruleurs",
+  "stagne", "plus-exercices", "peu-de-temps", "programme-des-autres",
 ]);
 
 /** Nombre de mots lus sur la page. */
