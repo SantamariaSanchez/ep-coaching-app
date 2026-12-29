@@ -29,6 +29,37 @@ export const CREATOR_SWAPS: Swap[] = [
   { rare: /(?<!\p{L})(pas|plus) de jus(?!\p{L}| de | d')/giu, label: "pas de jus", said: 0, instead: "« t'as pas d'énergie », « t'es fatigué »" },
 ];
 
+/**
+ * Tournures que Claude ajoutait et que personne ne dit : 0 ou 1 fois sur 3 044
+ * transcriptions (29/12/2026, 95 scripts et 22 guides repris). À droite, ce
+ * qu'ils disent, avec son compte. Trop long pour les prompts : ça sert à
+ * l'enregistrement. Le tableau complet est dans Notion, « Les mots qu'ils disent ».
+ */
+const UNSAID_TURNS: [RegExp, string][] = [
+  [/même pas ça le pire/iu, "« et le pire, c'est » (53)"],
+  [/(?<!\p{L})charges? (?:qui )?mont(?:e|ent)(?!\p{L})/iu, "« augmenter tes charges » (37), « mettre plus lourd » (67)"],
+  [/(?<!\p{L})crans? (?:au-dessus|en dessous|de plus)|(?<!\p{L})d'un cran(?!\p{L})/iu, "« un peu plus lourd »"],
+  [/gestes? (?:est |moins |plus |bien )?propres?(?!\p{L})|beau mouvement/iu, "« une bonne technique » (34)"],
+  [/semaine (?:qui |te )?déborde/iu, "« t'as pas le temps », « trop de trucs » (12)"],
+  [/mal quelque part/iu, "« une douleur » (54)"],
+  [/(?<!\p{L})(?:mis|mettre|mets) un pied/iu, "« aller à la salle », « tu t'entraînes »"],
+  [/(?<!\p{L})(?:se|te|me|t'es) (?:mettre|mis|mise) à la salle/iu, "« commencer la salle » (10)"],
+  [/séries? (?:dure|difficile)s?(?!\p{L})/iu, "« te donner à fond »"],
+  [/séance après séance/iu, "« petit à petit » (97), « étape par étape » (69)"],
+  [/(?<!\p{L})tout gâch\p{L}+/iu, "« ruiner » (39)"],
+  [/ça vaut (?:aussi )?pour (?:moi|toi)(?!\p{L})/iu, "« moi c'est pareil » (8)"],
+  [/revient au même/iu, "« c'est pareil » (229)"],
+  [/tête ailleurs/iu, "« t'arrives pas à te concentrer » (7)"],
+  [/(?<!\p{L})sans y penser/iu, "« sans réfléchir » (10)"],
+  [/choquer (?:le|tes|ton) muscles?/iu, "« stimuler » (65), « surprendre » (18)"],
+  [/garde tes sous/iu, "« achète pas » (69)"],
+  [/(?<!\p{L})(?:jour|séance|plan) de secours/iu, "« plan B » (14)"],
+  [/noir de monde|salle bondée/iu, "« trop de monde » (8)"],
+  [/ras les pâquerettes/iu, "le dire simplement : « t'as pas faim » (19)"],
+  [/(?<!\p{L})mettons que/iu, "« imaginons que » (135)"],
+  [/aucune obligation/iu, "« c'est pas obligatoire » (9)"],
+];
+
 /** Mots d'oral : fois pour 1 000 mots dans les reels des créateurs (95 010 mots). */
 export const SPOKEN_MARKERS: { marker: RegExp; label: string; per1000: number }[] = [
   { marker: /(?<!\p{L})en fait(?!\p{L})/giu, label: "en fait", per1000: 3.5 },
@@ -63,6 +94,10 @@ export function creatorWordNotes(text: string | null | undefined, source?: strin
     if (from && swap.rare.test(from)) { swap.rare.lastIndex = 0; continue; }
     swap.rare.lastIndex = 0;
     notes.push(`« ${hits[0]} » (${hits.length} fois ici) : les créateurs le disent ${swap.said} fois sur ${frNumber(CREATOR_WORDS_MEASURE.words)} mots. Ils disent ${swap.instead}.`);
+  }
+  for (const [turn, instead] of UNSAID_TURNS) {
+    const hit = spoken.match(turn)?.[0];
+    if (hit && !turn.test(from)) notes.push(`« ${hit} » : personne ne le dit dans les transcriptions. Ils disent ${instead}.`);
   }
   const n = wordsOf(spoken);
   if (n >= 200) {

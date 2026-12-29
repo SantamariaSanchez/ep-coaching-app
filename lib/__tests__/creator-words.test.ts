@@ -34,3 +34,11 @@ test("chaque remplacement donne un compte mesuré et la mesure est datée", () =
   }
   assert.equal(CREATOR_WORDS_MEASURE.transcriptions, 704);
 });
+
+test("une tournure jamais dite est signalée, sauf quand la transcription suivie la dit", () => {
+  const notes = creatorWordNotes("Tes charges montent et ton geste est propre, mais t'as mal quelque part.");
+  assert.equal(notes.length, 3);
+  assert.match(notes.join(" "), /augmenter tes charges/);
+  assert.equal(creatorWordNotes("Monte d'un cran.", "là tu montes d'un cran").length, 0);
+  assert.equal(creatorWordNotes("Tu mets plus lourd avec une bonne technique.").length, 0);
+});
