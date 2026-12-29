@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, CircleCheck, Copy, FolderPlus, MoreHorizontal, Pencil, RotateCcw, Search, Send, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, CircleCheck, Copy, FolderPlus, MoreHorizontal, Pencil, Search, Send, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
@@ -19,6 +19,7 @@ import { publishScript, reopenScript, deleteScripts, restoreScripts, updateScrip
 import PostComposer from "@/components/coach/PostComposer";
 import { CatChips, FileSheet, PickBar } from "@/components/coach/StudioCats";
 import type { BinItem } from "@/lib/script-bin";
+import { postedItem } from "@/components/coach/IdeationScripts";
 import { inCat, isAutoCat, type StudioChange, type StudioPrefs } from "@/lib/studio-cats";
 import type { CoachScript } from "@/lib/coach-ideation";
 import { getContentFormat } from "@/lib/content-formats";
@@ -27,21 +28,20 @@ import { ScriptBody } from "@/components/coach/ScriptFormatView";
 
 // Même objet à chaque rendu : la comparaison plus bas bouclerait sinon.
 const NONE: Record<string, number> = {};
-export type PostStage = "a_poster" | "postes";
 
 // Posts écrits : ils ne se tournent pas. Une ligne par post, son titre et rien
 // d'autre (29/12/2026, « ça sert à rien de montrer le contenu, ça prend de la
 // place »). On glisse vers la droite, ou on touche puis « Publier » : le texte est
-// copié, le réseau s'ouvre, le post passe dans « Postés ». L'objectif du jour tient
+// copié, le réseau s'ouvre, le post part à la corbeille. L'objectif du jour tient
 // en une barre (lib/content-targets.ts).
-export default function WrittenPosts({ initialPosts, stage, studio, onStudio, onManageCats, onBin, onCounts, searching = false, writing = false, onWriteClose, focusId, publishedToday = NONE, targets = NONE, platforms }: {
+export default function WrittenPosts({ initialPosts, studio, onStudio, onManageCats, onBin, onCounts, searching = false, writing = false, onWriteClose, focusId, publishedToday = NONE, targets = NONE, platforms }: {
   initialPosts: CoachScript[];
-  stage: PostStage;
   studio: StudioPrefs;
   onStudio: (c: StudioChange) => void;
   onManageCats: () => void;
   onBin: (added: BinItem[], back?: boolean) => void;
-  onCounts?: (n: Record<PostStage, number>) => void;
+  /** Combien il en reste à poster. */
+  onCounts?: (n: number) => void;
   searching?: boolean;
   /** Le bouton flottant du Studio ouvre la page blanche. */
   writing?: boolean;
@@ -70,7 +70,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
     setToday(publishedToday);
   }
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
-  const posts = useMemo(() => all.filter((p) => !hidden.has(p.id)), [all, hidden]);
+  const posts = useMemo(() => all.filter((p) => p.status !== "publie" && !hidden.has(p.id)), [all, hidden]);
   const [open, setOpen] = useState<{ id: string; edit?: boolean } | null>(focusId ? { id: focusId } : null);
   const [query, setQuery] = useState("");
   if (!searching && query) setQuery("");
@@ -78,16 +78,9 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
   const [filing, setFiling] = useState<string[] | null>(null);
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [shown, setShown] = useState(40);
-  const [seenStage, setSeenStage] = useState(stage);
-  if (stage !== seenStage) {
-    setSeenStage(stage);
-    setPicked(null);
-    setShown(40);
-  }
   const [, start] = useTransition();
-  const todo = posts.filter((p) => p.status !== "publie").length;
-  const sent = posts.length - todo;
-  useEffect(() => { onCounts?.({ a_poster: todo, postes: sent }); }, [todo, sent, onCounts]);
+  const todo = posts.length;
+  useEffect(() => { onCounts?.(todo); }, [todo, onCounts]);
 
   // Un réseau n'apparaît que s'il a des posts ou un objectif ; un seul : pas de choix à faire.
   const tabs = useMemo(() => WRITTEN_PLATFORMS.filter((w) => !!targets[w.id] || all.some((p) => p.platform === w.id)), [all, targets]);
@@ -97,17 +90,16 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
   const active = tabs.find((w) => w.id === tab) ?? tabs[0];
 
   const isIn = (p: CoachScript, id: string) => inCat(studio, p.id, id, false);
-  const inStage = posts.filter((p) => p.platform === active?.id && (stage === "postes") === (p.status === "publie"));
+  const inStage = posts.filter((p) => p.platform === active?.id);
   const chips = studio.cats.filter((c) => !c.off).map((c) => ({ id: c.id, label: c.label, n: inStage.filter((p) => isIn(p, c.id)).length })).filter((c) => !isAutoCat(c.id) || c.n > 0);
   const openCat = studio.show.includes("cats") && chips.some((c) => c.id === cat) ? cat : null;
   const looking = !!query.trim();
-  const postedOn = (p: CoachScript) => p.posted_at ?? p.updated_at;
-  // À poster : le plus ancien d'abord, on vide le stock dans l'ordre. Postés : le dernier en haut.
+  // Le plus ancien d'abord, on vide le stock dans l'ordre.
   const list = (looking ? posts.filter((p) => fuzzyMatchAny([p.title, p.content], query)) : inStage.filter((p) => !openCat || isIn(p, openCat)))
-    .sort((a, b) => (stage === "postes" ? postedOn(b).localeCompare(postedOn(a)) : a.created_at.localeCompare(b.created_at)));
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   const count = (platform: string, delta: number) => setToday((prev) => ({ ...prev, [platform]: Math.max(0, (prev[platform] ?? 0) + delta) }));
-  const setStatus = (ids: string[], status: CoachScript["status"]) => setPosts((prev) => prev.map((x) => (ids.includes(x.id) ? { ...x, status, updated_at: new Date().toISOString(), posted_at: status === "publie" ? new Date().toISOString() : null } : x)));
+  const setStatus = (ids: string[], status: CoachScript["status"]) => setPosts((prev) => prev.map((x) => (ids.includes(x.id) ? { ...x, status, updated_at: new Date().toISOString() } : x)));
 
   /** Copie, ouvre le réseau, range : un seul geste (lib/post-to.ts). */
   function send(p: CoachScript) {
@@ -128,7 +120,8 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
         toast(t(res.error), { error: true });
         return;
       }
-      toast(said ?? t("Rangé dans « Postés »."), { onAction: () => items.forEach(reopen) });
+      onBin(items.map(postedItem));
+      toast(said ?? t("Posté, il part à la corbeille."), { onAction: () => items.forEach(reopen) });
     });
   }
 
@@ -137,6 +130,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
       const res = await safeAction(() => reopenScript(p.id, "a_tourner"));
       if (res.error) return toast(t(res.error), { error: true });
       setStatus([p.id], "a_tourner");
+      onBin([postedItem(p)], true);
       router.refresh(); // le compteur du jour repart du journal
       toast(t("De retour dans « À poster »."));
     });
@@ -173,7 +167,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
     title: p.title,
     actions: [
       { label: "Ranger dans…", icon: FolderPlus, run: () => setFiling([p.id]) },
-      p.status !== "publie" ? { label: "Posté", icon: Send, run: () => publish([p]) } : { label: "Pas encore posté", icon: RotateCcw, run: () => reopen(p) },
+      { label: "Posté", icon: Send, run: () => publish([p]) },
       { label: "Copier", icon: Copy, run: () => copyAll(p) },
       { label: "Modifier", icon: Pencil, run: () => setOpen({ id: p.id, edit: true }) },
       { label: "Sélectionner", icon: CircleCheck, run: () => setPicked(new Set([p.id])) },
@@ -202,7 +196,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
       )}
       {!searching && studio.show.includes("cats") && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
 
-      {goal > 0 && stage === "a_poster" && !searching && (
+      {goal > 0 && !searching && (
         <div className="ep-post-goal" aria-label={t("{n} postés sur {total} aujourd'hui", { n: done, total: goal })}>
           <span className="ep-meter" aria-hidden><i style={{ width: `${Math.min(100, (done / goal) * 100)}%` }} /></span>
           <small aria-hidden>{done}/{goal}</small>
@@ -214,24 +208,22 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
           <AnimatePresence initial={false}>
             {list.slice(0, shown).map((p) => {
               const on = !!picked?.has(p.id);
-              const posted = p.status === "publie";
               const line = (
                 <button type="button" className="ep-shot" {...(picked ? { "aria-pressed": on, onClick: () => toggle(p.id) } : { ...hold(p), onClick: () => setOpen({ id: p.id }) })}>
                   {picked && <i className="ep-pick" data-on={on || undefined} aria-hidden>{on && <Check size={14} strokeWidth={3} />}</i>}
                   <strong>{frenchSpaces(p.title)}</strong>
-                  {looking && <small>{t(posted ? "Posté" : "À poster")}</small>}
                 </button>
               );
               return (
                 <motion.li key={p.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-                  {picked || posted ? <div className="ep-swipe-row">{line}</div> : <SwipeRow icon={ArrowUpRight} label={t("Publier")} onDone={() => send(p)}>{line}</SwipeRow>}
+                  {picked ? <div className="ep-swipe-row">{line}</div> : <SwipeRow icon={ArrowUpRight} label={t("Publier")} onDone={() => send(p)}>{line}</SwipeRow>}
                 </motion.li>
               );
             })}
           </AnimatePresence>
         </ul>
       ) : (
-        <div className="ep-empty"><p>{looking ? t("Aucun résultat") : openCat ? t("Rien dans cette catégorie") : stage === "postes" ? t("Tout ce que tu postes se range ici.") : t("Rien en attente.")}</p></div>
+        <div className="ep-empty"><p>{looking ? t("Aucun résultat") : openCat ? t("Rien dans cette catégorie") : t("Rien en attente.")}</p></div>
       )}
       {list.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{t("Voir la suite")}</button>}
 
@@ -248,7 +240,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
       {toFile.length > 0 && (
         <FileSheet scripts={toFile.map((p) => p.id)} title={toFile.length === 1 ? toFile[0].title : t("{n} posts", { n: toFile.length })} prefs={studio} groups={[]} group={null} onGroup={() => {}} isIn={(id) => toFile.every((p) => isIn(p, id))} onChange={onStudio} onClose={() => { setFiling(null); setPicked(null); }} />
       )}
-      {picked && !filing && <PickBar n={picked.size} onFile={() => setFiling([...picked])} onDone={stage === "a_poster" ? () => publish(posts.filter((p) => picked.has(p.id))) : undefined} doneLabel="Postés" onDelete={() => remove([...picked])} onClose={() => setPicked(null)} />}
+      {picked && !filing && <PickBar n={picked.size} onFile={() => setFiling([...picked])} onDone={() => publish(posts.filter((p) => picked.has(p.id)))} doneLabel="Posté" onDelete={() => remove([...picked])} onClose={() => setPicked(null)} />}
     </div>
   );
 }

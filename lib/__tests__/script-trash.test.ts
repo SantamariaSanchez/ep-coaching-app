@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { postedCutoff, postedDaysAgo } from "../script-trash";
-import { markScriptPublished, purgeOldPosts, reopenPublishedScript, reopenedStatus } from "../script-publish";
+import { markScriptPublished, reopenPublishedScript, reopenedStatus, takenReelTitles } from "../script-publish";
 import { emptyBin, listBin, moveToBin, purgeBin, restoreFromBin } from "../script-bin";
 
 const now = new Date("2026-12-23T12:00:00Z");
@@ -39,6 +39,7 @@ function fakeAdmin(db: Record<string, Row[]>, failOn?: string) {
         delete: () => ((op = "delete"), q),
         eq: (k: string, v: unknown) => (tests.push((r) => r[k] === v), q),
         neq: (k: string, v: unknown) => (tests.push((r) => r[k] !== v), q),
+        gte: (k: string, v: string) => (tests.push((r) => String(r[k]) >= v), q),
         lt: (k: string, v: string) => (tests.push((r) => String(r[k]) < v), q),
         like: (k: string, v: string) => (tests.push((r) => String(r[k] ?? "").startsWith(v.replace(/%$/, ""))), q),
         in: (k: string, v: unknown[]) => (tests.push((r) => v.includes(r[k])), q),
@@ -49,31 +50,51 @@ function fakeAdmin(db: Record<string, Row[]>, failOn?: string) {
       };
       return q;
     },
-  } as unknown as Parameters<typeof purgeOldPosts>[0];
+  } as unknown as Parameters<typeof purgeBin>[0];
 }
 
 const script = (id: string, o: Row = {}): Row => ({ id, coach_id: "c", title: `T ${id}`, hook: null, pillar: null, platform: "reel", source_reference: null, status: "publie", updated_at: ago(9), ...o });
 
-test("une vidéo postée ne s'efface jamais ; un vieux post écrit oui, sauf s'il a amené un lead", async () => {
-  const old = { updated_at: ago(40), platform: "linkedin" };
+const J0 = "coach_script_deletion_reasons";
+test("posté depuis plus de 30 jours : effacé ; celui qui a amené un lead garde son titre, sans texte", async () => {
+  const old = { updated_at: ago(40), content: "texte" };
   const db = {
-    coach_scripts: [script("reel", { updated_at: ago(400) }), script("vieux", old), script("lead", old), script("recent", { platform: "linkedin" }), script("afaire", { ...old, status: "a_tourner" })],
+    coach_scripts: [script("reel", old), script("lead", old), script("recent", { content: "texte" }), script("afaire", { ...old, status: "a_tourner" })],
     leads: [{ origin_script_id: "lead" }],
+    [J0]: [] as Row[],
   };
-  assert.deepEqual(await purgeOldPosts(fakeAdmin(db), now), { deleted: 1, kept: 1 });
-  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["reel", "lead", "recent", "afaire"]);
+  assert.deepEqual(await purgeBin(fakeAdmin(db), now), { deleted: 1, kept: 1 });
+  assert.deepEqual(db.coach_scripts.map((r) => [r.id, r.content]), [["lead", ""], ["recent", "texte"], ["afaire", "texte"]]);
+  // Le lendemain, le titre gardé ne repasse pas.
+  assert.deepEqual(await purgeBin(fakeAdmin(db), now), { deleted: 0, kept: 0 });
   assert.ok(postedCutoff(now) < ago(29));
 });
 
 test("purge : si les leads ne se lisent pas, rien n'est effacé", async () => {
-  const db = { coach_scripts: [script("vieux", { updated_at: ago(40), platform: "linkedin" })], leads: [] };
-  const res = await purgeOldPosts(fakeAdmin(db, "leads"), now);
+  const db = { coach_scripts: [script("vieux", { updated_at: ago(40), content: "texte" })], leads: [], [J0]: [] as Row[] };
+  const res = await purgeBin(fakeAdmin(db, "leads"), now);
   assert.equal(res.error, "panne");
   assert.equal(db.coach_scripts.length, 1);
 });
 
-const J = "coach_script_deletion_reasons";
-const binDb = () => ({ coach_scripts: [script("a", { status: "tourne", content: "texte" }), script("b"), script("autre", { coach_id: "x" })], leads: [{ id: "l1", origin_script_id: "a" }] as Row[], [J]: [] as Row[] });
+test("posté : dans la corbeille, il se remet, ou part quand on la vide, sans toucher aux autres", async () => {
+  const db = {
+    coach_scripts: [script("p1", { content: "a", title: "Un" }), script("p2", { content: "b", platform: "linkedin" }), script("todo", { status: "a_tourner", content: "c" }), script("autre", { coach_id: "x", content: "d" })],
+    leads: [] as Row[], content_published_log: [{ id: "l", coach_id: "c", title: "Un", platform: "reel", published_at: new Date().toISOString() }] as Row[], [J0]: [] as Row[],
+  };
+  const admin = fakeAdmin(db);
+  assert.deepEqual((await listBin(admin, "c")).map((x) => [x.id, x.posted]), [["p1", true], ["p2", true]]);
+  assert.deepEqual(await restoreFromBin(admin, "c", ["p2", "autre"]), {});
+  assert.equal(db.coach_scripts.find((r) => r.id === "p2")?.status, "a_tourner");
+  assert.equal(db.coach_scripts.find((r) => r.id === "autre")?.status, "publie");
+  assert.deepEqual(await emptyBin(admin, "c"), {});
+  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["p2", "todo", "autre"]);
+  // La corbeille vidée, le titre posté reste pris : on ne réécrit pas le même reel.
+  assert.ok((await takenReelTitles(admin, "c")).includes("Un"));
+});
+
+const J = J0;
+const binDb = () => ({ coach_scripts: [script("a", { status: "tourne", content: "texte" }), script("b", { status: "a_tourner" }), script("autre", { coach_id: "x", status: "a_tourner" })], leads: [{ id: "l1", origin_script_id: "a" }] as Row[], [J]: [] as Row[] });
 
 test("corbeille : supprimé puis remis, à l'identique, avec ses leads", async () => {
   const db = binDb();

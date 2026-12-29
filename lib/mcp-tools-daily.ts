@@ -41,7 +41,7 @@ import { guideDmLink } from "@/lib/guide-access";
 import { isRealAccount } from "@/lib/internal-accounts";
 import { CONTENT_FORMAT_IDS, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { isMissingColumnError } from "@/lib/coach-ideation";
-import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
+import { markScriptPublished, reopenPublishedScript, takenReelTitles } from "@/lib/script-publish";
 import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
 import { frNumber } from "./fr-number";
@@ -136,7 +136,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "publier_script",
     roles: ["coach"],
-    description: "Marque un script du Studio comme publié : il quitte la liste à produire et se range dans « Publiés », avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
+    description: "Marque un script du Studio comme publié : il quitte la liste à produire et part à la corbeille du Studio, avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF, annuler: { type: "boolean", description: "Rouvre un script publié par erreur" } }, required: ["script"] },
   },
   {
@@ -418,8 +418,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (!t) return text("Le titre ne peut pas être vide.");
         if (script.platform === "reel") {
           notes.push(reelTitleRefusal(t) ?? reelTitleSubjectRefusal(t), reelTopicRefusal(script.platform, t));
-          const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").neq("id", script.id).limit(1000);
-          const twin = duplicateTitleRefusal(t, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
+          const twin = duplicateTitleRefusal(t, await takenReelTitles(admin, ownerId, script.id));
           if (twin) return text(twin);
         }
         // Un nouveau titre dit de quel vrai titre il part (25/12) : on le note, on ne bloque pas.
@@ -575,7 +574,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const res = await markScriptPublished(admin, ownerId, script.id);
       if (res.error) return text(res.error);
       if (res.already) return text(`« ${script.title} » était déjà publié.`);
-      return text(`« ${script.title} » marqué publié : il est rangé dans « Publiés » et reste récupérable.`);
+      return text(`« ${script.title} » marqué publié : il part à la corbeille du Studio, récupérable pendant 30 jours.`);
     }
 
     case "lister_guides": {

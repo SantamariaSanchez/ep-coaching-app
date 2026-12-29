@@ -1,16 +1,14 @@
 import type { createAdminClient } from "@/lib/supabase-admin";
-import { WRITTEN_PLATFORMS, isWrittenPlatform } from "@/lib/written-content";
-import { postedCutoff } from "@/lib/script-trash";
+import { isWrittenPlatform } from "@/lib/written-content";
 import { currentHook } from "@/lib/claude-writing-policy";
 
 // Publier et rouvrir un script (23/12/2026). Avant, « Publié » supprimait la
 // ligne : le filtre Publié restait vide, un clic par erreur perdait le texte,
 // et les leads amenés par ce reel perdaient leur origine (clé étrangère remise
 // à null). Désormais le script passe au statut « publie » : il quitte la liste à
-// faire et se retrouve dans « Postés » (lib/script-trash.ts). Une seule implémentation pour le Studio et
+// faire et se retrouve dans la corbeille (lib/script-bin.ts). Une seule implémentation pour le Studio et
 // le connecteur Claude.
 
-const WRITTEN_IDS = WRITTEN_PLATFORMS.map((w) => w.id as string);
 type Admin = ReturnType<typeof createAdminClient>;
 
 export interface PublishResult {
@@ -81,23 +79,14 @@ export async function reopenPublishedScript(admin: Admin, coachId: string, id: s
   return { status };
 }
 
-/**
- * Efface les posts écrits publiés depuis plus de 30 jours (lib/script-trash.ts),
- * jamais une vidéo. Ceux qui ont amené un lead restent : les supprimer
- * ferait perdre au lead le reel d'où il vient (origin_script_id repasse à null).
- */
-export async function purgeOldPosts(admin: Admin, now = new Date()): Promise<{ deleted: number; kept: number; error?: string }> {
-  const { data, error } = await admin.from("coach_scripts").select("id").eq("status", "publie").in("platform", WRITTEN_IDS).lt("updated_at", postedCutoff(now)).order("updated_at").limit(200);
-  if (error) return { deleted: 0, kept: 0, error: error.message };
-  const ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
-  if (!ids.length) return { deleted: 0, kept: 0 };
-  const { data: leads, error: leadsError } = await admin.from("leads").select("origin_script_id").in("origin_script_id", ids);
-  // Sans savoir quels scripts ont amené un lead, on n'efface rien.
-  if (leadsError) return { deleted: 0, kept: 0, error: leadsError.message };
-  const used = new Set(((leads ?? []) as { origin_script_id: string }[]).map((l) => l.origin_script_id));
-  const gone = ids.filter((id) => !used.has(id));
-  if (!gone.length) return { deleted: 0, kept: used.size };
-  // Le statut et la date sont revérifiés : un script rouvert entre-temps reste.
-  const { error: delError } = await admin.from("coach_scripts").delete().in("id", gone).eq("status", "publie").lt("updated_at", postedCutoff(now));
-  return delError ? { deleted: 0, kept: used.size, error: delError.message } : { deleted: gone.length, kept: used.size };
+/** Titres de reels déjà pris : ceux du Studio, et ceux postés ces 3 derniers mois même si la corbeille a été vidée. */
+export async function takenReelTitles(admin: Admin, coachId: string, exceptId?: string): Promise<string[]> {
+  const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+  const [{ data: live }, { data: log }] = await Promise.all([
+    admin.from("coach_scripts").select("id, title").eq("coach_id", coachId).eq("platform", "reel").limit(1000),
+    admin.from("content_published_log").select("title").eq("coach_id", coachId).eq("platform", "reel").gte("published_at", since).limit(1000),
+  ]);
+  const rows = (live ?? []) as { id: string; title: string | null }[];
+  const own = rows.find((r) => r.id === exceptId)?.title;
+  return [...rows.filter((r) => r.id !== exceptId), ...((log ?? []) as { title: string | null }[]).filter((r) => r.title !== own)].flatMap((r) => (r.title ? [r.title] : []));
 }

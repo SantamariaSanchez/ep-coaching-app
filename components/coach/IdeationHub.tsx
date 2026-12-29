@@ -10,7 +10,7 @@ import Sheet from "@/components/ui/Sheet";
 import type { PicName } from "@/lib/pics";
 import ClientVoiceCard from "@/components/coach/ClientVoiceCard";
 import WeeklyLivedCard from "@/components/coach/WeeklyLivedCard";
-import WrittenPosts, { type PostStage } from "@/components/coach/WrittenPosts";
+import WrittenPosts from "@/components/coach/WrittenPosts";
 import StudioBin from "@/components/coach/StudioBin";
 import { CatsSheet, useStudioCats } from "@/components/coach/StudioCats";
 import type { StudioExtra, StudioPrefs } from "@/lib/studio-cats";
@@ -33,8 +33,7 @@ type Tool = "objectifs" | "semaine" | "questions" | "accroches" | "appels" | "mo
 // Plateformes écrites : source unique dans lib/written-content.ts.
 const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
 
-const VIDEO_STAGES: { id: VideoStage; label: string }[] = [{ id: "a_tourner", label: "À tourner" }, { id: "tourne", label: "Tournés" }, { id: "publie", label: "Postés" }];
-const POST_STAGES: { id: PostStage; label: string }[] = [{ id: "a_poster", label: "À poster" }, { id: "postes", label: "Postés" }];
+const VIDEO_STAGES: { id: VideoStage; label: string }[] = [{ id: "a_tourner", label: "À tourner" }, { id: "tourne", label: "Tournés" }];
 const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
   { id: "objectifs", label: "Objectifs du jour", pic: "cible" },
   { id: "semaine", label: "Ma semaine", pic: "journal" },
@@ -46,8 +45,8 @@ const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
   { id: "generateur", label: "Générateur", pic: "machine" },
 ];
 
-// Studio (29/12/2026). « Juste reel et YouTube, ça suffit » : 2 onglets, 3 étapes,
-// la liste. Un seul bouton discret en haut à droite : chercher, ouvrir ses posts,
+// Studio (29/12/2026). « Juste reel et YouTube, ça suffit » : 2 onglets, 2 étapes,
+// la liste. Posté, un script part à la corbeille. Un seul bouton discret en haut à droite : chercher, ouvrir ses posts,
 // ses notes, ses outils, et choisir ce qui reste affiché.
 export default function IdeationHub({
   notes,
@@ -80,7 +79,7 @@ export default function IdeationHub({
   montageProcesses?: Record<string, string>;
   /** Catégories du coach et scripts rangés à la main (lib/studio-cats.ts). */
   studio: StudioPrefs;
-  /** Ce qui a été supprimé (lib/script-bin.ts). */
+  /** Ce qui a été posté ou supprimé (lib/script-bin.ts). */
   bin: BinItem[];
   /** Onglet ouvert à l'arrivée (?onglet=, lien depuis la recherche globale). */
   initialTab?: string;
@@ -105,13 +104,13 @@ export default function IdeationHub({
     setSeenBin(binInitial);
     setBin(binInitial);
   }
-  const onBin = useCallback((items: BinItem[], back?: boolean) => setBin((cur) => (back ? cur.filter((x) => !items.some((i) => i.id === x.id)) : [...items, ...cur])), []);
+  const onBin = useCallback((items: BinItem[], back?: boolean) => setBin((cur) => { const rest = cur.filter((x) => !items.some((i) => i.id === x.id)); return back ? rest : [...items, ...rest]; }), []);
 
   // Un lien ouvre au bon endroit : la sorte du script visé, puis son étape.
-  const fromLink = (): { place: Place; video: VideoStage; post: PostStage } => {
+  const fromLink = (): { place: Place; video: VideoStage } => {
     const s = initialScripts.find((x) => x.id === focusScriptId);
-    if (s) return { place: WRITTEN.has(s.platform) ? "posts" : videoKind(s), video: s.status, post: s.status === "publie" ? "postes" : "a_poster" };
-    const at = { video: "a_tourner" as VideoStage, post: "a_poster" as PostStage };
+    if (s) return { place: WRITTEN.has(s.platform) ? "posts" : videoKind(s), video: s.status === "tourne" ? "tourne" : "a_tourner" };
+    const at = { video: "a_tourner" as VideoStage };
     // Anciens liens : « Idées » et « Inspirations » ont laissé la place aux notes.
     if (initialTab === "notes" || initialTab === "inspirations" || initialTab === "idees") return { ...at, place: "notes" };
     if (initialTab === "posts" || initialTab === "youtube") return { ...at, place: initialTab };
@@ -120,12 +119,11 @@ export default function IdeationHub({
   const [first] = useState(fromLink);
   const [place, setPlace] = useState<Place>(first.place);
   const [videoStage, setVideoStage] = useState<VideoStage>(first.video);
-  const [postStage, setPostStage] = useState<PostStage>(first.post);
-  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | "affichage" | null>(initialTab === "generateur" ? "generateur" : null);
+  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | "affichage" | null>(initialTab === "generateur" ? "generateur" : binInitial.some((x) => x.id === focusScriptId) ? "corbeille" : null);
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const [videos, setVideos] = useState(() => countVideos(videoScripts));
-  const [posts, setPosts] = useState<Record<PostStage, number>>(() => ({ a_poster: writtenPosts.filter((s) => s.status !== "publie").length, postes: writtenPosts.filter((s) => s.status === "publie").length }));
+  const [posts, setPosts] = useState(() => writtenPosts.length);
   // Nouvelle recherche alors qu'on est déjà sur Studio : même page, donc
   // l'état reste ; on suit le nouveau lien (ajustement pendant le rendu).
   const linkKey = `${initialTab ?? ""}|${focusScriptId ?? ""}`;
@@ -136,7 +134,7 @@ export default function IdeationHub({
       const to = fromLink();
       setPlace(to.place);
       setVideoStage(to.video);
-      setPostStage(to.post);
+      if (binInitial.some((x) => x.id === focusScriptId)) setTool("corbeille");
     }
   }
   // « LinkedIn » quand c'est le seul réseau où il écrit, « Posts » sinon.
@@ -147,7 +145,7 @@ export default function IdeationHub({
   // Posts et notes : en onglet si le coach l'a choisi, ou tant qu'il est dedans.
   const places: { id: Place; label: string }[] = [
     { id: "reel", label: "Reels" },
-    ...(allowed("youtube") || videos.youtube.a_tourner + videos.youtube.tourne + videos.youtube.publie > 0 ? [{ id: "youtube" as const, label: "YouTube" }] : []),
+    ...(allowed("youtube") || videos.youtube.a_tourner + videos.youtube.tourne > 0 ? [{ id: "youtube" as const, label: "YouTube" }] : []),
     ...(show.has("posts") || place === "posts" ? [{ id: "posts" as const, label: writtenName }] : []),
     ...(show.has("notes") || place === "notes" ? [{ id: "notes" as const, label: "Notes" }] : []),
   ];
@@ -173,7 +171,7 @@ export default function IdeationHub({
 
   const menu: { label: string; icon: LucideIcon; run: () => void; n?: number }[] = [
     ...(place !== "notes" ? [{ label: "Rechercher", icon: Search, run: () => { setTool(null); setSearching(true); } }] : []),
-    ...(place !== "posts" ? [{ label: writtenName, icon: PenLine, run: () => openPlace("posts"), n: posts.a_poster }] : []),
+    ...(place !== "posts" ? [{ label: writtenName, icon: PenLine, run: () => openPlace("posts"), n: posts }] : []),
     ...(place !== "notes" ? [{ label: "Notes", icon: NotebookPen, run: () => openPlace("notes") }] : []),
     { label: "Corbeille", icon: Trash2, run: () => setTool("corbeille"), n: bin.length },
     { label: "Affichage", icon: LayoutList, run: () => setTool("affichage") },
@@ -193,18 +191,13 @@ export default function IdeationHub({
           {VIDEO_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={videoStage === id} onClick={() => setVideoStage(id)}>{tr(label)}</button>)}
         </div>
       )}
-      {place === "posts" && !searching && (
-        <div className="ep-seg ep-stages" role="tablist" aria-label={tr("Étape")}>
-          {POST_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={postStage === id} onClick={() => setPostStage(id)}>{tr(label)}</button>)}
-        </div>
-      )}
 
       {/* Les espaces restent montés : un brouillon en cours ne se perd pas en changeant d'onglet. */}
       <div hidden={!isVideo}>
         <MyScripts kind={place === "youtube" ? "youtube" : "reel"} stage={videoStage} studio={prefs} onStudio={change} onManageCats={() => setTool("categories")} onBin={onBin} searching={searching && isVideo} creating={creating && isVideo} onCreateClose={() => setCreating(false)} onCounts={setVideos} initialScripts={videoScripts} focusScriptId={focusScriptId} realLeadsByScriptId={realLeadsByScriptId} leadTracking={leadTracking} captionIntro={captionIntro} />
       </div>
       <div hidden={place !== "posts"}>
-        <WrittenPosts initialPosts={writtenPosts} stage={postStage} studio={prefs} onStudio={change} onManageCats={() => setTool("categories")} onBin={onBin} onCounts={setPosts} searching={searching && place === "posts"} writing={creating && place === "posts"} onWriteClose={() => setCreating(false)} focusId={first.place === "posts" ? focusScriptId : undefined} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
+        <WrittenPosts initialPosts={writtenPosts} studio={prefs} onStudio={change} onManageCats={() => setTool("categories")} onBin={onBin} onCounts={setPosts} searching={searching && place === "posts"} writing={creating && place === "posts"} onWriteClose={() => setCreating(false)} focusId={first.place === "posts" ? focusScriptId : undefined} publishedToday={publishedToday} targets={contentTargets} platforms={platforms} />
       </div>
       <div hidden={place !== "notes"}>
         {/* Un seul bloc-notes dans toute l'appli : le même que la page Notes. */}

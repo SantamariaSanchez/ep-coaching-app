@@ -247,8 +247,8 @@ export async function fetchGuidesForGenerator(): Promise<GuideMagnet[]> {
   return getAllGuidesWithContent();
 }
 
-// Posté : le script sort de la liste à faire et reste rangé dans « Postés »,
-// d'où il se rouvre (lib/script-publish.ts).
+// Posté : le script sort de la liste et part à la corbeille, d'où il se remet
+// (lib/script-publish.ts, lib/script-bin.ts).
 export async function publishScript(id: string): Promise<{ error?: string; success?: boolean }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };

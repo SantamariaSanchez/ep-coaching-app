@@ -2,6 +2,7 @@
 // un client ou un membre peut faire en parlant à Claude, sans clé d'API ni
 // code. Chaque outil n'agit que sur les données du propriétaire de la clé
 // (et, pour un coach, sur ses propres clients).
+import { takenReelTitles } from "@/lib/script-publish";
 import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
@@ -550,8 +551,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (noSeries) return text(noSeries);
       if (platform === "reel") {
         notes.push(reelTitleRefusal(title) ?? reelTitleSubjectRefusal(title), reelTopicRefusal(platform, title));
-        const { data: titles } = await admin.from("coach_scripts").select("title").eq("coach_id", ownerId).eq("platform", "reel").limit(1000);
-        const twin = duplicateTitleRefusal(title, ((titles ?? []) as { title: string | null }[]).map((r) => r.title));
+        const twin = duplicateTitleRefusal(title, await takenReelTitles(admin, ownerId));
         if (twin) return text(twin);
       }
       const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");

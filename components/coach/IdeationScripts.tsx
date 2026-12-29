@@ -143,8 +143,10 @@ const selectStyle: React.CSSProperties = {
 };
 
 export type VideoKind = "reel" | "youtube";
-export type VideoStage = "a_tourner" | "tourne" | "publie";
-export type VideoCounts = Record<VideoKind, Record<VideoStage, number>>;
+export type VideoStage = "a_tourner" | "tourne";
+export type VideoCounts = Record<VideoKind, Record<ScriptStatus, number>>;
+/** Posté : le script est dans la corbeille du Studio (lib/script-bin.ts). */
+export const postedItem = (s: Pick<CoachScript, "id" | "title" | "platform">): BinItem => ({ id: s.id, title: s.title, platform: s.platform, deletedAt: new Date().toISOString(), posted: true });
 /** Une vidéo longue ou un format court : toutes les plateformes courtes sont des reels. */
 export const videoKind = (s: Pick<CoachScript, "platform">): VideoKind => (s.platform === "youtube" ? "youtube" : "reel");
 export function countVideos(list: CoachScript[]): VideoCounts {
@@ -153,8 +155,8 @@ export function countVideos(list: CoachScript[]): VideoCounts {
   return out;
 }
 
-// Une sorte de vidéo et une étape à la fois (29/12/2026) : à tourner, tournés,
-// postés. Une ligne par script, le script s'ouvre en grand dans une fiche.
+// Une sorte de vidéo et une étape à la fois (29/12/2026) : à tourner, tournés.
+// Posté, il part à la corbeille. Une ligne par script, le script s'ouvre en grand dans une fiche.
 export default function MyScripts({
   kind,
   stage,
@@ -276,10 +278,10 @@ export default function MyScripts({
   // décompte en jours ne change rien.
   const [now] = useState(() => Date.now());
   const inStage = scripts.filter((s) => videoKind(s) === kind && s.status === stage);
-  const daysLeft = (s: CoachScript) => (s.platform !== "reel" || s.status === "publie" ? null : (s.status === "tourne" ? daysLeftToPost : daysLeftToFilm)(s.title, new Date(now), s.content));
+  const daysLeft = (s: CoachScript) => (s.platform !== "reel" ? null : (s.status === "tourne" ? daysLeftToPost : daysLeftToFilm)(s.title, new Date(now), s.content));
   // Ce que l'appli range toute seule ; la main du coach gagne (lib/studio-cats.ts).
   function autoIn(s: CoachScript, id: string): boolean {
-    if (id === "new") return s.status !== "publie" && now - new Date(s.created_at).getTime() < NEW_DAYS * 86400000;
+    if (id === "new") return now - new Date(s.created_at).getTime() < NEW_DAYS * 86400000;
     if (id === "soon") { const left = daysLeft(s); return left !== null && left >= 0; }
     if (id === "gym") return s.status === "a_tourner" && filmedAtGym(s.bullets); // lib/shoot-place.ts
     return isAutoCat(id) && groupOf(s.pillar) === id;
@@ -293,13 +295,11 @@ export default function MyScripts({
   const openCat = studio.show.includes("cats") && chips.some((c) => c.id === cat) ? cat : null;
   // L'ordre du Studio (lib/shooting-session.ts), calculé une fois : cocher un
   // script ne fait pas bouger les autres. Un script arrivé depuis passe en haut.
-  // Postés : le dernier posté en premier.
   const [rank] = useState(() => new Map((["a_tourner", "tourne"] as const).flatMap((st) => studioOrder(scripts.filter((s) => s.status === st), new Date(now))).map((s, i) => [s.id, i])));
-  // La recherche regarde les 3 étapes : on cherche un script, pas l'endroit où il est.
+  // La recherche regarde les 2 étapes : on cherche un script, pas l'endroit où il est.
   const looking = !!searchQuery.trim();
-  const postedOn = (s: CoachScript) => s.posted_at ?? s.updated_at;
-  const activeScripts = (looking ? scripts.filter((s) => videoKind(s) === kind && matchesSearch(s)) : inStage.filter((s) => !openCat || isIn(s, openCat)))
-    .sort((a, b) => (stage === "publie" && !looking ? postedOn(b).localeCompare(postedOn(a)) : (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1)));
+  const activeScripts = (looking ? scripts.filter((s) => s.status !== "publie" && videoKind(s) === kind && matchesSearch(s)) : inStage.filter((s) => !openCat || isIn(s, openCat)))
+    .sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
 
   function submitNew() {
     setError(null);
@@ -377,6 +377,8 @@ export default function MyScripts({
       }
       const back = result.status;
       setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: back, updated_at: new Date().toISOString() } : s)));
+      const again = allScripts.find((s) => s.id === id);
+      if (again) onBin([postedItem(again)], true);
       toast(back === "tourne" ? tr("De retour dans « Tournés ».") : tr("De retour dans « À tourner »."));
     });
   }
@@ -397,10 +399,10 @@ export default function MyScripts({
     }
     const next = STATUS_CYCLE[current];
     const backup = allScripts;
-    // Posté : le script passe dans « Postés ». Le message permet d'annuler.
+    // Posté : le script part à la corbeille. Le message permet d'annuler.
     if (next === "publie") {
       const before = backup.find((s) => s.id === id)?.status === "a_tourner" ? "a_tourner" : "tourne";
-      setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: "publie", updated_at: new Date().toISOString(), posted_at: new Date().toISOString() } : s)));
+      setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: "publie", updated_at: new Date().toISOString() } : s)));
       startTransition(async () => {
         const result = await safeAction(() => publishScript(id));
         if (result.error) {
@@ -408,7 +410,9 @@ export default function MyScripts({
           toast(tr(result.error), { error: true });
           return;
         }
-        toast(said ?? tr("Rangé dans « Postés »."), { onAction: () => reopen(id, before) });
+        const sent = backup.find((s) => s.id === id);
+        if (sent) onBin([postedItem(sent)]);
+        toast(said ?? tr("Posté, il part à la corbeille."), { onAction: () => reopen(id, before) });
       });
       return;
     }
@@ -466,20 +470,21 @@ export default function MyScripts({
     });
   }
 
-  /** La sélection avance d'une étape : tournés, ou postés. */
+  /** La sélection avance d'une étape : tournés, ou postés (à la corbeille). */
   function pickedOn() {
     const ids = [...(picked ?? [])];
     const next: ScriptStatus = stage === "a_tourner" ? "tourne" : "publie";
     const at = new Date().toISOString();
     setPicked(null);
     const backup = allScripts;
-    setScripts((prev) => prev.map((s) => (ids.includes(s.id) ? { ...s, status: next, updated_at: at, posted_at: at } : s)));
+    setScripts((prev) => prev.map((s) => (ids.includes(s.id) ? { ...s, status: next, updated_at: at } : s)));
     startTransition(async () => {
       for (const id of ids) {
         const result = await safeAction(async (): Promise<{ error?: string }> => (next === "publie" ? publishScript(id) : updateScript(id, { status: next })));
         if (result.error) { setScripts(backup); toast(tr(result.error), { error: true }); return; }
       }
-      toast(tr(next === "publie" ? "Rangé dans « Postés »." : "Rangé dans « Tournés »."));
+      if (next === "publie") onBin(backup.filter((s) => ids.includes(s.id)).map(postedItem));
+      toast(tr(next === "publie" ? "Posté, il part à la corbeille." : "Rangé dans « Tournés »."));
     });
   }
 
@@ -498,9 +503,8 @@ export default function MyScripts({
       actions: [
         { label: "Ranger dans…", icon: FolderPlus, run: () => setFiling([s.id]) },
         s.status === "a_tourner" && !written && { label: "Tourné", icon: Check, run: () => cycleStatus(s.id, s.status) },
-        s.status !== "publie" && { label: "Posté", icon: Send, run: () => cycleStatus(s.id, "tourne") },
+        { label: "Posté", icon: Send, run: () => cycleStatus(s.id, "tourne") },
         s.status === "tourne" && !isNotFilmed(s) && { label: "Remettre à tourner", icon: RotateCcw, run: () => reopen(s.id, "a_tourner") },
-        s.status === "publie" && { label: "Pas encore posté", icon: RotateCcw, run: () => reopen(s.id) },
         !!text && { label: s.status !== "a_tourner" && !isNotFilmed(s) ? "Copier la description" : "Copier le script", icon: Copy, run: () => void navigator.clipboard.writeText(text).then(() => toast(tr("Copié"))).catch(() => toast(tr("Impossible de copier."), { error: true })) },
         { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); } },
         { label: "Sélectionner", icon: CircleCheck, run: () => setPicked(new Set([s.id])) },
@@ -527,8 +531,8 @@ export default function MyScripts({
       {activeScripts.length === 0 ? (
         <div className="ep-empty" style={{ marginTop: 16 }}>
           <Pic name="clap" size={88} />
-          <strong>{looking ? tr("Aucun résultat") : openCat ? tr("Rien dans cette catégorie") : stage === "tourne" ? tr("Rien de tourné") : stage === "publie" ? tr("Rien de posté") : tr("Rien à tourner")}</strong>
-          {!looking && <p>{openCat ? tr("Reste appuyé sur un script, puis « Ranger dans ».") : stage === "tourne" ? tr("Quand t'as filmé, glisse le script vers la droite. Il arrive ici, prêt à poster.") : stage === "publie" ? tr("Tout ce que tu postes se range ici.") : tr("Touche + pour en écrire un.")}</p>}
+          <strong>{looking ? tr("Aucun résultat") : openCat ? tr("Rien dans cette catégorie") : stage === "tourne" ? tr("Rien de tourné") : tr("Rien à tourner")}</strong>
+          {!looking && <p>{openCat ? tr("Reste appuyé sur un script, puis « Ranger dans ».") : stage === "tourne" ? tr("Quand t'as filmé, glisse le script vers la droite. Il arrive ici, prêt à poster.") : tr("Touche + pour en écrire un.")}</p>}
         </div>
       ) : (
         <ul className="ep-shots" data-pick={picked ? "" : undefined}>
@@ -545,7 +549,7 @@ export default function MyScripts({
               );
               return (
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-                  {picked || script.status === "publie" ? <div className="ep-swipe-row">{line}</div> : (
+                  {picked ? <div className="ep-swipe-row">{line}</div> : (
                     <SwipeRow icon={script.status === "tourne" ? ArrowUpRight : Check} label={tr(script.status === "tourne" ? "Publier" : "Tourné")} onDone={() => (script.status === "tourne" ? publish(script) : cycleStatus(script.id, script.status))}>
                       {line}
                     </SwipeRow>
@@ -589,7 +593,7 @@ export default function MyScripts({
           onClose={() => { setFiling(null); setPicked(null); }}
         />
       )}
-      {picked && !filing && <PickBar n={picked.size} onFile={() => setFiling([...picked])} onDone={stage === "publie" ? undefined : pickedOn} doneLabel={stage === "a_tourner" ? "Tournés" : "Postés"} onDelete={() => remove([...picked], "autre")} onClose={() => setPicked(null)} />}
+      {picked && !filing && <PickBar n={picked.size} onFile={() => setFiling([...picked])} onDone={pickedOn} doneLabel={stage === "a_tourner" ? "Tournés" : "Posté"} onDelete={() => remove([...picked], "autre")} onClose={() => setPicked(null)} />}
     </div>
   );
 
