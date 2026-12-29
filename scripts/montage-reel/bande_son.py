@@ -103,6 +103,9 @@ def musique(regl, mots, d):
         # Elle revient au 1er mot de la phrase d'après.
         j = next((k for k in range(i, len(mots) - 1) if mots[k]["texte"][-1:] in ".?!" or mots[k + 1]["debut"] - mots[k]["fin"] > .4), None)
         reprise = mots[j + 1]["debut"] if j is not None else None
+        # Jamais plus de 3 secondes environ sans musique, même si la phrase est longue ou sans point.
+        suite = next((w["debut"] for w in mots if w["debut"] >= coupe + 2.5), None)
+        reprise = min((z for z in (reprise, suite) if z is not None), default=None)
     ouvre = mots[trouver(mots, regl["ouvre"])]["debut"] if regl.get("ouvre") else None
     etouffe = mots[trouver(mots, regl["etouffe"])]["debut"] if regl.get("etouffe") else None
 
