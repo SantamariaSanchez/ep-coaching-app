@@ -152,7 +152,7 @@ Rythme mesuré : 1 idée visuelle par 0,6 à 1,2 seconde, puis 1 passage plus ca
 
 Le premier essai suivait une seule bille du début à la fin : refusé (« tu peux pas juste faire une bille »). Ses règles depuis :
 - **Beaucoup d'idées différentes, très vite.** Un nouveau dessin toutes les 1 à 3 secondes, chacun joue le verbe de la phrase : la machine évitée se couvre d'une toile d'araignée, le plan tombe du mur puis une punaise le fait tenir, la touche mercredi casse.
-- **Jamais de b-roll** (la vidéo IA est permise depuis le 25/12/2026, voir `IA.md`) : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
+- **Pas de b-roll sauf les siens** (ceux qu'il filme et envoie, depuis le 29/12/2026 ; la vidéo IA est permise depuis le 25/12/2026, voir `IA.md`) : ni banque de vidéos, ni photos. Sa vidéo est la base, le reste est modélisé et animé par nous.
 - **Un même monde qui revient** : la maison à 3 étages sert 3 fois (sa vie, la nuit, la lampe torche), les touches et le plan 2 fois. Même palette partout.
 - **Le visage revient** entre 2 dessins, au moins 1 fois toutes les 6 secondes.
 

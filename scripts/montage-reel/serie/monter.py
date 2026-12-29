@@ -6,10 +6,12 @@
     $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
     $P monter.py son video.mp4 [...]                      refait seulement la bande son d'un reel monté (5 secondes)
     $P monter.py clip nom fichier.mp4|adresse "consigne"   range un clip IA dans la réserve, prêt pour « @ia nom » (voir IA.md)
+    $P monter.py broll nom fichier.mp4 [debut fin]        range une vraie image filmée, prête pour « @broll nom »
 
 La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
 """
 import json
+import math
 import os
 import pathlib
 import subprocess
@@ -27,11 +29,12 @@ import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
 from scenes_epure import FORMATS as EPURES  # noqa: E402
 from scenes_cartes import FORMATS as CARTES  # noqa: E402
+from scenes_direct import FORMATS as DIRECTS  # noqa: E402
 from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
 from scenes_textures import FORMATS as TEXTURES  # noqa: E402
 from scenes_trait import FORMATS as TRAITS  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -112,6 +115,7 @@ class Reel:
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
+        self.duo = regl["legende"] == "duo"
         self.regl = regl
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
@@ -123,14 +127,66 @@ class Reel:
             s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
             s.update(FORMATS[s["nom"]](s, self.acc, self.geo))
         self.scenes = scenes
+        self.reperes()
         self.plans()
         self.poser()
+
+    def reperes(self):
+        """Ce qui reste à l'écran tout le reel : `camps` (2 étiquettes, celle dont il parle grandit) et `chapitres` (le numéro et le nom du point en cours)."""
+        def lire_(cle):
+            out = []
+            for x in filter(None, (q.strip() for q in self.regl[cle].split("|"))):
+                nom, _, mots = x.partition("=")
+                out.append((nom.strip(), [m.strip() for m in mots.split(",") if m.strip()] or [nom.strip()]))
+            return out
+        from bande_son import trouver
+        quand = lambda m: self.mots[trouver(self.mots, m)]["debut"] - .06
+        self.camps, self.bascules = [n for n, _ in lire_("camps")], []
+        if self.camps:
+            if len(self.camps) != 2:
+                raise SystemExit("camps : il en faut 2, « je garde = les œufs, le riz | je jette = le jus »")
+            self.bascules = sorted((quand(m), i) for i, (_, l) in enumerate(lire_("camps")) for m in l)
+        self.chapitres = [(quand(l[0]), n) for n, l in lire_("chapitres")]
+
+    def rappel(self, c, t):
+        if self.camps:
+            q = [k for k in range(len(self.bascules)) if t >= self.bascules[k][0]]
+            i, u = (self.bascules[q[-1]][1], t - self.bascules[q[-1]][0]) if q else (None, 9)
+            av = self.bascules[q[-2]][1] if len(q) > 1 else None
+            y = max(262, self.geo(t)[0] - 70)
+            for j, nom in enumerate(self.camps):
+                but, dep = (1.22 if j == i else .8 if i is not None else 1.), (1.22 if j == av else .8 if av is not None else 1.)
+                k = dep + (but - dep) * ressort(u / .4)
+                x, px = nom.upper(), 46
+                w = large(x, "cap", px) + 44
+                k *= min(1, 390 / w)
+                c.save()
+                c.translate(285 if j == 0 else 795, y)
+                c.scale(k, k)
+                c.rotate((2 if j else -2) * (j == i) * math.exp(-u * 3))
+                boite(c, -w / 2, -42, w, 78, 14, BLANC, 1 if j == i or i is None else .82, .3)
+                ecrire(c, x, 0, 14, px, "cap", NOIR, ombre=0)
+                c.restore()
+        q = [k for k, x in enumerate(self.chapitres) if t >= x[0]]
+        if q:
+            (a, nom), n = self.chapitres[q[-1]], q[-1] + 1
+            v = ressort((t - a) / .45)
+            w = large(nom, "gras", 42) + 44
+            c.save()
+            c.translate(108, 262)
+            boite(c, 20, -34, 40 + w * vite((t - a - .1) / .3), 68, 34, "#0B0A0D", .78)
+            if t - a > .25:
+                ecrire(c, nom, 58, 15, 42, "gras", BLANC, borne((t - a - .25) * 6), "g", ombre=0)
+            c.scale(v, v)
+            c.drawCircle(0, 0, 46, pinceau(self.acc))
+            ecrire(c, str(n), 0, 21, 60, "noir", BLANC, ombre=.2)
+            c.restore()
 
     # La caméra : un cadre par passage, qui avance à peine. Elle change franchement sur une nouvelle idée, glisse sinon.
     def plans(self):
         self.p, z, fort = [], 1., False
         for i, b in enumerate(self.blocs):
-            zone = b["scene"]["zone"] if b["scene"] else "torse" if self.chic else "bloc"
+            zone = b["scene"]["zone"] if b["scene"] else "torse" if self.chic or self.duo else "bloc"
             # Écran coupé, tableau : on y entre et on en sort d'une coupe franche.
             franc = i == 0 or b["coupe"] or zone != self.p[-1]["zone"] and bool({zone, self.p[-1]["zone"]} & CADRES)
             if franc and i:
@@ -181,7 +237,7 @@ class Reel:
                 if s.get("legende"):
                     # 1 à 3 mots à la fois.
                     for m in w:
-                        if q and (s["legende"][0] == "mot" or len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > (15 if s["legende"][0] == "mono" else 24) or q[-1][0][-1] in ".?!,"):
+                        if q and (s["legende"][0] in ("mot", "seul") or len(q) == 3 or len(" ".join(x[0] for x in q)) + len(m[0]) > (15 if s["legende"][0] == "mono" else 24) or q[-1][0][-1] in ".?!,"):
                             b["petits"].append(q)
                             q = []
                         q.append(m)
@@ -206,6 +262,9 @@ class Reel:
                     q.append(m)
                 b["petits"].append(q)
                 continue
+            if self.duo:
+                self.composer_duo(b)
+                continue
             if self.chic:
                 self.composer(b)
                 if b["coupe"] and i and not self.epure:
@@ -228,12 +287,48 @@ class Reel:
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
-        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1}
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
             if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.8 if self.epure else 1.6) for x in g):
                 g.append((round(float(q[0]), 3), q[1], q[2]))
         self.sons = sorted(g)
+
+    def composer_duo(self, b):
+        """`legende: duo` : une petite ligne blanche en capitales, puis LE mot en grande italique colorée. 5 mots au plus par page."""
+        w = []
+        for g in (g for p in b["parts"] for g in p):
+            if g["st"] == "*":  # le groupe marqué reste entier : « avec moi »
+                w.append((" ".join(g["mots"]).strip(".,;:"), g["t"][0][0], "*"))
+            else:
+                w += [(m.strip(".,;:"), v[0], g["st"]) for m, v in zip(g["mots"], g["t"])]
+        pages, q = [], []
+        for i, m in enumerate(w):
+            q.append(m)
+            if m[2] == "*" or len(q) >= 5 or (len(q) >= 3 and F.nu(m[0]) not in F.VIDES and len(w) - i - 1 != 1 and not (i + 1 < len(w) and w[i + 1][2] == "*")) or i == len(w) - 1:
+                pages.append(q)
+                q = []
+        if len(pages) > 1 and len(pages[-1]) == 1 and len(pages[-2]) < 5 and pages[-2][-1][2] != "*":
+            pages[-2] += pages.pop()
+        b["duo"] = []
+        for q in pages:
+            haut, bas = [x[0].upper() for x in q[:-1]], q[-1]
+            pt = tenir(" ".join(haut), "capfin", 56, 800) if haut else 0
+            l, X = [], 540 - large(" ".join(haut), "capfin", pt) / 2 if haut else 0
+            for i, x in enumerate(haut):
+                l.append((x, X + large(" ".join(haut[: i + 1]), "capfin", pt) - large(x, "capfin", pt), 0, pt, "capfin", BLANC, q[i][1]))
+            pg = tenir(bas[0], "serif", 150, 860)
+            l.append((bas[0], 540 - large(bas[0], "serif", pg) / 2, pg * .82, pg, "serif", self.acc, bas[1]))
+            b["duo"].append(l)
+
+    def pose_duo(self, c, t, b):
+        for i, l in enumerate(b["duo"]):
+            a = l[0][-1] - .06
+            z = b["duo"][i + 1][0][-1] - .06 if i + 1 < len(b["duo"]) else b["z"]
+            if a <= t < z:
+                Y = min(self.geo(t)[1] + 150, 1400)
+                for m, x, y, px, nom, coul, q in l:
+                    sortir_du_flou(c, m, x, Y + y, px, nom, t - q + .06, borne((t - z + .1) / .1), coul, ombre=.65)
 
     def composer(self, b):
         """Style chic : petites et grandes lignes empilées sur la poitrine, chaque mot à sa place et à son instant."""
@@ -326,6 +421,15 @@ class Reel:
                 if nom == "titre":
                     ecrire(c, " ".join(m for m, *_ in q).strip(",;:"), 44, y, 62, "titre", NOIR, borne(u * 20), "g", ombre=0)
                     continue
+                if nom == "seul":  # 1 mot à la fois, grand, sur sa poitrine
+                    m, st = q[0][0].strip(".,;:"), q[0][3]
+                    y = min(self.geo(t)[1] + 190, y)
+                    ecrire(c, m, 540, y, tenir(m, "titre", 104, 860) * (.9 + .1 * vite(u / .12)), "titre", self.acc if st in "#*" else BLANC, borne(u * 20), ombre=.7)
+                    continue
+                if nom == "gris":  # italique noire, écrite à la machine, sur la page de studio
+                    x = " ".join(m for m, *_ in q).strip(",;:")
+                    ecrire(c, x, 540, y, tenir(x, "chicit", 84, 900), "chicit", NOIR, ombre=0, n=max(1, (u + .03) * 42))
+                    continue
                 x = " ".join(m for m, *_ in q).strip(",;:")
                 x, px = (x.upper(), 46) if nom == "mono" else (x, 58)
                 if fond:
@@ -348,7 +452,19 @@ class Reel:
         z = min([s["a"] for s in self.scenes] + [4.2])
         if not self.titre or t > z or z < 1:
             return
-        l, f = couper(self.titre, "gras", 58, 800), borne((t - z + .15) / .15)
+        f = borne((t - z + .15) / .15)
+        if "*" in self.titre:
+            # « Tu perds *5 semaines par an » : 1 seule boîte, les mots forts en capitales, sous les sous-titres.
+            x = " ".join(m[1:].upper() if m[0] == "*" else m for m in self.titre.split())
+            l = couper(x, "cap", 60, 760)
+            px = min(tenir(q, "cap", 60, 760) for q in l)
+            w, h = max(large(q, "cap", px) for q in l) + 64, len(l) * px * 1.16 + 46
+            y = min(self.geo(t)[1] + 330, 1600 - h) + f * 60
+            boite(c, 540 - w / 2, y, w, h, 18, BLANC, 1 - f, .3)
+            for i, q in enumerate(l):
+                ecrire(c, q, 540, y + 23 + px * (.86 + i * 1.16), px, "cap", NOIR, 1 - f, ombre=0)
+            return
+        l = couper(self.titre, "gras", 58, 800)
         for i, x in enumerate(l):
             w, y = large(x, "gras", 58) + 48, min(self.geo(t)[1] + 330, 1540 - 80 * len(l)) + i * 78
             boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
@@ -362,6 +478,24 @@ class Reel:
         gris = q @ np.float32([.114, .587, .299])
         q = (q * .62 + gris[..., None] * .38) * VOILE
         return cv2.resize(np.clip(q, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC)
+
+    def vignette(self, c, im, s, t):
+        """Il se réduit en une petite carte dans un coin, comme si la page l'avait poussé."""
+        X, Y, l, h = s["vignette"]
+        k = vite((t - s["a"]) / .45)
+        i = min(int(max(0, t) * 2), len(self.vis["haut"]) - 1)
+        ha, me = self.vis["haut"][i], self.vis["menton"][i]
+        c0 = (me - ha) * 1.55  # de quoi voir la tête et le col
+        sx, sy, sl, sh = 540 - c0 / 2, max(0, ha - c0 * .16), c0, c0 * h / l
+        src = [a + (b - a) * k for a, b in zip((0, 0, W, H), (sx, sy, sl, sh))]
+        x, y, w, v = [a + (b - a) * k for a, b in zip((0, 0, W, H), (X, Y, l, h))]
+        g = skia.Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2BGRA), skia.kBGRA_8888_ColorType)
+        r = 38 * k
+        boite(c, x, y, w, v, r, NOIR, 1, .25)
+        c.save()
+        c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, w, v), r, r), True)
+        c.drawImageRect(g, skia.Rect.MakeXYWH(*src), skia.Rect.MakeXYWH(x, y, w, v), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+        c.restore()
 
     def image(self, im, al, t):
         z, dy, ecl = self.cadre(t)
@@ -396,7 +530,7 @@ class Reel:
         surf = skia.Surface(k4, colorType=skia.kBGRA_8888_ColorType)
         with surf as c:
             for b in self.blocs:
-                if not b["scene"] and not self.chic and not self.boite and b["a"] - .2 < t < b["z"]:
+                if not b["scene"] and not self.chic and not self.boite and not self.duo and b["a"] - .2 < t < b["z"]:
                     self.bloc(c, t, b, 0)
             if s and s.get("derriere"):
                 s["derriere"](c, t)
@@ -424,9 +558,9 @@ class Reel:
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
             sombre = not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
-            if sombre:
+            if sombre and not (s and s.get("clair")):
                 c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
-            if sombre and (self.chic or self.haut_clair):
+            if sombre and (self.chic or self.haut_clair) and not (s and s.get("clair")):
                 # Seul ce qui est sous le menton s'assombrit, jamais le visage.
                 c.save()
                 c.translate(0, self.geo(t)[1] - 30)
@@ -437,9 +571,13 @@ class Reel:
             if s and s.get("plein"):
                 # Il disparaît : la scène d'abord, les mots dessus.
                 s["devant"](c, t)
+                if s.get("vignette"):
+                    self.vignette(c, im, s, t)
+            elif not (s and (s["zone"] in CADRES or s["zone"] == "haut")):
+                self.rappel(c, t)
             for b in self.blocs:
                 if b["a"] - .2 < t < b["z"] and (not (s and s.get("legende")) or b["scene"] is s):
-                    self.en_boite(c, t, b) if self.boite and not (b["scene"] and (b["scene"].get("legende") or b["scene"].get("sans"))) else self.petit(c, t, b) if b["scene"] else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
+                    self.en_boite(c, t, b) if self.boite and not (b["scene"] and (b["scene"].get("legende") or b["scene"].get("sans"))) else self.petit(c, t, b) if b["scene"] else self.pose_duo(c, t, b) if self.duo else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
             if s and s.get("devant") and not s.get("plein"):
                 s["devant"](c, t)
         return k4
@@ -588,6 +726,20 @@ def clip(nom, source, consigne=""):
     print(fini, d[nom])
 
 
+def broll(nom, source, de=None, a=None):
+    """Range une vraie image filmée par Emmanuel : 30 images par seconde, sans son, couleurs du téléphone conservées."""
+    from scenes_studio import BROLLS
+    BROLLS.mkdir(parents=True, exist_ok=True)
+    fini = BROLLS / f"{nom}.mp4"
+    # Un téléphone filme en HDR : sans conversion, l'image sort grise et terne.
+    hdr = "smpte2084" in (q := subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", source], capture_output=True, text=True).stdout) or "arib-std-b67" in q
+    couleur = "zscale=t=linear:npl=220,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," if hdr else ""
+    bout = ["-ss", de] if de else []
+    bout += ["-t", str(float(a) - float(de or 0))] if a else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *bout, "-i", source, "-an", "-vf", f"{couleur}fps=30,scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", "-c:v", "libx264", "-crf", "17", "-g", "15", "-pix_fmt", "yuv420p", str(fini)], check=True)
+    print(fini, f"{duree(str(fini)):.1f} s")
+
+
 def entendre(l):
     import transcrire
     for i, v in enumerate(l):
@@ -616,6 +768,8 @@ if __name__ == "__main__":
         planche(l[0], [float(x) for x in l[1:]])
     elif quoi == "clip" and len(l) > 1:
         clip(*l[:3])
+    elif quoi == "broll" and len(l) > 1:
+        broll(*l[:4])
     elif quoi == "son" and l:
         for v in l:
             son(v)

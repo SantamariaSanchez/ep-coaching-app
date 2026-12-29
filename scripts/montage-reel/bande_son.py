@@ -43,6 +43,10 @@ SONS = {
     "vibre": (["phone-vibrate-table"], 0),
     "monte": (["riser-1s-soft", "riser-2s-soft"], -3),
     "inverse": (["reverse-whoosh-medium-soft", "reverse-whoosh-short-soft"], -2),
+    "pop": (["pop-small-in", "pop-medium-in", "pop-small-bubble"], -2),
+    "etincelle": (["shimmer-short-sparkle", "shimmer-short-soft"], -4),
+    "monnaie": (["money-coin-drop", "money-coin-stack"], -3),
+    "tic": (["data-tick", "writing-marker-tick"], 0),
     "craie": (["writing-chalk-draw", "writing-chalk-write"], 1),
 }
 

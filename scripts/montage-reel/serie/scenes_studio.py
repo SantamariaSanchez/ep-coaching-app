@@ -31,6 +31,7 @@ COUTURE = 900  # la ligne entre la scène et lui
 FENETRE, CARTE = (40, 215, 1000, 575), (40, 985, 1000, 815)
 ENCRE = "#121014"
 BIBLIO = pathlib.Path.home() / ".cache/ep-montage/ia"
+BROLLS = pathlib.Path.home() / ".cache/ep-montage/brolls"  # ses vraies images, gardées dans Notion
 
 
 def lettres(c, txt, x, y, px, nom, p):
@@ -184,8 +185,8 @@ class Clip:
 
 
 def clip_de(s, nom):
-    """Le clip du reel (dossier ia/ à côté de la vidéo), sinon la réserve commune."""
-    return next((p for p in (s["dossier"] / "ia" / f"{nom}.mp4", BIBLIO / f"{nom}.mp4") if p.exists()), None)
+    """Le clip du reel (dossiers ia/ et brolls/ à côté de la vidéo), sinon la réserve commune."""
+    return next((p for p in (s["dossier"] / "ia" / f"{nom}.mp4", s["dossier"] / "brolls" / f"{nom}.mp4", BROLLS / f"{nom}.mp4", BIBLIO / f"{nom}.mp4") if p.exists()), None)
 
 
 def montrer(c, s, nom, l, h, t, u, dure):

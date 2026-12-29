@@ -22,6 +22,12 @@ Son image passe dans une carte à droite (page claire) :
     @annee 5 | 3   puis   @annee vide           50 semaines de séances, en carrés
     @seuil gain | fatigue | 6 à 8 séries        2 courbes et la limite
     @agenda mardi jeudi samedi > lundi          la semaine, les créneaux posés, puis 1 déplacé
+Tableau dessiné à la main, lui dans sa carte (29/12/2026) :
+    @foule 8 sur 40 : arrêtent                  des petits bonshommes, ceux dont il parle se colorent (seulement un nombre qu'il dit)
+    @trous Je m'entraîne > 2 fois | le > mardi  la phrase à compléter, chaque blanc s'écrit quand il le dit
+    @dents ta force : tes séances               chaque séance fatigue un peu, puis on remonte plus haut
+    @barres *ta séance : 45 : 45 min | la vaisselle : 10 : 10 min
+    @part 5 : en ligne                          1 part se détache du rond
 Il disparaît, 1 à 6 secondes :
     @partie 1 : titre    @question 1 : titre : objet    @etape 1 : titre : objet
     @clair même si / *20 minutes                papier, surligneur
@@ -847,4 +853,136 @@ def tri(s):
     return {"mode": "plein", "dessin": dessin, "sons": [(q, "bouton", 0) for q in ts]}
 
 
-FORMATS = {f.__name__: f for f in (geant, bandeau, cote, objet, liste, confiance, ecart, allege, echange, compte, jauge, note, numeros, annee, seuil, agenda, partie, question, etape, clair, heure, rature, duel, cases, tri)}
+# --- Le tableau dessiné à la main (référence du 29/12/2026) : 1 idée, 1 trait, 2 mots, 1 seule couleur.
+def main_(c, txt, x, y, px, coul=ENCRE, a=1., pos="c"):
+    ecrire(c, txt, x, y, px, "main", coul, a, pos, ombre=0)
+
+
+def toile(c):
+    papier(c)
+    c.drawRect(skia.Rect.MakeWH(L, H), skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(660, 480), 1300, [skia.Color(255, 255, 255, 90), skia.Color(120, 100, 80, 20)])))
+
+
+def foule(s):
+    """@foule 8 sur 40 : arrêtent : personnes"""
+    n, mot = ([x.strip() for x in s["arg"].split(":")] + [""])[:2]
+    k, _, tot = n.partition(" sur ")
+    k, tot = int(k), int(tot or 40)
+    col = 10 if tot > 12 else tot
+    rang = math.ceil(tot / col)
+    a = instants(s, [mot or n])[0]
+    ordre = sorted(range(tot), key=lambda i: hasard(i + 3))[:k]
+    pas = min(108, 1080 / col)
+
+    def dessin(c, t):
+        toile(c)
+        for i in range(tot):
+            v = vite((t - s["a"] - .012 * i) / .3)
+            on = i in ordre and t > a + ordre.index(i) * min(.09, .9 / k)
+            x, y = 660 + (i % col - (col - 1) / 2) * pas, 330 + (i // col) * pas * 1.12
+            p = pinceau(ROSE if on else "#CFC6BA", v)
+            c.drawCircle(x, y - pas * .2, pas * .17, p)
+            q = skia.PathBuilder()
+            q.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x - pas * .3, y + pas * .02, pas * .6, pas * .6), pas * .26, pas * .26))
+            c.save()
+            c.clipRect(skia.Rect.MakeXYWH(x - pas, y - pas, pas * 2, pas * 1.36), True)
+            c.drawPath(q.detach(), p)
+            c.restore()
+        main_(c, mot, 660, 200, tenir(mot, "main", 110, 1000), ROSE, vite((t - a) / .3))
+    return {"mode": "carte", "dessin": dessin, "sons": [(s["a"], "remplit", -5), (a, "tinte", -3)]}
+
+
+def trous(s):
+    """@trous Je m'entraîne > 2 fois | le > mardi et jeudi | même si > je dors mal"""
+    l = [tuple(y.strip() for y in x.partition(">")[::2]) for x in items(s["arg"])]
+    q = instants(s, [b for _, b in l])
+    g = max(large(a, "main", 84) for a, _ in l)
+
+    def dessin(c, t):
+        toile(c)
+        for i, ((a, b), z) in enumerate(zip(l, q)):
+            y, v = 540 + (i - (len(l) - 1) / 2) * 190, vite((t - s["a"] - .1 * i) / .3)
+            x = 110 + g
+            main_(c, a, x, y, 84, ENCRE, v, "d")
+            w = max(300, 1210 - x - 40)
+            tracer(c, f"M {x + 30} {y + 18} L {x + 30 + w} {y + 14}", v, ROSE, 5)
+            if t > z:
+                ecrire(c, b, x + 50, y, tenir(b, "main", 90, w - 30), "main", ROSE, 1, "g", ombre=0, n=(t - z) * 34 + 1)
+    return {"mode": "carte", "dessin": dessin, "sons": [(a, "mine", -2) for a in q]}
+
+
+def dents(s):
+    """@dents ta force : tes séances     chaque séance fait baisser un peu, puis tu remontes plus haut"""
+    ny, _, nx = (x.strip() for x in s["arg"].partition(":"))
+    P, x, y = [(0, 0)], 0., 0.
+    for i in range(7):
+        P += [(x + .035, y + .17 - .008 * i), (x + .14, y + .075)]
+        x, y = P[-1][0], P[-1][1] + (.02 if i else 0)
+    mx, my = P[-1][0], max(q[1] for q in P)
+    d, dur = s["a"] + .5, max(1.2, s["z"] - s["a"] - 1.4)
+
+    def dessin(c, t):
+        toile(c)
+        v = vite((t - s["a"]) / .5)
+        tracer(c, "M 230 860 L 230 190 L 212 222 M 230 190 L 248 222", v, ENCRE, 6)
+        tracer(c, "M 230 860 L 1150 860 L 1118 842 M 1150 860 L 1118 878", v, ENCRE, 6)
+        main_(c, ny, 230, 150, 70, ENCRE, v)
+        main_(c, nx, 1130, 945, 70, ENCRE, v, "d")
+        k = doux((t - d) / dur) * (len(P) - 1)
+        p, bout = skia.PathBuilder(), P[0]
+        X = lambda q: (232 + q[0] / mx * 850, 850 - q[1] / my * 600)
+        p.moveTo(*X(P[0]))
+        for i in range(1, len(P)):
+            if k <= i - 1:
+                break
+            f = min(1, k - i + 1)
+            bout = tuple(P[i - 1][j] + (P[i][j] - P[i - 1][j]) * f for j in (0, 1))
+            p.lineTo(*X(bout))
+        c.drawPath(p.detach(), pinceau(ROSE, 1, 11))
+        for i in range(1, len(P), 2):
+            if k >= i:
+                c.drawCircle(*X(P[i]), 13, pinceau(ROSE))
+        c.drawCircle(*X(bout), 19, pinceau(ROSE))
+    return {"mode": "carte", "dessin": dessin, "sons": [(d, "craie", -3), (d + dur, "tinte", -4)]}
+
+
+def barres(s):
+    """@barres ta séance : 45 : 45 min | la vaisselle : 10 : 10 min     « * » devant le nom : en couleur"""
+    l = [[y.strip() for y in x.split(":")] for x in items(s["arg"])]
+    q = instants(s, [x[0].lstrip("*") for x in l])
+    m = max(float(x[1]) for x in l)
+
+    def dessin(c, t):
+        toile(c)
+        for i, (x, a) in enumerate(zip(l, q)):
+            y, v, fort = 540 + (i - (len(l) - 1) / 2) * 240, doux((t - a) / .7), x[0][0] == "*"
+            if v <= 0:
+                continue
+            w = max(16, 980 * float(x[1]) / m * v)
+            boite(c, 130, y, w, 96, 10, ROSE if fort else "#8E867C", 1)
+            main_(c, x[0].lstrip("*"), 130, y - 24, 78, ROSE if fort else ENCRE, borne(v * 3), "g")
+            main_(c, x[2] if len(x) > 2 else x[1], max(130 + w, 420 + large(x[0], "main", 78)), y - 24, 78, ROSE if fort else ENCRE, borne(v * 2 - 1), "d")
+    return {"mode": "carte", "dessin": dessin, "sons": [(a, "remplit", -4) for a in q]}
+
+
+def part(s):
+    """@part 5 : en ligne     la part se détache du rond, le nombre dessous (en %)"""
+    n, _, mot = (x.strip() for x in s["arg"].partition(":"))
+    a = instants(s, [n])[0]
+    ang = 3.6 * float(n)
+
+    def dessin(c, t):
+        toile(c)
+        R, v, e = 270, vite((t - s["a"]) / .5), ressort((t - a) / .6)
+        d = -90 + ang / 2
+        dx, dy = math.cos(math.radians(d)) * 46 * e, math.sin(math.radians(d)) * 46 * e
+        r = skia.Rect.MakeLTRB(660 - R, 430 - R, 660 + R, 430 + R)
+        c.drawArc(r, -90 + ang * (t > a), (360 - ang * (t > a)) * v, True, pinceau("#CFC6BA"))
+        if t > a:
+            c.drawArc(r.makeOffset(dx, dy), -90, ang, True, pinceau(ROSE))
+            main_(c, f"{n} %", 660, 850, 170, ROSE, vite((t - a) / .25))
+            main_(c, mot, 660, 950, 84, ENCRE, vite((t - a - .15) / .3))
+    return {"mode": "carte", "dessin": dessin, "sons": [(a, "pop", 0)]}
+
+
+FORMATS = {f.__name__: f for f in (geant, bandeau, cote, objet, liste, confiance, ecart, allege, echange, compte, jauge, note, numeros, annee, seuil, agenda, partie, question, etape, clair, heure, rature, duel, cases, tri, foule, trous, dents, barres, part)}

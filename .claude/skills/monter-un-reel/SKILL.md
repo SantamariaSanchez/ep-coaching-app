@@ -182,6 +182,31 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 
 `legende: boite` dans les réglages : sous-titres noirs sur petites étiquettes blanches, 1 à 3 mots. Pour une histoire vécue, quand le fond est chargé. Sinon garder les petits sous-titres blancs.
 
+**Formats directs** (15 références du 29/12/2026, dont 2 de Marvin Ndiaye), avec tous les styles :
+
+| ce qu'il dit | format | il est |
+|---|---|---|
+| ce qu'il a filmé (son repas, un événement) | `@broll oeufs \| bol-yaourt=yaourt` (`oeufs:nb` : noir et blanc) | caché, 1 à 3 secondes par plan |
+| une accroche courte, une rafale d'exemples | `@mosaique ta / *semaine \| oeufs \| nuit \| haltere` (1 à 2 secondes) | caché |
+| expliquer 1 chose avec 1 image | `@panneau 3 repas *simples \| oeufs \| bol=yaourt` | en bas, 1 mot à la fois |
+| un nombre qu'il dit, qui compte | `@verre 40 : séances \| haltere \| machine \| bol` | en entier, le verre derrière sa tête |
+| 1 ou 2 mots choc | `@relief tout seul / presque tout le monde` | en entier, les lettres derrière lui |
+| 4 à 12 choses à la suite | `@sommaire 9 aliments *à garder \| les œufs \| le riz` (la liste se remplit) | en bas, page claire |
+| une liste courte, pratique | `@dechire 5 choses *à faire \| dormir \| marcher` (papier déchiré, surligneur) | en haut |
+| une situation à lire avant sa réponse | `@cas` (rien à régler) | en entier |
+| le point 1, 2, 3 d'une vidéo en étapes | `@dossier 1 : tu choisis / 3 machines \| telephone:téléphone` | en petit dans un coin |
+
+**Ce qui reste à l'écran tout le reel** (réglages, 1 seul par reel) :
+- `camps: je garde = les œufs, le riz | je jette = le jus` : 2 étiquettes, celle dont il parle grandit aux mots donnés, l'autre rapetisse. Avec `@cas` pour chaque situation, c'est la formule « j'embauche, j'embauche pas » de Marvin : facile à répéter d'un reel à l'autre.
+- `chapitres: le squat = le premier | le tirage = le deuxième` : le numéro et le nom du point en cours, en haut à gauche.
+- `titre: Tu perds *5 semaines par an` (avec un `*mot`) : 1 grande boîte blanche sous les sous-titres pendant l'accroche, rien d'autre. Marche aussi en épuré.
+- `legende: duo` : petite ligne en capitales, puis LE mot en grande italique colorée. Marquer `*le mot` dans la fiche.
+
+**Ses b-rolls.** Ce qu'il a filmé et envoyé est permis (29/12/2026), et rien d'autre : jamais de banque d'images. Ils sont gardés dans Notion, page « B-ROLLS d'Emmanuel ». La machine est neuve : les télécharger de là, puis `$P $M broll nom fichier.mp4 [début fin]` (convertit aussi les couleurs du téléphone). Il en envoie un nouveau : le couper plan par plan, le ranger, l'ajouter à la page. Un b-roll seulement quand il parle de ce qu'on y voit. Les gens filmés à un événement ne sont jamais présentés comme ses clientes. Jamais dans le dépôt, il est public.
+
+**1 son par geste** : `pop` quand ça se pose, souffle quand ça glisse, `tic` quand une ligne s'ajoute.
+L'idée la moins évidente se place dans les 10 premières secondes : son dessin aussi, c'est le plus beau du reel.
+
 Décors : `montagne`, `nuit`, `mer`, `horloge`, `salle`, `rayons:objet`. Caché : 3 secondes au plus, son visage revient juste après. Jamais 2 plein écran de suite.
 Ces formats n'ont encore servi sur aucun vrai reel : au premier, bien regarder la planche (hauteur de la tête, bord du titre).
 
@@ -199,6 +224,8 @@ Il envoie 2 ou 3 morceaux déjà coupés, dans l'ordre : on lui rend **1 seule v
 4. Écrire `son.json` : 1 ambiance par partie, jamais 2 fois la même de suite.
 5. `$P youtube.py planche dossier` et regarder toutes les planches, puis `$P youtube.py rendre dossier`. Pour corriger 1 passage : `rendre dossier 120-135`.
 
+Tableau dessiné à la main (29/12/2026), lui dans sa carte, 1 seule couleur : `@foule 8 sur 40 : arrêtent`, `@trous Je m'entraîne > 2 fois | le > mardi`, `@dents ta force : tes séances`, `@barres *ta séance : 45 : 45 min | la vaisselle : 10 : 10 min`, `@part 5 : en ligne`. Un nombre seulement s'il le dit.
+
 Passage sérieux (santé, moral) : aucune scène, musique très basse (écart de -5).
 L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste celle du fichier reçu. S'il donne les originaux, relancer avec la même fiche.
 
@@ -213,7 +240,7 @@ L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste
 - **1 formule par reel**, reprise d'un reel à l'autre comme Marvin Ndiaye : « vrai ou faux » (question, verdict), « les étapes » (etape, plein), « je garde, je jette » (tri), « 2 personnes » (versus, papier), « avis tranché » (blocs, 1 papier). C'est ce qui rend 30 reels rapides et reconnaissables.
 - Dans un même lot, changer `accent` et la formule d'un reel à l'autre.
 - Le dessin joue le sens de la phrase. Rien qui serve de décoration, aucun cliché de muscu.
-- Jamais de b-roll de banque, de photo de banque, ni de retouche de son visage.
+- Ses propres b-rolls, oui ; jamais de b-roll de banque, de photo de banque, ni de retouche de son visage.
 
 ## Aller plus loin
 
