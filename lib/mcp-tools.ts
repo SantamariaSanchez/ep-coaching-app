@@ -10,7 +10,7 @@ import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REF
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
@@ -545,7 +545,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       notes.push(...creatorWordNotes(content, source?.passages.join("\n")));
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content, source?.passages.join("\n")), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
+      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), strangerRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content, source?.passages.join("\n")), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);
       if (platform === "reel") {

@@ -165,6 +165,33 @@ const NAMED_SOURCE = /(?<!\p{L})(?:coach|fille|mec|gars|invitée?|créatrice|cr�
 export const REPORTED_MIN = 8;
 export const REPORTED_PER_1000 = 7;
 
+// 29/12/2026, Emmanuel : « je ne veux pas que tu racontes des anecdotes d'autres
+// personnes, vu que c'est pas moi ». On repère la phrase qui présente l'inconnu
+// (« Y'a un gars, il dit », « c'est l'histoire d'une maman »), pas les gens qu'on
+// croise dans sa propre scène (« y'a un mec à côté qui vient t'expliquer »).
+const PERSON = "(?:mec|gars|fille|meuf|nana|femme|homme|maman|coachs?|entrepreneure?|entrepreneuse|patronn?e?|créateur|créatrice|influenceuse|podcast)";
+const STRANGER = new RegExp(
+  [
+    `y'?a une? (?:autre )?${PERSON},? (?:dans un [a-zéè]+, )?(?:elle|il)(?= )`,
+    `y'?a une? (?:autre )?${PERSON}[^.!?\\n]{0,40},? (?:à qui on a|qui (?:raconte|dit|fait un jeu))`,
+    `c'est l'histoire d'une? ${PERSON}`,
+    `c'est (?:une? |son |sa )[a-zéè]+(?: [a-zéè]+)? qui (?:raconte|dit) ça`,
+    `ce qui est arrivé à une? ${PERSON}`,
+    `je vais laisser parler`,
+    `à une? ${PERSON} dans un (?:podcast|vlog)`,
+    `je l'ai vue? (?:en|dans une) vidéo`,
+  ].join("|"),
+  "i",
+);
+
+/** Un inconnu dont on raconte la vie : à passer à « tu » ou en avis. */
+export function strangerRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
+  if (!content || (platform !== "youtube" && platform !== "reel")) return null;
+  const found = content.replace(/’/g, "'").match(STRANGER);
+  if (!found) return null;
+  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Garde les mots de la transcription et dis-les à « tu » (la scène t'arrive), en avis (« moi je pense que ») ou avec « imagine, t'es… ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
+}
+
 export function reportedSourceRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (!content || (platform !== "youtube" && platform !== "reel")) return null;
   const text = content.replace(/’/g, "'");

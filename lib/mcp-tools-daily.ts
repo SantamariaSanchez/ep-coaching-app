@@ -19,7 +19,7 @@ import { REEL_RESULTS_RULE, claudeFormatRefusal, hookFromContent, REAL_SOURCE_RU
 import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "@/lib/script-repetition";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -524,7 +524,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) notes.push(weakHooksRefusal(weak));
       if (typeof patch.content === "string") {
-        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content, source?.passages.join("\n")));
+        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), strangerRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content, source?.passages.join("\n")));
       }
       notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.

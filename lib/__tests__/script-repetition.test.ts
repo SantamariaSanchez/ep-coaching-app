@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal, strangerRefusal, wordsPerSentence } from "../script-repetition";
 
 test("« ton corps » : une fois dans un reel, deux dans une vidéo longue", () => {
   assert.equal(bodyRefusal("reel", "Ton corps garde de l'eau après un repas salé."), null);
@@ -91,4 +91,21 @@ test("une vidéo dit l'avis d'Emmanuel, elle ne résume pas le podcast d'un autr
 test("« je pense que c'est le » se dit partout : ce n'est pas une phrase collée", () => {
   const others = ["Moi je pense que c'est le stress.", "Franchement je pense que c'est le plus dur.", "En vrai je pense que c'est le début."];
   assert.equal(stampRefusal("Bon, je pense que c'est le gluten.", others), null);
+});
+
+test("la vie d'un inconnu est signalée, pas les gens croisés dans sa propre scène", () => {
+  for (const line of [
+    "Y'a un gars, il dit que tout le monde calcule tout.",
+    "Y'a une femme, dans un vlog, elle parlait du travail.",
+    "C'est l'histoire d'une maman. Elle avait 40 ans.",
+    "C'est un entrepreneur belge qui raconte ça.",
+    "Écoute ce qui est arrivé à un mec.",
+  ]) assert.match(strangerRefusal("reel", line)!, /inconnu/, line);
+  for (const line of [
+    "Et si y'a un mec à côté qui vient t'expliquer un truc, tu dis merci.",
+    "Au travail, on te dit que t'as changé.",
+    "Imagine, t'es coiffeur, et t'as une cliente qui trouve ça cher.",
+    "Ta copine elle te raconte sa rupture.",
+  ]) assert.equal(strangerRefusal("reel", line), null, line);
+  assert.equal(strangerRefusal("linkedin", "Y'a un gars, il dit non."), null);
 });
