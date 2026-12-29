@@ -163,6 +163,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "program", label: "Voir ma séance" },
   },
   {
+    id: "demander", theme: "salle", q: "J'ose pas demander un truc à quelqu'un, je dis quoi ?", short: "Une phrase courte, ça suffit.",
+    a: "Pour une machine : « Il te reste combien de séries ? » Pour vous mettre à 2 dessus : « On peut tourner ? », tu fais ta série pendant que l'autre se repose. Quand c'est lourd : « Tu peux m'assurer ? », la personne reste à côté et t'aide si ça remonte pas. On te dit non ? Tu passes à l'exercice d'après, c'est tout.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "peu-de-temps", theme: "salle", q: "J'ai que 30 minutes, ça vaut le coup ?", short: "Oui, fais tes 2 premiers exercices.",
     a: "C'est eux qui comptent le plus, c'est pour ça qu'ils sont en premier. Échauffe-toi un peu, garde ton repos normal, et rentre chez toi. Le reste, t'as pas besoin de le rattraper le lendemain. Dans ta séance, touche « J'ai peu de temps », l'appli te dit quoi garder.",
     link: { path: "program", label: "Voir ma séance" },

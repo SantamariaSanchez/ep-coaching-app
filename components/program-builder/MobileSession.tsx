@@ -146,7 +146,7 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
             />
             <Choice label={t("Repos")} options={RESTS} value={row.rest} onChange={(v) => onPatch(row.id, { rest: v })} onBlur={(v) => onPatch(row.id, { rest: normalizeRestInput(v) })} />
             <Choice label={t("Répétitions en réserve")} options={["0", "1", "2", "3"]} value={row.rir} onChange={(v) => onPatch(row.id, { rir: v })} />
-            <input value={row.notes} onChange={(e) => onPatch(row.id, { notes: e.target.value })} placeholder={t("Consigne")} aria-label={t("Note")} className="ep-build-input" />
+            <input value={row.notes} onChange={(e) => onPatch(row.id, { notes: e.target.value })} placeholder={t("Pourquoi cet exercice, le réglage…")} aria-label={t("Note")} className="ep-build-input" />
             {more && (
               <>
                 <section>
