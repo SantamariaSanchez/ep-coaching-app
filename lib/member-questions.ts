@@ -205,7 +205,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "conserves", theme: "manger", q: "Les légumes surgelés ou en conserve, c'est bien ?", short: "Oui, vas-y.",
-    a: "Côté vitamines, les surgelés valent souvent les frais. Les conserves, égoutte-les et rince-les, ça enlève une partie du sel. Des haricots verts en boîte, du riz en sachet et du thon, c'est un vrai repas, prêt en 5 minutes, même le soir où t'as pas envie de cuisiner.",
+    a: "Côté vitamines, les surgelés valent souvent les frais. Les conserves, égoutte-les et rince-les, ça enlève une partie du sel. Des haricots verts en boîte, du riz déjà cuit au micro-ondes et du thon, c'est un vrai repas, prêt en 5 minutes, même le soir où t'as pas envie de cuisiner.",
   },
   {
     id: "ventre-gonfle", theme: "manger", q: "J'ai le ventre gonflé depuis que je mange mieux ?", short: "Souvent, c'est trop de légumes d'un coup.",
