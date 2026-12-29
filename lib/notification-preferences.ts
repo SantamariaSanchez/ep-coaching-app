@@ -28,7 +28,7 @@ export const CATEGORY_META: Record<NotificationCategory, { label: string; descri
   coaching: {
     label: "Mon coaching",
     description: "Messages, séances, repas et rappels",
-    coachDescription: "Tes séances, tes repas et tes rappels. Un lead, un audit ou une cliente passe toujours.",
+    coachDescription: "Tes séances, tes repas et tes rappels. Un lead, un audit ou un client passe toujours.",
   },
   communaute: {
     label: "Communauté",

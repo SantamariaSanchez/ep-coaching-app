@@ -29,7 +29,7 @@ export default function AcceptingClientsCard({ initialAccepting, waitlist }: { i
 
   return (
     <>
-      <SwitchRow icon={UserPlus} title={t("Je prends de nouvelles clientes")} on={accepting} onChange={(v) => void change(v)} />
+      <SwitchRow icon={UserPlus} title={t("Je prends de nouveaux clients")} on={accepting} onChange={(v) => void change(v)} />
       {waitlist.filter((w) => !done.has(w.id)).map((w) => (
         <ActionRow key={w.id} icon={Clock} title={w.member_name ?? t("Sans nom")} hint={w.note ?? t("En attente d'une place")} side={t("Contactée")} onClick={() => void contacted(w.id)} />
       ))}

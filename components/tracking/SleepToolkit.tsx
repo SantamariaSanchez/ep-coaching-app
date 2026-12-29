@@ -305,7 +305,7 @@ function Breathing() {
       </div>
       <div className="ep-breath">
         <span style={{ transform: `scale(${scale})`, transitionDuration: `${running ? phase.sec : 0.6}s` }} aria-hidden />
-        <p aria-live="off"><strong>{running ? t(phase.label) : t("Prête ?")}</strong>{running && <b>{count}</b>}</p>
+        <p aria-live="off"><strong>{running ? t(phase.label) : t("On y va ?")}</strong>{running && <b>{count}</b>}</p>
       </div>
       <p className="ep-sleep-note">{running ? t("Cycle {c} sur {n}", { c: Math.min(cycle, pattern.cycles), n: pattern.cycles }) : t(pattern.sub)}</p>
       <button type="button" className={running ? "ep-btn-secondary" : "ep-btn-primary"} onClick={() => { setStep(0); setCount(pattern.phases[0].sec); setRunning((r) => !r); }}>

@@ -178,7 +178,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "questions_clientes",
     roles: ["coach"],
-    description: "Ce que les clientes et prospectes écrivent vraiment (questions au coach, obstacles, ressentis des check-ins, messages, candidatures, communauté), regroupé par thème avec un angle de contenu et des exemples anonymes. À lire AVANT de chercher des idées de contenu : le coaching est le meilleur marketing. Ne jamais nommer ni reconnaître une personne ; une question qui revient se reprend telle quelle, jamais le cas. Si l'outil ne renvoie rien, ne pas inventer de question de cliente.",
+    description: "Ce que les clients et prospects écrivent vraiment (questions au coach, obstacles, ressentis des check-ins, messages, candidatures, communauté), regroupé par thème avec un angle de contenu et des exemples anonymes. À lire AVANT de chercher des idées de contenu : le coaching est le meilleur marketing. Ne jamais nommer ni reconnaître une personne ; une question qui revient se reprend telle quelle, jamais le cas. Si l'outil ne renvoie rien, ne pas inventer de question de cliente.",
     inputSchema: { type: "object", properties: { jours: { type: "number", description: "Fenêtre en jours, 30 par défaut (max 180)" } } },
   },
   {

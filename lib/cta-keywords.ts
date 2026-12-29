@@ -76,7 +76,7 @@ export async function ctaGuideRecap(
     }
     lines.push(`Guide cité : ${keyword} « ${title} ». Vérifie qu'il parle bien du sujet du script.`);
     if (audience === "clientes" && isCoachOrientedGuide(title)) {
-      lines.push(`Attention : le guide ${keyword} s'adresse aux coachs, pas aux débutantes. Choisis un autre guide avec lister_guides.`);
+      lines.push(`Attention : le guide ${keyword} s'adresse aux coachs, pas aux gens qui s'entraînent. Choisis un autre guide avec lister_guides.`);
     }
   }
   return ctaKeywordWarning(unknown) + (lines.length ? `\n${lines.join("\n")}` : "");

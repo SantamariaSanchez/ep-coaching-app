@@ -20,7 +20,7 @@ export default async function CoachClientNotesPage({ params }: { params: Promise
 
   return (
     <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
-      <BackButton fallbackHref={`/dashboard/coach/clients/${id}`} expect={`/dashboard/coach/clients/${id}`} label={client.full_name ?? t("Cliente")} />
+      <BackButton fallbackHref={`/dashboard/coach/clients/${id}`} expect={`/dashboard/coach/clients/${id}`} label={client.full_name ?? t("Client")} />
       <header className="ep-client-head">
         <h1 className="ep-page-title">{t("Notes")}</h1>
         <Link href={`/dashboard/coach/clients/${id}/notes/templates`} className="ep-round-btn" aria-label={t("Messages prêts")} title={t("Messages prêts")}><MessageCircle size={20} strokeWidth={1.8} aria-hidden /></Link>

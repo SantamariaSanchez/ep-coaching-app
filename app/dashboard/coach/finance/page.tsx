@@ -156,7 +156,7 @@ export default async function CoachFinancePage() {
         </section>
       )}
 
-      {nobody && <div className="ep-empty"><Pic name="portefeuille" size={120} /><Link href="/dashboard/coach/admin/ventes" className="ep-btn-primary">{t("Trouver une cliente")}</Link></div>}
+      {nobody && <div className="ep-empty"><Pic name="portefeuille" size={120} /><Link href="/dashboard/coach/admin/ventes" className="ep-btn-primary">{t("Trouver un client")}</Link></div>}
       <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer" className="ep-btn-secondary" style={{ alignSelf: "center" }}>Stripe</a>
     </div>
   );

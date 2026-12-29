@@ -421,7 +421,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "avis",
     name: "Demande d'avis Google/Instagram",
     subject: "Un avis en ligne, ça m'aiderait beaucoup",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Un avis honnête en ligne aide celles qui hésitent à savoir à quoi s'attendre. Dis ce qui t'a aidée et ce qui t'a manqué. Ça prend 2 minutes.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Un avis honnête en ligne aide les gens qui hésitent à savoir à quoi s'attendre. Dis ce qui t'a servi et ce qui t'a manqué. Ça prend 2 minutes.</p><p>Le lien est disponible sur simple demande en réponse à cet email.</p>",
   },
   {
     key: "avis-04",
@@ -451,7 +451,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "parrainage",
     name: "Présentation du programme de parrainage",
     subject: "Parraine un proche, gagne du crédit",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>Si tu connais quelqu'un qui pourrait bénéficier d'un accompagnement comme le tien, ton lien de parrainage (dans Paramètres) te crédite dès que la personne devient cliente.</p><p>Simple à partager, gagnant pour vous deux.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>Si tu connais quelqu'un qui pourrait bénéficier d'un accompagnement comme le tien, ton lien de parrainage (dans Paramètres) te crédite dès que la personne démarre un accompagnement.</p><p>Simple à partager, gagnant pour vous deux.</p>",
   },
   {
     key: "parrainage-02",
@@ -465,7 +465,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "parrainage",
     name: "Merci après un parrainage réussi",
     subject: "Merci pour ce parrainage, {{contact.PRENOM}}",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>La personne que tu as parrainée vient de devenir cliente. Ton crédit a été appliqué automatiquement sur ton compte.</p><p>Merci pour la confiance que ça représente, ça compte beaucoup.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>La personne que tu as parrainée vient de démarrer son accompagnement. Ton crédit a été appliqué automatiquement sur ton compte.</p><p>Merci pour la confiance que ça représente, ça compte beaucoup.</p>",
   },
   {
     key: "parrainage-04",

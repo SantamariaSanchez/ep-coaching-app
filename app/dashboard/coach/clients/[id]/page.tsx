@@ -188,11 +188,11 @@ export default async function ClientDetailPage({
     <div className="page-transition ep-page-medium ep-client-page" style={{ padding: "16px 16px 96px" }}>
       {/* Venant de la liste : vrai retour (filtre, tri, recherche et position
           gardés). Sinon (accueil, notification...) : la liste complète. */}
-      <BackButton fallbackHref="/dashboard/coach/clients" expect="/dashboard/coach/clients" label={t("Clientes")} />
+      <BackButton fallbackHref="/dashboard/coach/clients" expect="/dashboard/coach/clients" label={t("Clients")} />
 
       <header className="ep-client-head">
         <h1 className="ep-page-title">
-          {client.full_name ?? t("Cliente")}
+          {client.full_name ?? t("Client")}
           {(client.status === "paused" || client.status === "ended" || client.goal) && <small className="ep-clamp-2">{client.status === "paused" ? t("En pause") : client.status === "ended" ? t("Terminé") : client.goal}</small>}
           {awayUntil(client.notification_preferences, todayInParis()) && <small>{clientLine({ awayUntil: awayUntil(client.notification_preferences, todayInParis()) }).text}</small>}
         </h1>

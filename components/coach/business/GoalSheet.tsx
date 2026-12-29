@@ -11,7 +11,7 @@ import type { BusinessGoal, GoalMetricType } from "@/lib/coach-business-goals";
 import { saveBusinessGoal } from "@/app/dashboard/coach/business/goals-actions";
 
 export const METRICS: { key: GoalMetricType; label: string; unit: string }[] = [
-  { key: "clients_actifs", label: "Clientes", unit: "clientes" },
+  { key: "clients_actifs", label: "Clients", unit: "clients" },
   { key: "revenu_mois", label: "Bénéfice du mois", unit: "€" },
   { key: "custom", label: "Autre", unit: "" },
 ];

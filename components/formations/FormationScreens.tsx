@@ -94,7 +94,7 @@ export async function FormationCatalogue({ who }: { who: FormationWho }) {
                 {text}
                 {open
                   ? <span className="ep-group-side" data-tone={done === online ? "good" : undefined}>{done === online ? <Check size={20} aria-label={t("Terminée")} /> : done > 0 ? `${done}/${online}` : null}</span>
-                  : <span className="ep-group-side">{f.owner_id && f.price_eur ? `${f.price_eur} €` : <Lock size={17} aria-label={t("Réservée aux clientes suivies")} />}</span>}
+                  : <span className="ep-group-side">{f.owner_id && f.price_eur ? `${f.price_eur} €` : <Lock size={17} aria-label={t("Réservée aux personnes suivies")} />}</span>}
                 <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
               </Link>
             );

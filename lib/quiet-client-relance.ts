@@ -58,7 +58,7 @@ export async function relanceQuietClients(coachId: string): Promise<QuietRelance
 
     await notifyUser(coachId, {
       type: "quiet_client_relance_coach",
-      title: `${c.clientName ?? "Une cliente"} n'a pas eu de call depuis ${c.lastContactDays ?? "longtemps"}${c.lastContactDays != null ? " jours" : ""}`,
+      title: `${c.clientName ?? "Un client"} n'a pas eu de call depuis ${c.lastContactDays ?? "longtemps"}${c.lastContactDays != null ? " jours" : ""}`,
       body: "Rien d'inquiétant, juste une relance automatique pour proposer un point. Un vrai message de ta part reste toujours mieux qu'une notif de plus.",
       url: `/dashboard/coach/clients/${c.clientId}`,
     });

@@ -155,7 +155,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "etat_du_systeme",
     roles: ["coach"],
-    description: "État du circuit EP Coaching (écriture, tournage, publication, stats, DM et guides, leads, audits, clientes, suivi) : le maillon qui bloque, l'action qui le débloque, et la consigne d'écriture (écrire du neuf ou retravailler le stock). À lire au début de chaque routine d'écriture.",
+    description: "État du circuit EP Coaching (écriture, tournage, publication, stats, DM et guides, leads, audits, clients, suivi) : le maillon qui bloque, l'action qui le débloque, et la consigne d'écriture (écrire du neuf ou retravailler le stock). À lire au début de chaque routine d'écriture.",
     inputSchema: { type: "object", properties: {} },
   },
   {

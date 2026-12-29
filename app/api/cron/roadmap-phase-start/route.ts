@@ -80,7 +80,7 @@ export async function GET(req: Request) {
     if (owner?.role === "client" && owner.coach_id) {
       await notifyUser(owner.coach_id, {
         type: "roadmap_phase_started_coach",
-        title: `${icon} ${owner.full_name ?? "Une cliente"} : ${phase.label}`,
+        title: `${icon} ${owner.full_name ?? "Un client"} : ${phase.label}`,
         body: `Sa phase commence aujourd'hui, jusqu'au ${until}. Regarde si son programme et sa diète suivent.`,
         url: `/dashboard/coach/clients/${clientId}`,
       });

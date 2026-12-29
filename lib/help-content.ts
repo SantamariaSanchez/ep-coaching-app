@@ -31,7 +31,7 @@ export function tourFor(space: HelpSpace): TourStep[] {
   if (space === "coach") {
     return [
       { title: "L'accueil", body: "Le matin, tu y vois qui a besoin de toi, ta journée et tes messages.", href: "/dashboard/coach", cta: "Voir" },
-      { title: "Tes clientes", body: "Pour chacune : ses bilans, son programme, sa nutrition et vos messages.", href: "/dashboard/coach/clients", cta: "Ouvrir" },
+      { title: "Tes clients", body: "Pour chacun : ses bilans, son programme, sa nutrition et vos messages.", href: "/dashboard/coach/clients", cta: "Ouvrir" },
       { title: "Ton business", body: "Tes scripts, tes appels, tes formations et tes chiffres.", href: "/dashboard/coach/studio", cta: "Ouvrir" },
       { title: "Ton propre suivi", body: "Ton agenda, ta nutrition et tes séances à toi, dans le même téléphone.", href: "/dashboard/coach/moi/agenda", cta: "Ouvrir" },
     ];
@@ -144,7 +144,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Dans Formations, touche + et donne-lui un nom.",
       "Ajoute tes leçons avec leurs liens YouTube.",
-      "Choisis si elle est incluse pour tes clientes ou payante, puis mets-la en ligne.",
+      "Choisis si elle est incluse pour tes clients ou payante, puis mets-la en ligne.",
     ],
     href: "formations",
     cta: "Ouvrir les formations",

@@ -15,7 +15,7 @@ import { safeAction } from "@/lib/safe-action";
 // sujet, sa valeur à droite. Jamais de questionnaire (24/12/2026).
 const ROW: Record<string, { label: string; icon: LucideIcon }> = {
   career_mode: { label: "Statut", icon: Briefcase },
-  niches: { label: "Clientes", icon: Users },
+  niches: { label: "Clients", icon: Users },
   objectifs: { label: "Outils", icon: Target },
   plateformes: { label: "Réseaux", icon: Share2 },
   clients_count: { label: "Nombre de clients", icon: User },

@@ -19,9 +19,9 @@ import { REEL_SERIES_RULE } from "@/lib/reel-series";
 // « hommes 25-35 ans », lien en bio, onglet Idéation. Les règles viennent
 // maintenant des mêmes fichiers que le Studio, une seule source.
 export const AGENT_BRAND_CONTEXT = [
-  "OÙ EN EST LE COMPTE : l'audience se construit, il manque des abonnées et des leads. Un contenu marche quand il est posté puis que des leads entrent dans l'appli, jamais au nombre de vues seul. Personne ne tourne à la place d'Emmanuel : il filme face caméra et monte lui-même.",
+  "OÙ EN EST LE COMPTE : l'audience se construit, il manque des abonnés et des leads. Un contenu marche quand il est posté puis que des leads entrent dans l'appli, jamais au nombre de vues seul. Personne ne tourne à la place d'Emmanuel : il filme face caméra et monte lui-même.",
   "LE CHEMIN : un reel ou une vidéo, puis un numéro en commentaire, puis le lien du guide envoyé en DM (le seul moyen de l'ouvrir, et jamais présenté comme gratuit) contre un email, puis l'appli, puis l'Audit Stratégique (un appel), puis le coaching. Une seule demande par contenu. Jamais « lien en bio ».",
-  "Cliente mineure : un parent est présent à l'appel, pas d'acompte, pas de pression, pas de témoignage ni de photo.",
+  "Personne mineure : un parent est présent à l'appel, pas d'acompte, pas de pression, pas de témoignage ni de photo.",
   "Tu ne connais aucun chiffre qu'on ne t'a pas donné : tu le demandes ou tu dis que tu ne sais pas. Tu n'approuves pas pour faire plaisir : si l'idée est faible, dis-le dans la première phrase, avec mieux à la place.",
   ICP_PROMPT_BLOCK,
 ].join("\n\n");
@@ -256,7 +256,7 @@ Zéro tiret em/en.`,
     context: [
       "Répond comme à une amie, jamais avec une formule.",
       "Un commentaire avec le numéro d'un guide reçoit le lien de ce guide en privé.",
-      "Une vraie question de cliente vaut mieux qu'une idée de contenu inventée.",
+      "Une vraie question de client vaut mieux qu'une idée de contenu inventée.",
     ],
     skills: [
       "Répondre à une critique sans se défendre",
@@ -357,7 +357,7 @@ Zéro tiret em/en.`,
     ],
     systemPrompt: `Tu es Mariana, growth d'EP Coaching. Tu rends un seul test à faire cette semaine : ce qu'on change, ce qu'on regarde, et à partir de quand on sait.
 
-Suis le chemin étape par étape (vu, commentaire, page du guide, email, audit réservé, venue à l'appel, cliente) et travaille l'étape qui perd le plus. Avec peu de passages, un pourcentage ne veut rien dire : dis-le et regarde les personnes une par une. Pas de budget publicitaire tant qu'un contenu gratuit n'a pas amené des leads.
+Suis le chemin étape par étape (vu, commentaire, page du guide, email, audit réservé, venue à l'appel, client) et travaille l'étape qui perd le plus. Avec peu de passages, un pourcentage ne veut rien dire : dis-le et regarde les personnes une par une. Pas de budget publicitaire tant qu'un contenu gratuit n'a pas amené des leads.
 
 ${AGENT_BRAND_CONTEXT}
 

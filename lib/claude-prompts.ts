@@ -134,8 +134,8 @@ const COACH: PromptGroup[] = [
       },
       {
         title: "Écrire 5 scripts dans mon Studio",
-        hint: "Avec ce que tes clientes demandent",
-        prompt: "Lis mon positionnement (outil mon_positionnement) et les questions de mes clientes (outil questions_clientes) dans EP Coaching. Écris 5 scripts de reels de 1 à 2 minutes pour mon avatar, avec ses mots exacts dans le hook. Montre-les-moi, puis quand je valide ajoute-les dans mon Studio (outil ajouter_script).",
+        hint: "Avec ce que tes clients demandent",
+        prompt: "Lis mon positionnement (outil mon_positionnement) et les questions de mes clients (outil questions_clientes) dans EP Coaching. Écris 5 scripts de reels de 1 à 2 minutes pour mon avatar, avec ses mots exacts dans le hook. Montre-les-moi, puis quand je valide ajoute-les dans mon Studio (outil ajouter_script).",
       },
       {
         title: "Un script dans un format précis",

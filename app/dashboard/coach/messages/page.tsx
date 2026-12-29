@@ -123,7 +123,7 @@ export default async function CoachMessagesPage() {
       {loadError && <p role="alert" className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Les derniers messages n'ont pas chargé. Recharge la page.")}</p>}
 
       {clients.length === 0 ? (
-        <p className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Personne pour l'instant. Invite ta première cliente depuis Clients.")}</p>
+        <p className="ep-group-empty" style={{ paddingInline: 0 }}>{t("Personne pour l'instant. Invite quelqu'un depuis Clients.")}</p>
       ) : (
         <CoachConversationsList rows={rows} />
       )}

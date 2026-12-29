@@ -31,7 +31,7 @@ export default async function CoachAssistantPage() {
       <BackLink fallback="/dashboard/coach/clients" />
       <h1 className="ep-page-title" style={{ margin: "6px 0 6px" }}>{t("Mon assistant")}</h1>
       <p style={{ margin: "0 0 20px", fontSize: 15, lineHeight: 1.45, color: "var(--ep-muted)" }}>
-        {t("Il écrit à une cliente qui n'a pas fait son bilan depuis 3 jours, et te dit ici ce qui coince.")}
+        {t("Il écrit à quelqu'un qui n'a pas fait son bilan depuis 3 jours, et te dit ici ce qui coince.")}
       </p>
       <AssistantTaskList initialTasks={tasks} />
     </div>

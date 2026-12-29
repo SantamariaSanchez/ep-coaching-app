@@ -43,7 +43,7 @@ interface FeatureSpot {
   cta: string;
 }
 
-// Une cliente débute la muscu : on lui parle au féminin, sans reproche ni
+// On parle à toute personne qui va à la salle (29/12/2026), sans reproche ni
 // chiffre inventé, avec une seule chose à faire (24/12/2026).
 const FEATURES: FeatureSpot[] = [
   {
@@ -51,12 +51,12 @@ const FEATURES: FeatureSpot[] = [
     subject: "Note juste un repas aujourd'hui",
     eyebrow: "Ta nutrition",
     hook: "Pas toute la journée, un seul. Celui que tu manges le plus souvent, par exemple.",
-    body: "Tu l'écris en une phrase comme tu le dirais à une copine, et l'appli retrouve les aliments. Au bout de quelques jours, tu vois ce qui te manque, souvent c'est les protéines.",
+    body: "Tu l'écris en une phrase comme tu le dirais à un pote, et l'appli retrouve les aliments. Au bout de quelques jours, tu vois ce qui te manque, souvent c'est les protéines.",
     cta: "Noter un repas",
   },
   {
     path: "/dashboard/client/program",
-    subject: "Ta séance est déjà prête",
+    subject: "Ta séance t'attend déjà",
     eyebrow: "Ton programme",
     hook: "Le plus dur en arrivant à la salle, c'est de savoir par quoi commencer.",
     body: "Ouvre ta séance dans les vestiaires : les exercices, les séries et le temps de repos sont dans l'ordre. Et si la machine est prise, tu changes d'exercice en 2 touches.",
@@ -83,22 +83,22 @@ const FEATURES: FeatureSpot[] = [
     subject: "Quand 2 vidéos se contredisent",
     eyebrow: "Tes questions",
     hook: "Une te dit de sauter le petit-déj, l'autre te dit que c'est le repas le plus important.",
-    body: "Dans l'appli, les questions qu'on se pose toutes en débutant ont une réponse en 3 lignes, et ce que tu peux faire dès aujourd'hui. Et si la tienne n'y est pas, tu la poses.",
+    body: "Dans l'appli, les questions que tout le monde se pose à la salle ont une réponse en 3 lignes, et ce que tu peux faire dès aujourd'hui. Et si la tienne n'y est pas, tu la poses.",
     cta: "Voir les réponses",
   },
   {
     path: "/dashboard/client/communaute",
     subject: "Raconte ta petite victoire de la semaine",
     eyebrow: "La communauté",
-    hook: "Ta première séance seule, 1 kilo de plus sur une machine, un dessert mangé tranquille : tout compte.",
-    body: "Écris-la en une ligne. Ça fait du bien à celle qui la lit et qui n'a pas encore osé.",
+    hook: "Ta première séance sans personne avec toi, 1 kilo de plus sur une machine, un dessert mangé tranquille : tout compte.",
+    body: "Écris-la en une ligne. Ça fait du bien à quelqu'un qui la lit et qui n'a pas encore osé.",
     cta: "Voir la communauté",
   },
   {
     path: "/dashboard/client/mindset",
     subject: "Les jours où t'as zéro envie",
     eyebrow: "Le mental",
-    hook: "Tout le monde en a, même celles qui s'entraînent depuis 10 ans.",
+    hook: "Tout le monde en a, même les gens qui s'entraînent depuis 10 ans.",
     body: "Ces jours-là, fais la version courte : la moitié de ta séance, ou juste une marche. Et pour que ça tienne, garde une seule petite habitude pendant 14 jours. Tu la choisis dans Mental.",
     cta: "Choisir mon habitude",
   },
@@ -114,7 +114,7 @@ function featureEmailBody(f: FeatureSpot): string {
 
 function coachingNudgeBody(): string {
   return `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Le coaching</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Si tu préfères ne pas le faire toute seule</h1>
+<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Si t'as pas envie de faire ça tout de ton côté</h1>
 <p style="margin:0 0 12px;">L'appli te donne ta séance, tes repas et ton suivi. Tu peux très bien avancer comme ça.</p>
 <p style="margin:0 0 12px;">En coaching, je regarde ta semaine avec toi et j'adapte : les séances que tu n'as pas eu le temps de faire, ce que tu n'aimes pas manger, l'exercice qui te fait peur.</p>
 <p style="margin:0;color:#3B2530;">Si t'as envie d'en parler, réponds « plan » à ce mail et je te dis comment ça se passe.</p>`;
@@ -136,7 +136,7 @@ export async function GET(req: Request) {
   let bodyHtml: string;
 
   if (slot === FEATURES.length) {
-    subject = "Si tu préfères ne pas le faire toute seule";
+    subject = "Si t'as pas envie de faire ça tout de ton côté";
     bodyHtml = coachingNudgeBody();
   } else {
     const f = FEATURES[slot];

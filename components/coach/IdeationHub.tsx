@@ -40,7 +40,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
   { id: "objectifs", label: "Objectifs du jour", pic: "cible" },
   { id: "semaine", label: "Ma semaine", pic: "journal" },
-  { id: "questions", label: "Questions des clientes", pic: "question" },
+  { id: "questions", label: "Questions des clients", pic: "question" },
   { id: "accroches", label: "Débuts de reel", pic: "megaphone" },
   { id: "appels", label: "Fins de reel", pic: "fusee" },
   { id: "montage", label: "Montage", pic: "clap" },

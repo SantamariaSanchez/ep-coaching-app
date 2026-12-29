@@ -17,7 +17,7 @@ export default async function NoteTemplatesPage({ params }: { params: Promise<{ 
     <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
       <BackButton fallbackHref={`/dashboard/coach/clients/${id}/notes`} expect={`/dashboard/coach/clients/${id}/notes`} label={t("Notes")} />
       <h1 className="ep-page-title">{t("Messages prêts")}</h1>
-      <NoteTemplates clientName={client.full_name ?? t("Cliente")} clientId={id} />
+      <NoteTemplates clientName={client.full_name ?? t("Client")} clientId={id} />
     </div>
   );
 }

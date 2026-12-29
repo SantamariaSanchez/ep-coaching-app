@@ -1,8 +1,8 @@
 import { HABIT_RULES, NUTRITION_RULES, SUPPLEMENT_RULES, TRAINING_RULES } from "@/lib/coaching-knowledge";
 import { frNumber } from "./fr-number";
 
-// « Réponses » (24/12/2026) : les questions que se pose une femme qui débute la
-// muscu, avec une réponse qu'on comprend en 10 secondes. Remplace, côté membre,
+// « Réponses » (24/12/2026) : les questions que se posent les gens qui vont à la
+// salle, avec une réponse qu'on comprend en 10 secondes. Remplace, côté membre,
 // la bibliothèque d'études (554 titres en anglais, sans résumé lisible).
 //
 // - La réponse courte d'abord (« Non. », « Oui. »), puis quoi faire.
@@ -114,7 +114,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "materiel", theme: "salle", q: "Il me faut quoi comme matériel pour débuter ?", short: "Des baskets, et c'est tout.",
-    a: "Une serviette et de l'eau en plus, et tu es prête. La ceinture et les gants, ça peut attendre, tu peux très bien progresser sans. Le premier truc utile, ce sera des sangles, le jour où tes mains lâchent avant ton dos.",
+    a: "Une serviette et de l'eau en plus, et t'as tout ce qu'il faut. La ceinture et les gants, ça peut attendre, tu peux très bien progresser sans. Le premier truc utile, ce sera des sangles, le jour où tes mains lâchent avant ton dos.",
     him: { a: "Une serviette et de l'eau en plus, et tu es prêt. La ceinture et les gants, ça peut attendre, tu peux très bien progresser sans. Le premier truc utile, ce sera des sangles, le jour où tes mains lâchent avant ton dos." },
   },
   {

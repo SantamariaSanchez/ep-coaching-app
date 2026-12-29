@@ -81,7 +81,7 @@ export default function RoadmapTemplateEditor({
       />
       {phases.length > 0 && (
         <>
-          <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Une note pour toi (tes clientes ne la voient pas)")} aria-label={t("Note")} className="ep-input" />
+          <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Une note pour toi (tes clients ne la voient pas)")} aria-label={t("Note")} className="ep-input" />
           <button type="button" onClick={save} disabled={saving} className="ep-btn-primary" style={{ width: "100%" }}>
             {saving ? t("Enregistrement…") : t("Enregistrer le modèle")}
           </button>

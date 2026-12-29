@@ -47,7 +47,7 @@ export const CANVAS_BLOCKS: CanvasBlockInfo[] = [
   },
   {
     key: "customer_relationships",
-    label: "Comment tu suis tes clientes",
+    label: "Comment tu suis tes clients",
     prompt: "Messages, check-ins, appels, et combien de fois.",
   },
   {

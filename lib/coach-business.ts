@@ -38,7 +38,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "brand-linkedin-profile",
     category: "Ton image",
     label: "Profil LinkedIn qui vend",
-    detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit ta cliente, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, 2 liens : l'offre et les avis.",
+    detail: "La première ligne de ta bio dit ce que tu apportes, pas ton titre : on ne voit que le début. La section infos parle de ce que vit la personne que tu veux aider, sans jargon. Un seul appel à l'action vers l'appli. Dans la sélection, 2 liens : l'offre et les avis.",
   },
   {
     key: "brand-linkedin-intro-post",
@@ -56,7 +56,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "brand-signature",
     category: "Ton image",
     label: "Un repère qu'on associe à toi",
-    detail: "Choisis un élément qui revient dans tes contenus : le lieu où tu tournes, le nom de ta méthode, la transformation d'une cliente majeure qui a donné son accord. Les gens retiennent ce repère avant ton nom.",
+    detail: "Choisis un élément qui revient dans tes contenus : le lieu où tu tournes, le nom de ta méthode, la transformation d'une personne majeure qui a donné son accord. Les gens retiennent ce repère avant ton nom.",
   },
   // ── Contenu ──────────────────────────────────────────────────────────
   {
@@ -99,8 +99,8 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
   {
     key: "conversion-elimination",
     category: "Vente",
-    label: "Chaque tâche t'amène plus de clientes ou les garde plus longtemps",
-    detail: "Avant d'automatiser une tâche, demande-toi si elle t'amène plus de clientes ou si elle rend chaque cliente plus satisfaite plus longtemps. Si la réponse est non, supprime-la plutôt que de l'automatiser.",
+    label: "Chaque tâche t'amène plus de clients ou les garde plus longtemps",
+    detail: "Avant d'automatiser une tâche, demande-toi si elle t'amène plus de clients ou si elle rend chaque client plus satisfait plus longtemps. Si la réponse est non, supprime-la plutôt que de l'automatiser.",
   },
   {
     key: "content-two-channels",
@@ -112,7 +112,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "content-blocked-slots",
     category: "Contenu",
     label: "Tes créneaux de contenu bloqués comme un rendez-vous",
-    detail: "Le contenu posé quand tu as le temps passe toujours après les clientes, les messages et l'administratif. Bloque des créneaux fixes de tournage et d'écriture dans ton agenda et protège-les comme un appel.",
+    detail: "Le contenu posé quand tu as le temps passe toujours après les clients, les messages et l'administratif. Bloque des créneaux fixes de tournage et d'écriture dans ton agenda et protège-les comme un appel.",
   },
   {
     key: "conversion-avoided-task",
@@ -124,7 +124,7 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "conversion-profile-content-conversation",
     category: "Vente",
     label: "Profil, contenu et conversation avancent ensemble",
-    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clientes. Chaque semaine, vérifie les 3 : bio à jour avec le lien, posts LinkedIn publiés avec le lien de l'appli, conversations ouvertes en message.",
+    detail: "Un beau profil sans contenu n'a aucun trafic. Du contenu sans profil ni conversation fait des vues sans clients. Chaque semaine, vérifie les 3 : bio à jour avec le lien, posts LinkedIn publiés avec le lien de l'appli, conversations ouvertes en message.",
   },
   {
     key: "ops-problem-before-tool",
@@ -141,14 +141,14 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
   {
     key: "conversion-offer-name",
     category: "Vente",
-    label: "Le nom de ton offre dit ce que la cliente reçoit",
+    label: "Le nom de ton offre dit ce que le client reçoit",
     detail: "« Accompagnement premium » décrit une catégorie, la prospecte ne voit pas ce qu'elle achète. Reprends les mots qu'elle utilise en appel pour décrire son problème et nomme ce qu'elle reçoit. Change le nom sans toucher au contenu ni au prix, puis regarde les demandes d'audit et les objections, pas seulement les clics.",
   },
   {
     key: "conversion-no-discount-ready-client",
     category: "Vente",
-    label: "Pas de remise pour une cliente déjà prête",
-    detail: "Avant une promotion, demande-toi si elle amène de nouvelles clientes ou si elle fait juste payer moins celles qui allaient signer. Compare ce qu'il te reste avant et après l'opération, pas le nombre de ventes.",
+    label: "Pas de remise pour quelqu'un qui est déjà d'accord",
+    detail: "Avant une promotion, demande-toi si elle amène de nouveaux clients ou si elle fait juste payer moins ceux qui allaient signer. Compare ce qu'il te reste avant et après l'opération, pas le nombre de ventes.",
   },
   {
     key: "ops-absence-test",
@@ -178,6 +178,6 @@ export const BUSINESS_CHECKLIST: BusinessChecklistItem[] = [
     key: "ops-price-covers-delegation",
     category: "Organisation",
     label: "Ton prix paie quelqu'un qui ferait le suivi",
-    detail: "Si tu devais payer une personne pour suivre tes clientes à ta place, ton offre resterait-elle rentable ? Si non, revois ton prix ou le temps passé par cliente avant d'en prendre davantage.",
+    detail: "Si tu devais payer une personne pour suivre tes clients à ta place, ton offre resterait-elle rentable ? Si non, revois ton prix ou le temps passé par client avant d'en prendre davantage.",
   },
 ];

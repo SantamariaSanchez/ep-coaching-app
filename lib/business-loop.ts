@@ -109,7 +109,7 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     action:
       m.guideClicks7d >= 5
         ? null
-        : "Envoie le guide en DM à chaque personne qui commente le numéro. Peu de commentaires = peu de vues : la priorité reste des reels qui touchent des non-abonnées (le hook d'abord).",
+        : "Envoie le guide en DM à chaque personne qui commente le numéro. Peu de commentaires = peu de vues : la priorité reste des reels qui touchent des gens qui ne te suivent pas encore (le hook d'abord).",
     owner: "emmanuel",
   });
 
@@ -146,8 +146,8 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
 
   steps.push({
     key: "clientes",
-    label: "Clientes",
-    value: plural(m.activeClients, "cliente active", "clientes actives"),
+    label: "Clients",
+    value: plural(m.activeClients, "client actif", "clients actifs"),
     tone: m.activeClients >= 5 ? "ok" : m.activeClients >= 1 ? "warn" : "bad",
     action: m.activeClients >= 5 ? null : "Chaque audit se termine par l'invitation dans l'appli (60 jours gratuits), même sans coaching signé.",
     owner: "emmanuel",
@@ -159,10 +159,10 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     const worst = Math.min(food, train);
     steps.push({
       key: "suivi",
-      label: "Suivi des clientes",
+      label: "Suivi des clients",
       value: `${m.clientsLoggingFood7d}/${m.activeClients} notent leurs repas, ${m.clientsTraining7d}/${m.activeClients} s'entraînent (7 jours)`,
       tone: worst >= 0.7 ? "ok" : worst >= 0.4 ? "warn" : "bad",
-      action: worst >= 0.7 ? null : "Ouvre « Clients à relancer » : un message court et personnel à chaque cliente silencieuse, aujourd'hui.",
+      action: worst >= 0.7 ? null : "Ouvre « Clients à relancer » : un message court et personnel à chaque client silencieux, aujourd'hui.",
       owner: "emmanuel",
     });
   }
@@ -175,7 +175,7 @@ export function computeBusinessLoop(m: LoopMetrics): LoopReport {
     action:
       m.selfFoodDays7d >= 5 && m.selfSessions7d >= 3
         ? null
-        : "Note tes repas et tes séances dans Moi. C'est ta preuve en vidéo, et c'est en l'utilisant toi-même que l'appli s'améliore pour tes clientes.",
+        : "Note tes repas et tes séances dans Moi. C'est ta preuve en vidéo, et c'est en l'utilisant toi-même que l'appli s'améliore pour tes clients.",
     owner: "emmanuel",
   });
 
@@ -202,7 +202,7 @@ export function businessLoopText(r: LoopReport): string {
   const icon = { ok: "🟢", warn: "🟠", bad: "🔴" } as const;
   const lines = r.steps.map((s) => `${icon[s.tone]} ${s.label} : ${s.value}${s.action ? `\n   → ${s.action}` : ""}`);
   return [
-    "État du circuit EP Coaching (Notion → écriture → tournage → publication → DM → leads → appels → clientes) :",
+    "État du circuit EP Coaching (Notion → écriture → tournage → publication → DM → leads → appels → clients) :",
     ...lines,
     "",
     r.bottleneck ? `Goulot : ${r.bottleneck.label}. ${r.bottleneck.action ?? ""}` : "Aucun maillon bloqué.",
