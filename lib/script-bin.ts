@@ -1,6 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase-admin";
 import { postedCutoff } from "@/lib/script-trash";
 import { reopenPublishedScript } from "@/lib/script-publish";
+import { rulesFromAnswers } from "@/lib/studio-rules";
 
 // La corbeille du Studio (29/12/2026) : ce qui est posté et ce qui est supprimé.
 // « Les trucs postés ne servent plus à rien, la corbeille c'est au cas où on s'est
@@ -65,7 +66,7 @@ export async function listBin(admin: Admin, coachId: string): Promise<BinItem[]>
   return [...toItems((data ?? []) as unknown as Row[]), ...sent].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
 }
 
-/** Remis tel quel, à l'étape où il était. */
+/** Remis tel quel, à l'étape où il était. Sa date repart de maintenant, sinon le ménage du matin le reprendrait. */
 export async function restoreFromBin(admin: Admin, coachId: string, ids: string[]): Promise<{ error?: string }> {
   const { data, error } = await admin.from(TABLE).select("id, detail").eq("coach_id", coachId).in("id", ids);
   if (error) return { error: "Impossible de le remettre, réessaie." };
@@ -77,7 +78,7 @@ export async function restoreFromBin(admin: Admin, coachId: string, ids: string[
   for (const row of (data ?? []) as unknown as Row[]) {
     const p = unpackScript(row.detail);
     if (!p) continue;
-    const { error: putError } = await admin.from("coach_scripts").insert({ ...p.script, coach_id: coachId });
+    const { error: putError } = await admin.from("coach_scripts").insert({ ...p.script, coach_id: coachId, updated_at: new Date().toISOString() });
     if (putError) return { error: "Impossible de le remettre, réessaie." };
     if (p.leads.length) await admin.from("leads").update({ origin_script_id: p.script.id }).in("id", p.leads);
     await admin.from(TABLE).delete().eq("coach_id", coachId).eq("id", row.id as string);
@@ -124,6 +125,36 @@ async function erasePosted(admin: Admin, ids: string[]): Promise<{ deleted: numb
     kept += stay.length;
   }
   return { deleted, kept };
+}
+
+/** « Corbeille après X jours » : à tourner, ni filmé ni retouché depuis. Un script tourné ou posté ne bouge jamais. */
+export async function binUntouched(admin: Admin, coachId: string, days: number, now = new Date()): Promise<{ moved: number; error?: string }> {
+  if (!(days > 0)) return { moved: 0 };
+  const before = new Date(now.getTime() - days * 86_400_000).toISOString();
+  const { data, error } = await admin.from("coach_scripts").select("id").eq("coach_id", coachId).eq("status", "a_tourner").lt("updated_at", before).limit(1000);
+  if (error) return { moved: 0, error: error.message };
+  const ids = ((data ?? []) as unknown as Row[]).map((r) => r.id as string);
+  let moved = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const res = await moveToBin(admin, coachId, ids.slice(i, i + 100), "autre");
+    if (res.error) return { moved, error: res.error };
+    moved += res.bin?.length ?? 0;
+  }
+  return { moved };
+}
+
+/** Le ménage du matin, pour les coachs qui l'ont allumé. */
+export async function binUntouchedForAll(admin: Admin, now = new Date()): Promise<{ moved: number; error?: string }> {
+  const { data, error } = await admin.from("user_app_setup").select("user_id, answers").gt("answers->studio->rules->bin", 0);
+  if (error) return { moved: 0, error: error.message };
+  let moved = 0;
+  let failed: string | undefined;
+  for (const row of (data ?? []) as { user_id: string; answers: unknown }[]) {
+    const res = await binUntouched(admin, row.user_id, rulesFromAnswers(row.answers).bin, now);
+    moved += res.moved;
+    failed ??= res.error;
+  }
+  return { moved, ...(failed ? { error: failed } : {}) };
 }
 
 /** Une fois par jour : ce qui dort depuis plus de 30 jours. */

@@ -1,5 +1,6 @@
 "use server";
 
+import { rulesFromAnswers } from "@/lib/studio-rules";
 import { sameDmHandle } from "@/lib/dm-reply";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { requireCoach, requirePlatformOwner } from "@/lib/auth-guards";
@@ -70,6 +71,13 @@ export async function createScript(input: {
   if (input.contentFormat !== undefined && !isContentFormatId(input.contentFormat)) return { error: "Format invalide." };
 
   const admin = createAdminClient();
+  const [{ count }, { data: setup }] = await Promise.all([
+    admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", guard.userId).neq("status", "publie"),
+    admin.from("user_app_setup").select("answers").eq("user_id", guard.userId).maybeSingle(),
+  ]);
+  if (input.status !== "publie" && (count ?? 0) >= rulesFromAnswers(setup?.answers).max) {
+    return { error: "Ton Studio est plein. Le maximum se change dans les réglages du Studio." };
+  }
   const row = {
     coach_id: guard.userId,
     title,

@@ -44,13 +44,14 @@ Où apprendre : la base des mécanismes, la Banque de passages, le Dépôt rapid
 
 Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Quand un créateur raconte sa propre vie, on prend le plan de son histoire (ce qui bloque, ce qui se retourne, la dernière phrase) et la scène devient celle de « tu », avec des choses que tout le monde vit à la salle. Une histoire connue de tous se vérifie avant, date et noms compris.
 
-## 2 bis. Argent et travail : 2 reels sur 10
+## 2 bis. Argent et travail : 1 reel sur 10, depuis la place d'un coach sportif
 
-Emmanuel, 25/12/2026 : il veut aussi parler d'argent, de travail et de vente, avec la franchise du créateur qu'il suit sur ces sujets. Format « Argent et travail » (`lib/reel-series.ts`). Sa matière est dans la Banque, thème « Argent et business », et dans la fiche « ADN de création » de ce créateur, partie « Argent et travail ».
+Le client d'un autre créateur, « c'est pas du bon contenu pour moi, coach sportif » (Emmanuel). Ce format parle de travail, d'argent ou de se lancer, et on entend dès la première phrase que c'est un coach sportif qui parle. 2 portes d'entrée, pas plus :
 
-Le sujet reste celui de la fiche : l'argent, le travail, se lancer, vendre, la discipline. On ne le ramène pas de force à la salle. Une comparaison avec la salle est la bienvenue quand elle est vraie : c'est là qu'on reconnaît Emmanuel.
+- Un lien vrai avec la salle : tenir quand rien ne se voit, répéter la même chose, progresser lentement, payer pour être aidé, le jour 12.
+- Ce qu'il vit en ce moment : il lance son coaching en ligne, il est tout seul, il fait ses vidéos et son appli.
 
-On parle à n'importe qui (« tu », « les gens »), sans féminin quand la phrase le permet. Ce qu'il pense est à Emmanuel, ce qu'il a vécu non : ses montants, ses boîtes, ses clients, son père restent chez lui. Son anecdote devient un exemple à « tu » (« t'es coiffeur, tu montes ton prix… »), jamais « Y'a un gars, il… ». Jamais une promesse de gain ni un placement (`MONEY_RULE`).
+Changer « il » en « tu » ne suffit pas : « Imagine, t'as une boîte et 3 mois à vivre », c'est encore l'histoire de quelqu'un d'autre. On garde l'idée, on jette l'histoire. Test : un vendeur de n'importe quoi peut poster ce texte ? Alors il est à jeter. Jamais une promesse de gain ni un placement (`MONEY_RULE`).
 
 Ces reels ne demandent pas de guide de muscu. Ils finissent sur leur dernière phrase, et la question pour faire réagir va dans `cta`.
 

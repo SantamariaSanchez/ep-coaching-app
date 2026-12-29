@@ -3,16 +3,12 @@
 // créatif, pas définis comme ça par toi, pense aux utilisateurs d'EP
 // Coaching qui n'ont que EP Coaching »).
 //
-// Aucun chiffre par défaut : un coach qui n'a rien fixé n'a pas d'objectif,
-// le Studio lui propose d'en fixer un (et l'aide à calculer celui des reels
-// depuis son temps disponible). Stocké dans user_app_setup.answers
-// (clés content_targets et production_time), lu par le Studio et par le
-// connecteur Claude (outil mes_objectifs_contenu) pour que les routines
-// produisent ce que le coach a décidé, pas un quota écrit dans le code.
+// Aucun chiffre par défaut : un coach qui n'a rien fixé n'a pas d'objectif.
+// Stocké dans user_app_setup.answers (content_targets), réglé dans « Réglages »
+// du Studio, lu par le connecteur Claude (outil mes_objectifs_contenu) pour que
+// les routines produisent ce que le coach a décidé.
 //
 // Fichier pur, client et serveur.
-
-import { computeCadence, type CadenceInput } from "@/lib/content-cadence";
 
 export interface ContentTargetDef {
   key: string;
@@ -39,13 +35,8 @@ export const MAX_TARGET = 500;
 
 export type ContentTargets = Partial<Record<string, number>>;
 
-export interface ProductionTime {
-  filmingMinutes: number;
-  editingMinutes: number;
-  reelMinutes: number;
-  youtubeMinutes: number;
-  youtubePerDay: number;
-}
+/** Un objectif changé dans les réglages du Studio. */
+export type TargetChange = { type: "target"; key: string; n: number };
 
 function toInt(v: unknown, max: number): number | null {
   const n = typeof v === "string" ? Number(v.replace(",", ".")) : typeof v === "number" ? v : NaN;
@@ -64,30 +55,6 @@ export function cleanTargets(raw: unknown): ContentTargets {
   return out;
 }
 
-export function cleanProductionTime(raw: unknown): ProductionTime | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  const filming = toInt(r.filmingMinutes, 24 * 60);
-  const editing = toInt(r.editingMinutes, 24 * 60);
-  const reel = toInt(r.reelMinutes, 24 * 60);
-  const yt = toInt(r.youtubeMinutes, 24 * 60);
-  const ytPerDay = toInt(r.youtubePerDay, 20);
-  if (filming === null && editing === null) return null;
-  return {
-    filmingMinutes: filming ?? 0,
-    editingMinutes: editing ?? 0,
-    reelMinutes: reel ?? 0,
-    youtubeMinutes: yt ?? 0,
-    youtubePerDay: ytPerDay ?? 0,
-  };
-}
-
-/** Reels faisables par jour avec ce temps (tournage + montage, YouTube déduit). */
-export function reelsFromTime(t: ProductionTime): number {
-  const input: CadenceInput = { ...t, youtubeClipsPerDay: 0, shortVideoPlatforms: [] };
-  return computeCadence(input, {}).reelsPerDay;
-}
-
 export function targetsFromAnswers(answers: Record<string, unknown> | null | undefined): ContentTargets {
   return cleanTargets(answers?.content_targets);
 }
@@ -99,12 +66,11 @@ export function progressByTarget(countsByPlatform: Record<string, number>): Reco
   return out;
 }
 
-/** Résumé texte pour le connecteur Claude (routines). */
 /**
+ * Résumé texte pour le connecteur Claude (routines).
  * `written` = scripts écrits aujourd'hui (tous statuts). Les routines
  * d'écriture s'arrêtent sur « encore à écrire 0 », pas sur le stock : un
- * stock à tourner ne remplace pas le quota d'écriture du jour (décision du
- * 19/11 : 20 posts LinkedIn, 1 YouTube et 50 reels écrits chaque jour).
+ * stock à tourner ne remplace pas le quota d'écriture du jour.
  */
 export function targetsSummary(
   targets: ContentTargets,
@@ -120,7 +86,7 @@ export function targetsSummary(
     const w = written ? ` ; écrits aujourd'hui ${written[d.key] ?? 0}` : "";
     if (!t) return `- ${d.label} : pas d'objectif fixé (publié aujourd'hui ${p}, en stock ${s}${w})`;
     const missing = Math.max(0, t - p - s);
-    // Plafond de scripts prêts atteint (règle du 02/12) : plus rien à écrire.
+    // Maximum du Studio atteint : plus rien à écrire.
     const toWrite = written ? `, encore à écrire aujourd'hui ${stockFull ? 0 : Math.max(0, t - (written[d.key] ?? 0))}` : "";
     return `- ${d.label} : objectif ${t} par jour, publié aujourd'hui ${p}, en stock ${s}${missing ? `, il en manque ${missing}` : ", stock suffisant"}${w}${toWrite}`;
   });

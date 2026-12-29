@@ -2296,6 +2296,14 @@ body:has(.ep-pickbar) .ep-bottom-nav, body:has(.ep-pickbar) .ep-fab { display: n
 /* Mes catégories et « Ranger dans ». */
 .ep-cat-for { margin: -10px 0 14px; font-size: 14px; color: var(--ep-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ep-cat-title { margin: 22px 0 2px; font-size: 13.5px; font-weight: 500; color: var(--ep-muted); }
+.ep-cat-title[data-first] { margin-top: 0; }
+/* Un nombre à régler : le nom à gauche, le nombre dans sa pastille à droite. */
+.ep-num-row { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: text; }
+.ep-num-row > span { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 480; color: var(--ep-strong); }
+.ep-num-row small { font-size: 13px; font-weight: 400; color: var(--ep-muted); white-space: nowrap; }
+.ep-num-row input { width: 76px; height: 34px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--ep-field); color: var(--ep-strong); font: inherit; font-size: 16px; font-weight: 520; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+.ep-num-row input::placeholder { color: var(--ep-muted); font-weight: 440; }
+.ep-num-row input:focus-visible { box-shadow: 0 0 0 2px var(--ep-accent); }
 .ep-cat-add { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 6px; padding: 0 6px 0 12px; border-radius: 14px; background: var(--ep-field); color: var(--ep-muted); }
 .ep-cat-add input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ep-strong); }
 .ep-cat-add button { min-height: 32px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--ep-strong); color: var(--ep-page); font: inherit; font-size: 14px; font-weight: 540; cursor: pointer; }

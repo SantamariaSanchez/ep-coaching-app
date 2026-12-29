@@ -531,7 +531,9 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) notes.push(weakHooksRefusal(weak));
       if (typeof patch.content === "string") {
-        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), strangerRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content));
+        const stranger = strangerRefusal(script.platform, patch.content);
+        if (stranger) return text(stranger);
+        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content));
       }
       notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.

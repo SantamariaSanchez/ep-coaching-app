@@ -1,38 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeCadence } from "../content-cadence";
-import { CONTENT_TARGET_KEYS, cleanProductionTime, cleanTargets, progressByTarget, reelsFromTime, targetsFromAnswers, targetsSummary } from "../content-targets";
+import { CONTENT_TARGET_KEYS, cleanTargets, progressByTarget, targetsFromAnswers, targetsSummary } from "../content-targets";
 
-// Exemple : la journée qu'Emmanuel a décrite le 15/11 (pas un défaut du code).
-const PRODUCTION_DAY = {
-  filmingMinutes: 240, editingMinutes: 240, reelMinutes: 5, youtubeMinutes: 120, youtubePerDay: 1,
-  youtubeClipsPerDay: 30, shortVideoPlatforms: ["Instagram Reels", "TikTok", "YouTube Shorts", "Facebook Reels", "Threads"],
-};
-const WRITTEN_DAILY_TARGETS = { story_insta: 50, story_facebook: 50, post_insta: 25, relais: 50, linkedin: 50, mails: 10 };
 import { CONTENT_FORMATS, getContentFormat, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
 import {
   checkWrittenPost, copyText, countByPlatform, defaultFormatFor, effectiveFormat, foldPreview,
   formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, LINKEDIN_FORMS, writtenPromptRules, WRITTEN_PLATFORMS,
 } from "../written-content";
-
-// ── Cadence ─────────────────────────────────────────────────────────────
-
-test("cadence : 8 h de production, YouTube 2 h, reel 5 min → 72 reels par jour", () => {
-  const c = computeCadence(PRODUCTION_DAY, WRITTEN_DAILY_TARGETS);
-  assert.equal(c.reelsPerDay, 72);
-  assert.equal(c.shortVideosPerDay, 72 + PRODUCTION_DAY.youtubeClipsPerDay);
-  assert.equal(c.shortPostsPerDay, (72 + PRODUCTION_DAY.youtubeClipsPerDay) * 5);
-  const written = Object.values(WRITTEN_DAILY_TARGETS).reduce((a, b) => a + b, 0);
-  assert.equal(c.writtenPerDay, written);
-  assert.equal(c.totalPerDay, c.shortPostsPerDay + 1 + written);
-  assert.equal(c.totalPer30Days, c.totalPerDay * 30);
-});
-
-test("cadence : jamais négative ni infinie", () => {
-  const c = computeCadence({ ...PRODUCTION_DAY, filmingMinutes: 30, editingMinutes: 30 }, {});
-  assert.equal(c.reelsPerDay, 0);
-  assert.equal(computeCadence({ ...PRODUCTION_DAY, reelMinutes: 0 }, {}).reelsPerDay, 0);
-});
 
 // ── Formats par plateforme ──────────────────────────────────────────────
 
@@ -197,13 +171,6 @@ test("objectifs : aucun défaut, clés inconnues et valeurs absurdes écartées"
   assert.deepEqual(cleanTargets({ reel: "72", linkedin: 50.4, story_insta: -3, threads: 0, inconnu: 9, post_insta: 99999 }), { reel: 72, linkedin: 50, post_insta: 500 });
   assert.deepEqual(cleanTargets("n'importe quoi"), {});
   assert.ok(CONTENT_TARGET_KEYS.includes("story_insta"));
-});
-
-test("temps de production : calcul des reels proposés", () => {
-  const t = cleanProductionTime({ filmingMinutes: 240, editingMinutes: 240, reelMinutes: 5, youtubeMinutes: 120, youtubePerDay: 1 })!;
-  assert.equal(reelsFromTime(t), 72);
-  assert.equal(cleanProductionTime({}), null);
-  assert.equal(reelsFromTime({ ...t, reelMinutes: 0 }), 0);
 });
 
 test("progression : un reel posté depuis l'ancienne plateforme instagram compte comme reel", () => {

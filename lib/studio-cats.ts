@@ -6,6 +6,7 @@
 // Rangé dans user_app_setup.answers.studio, à côté des autres réglages du Studio.
 
 import { STUDIO_GROUPS } from "@/lib/content-themes";
+import { cleanRules, type StudioRule, type StudioRules } from "@/lib/studio-rules";
 
 export interface StudioCat { id: string; label: string; off?: boolean }
 export interface StudioPrefs {
@@ -15,12 +16,15 @@ export interface StudioPrefs {
   marks: Record<string, Record<string, 0 | 1>>;
   /** Ce qu'il ajoute à l'écran. Rien par défaut : Reels et YouTube suffisent. */
   show: StudioExtra[];
+  /** À corriger après, corbeille après, maximum (lib/studio-rules.ts). */
+  rules: StudioRules;
 }
 /** Les posts écrits, les notes, la rangée de catégories. */
 export const STUDIO_EXTRAS = ["posts", "notes", "cats"] as const;
 export type StudioExtra = (typeof STUDIO_EXTRAS)[number];
 export type StudioChange =
   | { type: "show"; id: StudioExtra; on: boolean }
+  | { type: "rule"; id: StudioRule; n: number }
   | { type: "mark"; scripts: string[]; cat: string; on: boolean | null }
   | { type: "cats"; cats: StudioCat[] };
 
@@ -68,13 +72,14 @@ export function cleanStudio(raw: unknown): StudioPrefs {
     if (kept.length) marks[script] = Object.fromEntries(kept) as Record<string, 0 | 1>;
   }
   const show = STUDIO_EXTRAS.filter((x) => Array.isArray(r.show) && r.show.includes(x));
-  return { cats, marks, show };
+  return { cats, marks, show, rules: cleanRules(r.rules) };
 }
 
 /** Un geste, appliqué pareil à l'écran et sur le serveur. */
 export function applyStudio(prefs: StudioPrefs, change: StudioChange): StudioPrefs {
   if (change.type === "cats") return cleanStudio({ ...prefs, cats: change.cats });
   if (change.type === "show") return cleanStudio({ ...prefs, show: change.on ? [...prefs.show, change.id] : prefs.show.filter((x) => x !== change.id) });
+  if (change.type === "rule") return cleanStudio({ ...prefs, rules: { ...prefs.rules, [change.id]: change.n } });
   const marks = { ...prefs.marks };
   for (const script of change.scripts.slice(0, 300)) {
     const mine = { ...marks[script] };

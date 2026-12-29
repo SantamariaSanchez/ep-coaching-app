@@ -7,7 +7,7 @@ import { splitInternalNote } from "@/lib/internal-note";
 import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
-import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
+import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, studioFullRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
 import { withSpokenEnding } from "@/lib/reel-ending";
@@ -45,7 +45,8 @@ import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from
 import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
-import { daysSince, isStaleScript, SCRIPT_STALE_DAYS, SCRIPT_STALE_DAYS_YOUTUBE, staleScripts } from "@/lib/script-staleness";
+import { daysSince, isStaleScript, staleScripts } from "@/lib/script-staleness";
+import { rulesFromAnswers } from "@/lib/studio-rules";
 import { voiceMarkdown } from "@/lib/client-voice";
 import { getClientVoice } from "@/lib/client-voice-server";
 import { frNumber } from "./fr-number";
@@ -124,7 +125,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "mes_scripts",
     roles: ["coach"],
-    description: "Scripts du Studio du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » inchangé depuis 4 jours (14 pour YouTube) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
+    description: "Scripts du Studio du coach (identifiant court, statut, titre, plateforme, format de contenu, accroche). L'identifiant sert à modifier_script et publier_script. Un script « à tourner » que personne n'a touché depuis le nombre de jours réglé dans le Studio (4 par défaut) est marqué « À CORRIGER » : s'il n'a pas été tourné, c'est qu'il n'est pas assez bon, on le réécrit en priorité. a_corriger: true ne liste que ceux-là, du plus ancien au plus récent.",
     inputSchema: { type: "object", properties: { statut: { type: "string", enum: ["a_tourner", "tourne", "publie"] }, nombre: { type: "number" }, sans_source: { type: "boolean", description: "Seulement les reels et vidéos à tourner dont la transcription d'origine n'est pas connue" }, a_corriger: { type: "boolean", description: "Seulement les scripts à tourner inchangés depuis 4 jours (14 pour YouTube), les plus anciens d'abord" } } },
   },
   {
@@ -434,9 +435,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const base = "id, title, hook, content, status, platform, pillar, source_reference, updated_at";
       const query = (cols: string) => {
         const fix = args.a_corriger === true || args.sans_source === true;
-        // En mode « à corriger », le seuil dépend de la plateforme : on lit large
-        // puis on filtre et on coupe, sinon de vieux scripts YouTube non
-        // concernés masqueraient les reels à corriger.
+        // En mode « à corriger », on lit large puis on filtre et on coupe.
         let q = admin.from("coach_scripts").select(cols).eq("coach_id", ownerId).order("updated_at", { ascending: fix }).limit(fix ? 500 : limit);
         if (fix) q = q.eq("status", "a_tourner");
         else if (typeof args.statut === "string" && ["a_tourner", "tourne", "publie"].includes(args.statut)) q = q.eq("status", args.statut);
@@ -447,6 +446,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       let { data, error } = await query(`${base}, content_format`);
       if (isMissingColumnError(error)) ({ data, error } = await query(base));
       const now = new Date();
+      const { data: setup } = await admin.from("user_app_setup").select("answers").eq("user_id", ownerId).maybeSingle();
+      const rules = rulesFromAnswers(setup?.answers);
       let rows = (data ?? []) as unknown as { id: string; title: string; hook: string | null; content: string | null; status: string; platform: string | null; pillar: string | null; source_reference: string | null; content_format?: string | null; updated_at?: string | null }[];
       // L'accroche affichée est toujours la première phrase du texte d'aujourd'hui.
       rows = rows.map((r) => ({ ...r, hook: currentHook(r.content, r.hook) }));
@@ -454,10 +455,10 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const orphan = (r: (typeof rows)[number]) => (r.platform === "reel" || r.platform === "youtube") && r.status === "a_tourner" && !hasRealSource(r.source_reference);
       const orphans = rows.filter(orphan).length;
       if (args.sans_source === true) rows = rows.filter(orphan).slice(0, limit);
-      if (args.a_corriger === true) rows = staleScripts(rows, now).slice(0, limit);
-      const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
-      const staleCount = rows.filter((r) => isStaleScript(r, now)).length;
-      const head = staleCount ? `${staleCount} script(s) à corriger en priorité (à tourner inchangés depuis ${SCRIPT_STALE_DAYS} jours pour un reel, ${SCRIPT_STALE_DAYS_YOUTUBE} pour YouTube).\n` : "";
+      if (args.a_corriger === true) rows = staleScripts(rows, now, rules.fix).slice(0, limit);
+      const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now, rules.fix) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
+      const staleCount = rows.filter((r) => isStaleScript(r, now, rules.fix)).length;
+      const head = staleCount ? `${staleCount} script(s) à corriger en priorité (à tourner, inchangés depuis ${rules.fix} jours${rules.bin ? ` ; à ${rules.bin} jours ils partent à la corbeille` : ""}).\n` : "";
       const orphanHead = orphans ? `${orphans} script(s) à tourner sans fiche lue notée.\n` : "";
       return text(rows.length ? orphanHead + head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)}${orphan(r) ? " · SANS SOURCE" : ""} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
     }
@@ -508,13 +509,15 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       for (const d of CONTENT_TARGET_DEFS) written[d.key] = ((todayRes.data ?? []) as { platform: string | null }[]).filter((r) => !!r.platform && d.platforms.includes(r.platform)).length;
       const head = Object.keys(targets).length
         ? "Objectifs du jour fixés par le coach (Studio) :"
-        : "Aucun objectif fixé dans le Studio. Ne produis pas en volume : demande au coach ses objectifs (Studio, Objectifs du jour) ou produis seulement ce qu'il demande.";
-      const ready = ((scriptsRes.data ?? []) as { status: string | null }[]).filter((r) => r.status === "a_tourner").length;
-      const full = ready >= READY_SCRIPTS_CAP;
+        : "Aucun objectif fixé dans le Studio. Ne produis pas en volume : demande au coach ses objectifs (Studio, « … », Réglages) ou produis seulement ce qu'il demande.";
+      const rules = rulesFromAnswers(setupRes.data?.answers);
+      const inStudio = (scriptsRes.data ?? []).length;
+      const full = inStudio >= rules.max;
+      const life = `Studio : ${inStudio} scripts sur ${rules.max} au plus. Un script que personne ne touche est à corriger après ${rules.fix} jours${rules.bin ? ` et part à la corbeille après ${rules.bin} jours` : ""}.`;
       const rule = full
-        ? `Stock plein : ${ready} scripts prêts à tourner (plafond ${READY_SCRIPTS_CAP}). Aucune écriture nouvelle : améliore les scripts existants avec modifier_script.`
+        ? "Studio plein : aucune écriture nouvelle, améliore les scripts existants avec modifier_script, les plus anciens d'abord."
         : "Règle des routines d'écriture : écris tant que « encore à écrire aujourd'hui » n'est pas à 0, même si le stock est suffisant.";
-      return text(`${head}\n${targetsSummary(targets, progressByTarget(counts), stock, written, full)}\n${rule}`)
+      return text(`${head}\n${targetsSummary(targets, progressByTarget(counts), stock, written, full)}\n${life}\n${rule}`)
     }
 
     case "ajouter_script": {
@@ -546,9 +549,11 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       notes.push(titleOriginRefusal(platform, title, origin));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
       notes.push(...creatorWordNotes(content), await unsaidWordsNote(content));
+      const stranger = strangerRefusal(platform, content);
+      if (stranger) return text(stranger);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), strangerRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
+      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);
       if (platform === "reel") {
@@ -556,8 +561,11 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
         const twin = duplicateTitleRefusal(title, await takenReelTitles(admin, ownerId));
         if (twin) return text(twin);
       }
-      const { count: readyCount } = await admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).eq("status", "a_tourner");
-      const stockFull = readyStockRefusal(readyCount ?? 0);
+      const [{ count: inStudio }, { data: setup }] = await Promise.all([
+        admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", ownerId).neq("status", "publie"),
+        admin.from("user_app_setup").select("answers").eq("user_id", ownerId).maybeSingle(),
+      ]);
+      const stockFull = studioFullRefusal(inStudio ?? 0, rulesFromAnswers(setup?.answers).max);
       if (stockFull) return text(stockFull);
       const bullets = sanitizeBullets(
         args.points_cles && typeof args.points_cles === "object"

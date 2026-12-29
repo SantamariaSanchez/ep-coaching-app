@@ -9,6 +9,7 @@
 // où il parle de ce qu'il pense, de ses valeurs, ba je veux ça aussi ».
 // 25/12/2026 : septième format, « Argent et travail ». Emmanuel : « je veux aussi
 // partager du contenu exactement comme son créateur préféré sur comment gagner de l'argent ».
+// 29/12/2026 : resserré, le client d'un autre « c'est pas du bon contenu pour moi, coach sportif ».
 
 export const REEL_SERIES = [
   { id: "ce_que_je_pense", label: "Ce que je pense", role: "Se faire connaître", shape: "ton avis sur un sujet de sa vie, dit cash dès la première phrase, avec lequel on peut être en désaccord. Tu dis pourquoi, avec un exemple ordinaire, tu reconnais ce qui est vrai en face, et tu restes sur ta position. Tu t'en prends à une idée ou à ceux qui la vendent, jamais à celle qui regarde." },
@@ -17,7 +18,7 @@ export const REEL_SERIES = [
   { id: "histoire_vraie", label: "Histoire vraie", role: "Donner envie de rester", shape: "une histoire que tout le monde peut vérifier (une marque, un sportif, une invention, un fait d'actualité), ou ce qui t'arrive à toi qui regardes, raconté à « tu ». Jamais la vie d'un inconnu ou d'un créateur. Tu gardes ce qui s'est passé pour la fin." },
   { id: "ca_t_est_arrive", label: "Ça t'est arrivé", role: "Donner envie de rester", shape: "un moment gênant ou une habitude que tout le monde connaît, pourquoi on le fait, et quoi dire ou quoi faire la prochaine fois." },
   { id: "on_fait_le_point", label: "On fait le point", role: "Aider et vendre", shape: "une situation précise à la salle ou dans l'assiette, dite à « tu ». Tu fais le point comme en audit : ce qui bloque, pourquoi, et la première chose à faire. Jamais présentée comme un vrai client." },
-  { id: "argent_et_travail", label: "Argent et travail", role: "Se faire connaître", shape: "ce que tu penses de l'argent, du travail, de se lancer ou de vendre, dit cash dès la première phrase, contre ce que tout le monde répète. Tu l'expliques avec un métier que tout le monde connaît (un boulanger, un coiffeur, une vendeuse), et tu finis sur ce qu'il y a à faire. Là tu parles à n'importe qui." },
+  { id: "argent_et_travail", label: "Argent et travail", role: "Se faire connaître", shape: "ce qu'un coach sportif pense du travail, de l'argent ou de se lancer, dit cash dès la première phrase. Le lien avec la salle est vrai et on l'entend dès le début : tenir, répéter, progresser lentement, payer pour être aidé. Ou c'est ce que tu vis en ce moment, à lancer ton coaching tout seul. Tu finis sur ce qu'il y a à faire." },
 ] as const;
 
 export type ReelSeriesId = (typeof REEL_SERIES)[number]["id"];
@@ -62,7 +63,7 @@ export function isRitualLine(sentence: string): boolean {
  * jamais une méthode qui promet un montant.
  */
 export const MONEY_RULE =
-  "Dans « Argent et travail », tu donnes ton avis et tes valeurs : aucune promesse de gain, aucun montant que tu gagnes, aucun résultat de client, aucun conseil de placement, de crypto ou de trading. Tu ne racontes pas une boîte que tu n'as pas eue : les chiffres et les clients du créateur restent chez lui, ses phrases aussi. Son idée, tu la redis avec ton avis et ton exemple. « Tu » pour tout le monde, sans féminin ni masculin quand la phrase le permet.";
+  "Dans « Argent et travail », tu donnes ton avis et tes valeurs : aucune promesse de gain, aucun montant que tu gagnes, aucun résultat de client, aucun conseil de placement, de crypto ou de trading. Tu ne racontes pas une boîte que tu n'as pas eue : les chiffres, les clients et les histoires du créateur restent chez lui, même changés en « imagine, t'as une boîte ». Test : si un vendeur de n'importe quoi peut le poster, ce n'est pas un reel de coach sportif. Son idée, tu la redis avec ton avis et ton exemple. « Tu » pour tout le monde, sans féminin ni masculin quand la phrase le permet.";
 
 export const REEL_SERIES_RULE =
   "Chaque reel appartient à un des 7 formats du compte (champ pilier) : " +

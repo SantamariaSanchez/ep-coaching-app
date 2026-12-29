@@ -13,7 +13,7 @@ import { getClientVoice } from "@/lib/client-voice-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis } from "@/lib/dates";
 import { countByPlatform } from "@/lib/written-content";
-import { cleanProductionTime, targetsFromAnswers } from "@/lib/content-targets";
+import { targetsFromAnswers } from "@/lib/content-targets";
 import { REEL_CAPTION_INTRO } from "@/lib/reel-caption";
 import { APP_URL } from "@/lib/app-url";
 
@@ -92,7 +92,6 @@ export default async function CoachStudioPage({
         focusScriptId={focusScriptId}
         publishedToday={publishedToday}
         contentTargets={targetsFromAnswers(appSetup.answers)}
-        productionTime={cleanProductionTime(appSetup.answers.production_time)}
       />
     </div>
   );

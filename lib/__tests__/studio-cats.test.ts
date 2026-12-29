@@ -58,3 +58,13 @@ test("rien en plus par défaut, et ce qu'on ajoute survit aux autres réglages",
   assert.deepEqual(applyStudio(p, { type: "show", id: "posts", on: false }).show, []);
   assert.deepEqual(cleanStudio({ show: ["posts", "x", "posts"] }).show, ["posts"]);
 });
+
+test("règles : par défaut rien ne se jette tout seul, et la corbeille passe après la correction", () => {
+  assert.deepEqual(cleanStudio(null).rules, { fix: 4, bin: 0, max: 200 });
+  let p = applyStudio(cleanStudio(null), { type: "rule", id: "bin", n: 14 });
+  p = applyStudio(p, { type: "rule", id: "max", n: 99999 });
+  assert.deepEqual(p.rules, { fix: 4, bin: 14, max: 1000 });
+  assert.equal(applyStudio(p, { type: "rule", id: "bin", n: 2 }).rules.bin, 5);
+  assert.deepEqual(applyStudio(p, { type: "show", id: "posts", on: true }).rules, p.rules);
+  assert.deepEqual(cleanStudio({ rules: { fix: "x", bin: -4, max: null } }).rules, { fix: 4, bin: 0, max: 200 });
+});

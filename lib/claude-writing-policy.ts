@@ -32,18 +32,17 @@ export const REAL_SOURCE_RULE =
 // stock était encore hors sujet : plus aucun reel hors de la vie de la personne qui regarde.
 // 24/12 au soir (« y'a toujours des reels méprisables », « Marvin parle de ce qu'il
 // pense, de ses valeurs, je veux ça ») : les avis passent de deux à quatre.
-// 25/12 au soir (« je veux aussi partager du contenu exactement comme son créateur préféré sur
-// comment gagner de l'argent ») : deux reels sur dix parlent d'argent et de travail.
-// Son audience vient pour la muscu : on regarde les captures avant d'en mettre plus.
+// 29/12/2026 : « le client d'un autre créateur, c'est pas du bon contenu pour moi, coach
+// sportif ». L'argent passe à un reel sur dix, toujours vu depuis la salle ou ses débuts.
 // 29/12/2026 (Emmanuel) : « mon marché c'est toutes les personnes qui vont à la salle »,
 // « je ne veux pas que tu racontes des anecdotes d'autres personnes, vu que c'est pas moi »,
 // « y'a encore des scripts qui ont des infos fausses », la vérité est dans le Mastermind.
 export const REEL_TRUTH_RULE =
-  "Toute info d'entraînement, de nutrition ou de santé vient du Mastermind (Notion « Base de connaissances Mastermind », résumé dans lib/coaching-knowledge.ts), jamais de ce que tu crois savoir ni de ce qu'un créateur affirme. Pas dans le Mastermind : on ne le dit pas. Emmanuel ne raconte pas la vie d'un inconnu : pas de « Y'a une fille, elle… » ni « Y'a un gars, il… » pris dans la vie d'un créateur. La même idée se dit à « tu » (la scène lui arrive à elle ou à lui), avec « moi je pense », ou avec une histoire connue de tous (une marque, un sportif, un fait d'actualité vérifié).";
+  "Toute info d'entraînement, de nutrition ou de santé vient du Mastermind (Notion « Base de connaissances Mastermind », résumé dans lib/coaching-knowledge.ts), jamais de ce que tu crois savoir ni de ce qu'un créateur affirme. Pas dans le Mastermind : on ne le dit pas. Emmanuel ne raconte pas la vie d'un inconnu : pas de « Y'a une fille, elle… » ni « Y'a un gars, il… » pris dans la vie d'un créateur. Changer « il » en « tu » ne suffit pas : « Imagine, ta boîte a 3 mois à vivre », c'est encore le client d'un autre. Garde l'idée, jette l'histoire. Elle se dit avec « moi je pense », avec une scène de salle ou de cuisine que tout le monde a vécue, dite à « tu », ou avec une histoire connue de tous (une marque, un sportif, un fait d'actualité vérifié).";
 
 export const REEL_MIX_RULE =
   REEL_TRUTH_RULE + " " +
-  "Un reel sert à faire connaître Emmanuel Santamaria Sanchéz, coach en ligne et entrepreneur. Son marché : toute personne qui va à la salle, qui veut son objectif et qui n'y arrive pas, femme ou homme, quel que soit l'objectif. Le marché est large, la vidéo ne l'est jamais : un seul problème (je sais pas quoi faire, rien ne change, je tiens pas, je mange mal ou je me prive pour rien, je stagne, on m'a dit tout et son contraire) et une situation exacte dès la première phrase (« T'es à la salle depuis 8 mois et tu stagnes »). Sans cette situation, si le texte marche pour n'importe quel compte, il est générique : recommence. Huit reels sur dix se passent dans cette vie-là : perdre du gras, prendre du muscle, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. « Tu » sans féminin ni masculin quand la phrase le permet ; un reel pour une femme qui commence reste un sujet parmi d'autres. Sur dix reels : trois où il dit ce qu'il pense (une valeur, un avis avec lequel on peut être en désaccord), trois où il aide pour de vrai (un problème précis, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), deux racontées comme une histoire (ce qui t'arrive à la salle, ou une histoire connue de tous), deux où il parle d'argent et de travail à n'importe qui (format « Argent et travail »). Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
+  "Un reel sert à faire connaître Emmanuel Santamaria Sanchéz, coach en ligne et entrepreneur. Son marché : toute personne qui va à la salle, qui veut son objectif et qui n'y arrive pas, femme ou homme, quel que soit l'objectif. Le marché est large, la vidéo ne l'est jamais : un seul problème (je sais pas quoi faire, rien ne change, je tiens pas, je mange mal ou je me prive pour rien, je stagne, on m'a dit tout et son contraire) et une situation exacte dès la première phrase (« T'es à la salle depuis 8 mois et tu stagnes »). Sans cette situation, si le texte marche pour n'importe quel compte, il est générique : recommence. Huit reels sur dix se passent dans cette vie-là : perdre du gras, prendre du muscle, la salle, manger sans se priver, le regard des autres, le sommeil, la motivation. « Tu » sans féminin ni masculin quand la phrase le permet ; un reel pour une femme qui commence reste un sujet parmi d'autres. Sur dix reels : quatre où il dit ce qu'il pense (une valeur, un avis avec lequel on peut être en désaccord), quatre où il aide pour de vrai (un problème précis, son avis, des étapes qu'elle peut faire ce soir, puis un guide ou COACHING), un où il raconte (ce qui t'arrive à la salle, ou une histoire connue de tous), un où il parle de travail ou d'argent depuis sa place de coach sportif (format « Argent et travail »). Un sujet qui pourrait être posté par n'importe quel compte de culture générale (un jeu, un objet, une anecdote d'encyclopédie) n'est pas un reel, même bien raconté.";
 
 // Ses valeurs, celles qui reviennent dans les transcriptions qu'il dépose (page
 // Notion « 8 valeurs »). Un reel en défend une, sans jamais la nommer.
@@ -174,15 +173,12 @@ export function reelLengthRefusal(platform: string | null | undefined, content: 
 }
 
 /**
- * Plafond du stock (règle d'Emmanuel du 02/12) : à partir de 200 scripts prêts
- * (statut a_tourner, toutes plateformes), on n'en crée plus, on perfectionne
- * ceux qui existent.
+ * Studio plein : le maximum se règle dans « Réglages » du Studio
+ * (lib/studio-rules.ts). Au-delà, on perfectionne ceux qui existent.
  */
-export const READY_SCRIPTS_CAP = 200;
-
-export function readyStockRefusal(readyCount: number): string | null {
-  if (readyCount < READY_SCRIPTS_CAP) return null;
-  return `Refusé : ${readyCount} scripts sont déjà prêts à tourner (plafond ${READY_SCRIPTS_CAP}). Pas de nouveau script : améliore un script existant avec modifier_script (hook, longueur, clarté). Rien n'a été enregistré.`;
+export function studioFullRefusal(count: number, max: number): string | null {
+  if (count < max) return null;
+  return `Refusé : ${count} scripts sont déjà dans le Studio (maximum ${max}, réglé par le coach). Pas de nouveau script : améliore un script existant avec modifier_script (hook, longueur, clarté). Rien n'a été enregistré.`;
 }
 
 /**

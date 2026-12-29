@@ -184,12 +184,12 @@ const STRANGER = new RegExp(
   "i",
 );
 
-/** Un inconnu dont on raconte la vie : à passer à « tu » ou en avis. */
+/** Un inconnu dont on raconte la vie : refusé partout (Emmanuel l'a redit 3 fois). */
 export function strangerRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
-  if (!content || (platform !== "youtube" && platform !== "reel")) return null;
+  if (!content || !platform) return null;
   const found = content.replace(/’/g, "'").match(STRANGER);
   if (!found) return null;
-  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Dis la même idée à « tu » (la scène t'arrive), en avis (« moi je pense que ») ou avec « imagine, t'es… ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
+  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Garde l'idée, jette son histoire : dis-la en avis (« moi je pense que ») ou avec une scène de salle ou de cuisine que tout le monde a vécue, à « tu ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
 }
 
 export function reportedSourceRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {

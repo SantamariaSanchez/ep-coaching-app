@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { isMaternity } from "@/lib/maternity";
 import { onMaternity } from "@/lib/maternity-server";
 import type { StudioChange } from "@/lib/studio-cats";
+import type { TargetChange } from "@/lib/content-targets";
 import { COACH_QUESTIONS, MEMBER_QUESTIONS, modulesFromAnswers, type SetupQuestion } from "@/lib/app-setup";
 
 // Enregistre le questionnaire "Mon appli". Les modules sont recalculés côté
@@ -131,12 +132,13 @@ export async function saveScriptBookAction(raw: unknown): Promise<{ error?: stri
   return {};
 }
 
-/** Catégories du Studio et scripts rangés à la main (lib/studio-cats.ts). Un geste à la fois. */
-export async function saveStudioCatsAction(change: StudioChange): Promise<{ error?: string }> {
+/** Réglages du Studio : catégories, rangement, règles, objectifs du jour (lib/studio-cats.ts). Un geste à la fois. */
+export async function saveStudioCatsAction(change: StudioChange | TargetChange): Promise<{ error?: string }> {
   const user = await getUser();
   if (!user) return { error: "Non authentifié." };
-  if (change?.type !== "mark" && change?.type !== "cats" && change?.type !== "show") return { error: "Enregistrement impossible, réessaie." };
+  if (!["mark", "cats", "show", "rule", "target"].includes(change?.type)) return { error: "Enregistrement impossible, réessaie." };
   const { applyStudio, cleanStudio } = await import("@/lib/studio-cats");
+  const { cleanTargets } = await import("@/lib/content-targets");
   const admin = createAdminClient();
   // D'autres réglages vivent dans la même colonne (téléphone et ordinateur ouverts
   // en même temps) : on n'écrit que si personne n'est passé entre-temps, sinon on relit.
@@ -144,7 +146,10 @@ export async function saveStudioCatsAction(change: StudioChange): Promise<{ erro
     const { data: row, error: readError } = await admin.from("user_app_setup").select("answers, updated_at").eq("user_id", user.id).maybeSingle();
     if (readError) break;
     const answers = (row?.answers as Record<string, unknown>) ?? {};
-    const next = { answers: { ...answers, studio: applyStudio(cleanStudio(answers.studio), change) }, updated_at: new Date().toISOString() };
+    const patch = change.type === "target"
+      ? { content_targets: cleanTargets({ ...cleanTargets(answers.content_targets), [change.key]: change.n }) }
+      : { studio: applyStudio(cleanStudio(answers.studio), change) };
+    const next = { answers: { ...answers, ...patch }, updated_at: new Date().toISOString() };
     if (!row) {
       const { error } = await admin.from("user_app_setup").insert({ user_id: user.id, modules: {}, ...next });
       if (!error) return {};
@@ -155,27 +160,4 @@ export async function saveStudioCatsAction(change: StudioChange): Promise<{ erro
     if (done) return {}; // Pas de revalidatePath : l'écran a déjà changé.
   }
   return { error: "Enregistrement impossible, réessaie." };
-}
-
-// Objectifs de contenu du jour (2026-11-15) : chaque coach fixe les siens
-// dans le Studio, plus aucun quota écrit dans le code. Voir
-// lib/content-targets.ts. Le temps de production sert seulement au calcul
-// proposé pour les reels.
-export async function saveContentTargetsAction(targets: unknown, productionTime: unknown): Promise<{ error?: string }> {
-  const user = await getUser();
-  if (!user) return { error: "Non authentifié." };
-  const { cleanTargets, cleanProductionTime } = await import("@/lib/content-targets");
-  const clean = cleanTargets(targets);
-  const time = cleanProductionTime(productionTime);
-  const admin = createAdminClient();
-  const { data: row } = await admin.from("user_app_setup").select("answers, modules, completed_at").eq("user_id", user.id).maybeSingle();
-  const answers: Record<string, unknown> = { ...((row?.answers as Record<string, unknown>) ?? {}), content_targets: clean };
-  if (time) answers.production_time = time;
-  else delete answers.production_time;
-  const { error } = await admin
-    .from("user_app_setup")
-    .upsert({ user_id: user.id, answers, modules: row?.modules ?? {}, completed_at: row?.completed_at ?? null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-  if (error) return { error: "Enregistrement impossible, réessaie." };
-  revalidatePath("/dashboard/coach/studio");
-  return {};
 }

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { postedCutoff, postedDaysAgo } from "../script-trash";
 import { markScriptPublished, reopenPublishedScript, reopenedStatus, takenReelTitles } from "../script-publish";
-import { emptyBin, listBin, moveToBin, purgeBin, restoreFromBin } from "../script-bin";
+import { binUntouched, emptyBin, listBin, moveToBin, purgeBin, restoreFromBin } from "../script-bin";
 
 const now = new Date("2026-12-23T12:00:00Z");
 const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -154,4 +154,27 @@ test("publier puis récupérer : rien n'est perdu, le journal suit, un double cl
 test("un post écrit récupéré revient à publier, une vidéo revient en tournée", () => {
   assert.equal(reopenedStatus("linkedin"), "a_tourner");
   assert.equal(reopenedStatus("reel"), "tourne");
+});
+
+test("corbeille après X jours : seulement ce que personne n'a touché, et le remettre le garde", async () => {
+  const db = {
+    coach_scripts: [
+      script("vieux", { status: "a_tourner", updated_at: ago(15), content: "texte" }),
+      script("repris", { status: "a_tourner", updated_at: ago(3) }),
+      script("filme", { status: "tourne", updated_at: ago(40) }),
+      script("poste", { status: "publie", updated_at: ago(40) }),
+      script("autre", { coach_id: "x", status: "a_tourner", updated_at: ago(40) }),
+    ],
+    leads: [] as Row[], [J]: [] as Row[],
+  };
+  const admin = fakeAdmin(db);
+  assert.deepEqual(await binUntouched(admin, "c", 0, now), { moved: 0 });
+  assert.equal(db.coach_scripts.length, 5);
+  assert.deepEqual(await binUntouched(admin, "c", 14, now), { moved: 1 });
+  assert.deepEqual(db.coach_scripts.map((r) => r.id), ["repris", "filme", "poste", "autre"]);
+  const [item] = (await listBin(admin, "c")).filter((x) => !x.posted);
+  assert.deepEqual(await restoreFromBin(admin, "c", [item.id]), {});
+  // Remis : il a de nouveau 14 jours devant lui.
+  assert.deepEqual(await binUntouched(admin, "c", 14, now), { moved: 0 });
+  assert.equal(db.coach_scripts.find((r) => r.id === "vieux")?.content, "texte");
 });

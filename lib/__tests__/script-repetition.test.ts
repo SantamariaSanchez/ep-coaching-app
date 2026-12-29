@@ -93,7 +93,7 @@ test("« je pense que c'est le » se dit partout : ce n'est pas une phrase coll�
   assert.equal(stampRefusal("Bon, je pense que c'est le gluten.", others), null);
 });
 
-test("la vie d'un inconnu est signalée, pas les gens croisés dans sa propre scène", () => {
+test("la vie d'un inconnu est refusée partout, pas les gens croisés dans sa propre scène", () => {
   for (const line of [
     "Y'a un gars, il dit que tout le monde calcule tout.",
     "Y'a une femme, dans un vlog, elle parlait du travail.",
@@ -107,5 +107,6 @@ test("la vie d'un inconnu est signalée, pas les gens croisés dans sa propre sc
     "Imagine, t'es coiffeur, et t'as une cliente qui trouve ça cher.",
     "Ta copine elle te raconte sa rupture.",
   ]) assert.equal(strangerRefusal("reel", line), null, line);
-  assert.equal(strangerRefusal("linkedin", "Y'a un gars, il dit non."), null);
+  assert.match(strangerRefusal("linkedin", "Y'a un gars, il dit non.")!, /inconnu/);
+  assert.equal(strangerRefusal(null, "Y'a un gars, il dit non."), null);
 });

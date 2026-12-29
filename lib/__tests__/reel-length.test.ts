@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, REEL_MIN_WORDS, spokenSeconds, readyStockRefusal, READY_SCRIPTS_CAP, hookFromContent, currentHook } from "../claude-writing-policy";
+import { reelLengthRefusal, wordCount, spokenWordCount, REEL_MAX_WORDS, REEL_MIN_WORDS, spokenSeconds, studioFullRefusal, hookFromContent, currentHook } from "../claude-writing-policy";
 
 test("un reel de plus de 2 minutes est refusé, YouTube et LinkedIn ne sont pas concernés", () => {
   const long = Array.from({ length: REEL_MAX_WORDS + 1 }, () => "mot").join(" ");
@@ -24,10 +24,11 @@ test("en clone, la distribution et les étiquettes A : / B : ne comptent pas", (
   assert.equal(spokenWordCount("Une phrase normale : avec deux-points."), 6);
 });
 
-test("à 200 scripts prêts, plus de création", () => {
-  assert.equal(readyStockRefusal(READY_SCRIPTS_CAP - 1), null);
-  assert.match(readyStockRefusal(READY_SCRIPTS_CAP) ?? "", /plafond 200/);
-  assert.match(readyStockRefusal(261) ?? "", /modifier_script/);
+test("Studio plein : le maximum est celui du coach, plus de création au-delà", () => {
+  assert.equal(studioFullRefusal(199, 200), null);
+  assert.match(studioFullRefusal(200, 200) ?? "", /maximum 200/);
+  assert.equal(studioFullRefusal(200, 300), null);
+  assert.match(studioFullRefusal(261, 200) ?? "", /modifier_script/);
 });
 
 test("hookFromContent : première ligne dite, jamais une étiquette de format", () => {

@@ -2,8 +2,7 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useMemo, useState, type ComponentProps } from "react";
-import { Ellipsis, LayoutList, NotebookPen, PenLine, Plus, Search, Tags, Trash2, X, type LucideIcon } from "lucide-react";
-import { SwitchRow } from "@/components/settings/SettingsKit";
+import { Ellipsis, NotebookPen, PenLine, Plus, Search, SlidersHorizontal, Trash2, X, type LucideIcon } from "lucide-react";
 import Fab from "@/components/ui/Fab";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
@@ -12,12 +11,12 @@ import ClientVoiceCard from "@/components/coach/ClientVoiceCard";
 import WeeklyLivedCard from "@/components/coach/WeeklyLivedCard";
 import WrittenPosts from "@/components/coach/WrittenPosts";
 import StudioBin from "@/components/coach/StudioBin";
+import StudioSettings, { useStudioTargets } from "@/components/coach/StudioSettings";
 import { CatsSheet, useStudioCats } from "@/components/coach/StudioCats";
 import type { StudioExtra, StudioPrefs } from "@/lib/studio-cats";
 import type { BinItem } from "@/lib/script-bin";
 import { WRITTEN_PLATFORMS, isWrittenPlatform } from "@/lib/written-content";
-import ContentTargetsCard from "@/components/coach/ContentTargetsCard";
-import { CONTENT_TARGET_DEFS, progressByTarget, type ContentTargets, type ProductionTime } from "@/lib/content-targets";
+import type { ContentTargets } from "@/lib/content-targets";
 import { Suspense } from "react";
 import NotesApp from "@/components/notes/NotesApp";
 import type { Note, NoteTag } from "@/lib/notes";
@@ -28,14 +27,13 @@ import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 
 type Place = "reel" | "youtube" | "posts" | "notes";
-type Tool = "objectifs" | "semaine" | "questions" | "accroches" | "appels" | "montage" | "prompts" | "generateur";
+type Tool = "semaine" | "questions" | "accroches" | "appels" | "montage" | "prompts" | "generateur";
 
 // Plateformes écrites : source unique dans lib/written-content.ts.
 const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
 
 const VIDEO_STAGES: { id: VideoStage; label: string }[] = [{ id: "a_tourner", label: "À tourner" }, { id: "tourne", label: "Tournés" }];
 const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
-  { id: "objectifs", label: "Objectifs du jour", pic: "cible" },
   { id: "semaine", label: "Ma semaine", pic: "journal" },
   { id: "questions", label: "Questions des clients", pic: "question" },
   { id: "accroches", label: "Débuts de reel", pic: "megaphone" },
@@ -63,8 +61,7 @@ export default function IdeationHub({
   initialTab,
   focusScriptId,
   publishedToday,
-  contentTargets = {},
-  productionTime = null,
+  contentTargets: targetsInitial = {},
   voice,
 }: {
   /** Le bloc-notes unique de l'appli (table notes), affiché aussi ici. */
@@ -88,7 +85,6 @@ export default function IdeationHub({
   publishedToday?: Record<string, number>;
   /** Objectifs du jour fixés par le coach. */
   contentTargets?: ContentTargets;
-  productionTime?: ProductionTime | null;
   /** Ce que les clientes demandent (lib/client-voice.ts). */
   voice: ComponentProps<typeof ClientVoiceCard>;
 }) {
@@ -98,6 +94,7 @@ export default function IdeationHub({
   const writtenPosts = useMemo(() => initialScripts.filter((s) => WRITTEN.has(s.platform)), [initialScripts]);
   const videoScripts = useMemo(() => initialScripts.filter((s) => !WRITTEN.has(s.platform)), [initialScripts]);
   const { prefs, change } = useStudioCats(studioInitial);
+  const { targets: contentTargets, setTarget } = useStudioTargets(targetsInitial);
   const [bin, setBin] = useState(binInitial);
   const [seenBin, setSeenBin] = useState(binInitial);
   if (binInitial !== seenBin) {
@@ -119,7 +116,7 @@ export default function IdeationHub({
   const [first] = useState(fromLink);
   const [place, setPlace] = useState<Place>(first.place);
   const [videoStage, setVideoStage] = useState<VideoStage>(first.video);
-  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | "affichage" | null>(initialTab === "generateur" ? "generateur" : binInitial.some((x) => x.id === focusScriptId) ? "corbeille" : null);
+  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | "reglages" | null>(initialTab === "generateur" ? "generateur" : binInitial.some((x) => x.id === focusScriptId) ? "corbeille" : null);
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const [videos, setVideos] = useState(() => countVideos(videoScripts));
@@ -152,29 +149,12 @@ export default function IdeationHub({
   const openPlace = (to: Place) => { setTool(null); go(to); };
   const isVideo = place === "reel" || place === "youtube";
   const go = (to: Place) => { setPlace(to); setSearching(false); setCreating(false); };
-  // Objectifs du jour : ce qui est prêt (à tourner, tourné ou à publier)
-  // et ce qui est déjà publié, par type d'objectif.
-  const doneToday = useMemo(() => progressByTarget(publishedToday ?? {}), [publishedToday]);
-  const stock = useMemo(() => {
-    const out: Record<string, number> = {};
-    for (const d of CONTENT_TARGET_DEFS) {
-      out[d.key] = initialScripts.filter((s) => d.platforms.includes(s.platform) && s.status !== "publie").length;
-    }
-    return out;
-  }, [initialScripts]);
-  // Types proposés : ceux des plateformes du coach (réglage « Mon appli »).
-  const targetKeys = useMemo(() => {
-    if (!platforms?.length) return CONTENT_TARGET_DEFS.map((d) => d.key);
-    const setting: Record<string, string | null> = { reel: null, youtube: "youtube", story_insta: "instagram", post_insta: "instagram", linkedin: "linkedin", threads: "threads" };
-    return CONTENT_TARGET_DEFS.map((d) => d.key).filter((k) => !setting[k] || platforms.includes(setting[k]!));
-  }, [platforms]);
-
   const menu: { label: string; icon: LucideIcon; run: () => void; n?: number }[] = [
     ...(place !== "notes" ? [{ label: "Rechercher", icon: Search, run: () => { setTool(null); setSearching(true); } }] : []),
     ...(place !== "posts" ? [{ label: writtenName, icon: PenLine, run: () => openPlace("posts"), n: posts }] : []),
     ...(place !== "notes" ? [{ label: "Notes", icon: NotebookPen, run: () => openPlace("notes") }] : []),
     { label: "Corbeille", icon: Trash2, run: () => setTool("corbeille"), n: bin.length },
-    { label: "Affichage", icon: LayoutList, run: () => setTool("affichage") },
+    { label: "Réglages", icon: SlidersHorizontal, run: () => setTool("reglages") },
   ];
   const current = TOOLS.find((x) => x.id === tool);
   return (
@@ -209,18 +189,10 @@ export default function IdeationHub({
       {place !== "notes" && <Fab onClick={() => setCreating(true)} label={tr(place === "posts" ? "Écrire un post" : place === "youtube" ? "Nouvelle vidéo YouTube" : "Nouveau reel")}><Plus size={23} aria-hidden /></Fab>}
       {tool === "corbeille" && <StudioBin items={bin} onItems={setBin} onClose={() => setTool(null)} />}
       {tool === "categories" && <CatsSheet prefs={prefs} onChange={change} onClose={() => setTool(null)} />}
-      {tool === "affichage" && (
-        <Sheet label={tr("Affichage")} onClose={() => setTool("menu")}>
-          <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr("Affichage")}</h2>
-          <div className="ep-group" data-inset>
-            {([["posts", writtenName, PenLine], ["notes", "Notes", NotebookPen], ["cats", "Catégories", Tags]] as const).map(([id, label, icon]) => (
-              <SwitchRow key={id} icon={icon} title={tr(label)} on={show.has(id)} onChange={(on) => change({ type: "show", id, on })} />
-            ))}
-          </div>
-          {show.has("cats") && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setTool("categories")}>{tr("Mes catégories")}</button>}
-        </Sheet>
+      {tool === "reglages" && (
+        <StudioSettings prefs={prefs} onChange={change} targets={contentTargets} onTarget={setTarget} scripts={initialScripts} writtenName={writtenName} networks={networks.map((n) => n.id)} allowed={allowed} onCats={() => setTool("categories")} onClose={() => setTool("menu")} />
       )}
-      {tool && tool !== "corbeille" && tool !== "categories" && tool !== "affichage" && (
+      {tool && tool !== "corbeille" && tool !== "categories" && tool !== "reglages" && (
         <Sheet key={tool} label={tr(current?.label ?? "Studio")} onClose={() => setTool(tool === "menu" ? null : "menu")}>
           <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr(current?.label ?? "Studio")}</h2>
           {tool === "menu" && (
@@ -237,7 +209,6 @@ export default function IdeationHub({
               </div>
             </>
           )}
-          {tool === "objectifs" && <ContentTargetsCard initialTargets={contentTargets} initialTime={productionTime} doneToday={doneToday} stock={stock} keys={targetKeys} />}
           {tool === "semaine" && <WeeklyLivedCard onDone={() => setTool(null)} />}
           {tool === "questions" && <ClientVoiceCard {...voice} />}
           {tool === "accroches" && <HookLibrary />}
