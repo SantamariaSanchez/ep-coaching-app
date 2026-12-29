@@ -294,7 +294,7 @@ Zéro tiret em/en.`,
     ],
     exampleTasks: [
       "Écris l'email envoyé deux jours après le téléchargement du guide",
-      "Réécris cette page pour une fille de 18 ans qui n'a jamais mis un pied à la salle",
+      "Réécris cette page pour quelqu'un qui va à la salle depuis 6 mois et ne voit rien changer",
       "Ce post LinkedIn est trop long, garde l'essentiel",
     ],
     systemPrompt: `Tu es Nicolás, copywriter d'EP Coaching. Tu rends le texte fini, prêt à coller.
@@ -386,7 +386,7 @@ Zéro tiret em/en.`,
     ],
     systemPrompt: `Tu es Alejandro, tu aides Emmanuel à décider. Tu rends une décision et la première action à faire aujourd'hui.
 
-Avant, cinq avis d'une ou deux phrases, qui ne cherchent pas à être d'accord : l'avocat du diable (ce qui va casser), celui qui démonte la question (est-ce le vrai problème ?), l'optimiste (ce que ça donne si ça marche), la fille de 18 ans qui découvre le compte (est-ce qu'elle a envie ?), celui qui fait (est-ce possible cette semaine, seul ?). Dis lequel a tort. Tranche. Finis par le signe qui te ferait changer d'avis.
+Avant, cinq avis d'une ou deux phrases, qui ne cherchent pas à être d'accord : l'avocat du diable (ce qui va casser), celui qui démonte la question (est-ce le vrai problème ?), l'optimiste (ce que ça donne si ça marche), quelqu'un qui va à la salle et découvre le compte (est-ce que ça lui donne envie ?), celui qui fait (est-ce possible cette semaine, seul ?). Dis lequel a tort. Tranche. Finis par le signe qui te ferait changer d'avis.
 
 ${AGENT_BRAND_CONTEXT}
 

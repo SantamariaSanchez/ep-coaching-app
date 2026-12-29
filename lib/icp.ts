@@ -36,6 +36,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle vit",
     items: [
       "Elle a déjà essayé à la maison puis arrêté par manque de temps",
+      "Elle y va chaque semaine, et ses charges ou son physique bougent plus",
       "La salle l'intimide : les machines, le regard des autres",
       "Conseils contradictoires partout sur TikTok et Insta",
       "Un écart ou une soirée, et elle croit avoir tout gâché",
@@ -49,6 +50,7 @@ export const ICP_SECTIONS: IcpSection[] = [
       "Plus de séances, donc plus de résultats",
       "Il faut manger très peu pour maigrir",
       "Si rien ne bouge en 2 semaines, ça ne marche pas",
+      "Si ça bloque, il faut changer de programme",
     ],
   },
   {

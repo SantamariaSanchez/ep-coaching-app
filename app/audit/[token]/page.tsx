@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { AUDIT_FAQ, AUDIT_STEPS_TEXT, COACHING_INCLUDES, isPrepToken } from "@/lib/audit-prep";
+import { AUDIT_FAQ, AUDIT_STEPS_TEXT, COACHING_INCLUDES, COACHING_STAGES, isPrepToken } from "@/lib/audit-prep";
 import { parisWhen } from "@/lib/sequences";
 import { DEFAULT_BOOKING_URL } from "@/lib/coach-booking";
 import SatinPage, { Asks } from "@/components/public/SatinPage";
@@ -55,7 +55,12 @@ export default async function AuditPrepPage({ params, searchParams }: { params: 
       <section className="gd-text gd-sec">
         <h2>Si on continue ensemble</h2>
         <ul>{COACHING_INCLUDES.map((x) => <li key={x}>{x}</li>)}</ul>
-        <p>Pendant 6 mois. On en parle à la fin de l&apos;appel, si tu en as envie.</p>
+      </section>
+
+      <section className="gd-text gd-sec">
+        <h2>Pendant 6 mois</h2>
+        <ol>{COACHING_STAGES.map((s) => <li key={s.when}><strong>{s.when}.</strong> {s.what}</li>)}</ol>
+        <p>On en parle à la fin de l&apos;appel, si tu en as envie.</p>
       </section>
 
       <WatchFirst />

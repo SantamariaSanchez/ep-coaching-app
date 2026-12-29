@@ -88,9 +88,9 @@ export interface DiagnosticResult {
 
 const BLOCKER_COPY: Record<Blocker, { title: string; explanation: string }> = {
   demarrage: {
-    title: "T'attends d'être prête pour commencer",
+    title: "T'attends le bon moment pour commencer",
     explanation:
-      "T'as pas besoin d'être prête. Tu commences, et c'est en commençant que tu deviens prête. La salle, c'est 3 ou 4 exercices de base bien faits, pas 15 machines au hasard.",
+      "T'as pas besoin d'attendre que tout soit parfait pour commencer. Le bon moment, il arrive une fois que t'as commencé. La salle, c'est 3 ou 4 exercices de base bien faits, pas 15 machines au hasard.",
   },
   programme: {
     title: "Tes séances repartent de 0 à chaque fois",

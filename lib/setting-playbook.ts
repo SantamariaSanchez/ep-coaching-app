@@ -82,9 +82,9 @@ export const SETTING_STEPS: SettingStep[] = [
     id: "relancer",
     label: "Relancer",
     messages: [
-      "Toujours partante de ton côté ?",
+      "T'as toujours envie qu'on se parle ?",
       "T'as réussi à trouver un créneau ?",
-      "Bien sûr, c'est normal. Juste pour comprendre : c'est plutôt le moment, le budget, ou t'es pas sûre que ça marche pour toi ?",
+      "Bien sûr, c'est normal. Juste pour comprendre : c'est plutôt le moment, le budget, ou tu te demandes si ça va marcher pour toi ?",
       "Je comprends totalement, merci de ta franchise. La porte reste ouverte, écris-moi quand ce sera le moment.",
     ],
   },

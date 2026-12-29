@@ -238,15 +238,15 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
 
   // Erreur
   if (mistake) {
-    push("erreur", `Tu débutes la muscu ? Arrête de ${mistake}`);
+    push("erreur", `Tu vas à la salle ? Arrête de ${mistake}`);
     push("erreur", result ? `T'as pas besoin de ${mistake} pour ${result}` : `T'as pas besoin de ${mistake} pour progresser`);
   }
-  if (n && subject) push("erreur", `Les ${n} erreurs que font les débutantes avec ${subject}`);
+  if (n && subject) push("erreur", `Les ${n} erreurs que tout le monde fait avec ${subject}`);
 
   // Contre-pied : un avis, dit à la première personne
   if (myth) {
     push("contre_pied", `${cap(myth)} ? Moi je pense pas`);
-    push("contre_pied", `Si tu débutes la muscu, oublie « ${myth} »`);
+    push("contre_pied", `Si tu vas à la salle, oublie « ${myth} »`);
   }
   if (mechanism && (result || subject)) push("contre_pied", `Si tu comprends pas ${mechanism}, tu comprends pas ${subject || result}`);
   if (myth && truth) push("contre_pied", `Tu penses que ${myth}. En vrai, ${truth}`);

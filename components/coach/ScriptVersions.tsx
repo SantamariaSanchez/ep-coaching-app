@@ -217,9 +217,9 @@ export function BulletsPanel({
   );
 }
 
-const DRAFT_PLACEHOLDER = `Pour qui ? (ex. une fille qui débute et n'ose pas aller aux machines)
+const DRAFT_PLACEHOLDER = `Pour qui ? (ex. quelqu'un qui va à la salle depuis 8 mois et dont les bras bougent plus)
 Son problème, avec ses mots :
-Ce que je veux qu'elle retienne :
+Ce qu'il faut retenir :
 Mes exemples ou situations :
 La fin (CTA) :`;
 

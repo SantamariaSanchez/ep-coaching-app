@@ -388,7 +388,7 @@ export interface CTAExample {
 // une question. Plus jamais « lien en bio ». Formules du Dictionnaire.
 export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Abonne-toi, commente [131] et je te l'envoie en privé.", goal: "Reel · guide (numéro)" },
-  { text: "Si t'es débutante et que tu bloques là-dessus, abonne-toi, commente [131] et je t'envoie le guide.", goal: "Reel · guide" },
+  { text: "Si tu bloques là-dessus, abonne-toi, commente [131] et je t'envoie le guide.", goal: "Reel · guide" },
   { text: "Abonne-toi, mets [290] en commentaire et je t'envoie la checklist.", goal: "Reel · guide" },
   { text: "Commente PROG, un seul mot, et je t'envoie ton programme dans l'appli.", goal: "Reel · appli (programme)" },
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
