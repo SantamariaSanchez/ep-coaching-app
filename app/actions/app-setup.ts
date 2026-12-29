@@ -135,7 +135,7 @@ export async function saveScriptBookAction(raw: unknown): Promise<{ error?: stri
 export async function saveStudioCatsAction(change: StudioChange): Promise<{ error?: string }> {
   const user = await getUser();
   if (!user) return { error: "Non authentifié." };
-  if (change?.type !== "mark" && change?.type !== "cats") return { error: "Enregistrement impossible, réessaie." };
+  if (change?.type !== "mark" && change?.type !== "cats" && change?.type !== "show") return { error: "Enregistrement impossible, réessaie." };
   const { applyStudio, cleanStudio } = await import("@/lib/studio-cats");
   const admin = createAdminClient();
   // D'autres réglages vivent dans la même colonne (téléphone et ordinateur ouverts

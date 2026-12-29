@@ -1,6 +1,5 @@
 import { sessionPic, type PicName } from "@/lib/pics";
 import MealPic from "@/components/nutrition/MealPic";
-import MyAvatar from "@/components/ui/MyAvatar";
 import Pic from "@/components/ui/Pic";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
@@ -8,6 +7,7 @@ import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { formatSteps } from "@/lib/agenda-engine";
 import { minutesLabel, pickNow, type HomeBlock, type HomeDayData, type HomeTodo } from "@/lib/client-home";
 import { HomeStartSession } from "@/components/client/home/HomeClient";
+import HomeDay from "@/components/client/home/HomeDay";
 import { homePaths } from "@/lib/home-paths";
 import MoveSession from "@/components/ui/MoveSession";
 import { isoWeekday, shortHour, WEEKDAY_SHORT } from "@/lib/program-week";
@@ -42,8 +42,7 @@ export function HomeHeader({ date, meta, tools }: {
 }) {
   return (
     <header className="ep-home-head animate-fade-up">
-      <MyAvatar className="md:hidden" />
-      <h1 className="ep-home-day">{date}</h1>
+      <HomeDay date={date} />
       {tools}
       {meta && <p className="ep-home-date">{meta}</p>}
     </header>

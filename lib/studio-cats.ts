@@ -13,8 +13,14 @@ export interface StudioPrefs {
   cats: StudioCat[];
   /** Rangé à la main : 1 dedans, 0 enlevé. */
   marks: Record<string, Record<string, 0 | 1>>;
+  /** Ce qu'il ajoute à l'écran. Rien par défaut : Reels et YouTube suffisent. */
+  show: StudioExtra[];
 }
+/** Les posts écrits, les notes, la rangée de catégories. */
+export const STUDIO_EXTRAS = ["posts", "notes", "cats"] as const;
+export type StudioExtra = (typeof STUDIO_EXTRAS)[number];
 export type StudioChange =
+  | { type: "show"; id: StudioExtra; on: boolean }
   | { type: "mark"; scripts: string[]; cat: string; on: boolean | null }
   | { type: "cats"; cats: StudioCat[] };
 
@@ -61,12 +67,14 @@ export function cleanStudio(raw: unknown): StudioPrefs {
     const kept = Object.entries(m).filter(([cat, v]) => known.has(cat) && (v === 0 || v === 1));
     if (kept.length) marks[script] = Object.fromEntries(kept) as Record<string, 0 | 1>;
   }
-  return { cats, marks };
+  const show = STUDIO_EXTRAS.filter((x) => Array.isArray(r.show) && r.show.includes(x));
+  return { cats, marks, show };
 }
 
 /** Un geste, appliqué pareil à l'écran et sur le serveur. */
 export function applyStudio(prefs: StudioPrefs, change: StudioChange): StudioPrefs {
-  if (change.type === "cats") return cleanStudio({ cats: change.cats, marks: prefs.marks });
+  if (change.type === "cats") return cleanStudio({ ...prefs, cats: change.cats });
+  if (change.type === "show") return cleanStudio({ ...prefs, show: change.on ? [...prefs.show, change.id] : prefs.show.filter((x) => x !== change.id) });
   const marks = { ...prefs.marks };
   for (const script of change.scripts.slice(0, 300)) {
     const mine = { ...marks[script] };
@@ -75,7 +83,7 @@ export function applyStudio(prefs: StudioPrefs, change: StudioChange): StudioPre
     if (change.on !== null) mine[change.cat] = change.on ? 1 : 0;
     if (Object.keys(mine).length) marks[script] = mine;
   }
-  return cleanStudio({ cats: prefs.cats, marks });
+  return cleanStudio({ ...prefs, marks });
 }
 
 /** Dans la catégorie ou pas : la main d'abord, sinon ce que l'appli a calculé. */

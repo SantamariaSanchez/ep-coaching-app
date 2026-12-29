@@ -212,8 +212,8 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
     if (urls.length > 1) out.push({ level: "conseil", message: "Plusieurs liens : un post, un seul appel à l'action." });
     if (urls.some((u) => /\/ressources\/|\/g\/\d/.test(u))) {
       out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets l'appli à la place : ${LINKEDIN_APP_URL}` });
-    } else if (w.id === "linkedin" && !urls.some((u) => /ep-coaching\.vercel\.app\/s\/(linkedin|li)\//.test(u))) {
-      out.push({ level: "conseil", message: `Pas de lien vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par ${LINKEDIN_APP_URL}` });
+    } else if (w.id === "linkedin" && urls.some((u) => /ep-coaching\.vercel\.app/.test(u) && !/\/s\/(linkedin|li)\//.test(u))) {
+      out.push({ level: "conseil", message: `Lien pas suivi : on ne saura pas s'il a amené quelqu'un. Mets ${LINKEDIN_APP_URL}` });
     }
   }
 
@@ -265,9 +265,21 @@ export function copyText(post: WrittenPostInput): string {
   return content;
 }
 
-/** Les formes des vrais posts LinkedIn déposés dans Notion (24/12/2026). */
-export const LINKEDIN_SHAPES =
-  "Formes au choix : 1. une phrase qu'on entend, une comparaison (« c'est un peu comme si »), puis « la réalité, c'est que » ; 2. un avis dit cash, puis pourquoi ; 3. la même question posée 5 fois avec presque toujours la même réponse, et l'exception à la fin ; 4. des habitudes que tout le monde trouve normales et qui n'ont aucun sens, puis « t'en as d'autres ? » ; 5. un bilan ou une décision réelle d'Emmanuel, chiffres vrais ; 6. 3 à 5 exemples vérifiés qui prouvent la même chose.";
+// 88 posts, tous avec la même forme et la même fin (la phrase « Dans l'appli »,
+// puis le lien) : 1 clic, 0 inscription (mesuré le 29/12/2026). Les transcriptions
+// qui enseignent LinkedIn disent toutes la même chose : un post a un seul but, le
+// lien n'est là que si le but est le clic, et c'est la conversation qui fait voir
+// le post, puis le profil. 6 formes, chacune avec sa fin.
+export interface LinkedinForm { id: string; label: string; perDay: number; goal: string; end: string; link: boolean }
+export const LINKEDIN_FORMS: LinkedinForm[] = [
+  { id: "question", label: "Question", perDay: 5, link: false, goal: "faire répondre", end: "une question à laquelle on répond en 1 mot (« Matin, midi ou soir ? »)" },
+  { id: "avis", label: "Avis tranché", perDay: 5, link: false, goal: "être vu, puis faire ouvrir le profil", end: "pour qui c'est faux, puis une question d'avis ou rien" },
+  { id: "guide", label: "Début de réponse", perDay: 3, link: false, goal: "faire commenter un numéro de guide", end: "« Commente 804. Le guide est à 10 €, je t'envoie le lien en message. »" },
+  { id: "google", label: "Question Google", perDay: 3, link: true, goal: "faire cliquer sur la réponse complète", end: "ce que la page dit en plus, puis son lien suivi /s/linkedin/reponses/<page>" },
+  { id: "frein", label: "Un frein enlevé", perDay: 3, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${LINKEDIN_APP_URL}` },
+  { id: "promesse", label: "Promesse précise", perDay: 1, link: false, goal: "ouvrir une conversation privée", end: "1 mot à écrire en message privé, et ce que tu réponds exactement" },
+];
+export const LINKEDIN_SHAPES = `1 post = 1 seul but, et la fin sert ce but. ${LINKEDIN_FORMS.map((f, i) => `${i + 1}. ${f.label} (${f.perDay} sur 20) : pour ${f.goal} ; fin : ${f.end}${f.link ? "" : " ; aucun lien"}.`).join(" ")}`;
 
 /** Règles d'une plateforme écrite, à ajouter au prompt du générateur. */
 export function writtenPromptRules(platform: string | null | undefined): string | null {
@@ -276,7 +288,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit quelqu'un qui va à la salle et n'arrive pas à son objectif, ou sur le métier d'Emmanuel (jamais un réglage d'exercice). Jamais 2 posts de suite avec la même forme. ${LINKEDIN_SHAPES} La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Interdit : « Le vrai problème : », « Fais ça dans les 10 minutes », 3 lignes de scène puis une règle, la phrase de poster. Une précision entre parenthèses rend le texte humain. Fin : ce qu'on fait dans l'appli sur CE sujet, et le lien suivi seul en dernière ligne : ${LINKEDIN_APP_URL}. Jamais un lien de guide, jamais « guide gratuit » (un guide s'envoie en DM après un commentaire sous un reel), jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit quelqu'un qui va à la salle et n'arrive pas à son objectif, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Une forme qui a fait répondre ou cliquer se refait. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");

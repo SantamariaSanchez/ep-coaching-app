@@ -2,7 +2,8 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useCallback, useMemo, useState, type ComponentProps } from "react";
-import { MoreHorizontal, Plus, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Ellipsis, LayoutList, NotebookPen, PenLine, Plus, Search, Tags, Trash2, X, type LucideIcon } from "lucide-react";
+import { SwitchRow } from "@/components/settings/SettingsKit";
 import Fab from "@/components/ui/Fab";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
@@ -12,7 +13,7 @@ import WeeklyLivedCard from "@/components/coach/WeeklyLivedCard";
 import WrittenPosts, { type PostStage } from "@/components/coach/WrittenPosts";
 import StudioBin from "@/components/coach/StudioBin";
 import { CatsSheet, useStudioCats } from "@/components/coach/StudioCats";
-import type { StudioPrefs } from "@/lib/studio-cats";
+import type { StudioExtra, StudioPrefs } from "@/lib/studio-cats";
 import type { BinItem } from "@/lib/script-bin";
 import { WRITTEN_PLATFORMS, isWrittenPlatform } from "@/lib/written-content";
 import ContentTargetsCard from "@/components/coach/ContentTargetsCard";
@@ -23,7 +24,6 @@ import type { Note, NoteTag } from "@/lib/notes";
 import MyScripts, { countVideos, videoKind, type VideoStage, CTALibrary, HookLibrary, PromptLibrary, TechnicalLibrary } from "@/components/coach/IdeationScripts";
 import SocialGenerator from "@/components/coach/SocialGenerator";
 import type { CoachScript } from "@/lib/coach-ideation";
-import { POSTED_SHOWN } from "@/lib/script-trash";
 import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 
@@ -35,9 +35,6 @@ const WRITTEN = { has: (p: string) => isWrittenPlatform(p) };
 
 const VIDEO_STAGES: { id: VideoStage; label: string }[] = [{ id: "a_tourner", label: "À tourner" }, { id: "tourne", label: "Tournés" }, { id: "publie", label: "Postés" }];
 const POST_STAGES: { id: PostStage; label: string }[] = [{ id: "a_poster", label: "À poster" }, { id: "postes", label: "Postés" }];
-/** Le Studio ne charge que les derniers postés (lib/script-trash.ts). */
-const howMany = (n: number) => (n >= POSTED_SHOWN ? `${POSTED_SHOWN}+` : String(n));
-
 const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
   { id: "objectifs", label: "Objectifs du jour", pic: "cible" },
   { id: "semaine", label: "Ma semaine", pic: "journal" },
@@ -49,10 +46,9 @@ const TOOLS: { id: Tool; label: string; pic: PicName }[] = [
   { id: "generateur", label: "Générateur", pic: "machine" },
 ];
 
-// Studio (29/12/2026, « où sont mes scripts, où sont ceux tournés, où sont ceux
-// postés ? »). Deux questions, dans l'ordre, avec des mots : c'est quoi (un reel,
-// une vidéo YouTube, un post écrit, une note), puis où ça en est (à tourner,
-// tourné, posté). En dessous, les catégories du coach, puis la liste.
+// Studio (29/12/2026). « Juste reel et YouTube, ça suffit » : 2 onglets, 3 étapes,
+// la liste. Un seul bouton discret en haut à droite : chercher, ouvrir ses posts,
+// ses notes, ses outils, et choisir ce qui reste affiché.
 export default function IdeationHub({
   notes,
   noteTags,
@@ -125,7 +121,7 @@ export default function IdeationHub({
   const [place, setPlace] = useState<Place>(first.place);
   const [videoStage, setVideoStage] = useState<VideoStage>(first.video);
   const [postStage, setPostStage] = useState<PostStage>(first.post);
-  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | null>(initialTab === "generateur" ? "generateur" : null);
+  const [tool, setTool] = useState<Tool | "menu" | "corbeille" | "categories" | "affichage" | null>(initialTab === "generateur" ? "generateur" : null);
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const [videos, setVideos] = useState(() => countVideos(videoScripts));
@@ -146,12 +142,16 @@ export default function IdeationHub({
   // « LinkedIn » quand c'est le seul réseau où il écrit, « Posts » sinon.
   const networks = WRITTEN_PLATFORMS.filter((w) => !!contentTargets[w.id as keyof ContentTargets] || writtenPosts.some((p) => p.platform === w.id));
   const allowed = (id: string) => !platforms?.length || platforms.includes(id);
+  const writtenName = networks.length === 1 ? networks[0].label : "Posts";
+  const show = new Set<StudioExtra>(prefs.show);
+  // Posts et notes : en onglet si le coach l'a choisi, ou tant qu'il est dedans.
   const places: { id: Place; label: string }[] = [
     { id: "reel", label: "Reels" },
     ...(allowed("youtube") || videos.youtube.a_tourner + videos.youtube.tourne + videos.youtube.publie > 0 ? [{ id: "youtube" as const, label: "YouTube" }] : []),
-    { id: "posts", label: networks.length === 1 ? networks[0].label : "Posts" },
-    { id: "notes", label: "Notes" },
+    ...(show.has("posts") || place === "posts" ? [{ id: "posts" as const, label: writtenName }] : []),
+    ...(show.has("notes") || place === "notes" ? [{ id: "notes" as const, label: "Notes" }] : []),
   ];
+  const openPlace = (to: Place) => { setTool(null); go(to); };
   const isVideo = place === "reel" || place === "youtube";
   const go = (to: Place) => { setPlace(to); setSearching(false); setCreating(false); };
   // Objectifs du jour : ce qui est prêt (à tourner, tourné ou à publier)
@@ -171,6 +171,13 @@ export default function IdeationHub({
     return CONTENT_TARGET_DEFS.map((d) => d.key).filter((k) => !setting[k] || platforms.includes(setting[k]!));
   }, [platforms]);
 
+  const menu: { label: string; icon: LucideIcon; run: () => void; n?: number }[] = [
+    ...(place !== "notes" ? [{ label: "Rechercher", icon: Search, run: () => { setTool(null); setSearching(true); } }] : []),
+    ...(place !== "posts" ? [{ label: writtenName, icon: PenLine, run: () => openPlace("posts"), n: posts.a_poster }] : []),
+    ...(place !== "notes" ? [{ label: "Notes", icon: NotebookPen, run: () => openPlace("notes") }] : []),
+    { label: "Corbeille", icon: Trash2, run: () => setTool("corbeille"), n: bin.length },
+    { label: "Affichage", icon: LayoutList, run: () => setTool("affichage") },
+  ];
   const current = TOOLS.find((x) => x.id === tool);
   return (
     <div>
@@ -179,17 +186,16 @@ export default function IdeationHub({
         <div className="ep-tabs" role="tablist" aria-label={tr("Studio")}>
           {places.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={place === id} onClick={() => go(id)}>{tr(label)}</button>)}
         </div>
-        {place !== "notes" && <button type="button" className="ep-round-btn" data-bare aria-pressed={searching} onClick={() => setSearching((v) => !v)} aria-label={tr(searching ? "Fermer la recherche" : "Rechercher")}>{searching ? <X size={20} aria-hidden /> : <Search size={20} aria-hidden />}</button>}
-        <button type="button" className="ep-round-btn" data-bare onClick={() => setTool("menu")} aria-label={tr("Plus")}><MoreHorizontal size={21} aria-hidden /></button>
+        <button type="button" className="ep-studio-more" onClick={() => (searching ? setSearching(false) : setTool("menu"))} aria-label={tr(searching ? "Fermer la recherche" : "Options du Studio")}>{searching ? <X size={19} aria-hidden /> : <Ellipsis size={19} aria-hidden />}</button>
       </div>
       {isVideo && !searching && (
         <div className="ep-seg ep-stages" role="tablist" aria-label={tr("Étape")}>
-          {VIDEO_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={videoStage === id} onClick={() => setVideoStage(id)}>{tr(label)}<small>{howMany(videos[place][id])}</small></button>)}
+          {VIDEO_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={videoStage === id} onClick={() => setVideoStage(id)}>{tr(label)}</button>)}
         </div>
       )}
       {place === "posts" && !searching && (
         <div className="ep-seg ep-stages" role="tablist" aria-label={tr("Étape")}>
-          {POST_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={postStage === id} onClick={() => setPostStage(id)}>{tr(label)}<small>{howMany(posts[id])}</small></button>)}
+          {POST_STAGES.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={postStage === id} onClick={() => setPostStage(id)}>{tr(label)}</button>)}
         </div>
       )}
 
@@ -210,19 +216,31 @@ export default function IdeationHub({
       {place !== "notes" && <Fab onClick={() => setCreating(true)} label={tr(place === "posts" ? "Écrire un post" : place === "youtube" ? "Nouvelle vidéo YouTube" : "Nouveau reel")}><Plus size={23} aria-hidden /></Fab>}
       {tool === "corbeille" && <StudioBin items={bin} onItems={setBin} onClose={() => setTool(null)} />}
       {tool === "categories" && <CatsSheet prefs={prefs} onChange={change} onClose={() => setTool(null)} />}
-      {tool && tool !== "corbeille" && tool !== "categories" && (
-        <Sheet key={tool} label={tr(current?.label ?? "Plus")} onClose={() => setTool(tool === "menu" ? null : "menu")}>
-          <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr(current?.label ?? "Plus")}</h2>
+      {tool === "affichage" && (
+        <Sheet label={tr("Affichage")} onClose={() => setTool("menu")}>
+          <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr("Affichage")}</h2>
+          <div className="ep-group" data-inset>
+            {([["posts", writtenName, PenLine], ["notes", "Notes", NotebookPen], ["cats", "Catégories", Tags]] as const).map(([id, label, icon]) => (
+              <SwitchRow key={id} icon={icon} title={tr(label)} on={show.has(id)} onChange={(on) => change({ type: "show", id, on })} />
+            ))}
+          </div>
+          {show.has("cats") && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setTool("categories")}>{tr("Mes catégories")}</button>}
+        </Sheet>
+      )}
+      {tool && tool !== "corbeille" && tool !== "categories" && tool !== "affichage" && (
+        <Sheet key={tool} label={tr(current?.label ?? "Studio")} onClose={() => setTool(tool === "menu" ? null : "menu")}>
+          <h2 className="ep-sheet-title" style={{ margin: "6px 52px 20px 0" }}>{tr(current?.label ?? "Studio")}</h2>
           {tool === "menu" && (
             <>
-              <div className="ep-app-grid" data-fine>
+              <div className="ep-group" data-inset>
+                {menu.map((x) => (
+                  <button key={x.label} type="button" className="ep-group-row w-full text-left" onClick={x.run}><x.icon size={19} className="ep-group-icon" aria-hidden /><span className="ep-group-text"><strong>{tr(x.label)}</strong></span>{!!x.n && <span className="ep-group-side">{x.n}</span>}</button>
+                ))}
+              </div>
+              <div className="ep-app-grid" data-fine style={{ marginTop: 24 }}>
                 {TOOLS.map((x) => (
                   <button key={x.id} type="button" onClick={() => setTool(x.id)} className="ep-app-cell"><Pic name={x.pic} size={48} /><span>{tr(x.label)}</span></button>
                 ))}
-              </div>
-              <div className="ep-group" data-inset style={{ marginTop: 22 }}>
-                <button type="button" className="ep-group-row w-full text-left" onClick={() => setTool("categories")}><SlidersHorizontal size={18} aria-hidden /><span className="ep-group-text"><strong>{tr("Mes catégories")}</strong></span></button>
-                <button type="button" className="ep-group-row w-full text-left" onClick={() => setTool("corbeille")}><Trash2 size={18} aria-hidden /><span className="ep-group-text"><strong>{tr("Corbeille")}</strong></span>{bin.length > 0 && <span className="ep-group-side">{bin.length}</span>}</button>
               </div>
             </>
           )}

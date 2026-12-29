@@ -1,6 +1,6 @@
 "use client";
 
-import { Timer, Vibrate, Volume2 } from "lucide-react";
+import { Timer, Gamepad2, Vibrate, Volume2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { setDeviceSetting, useDeviceSettings } from "@/lib/device-settings";
 import { Group, PickRow, SwitchRow } from "@/components/settings/SettingsKit";
@@ -25,6 +25,7 @@ export default function TrainingNutritionCard() {
         />
         <SwitchRow icon={Volume2} title={t("Son en fin de repos")} on={device.restSound} onChange={(v) => setDeviceSetting("restSound", v)} />
         <SwitchRow icon={Vibrate} title={t("Vibration en fin de repos")} on={device.restVibration} onChange={(v) => setDeviceSetting("restVibration", v)} />
+        <SwitchRow icon={Gamepad2} title={t("Mini-jeux pendant le repos")} on={device.restGames} onChange={(v) => setDeviceSetting("restGames", v)} />
     </Group>
   );
 }

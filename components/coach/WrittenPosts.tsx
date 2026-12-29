@@ -18,7 +18,6 @@ import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { publishScript, reopenScript, deleteScripts, restoreScripts, updateScript } from "@/app/dashboard/coach/studio/actions";
 import PostComposer from "@/components/coach/PostComposer";
 import { CatChips, FileSheet, PickBar } from "@/components/coach/StudioCats";
-import { dayLabel } from "@/components/coach/StudioBin";
 import type { BinItem } from "@/lib/script-bin";
 import { inCat, isAutoCat, type StudioChange, type StudioPrefs } from "@/lib/studio-cats";
 import type { CoachScript } from "@/lib/coach-ideation";
@@ -58,7 +57,6 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
   const t = useT();
   const router = useRouter();
   const toast = useToast();
-  const [now] = useState(() => Date.now());
   const [all, setPosts] = useState(initialPosts);
   const [seen, setSeen] = useState(initialPosts);
   const [today, setToday] = useState(publishedToday);
@@ -101,7 +99,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
   const isIn = (p: CoachScript, id: string) => inCat(studio, p.id, id, false);
   const inStage = posts.filter((p) => p.platform === active?.id && (stage === "postes") === (p.status === "publie"));
   const chips = studio.cats.filter((c) => !c.off).map((c) => ({ id: c.id, label: c.label, n: inStage.filter((p) => isIn(p, c.id)).length })).filter((c) => !isAutoCat(c.id) || c.n > 0);
-  const openCat = chips.some((c) => c.id === cat) ? cat : null;
+  const openCat = studio.show.includes("cats") && chips.some((c) => c.id === cat) ? cat : null;
   const looking = !!query.trim();
   const postedOn = (p: CoachScript) => p.posted_at ?? p.updated_at;
   // À poster : le plus ancien d'abord, on vide le stock dans l'ordre. Postés : le dernier en haut.
@@ -202,7 +200,7 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
           {tabs.map((w) => <button key={w.id} type="button" role="tab" className="ep-chip" aria-selected={w.id === active?.id} onClick={() => setTab(w.id)}>{t(w.plural)}</button>)}
         </div>
       )}
-      {!searching && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
+      {!searching && studio.show.includes("cats") && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
 
       {goal > 0 && stage === "a_poster" && !searching && (
         <div className="ep-post-goal" aria-label={t("{n} postés sur {total} aujourd'hui", { n: done, total: goal })}>
@@ -215,14 +213,13 @@ export default function WrittenPosts({ initialPosts, stage, studio, onStudio, on
         <ul className="ep-shots" data-pick={picked ? "" : undefined}>
           <AnimatePresence initial={false}>
             {list.slice(0, shown).map((p) => {
-              const mine = studio.cats.filter((c) => !isAutoCat(c.id) && c.id !== openCat && isIn(p, c.id));
               const on = !!picked?.has(p.id);
               const posted = p.status === "publie";
               const line = (
                 <button type="button" className="ep-shot" {...(picked ? { "aria-pressed": on, onClick: () => toggle(p.id) } : { ...hold(p), onClick: () => setOpen({ id: p.id }) })}>
                   {picked && <i className="ep-pick" data-on={on || undefined} aria-hidden>{on && <Check size={14} strokeWidth={3} />}</i>}
                   <strong>{frenchSpaces(p.title)}</strong>
-                  {(posted || looking || mine.length > 0) && <small>{posted ? <b>{dayLabel(t, postedOn(p), now)}</b> : looking && <b>{t("À poster")}</b>}{mine.map((c) => <u key={c.id}>{c.label}</u>)}</small>}
+                  {looking && <small>{t(posted ? "Posté" : "À poster")}</small>}
                 </button>
               );
               return (
@@ -294,9 +291,7 @@ function PostSheet({ post, platform, editAtOpen, onClose, onPublished, onMenu, o
         </div>
       }
     >
-      <div className="flex items-center gap-2" style={{ margin: "4px 0 14px" }}>
-        <small className="flex-1 text-[13.5px] text-(--ep-muted) tabular-nums">{t(platform.label)}{isText && platform.maxChars ? `, ${content.length}/${platform.maxChars}` : ""}</small>
-      </div>
+      <div style={{ height: 30 }} aria-hidden />
       {problems.map((c) => <p key={c.message} className="m-0 mb-2 text-[14px] text-(--ep-bad)">{t(c.message)}</p>)}
       {editing ? (
         <LiveText className="petit" value={content} label={t("Texte du post")} autoFocus onSave={save} onDone={() => setEditing(false)} />

@@ -3,13 +3,11 @@
 import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
 import Pic from "@/components/ui/Pic";
-import type { PicName } from "@/lib/pics";
-import { REEL_SERIES, reelSeriesOf } from "@/lib/reel-series";
+import { REEL_SERIES } from "@/lib/reel-series";
 import { AnimatePresence, motion } from "framer-motion";
 import CopyButton from "@/components/ui/CopyButton";
 import { CONTENT_THEMES, groupLabel, groupOf } from "@/lib/content-themes";
 import { CatChips, FileSheet, PickBar } from "@/components/coach/StudioCats";
-import { dayLabel } from "@/components/coach/StudioBin";
 import type { BinItem } from "@/lib/script-bin";
 import { inCat, isAutoCat, type StudioChange, type StudioPrefs } from "@/lib/studio-cats";
 import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
@@ -32,7 +30,6 @@ import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 import Link from "next/link";
 import { safeAction } from "@/lib/safe-action";
-import { spokenSeconds, spokenWordCount } from "@/lib/claude-writing-policy";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
@@ -44,14 +41,6 @@ import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptR
 
 // Cycle : à tourner, tourné, posté.
 const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "tourne" };
-
-function formatDuration(seconds: number | null): string | null {
-  if (!seconds) return null;
-  if (seconds < 60) return `${seconds}s`;
-  const min = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-  return rest ? `${min}min${rest}` : `${min}min`;
-}
 
 // Plateformes affichables — objet plutôt qu'un simple texte brut, pour que
 // "youtube" (et tout futur "linkedin"/"tiktok") ait son propre badge visible
@@ -121,16 +110,6 @@ function isNotFilmed(script: Pick<CoachScript, "platform" | "content_format">): 
 
 // ── Copie presse-papier générique ──────────────────────────────────────
 
-
-// L'image d'un script dit son format d'un coup d'œil.
-const SERIES_PIC: Record<string, PicName> = { sous_tes_yeux: "loupe", on_te_le_vend: "portefeuille", histoire_vraie: "livre", ca_t_est_arrive: "question", on_fait_le_point: "cible" };
-/** Durée dite, comme sur une vidéo : 1:20. */
-const spokenTime = (content: string | null): string | null => {
-  const sec = spokenSeconds(spokenWordCount(content ?? ""));
-  return sec < 5 ? null : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-};
-const scriptPic = (s: Pick<CoachScript, "pillar" | "platform">): PicName =>
-  SERIES_PIC[reelSeriesOf(s.pillar)?.id ?? ""] ?? (s.platform === "youtube" ? "video" : s.platform === "reel" ? "clap" : "telephone");
 
 /** Ajouté depuis moins de 3 jours : « Nouveaux ». Une retouche ne le rend pas nouveau. */
 const NEW_DAYS = 3;
@@ -311,7 +290,7 @@ export default function MyScripts({
     .filter((c) => !c.off)
     .map((c) => ({ id: c.id, label: c.label, n: inStage.filter((s) => isIn(s, c.id)).length }))
     .filter((c) => !isAutoCat(c.id) || c.id === cat || (c.n > 0 && c.n < inStage.length));
-  const openCat = chips.some((c) => c.id === cat) ? cat : null;
+  const openCat = studio.show.includes("cats") && chips.some((c) => c.id === cat) ? cat : null;
   // L'ordre du Studio (lib/shooting-session.ts), calculé une fois : cocher un
   // script ne fait pas bouger les autres. Un script arrivé depuis passe en haut.
   // Postés : le dernier posté en premier.
@@ -543,7 +522,7 @@ export default function MyScripts({
         </label>
       )}
 
-      {!searching && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
+      {!searching && studio.show.includes("cats") && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
 
       {activeScripts.length === 0 ? (
         <div className="ep-empty" style={{ marginTop: 16 }}>
@@ -556,14 +535,12 @@ export default function MyScripts({
           <AnimatePresence initial={false}>
             {activeScripts.slice(0, shown).map((script) => {
               const soon = seasonLabel(daysLeft(script));
-              const series = reelSeriesOf(script.pillar);
-              const mine = studio.cats.filter((c) => !isAutoCat(c.id) && c.id !== openCat && isIn(script, c.id));
               const on = !!picked?.has(script.id);
               const line = (
                 <button type="button" className="ep-shot" {...(picked ? { "aria-pressed": on, onClick: () => setPicked(toggled(picked, script.id)) } : { ...hold(script), onClick: () => setExpandedId(script.id) })}>
                   {picked && <i className="ep-pick" data-on={on || undefined} aria-hidden>{on && <Check size={14} strokeWidth={3} />}</i>}
                   <strong>{frenchSpaces(script.title)}</strong>
-                  <small>{looking ? <b>{tr(STAGE_NAME[script.status])}</b> : stage === "publie" && <b>{dayLabel(tr, postedOn(script), now)}</b>}{series && series.id !== openCat && <em>{tr(studio.cats.find((c) => c.id === series.id)?.label ?? series.label)}</em>}{mine.map((c) => <u key={c.id}>{c.label}</u>)}{soon && <i>{tr(soon)}</i>}</small>
+                  {(looking || soon) && <small>{looking ? tr(STAGE_NAME[script.status]) : soon && <i>{tr(soon)}</i>}</small>}
                 </button>
               );
               return (
@@ -619,8 +596,6 @@ export default function MyScripts({
   function renderSheet(script: CoachScript) {
     const written = isNotFilmed(script) && script.status === "a_tourner";
     const posting = script.status === "tourne";
-    const theme = groupLabel(groupOf(script.pillar));
-    const duration = spokenTime(script.content) ?? formatDuration(script.duration_seconds);
     const mode = versionMode[script.id] ?? "script";
     const view = draftOpenId === script.id ? "brouillon" : mode;
     const setView = (v: "script" | "points" | "brouillon") => {
@@ -664,11 +639,8 @@ export default function MyScripts({
         ) : (
           <>
             <header className="ep-script-head">
-              <Pic name={scriptPic(script)} size={46} />
-              <span>
-                <h2>{frenchSpaces(script.title)}</h2>
-                <small>{[theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</small>
-              </span>
+              <h2>{frenchSpaces(script.title)}</h2>
+              {leads > 0 && <small>{leads} lead{leads > 1 ? "s" : ""}</small>}
             </header>
             <div className="ep-script-tools">
               <div className="ep-seg" role="tablist">

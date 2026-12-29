@@ -1,7 +1,7 @@
 "use client";
 
 import GlassTabBar from "@/components/ui/GlassTabBar";
-import MyAvatar, { MeProvider } from "@/components/ui/MyAvatar";
+import { MeProvider, MyFace } from "@/components/ui/MyAvatar";
 import Link from "next/link";
 import { hiddenSegments, showsCycle, type AppSetup, type Modules } from "@/lib/app-setup";
 import { cleanPositioning, isPositioningDone } from "@/lib/positioning";
@@ -11,18 +11,20 @@ import {
   Home, Users, ClipboardCheck, Dumbbell, Apple,
   ClipboardList, TrendingUp, User, BookOpen,
   MessageCircle, GraduationCap, Activity, Watch,
-  ListChecks, Heart, Trophy, HelpCircle, Crown, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, LayoutGrid, NotebookPen, LifeBuoy,
+  ListChecks, Heart, Trophy, HelpCircle, Crown, UtensilsCrossed, Video, SlidersHorizontal, UsersRound, NotebookPen, LifeBuoy,
   MessageSquareText, LibraryBig,
   Search, FlaskConical, CalendarDays, Droplet, MessageCircleQuestion,
   ArrowLeftRight, Settings, Shield, Mail, Sparkles,
   Wallet, Network, HeartPulse, Rocket, FileText, PhoneCall, Megaphone,
-  BookOpenCheck, Award, Crosshair, BrainCircuit, 
-  MessageSquareHeart,
+  BookOpenCheck, Award, Crosshair, BrainCircuit,
+  MessageSquareHeart, type LucideIcon,
 } from "lucide-react";
 import { loadSupabase } from "@/lib/supabase-lazy";
 import { EPLogo } from "@/components/ui/EPLogo";
+import BackButton from "@/components/ui/BackButton";
 import ActiveSessionBanner from "@/components/ui/ActiveSessionBanner";
 import InstantNav from "@/components/ui/InstantNav";
+import SurprisePop from "@/components/ui/SurprisePop";
 import SwipeNavigator from "@/components/ui/SwipeNavigator";
 import type { SwipeContext } from "@/lib/swipe-nav";
 import CommandPalette from "@/components/ui/CommandPalette";
@@ -40,6 +42,8 @@ export type TabItem = {
   matchSegments: string[];
   exactMatch?: boolean;
   badge?: BadgeKey;
+  /** L'onglet de la personne : sa photo, comme sur Instagram ou YouTube. */
+  me?: boolean;
 };
 
 export type SidebarGroup = {
@@ -59,8 +63,9 @@ export type SidebarGroup = {
 
 // ── Navigation data ─────────────────────────────────────────────────────────
 
-// Navigation téléphone repensée (lancement App Store, 2026-09-30) : 5
-// onglets max, chacun avec une logique claire, le reste dans « Plus ».
+// 5 onglets au plus. Le dernier est la personne, avec sa photo (29/12/2026,
+// « aucune appli n'a, tout à droite, un truc Plus ») : ce qui n'a pas d'onglet
+// est rangé dans son profil.
 const CLIENT_TABS: TabItem[] = [
   {
     label: "Accueil",
@@ -89,8 +94,9 @@ const CLIENT_TABS: TabItem[] = [
     badge: "messages",
   },
   {
-    label: "Plus",
-    icon: LayoutGrid,
+    label: "Profil",
+    icon: User,
+    me: true,
     href: "/dashboard/client/plus",
     matchSegments: ["plus", "formations", "recettes", "science", "communaute", "abonnement", "profile", "parametres", "mon-appli", "notes", "aide", "claude"],
   },
@@ -115,19 +121,20 @@ const COACH_TABS: TabItem[] = [
     label: "Business",
     icon: Rocket,
     href: "/dashboard/coach/studio",
-    matchSegments: ["positionnement", "studio", "formations", "admin/ventes", "admin/equipe", "business", "mon-equipe", "compta", "documents", "masterclass"],
+    matchSegments: ["studio", "formations", "admin/ventes", "compta"],
   },
   {
-    label: "Moi",
+    label: "Suivi",
     icon: Activity,
     href: "/dashboard/coach/moi/bilan",
     matchSegments: ["moi"],
   },
   {
-    label: "Plus",
-    icon: LayoutGrid,
+    label: "Profil",
+    icon: User,
+    me: true,
     href: "/dashboard/coach/plus",
-    matchSegments: ["plus", "ressources", "recettes", "exercises", "gyms", "science", "contraintes", "communaute", "profile", "parametres", "mon-appli", "finance", "admin", "notes", "aide", "claude"],
+    matchSegments: ["plus", "positionnement", "admin/equipe", "business", "mon-equipe", "documents", "masterclass", "moi/formations", "ressources", "recettes", "exercises", "gyms", "science", "contraintes", "communaute", "profile", "parametres", "mon-appli", "finance", "admin", "notes", "aide", "claude"],
     badge: "questions",
   },
 ];
@@ -334,6 +341,13 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarGroup["items"] = [
   { label: "Vidéos", icon: Video, segment: "admin/tournage" },
 ];
 
+/** Rubriques du profil qui gardent leurs pages sœurs en haut. */
+export const HUB_SECTIONS = ["Communauté", "Administration"];
+/** Pages qui portent déjà leur retour. */
+/** Appui long sur la photo : le peu qu'on y cherche vraiment. */
+const HELD = new Set(["notes", "mon-appli", "parametres", "aide"]);
+const OWN_BACK = new Set(["parametres", "claude"]);
+
 // ── Hook ────────────────────────────────────────────────────────────────────
 
 function useNavState(isFreeTier: boolean, showCycle: boolean, isPlatformOwner: boolean, hidden: Set<string> = new Set()) {
@@ -370,7 +384,7 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
     return item ? `${base}/${item.segment}` : null;
   };
   const tabs = (isCoach ? COACH_TABS : CLIENT_TABS)
-    .filter((t) => !(t.label === "Moi" && hidden.has("moi/*")))
+    .filter((t) => !(t.label === "Suivi" && isCoach && hidden.has("moi/*")))
     .filter((t) => !(t.label === "Training" && isHidden("program") && isHidden("logbook")))
     .map((t) => (t.label === "Business" ? { ...t, href: firstVisible("Mon business") ?? t.href } : t));
   const sidebarWithAdmin =
@@ -388,17 +402,19 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
         ),
       }));
 
+  // Le segment le plus précis gagne : « admin/ventes » est à Business, pas aussi
+  // au profil qui couvre « admin ».
+  const reachOf = (tab: TabItem, segment: string) => Math.max(0, ...tab.matchSegments.filter((seg) => segment === seg || segment.startsWith(`${seg}/`)).map((seg) => seg.length));
+  const ownerOf = (segment: string) => tabs.reduce<TabItem | null>((best, x) => (reachOf(x, segment) > (best ? reachOf(best, segment) : 0) ? x : best), null);
+  const here = pathname.startsWith(`${base}/`) ? pathname.slice(base.length + 1) : "";
+
   function isTabActive(tab: TabItem): boolean {
     // matchSegments s'applique même aux onglets exactMatch (ex. "Aujourd'hui")
     // pour couvrir des pages sans rapport avec le contenu de l'onglet mais
     // rattachées à lui malgré tout — voir "Compte" (profil/paramètres)
     // ci-dessous, seul point d'entrée cohérent indépendant du rôle affiché.
     if (tab.exactMatch && pathname === tab.href) return true;
-    // Un seul onglet allumé : le segment le plus précis gagne (« admin/ventes »
-    // est à Business, pas aussi à Plus qui couvre « admin »).
-    const reach = (x: TabItem) => Math.max(0, ...x.matchSegments.filter((seg) => pathname === `${base}/${seg}` || pathname.startsWith(`${base}/${seg}/`)).map((seg) => seg.length));
-    const mine = reach(tab);
-    return mine > 0 && tabs.every((x) => reach(x) <= mine);
+    return !!here && ownerOf(here)?.href === tab.href;
   }
 
   // Un seul élément actif : le chemin le plus précis gagne (sur
@@ -412,32 +428,21 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
     return segment === bestSegment;
   }
 
-  // Items belonging to the currently active bottom tab — surfaced as a
-  // secondary scrollable strip on mobile so every sidebar destination
-  // (not just the 5-7 top-level sections) stays reachable without opening
-  // the drawer. "science/*" leaves are collapsed into a single "Science"
-  // pill: Science already has its own dedicated sub-strip one level down
-  // (ScienceSubNav), so listing its 4 pages here too would just duplicate
-  // that strip on top of itself.
+  // La bande du haut : les pages sœurs de l'onglet ouvert, 6 au plus. L'accueil
+  // n'en a pas. Le profil n'en a que pour ses 2 vraies rubriques (Communauté,
+  // Administration) : ailleurs, un simple retour au profil.
   type SidebarItem = SidebarGroup["items"][number];
-  const activeTab = tabs.find(isTabActive);
   const flatSidebarItems = sidebar.flatMap((g) => g.items);
-  const mobileSubItems: SidebarItem[] = (() => {
-    if (!activeTab) return [];
-    // "Aujourd'hui" (exactMatch) n'a pas de frères dans la sidebar (groupe ""
-    // à part) — plutôt qu'une bande vide, elle affiche "Compte" (Mon profil,
-    // Paramètres), plus "Administration" pour le propriétaire de la
-    // plateforme : le seul point d'entrée cohérent vers ces pages, qui n'ont
-    // de rapport avec aucun onglet de contenu (Moi, Communauté...) où elles
-    // vivaient auparavant.
-    if (activeTab.exactMatch) return [];
-    // « Plus » : seulement les pages sœurs de la rubrique ouverte, jamais tout
-    // le contenu de Plus d'un coup.
-    if (activeTab.href.endsWith("/plus")) {
-      return sidebar.find((g) => g.items.some((item) => item.segment && isSidebarActive(item.segment)))?.items ?? [];
-    }
-    return flatSidebarItems.filter((item) => activeTab.matchSegments.some((seg) => item.segment === seg || item.segment.startsWith(`${seg}/`)));
-  })();
+  const subsOf = (tab: TabItem): SidebarItem[] =>
+    tab.exactMatch ? [] : flatSidebarItems.filter((item) => item.segment && ownerOf(item.segment)?.href === tab.href);
+  const activeTab = tabs.find(isTabActive);
+  const mobileSubItems: SidebarItem[] = !activeTab
+    ? []
+    : activeTab.me
+      ? sidebar.find((g) => HUB_SECTIONS.includes(g.group) && g.items.some((item) => isSidebarActive(item.segment)))?.items ?? []
+      : subsOf(activeTab);
+  /** Une page rangée dans le profil, sans bande ni retour à elle. */
+  const backToMe = activeTab?.me && !mobileSubItems.length && flatSidebarItems.some((i) => i.segment === here) && !OWN_BACK.has(here) ? activeTab : null;
 
   return {
     isCoach,
@@ -447,6 +452,8 @@ export function computeNav(pathname: string, isFreeTier: boolean, showCycle: boo
     isTabActive,
     isSidebarActive,
     mobileSubItems,
+    subsOf,
+    backToMe,
   };
 }
 
@@ -476,7 +483,7 @@ export default function DashboardNav({
     if (positioningDone) h.add("positionnement");
     return h;
   }, [appSetup, pathForSetup, positioningDone]);
-  const { isCoach, base, tabs, sidebar, isTabActive, isSidebarActive, mobileSubItems } =
+  const { isCoach, base, tabs, sidebar, isTabActive, isSidebarActive, mobileSubItems, subsOf, backToMe } =
     useNavState(isFreeTier, showsCycle(appSetup, gender), isPlatformOwner, hidden);
   const router = useRouter();
 
@@ -484,7 +491,9 @@ export default function DashboardNav({
   // de commande (Cmd/Ctrl+K) — pas de nouvelle source de vérité, juste la
   // nav déjà calculée ci-dessus, réutilisée telle quelle.
   const commandPaletteNavItems = useMemo(
-    () => [
+    // La même page peut être un onglet et une ligne du profil : une seule fois ici,
+    // avec son vrai nom (« Bilan », pas « Suivi »).
+    () => [...new Map([
       ...tabs.map((tab) => ({ label: t(tab.label), href: tab.href })),
       ...sidebar.flatMap((g) =>
         g.items.map(({ label, segment, href: hrefOverride }) => ({
@@ -492,7 +501,7 @@ export default function DashboardNav({
           href: hrefOverride ?? (segment ? `${base}/${segment}` : base),
         }))
       ),
-    ],
+    ].map((x) => [x.href, x])).values()],
     [tabs, sidebar, base, t]
   );
   const pathname = usePathname();
@@ -724,7 +733,7 @@ export default function DashboardNav({
   return (
     <MeProvider name={userName ?? me.name} photo={me.photo} base={base}>
       {/* Ordinateur : les mêmes onglets qu'au téléphone, sur le côté. Le nom
-          s'affiche au survol. Le reste est dans « Plus ». */}
+          s'affiche au survol. Le reste est dans le profil. */}
       <aside className="ep-rail">
         <Link prefetch={false} href={base} aria-label="EP Coaching" className="ep-rail-logo"><EPLogo size="sm" showCoaching={false} /></Link>
         <nav aria-label={t("Navigation principale")}>
@@ -732,7 +741,7 @@ export default function DashboardNav({
             const Icon = tab.icon, on = isTabActive(tab), count = getBadgeCount(tab.badge);
             return (
               <Link key={tab.href} prefetch={false} href={tab.href} aria-current={on ? "page" : undefined} aria-label={t(tab.label)} data-tip={t(tab.label)} className="ep-rail-item">
-                <Icon size={24} strokeWidth={on ? 2.1 : 1.8} aria-hidden />
+                {tab.me ? <MyFace className="ep-tab-face" /> : <Icon size={24} strokeWidth={on ? 2.1 : 1.8} aria-hidden />}
                 {count > 0 && <span className="ep-nav-badge">{count > 9 ? "9+" : count}</span>}
               </Link>
             );
@@ -741,7 +750,6 @@ export default function DashboardNav({
         <button type="button" onClick={() => window.dispatchEvent(new Event("ep:open-search"))} aria-label={t("Rechercher")} data-tip={`${t("Rechercher")} (/)`} className="ep-rail-item"><Search size={22} strokeWidth={1.8} aria-hidden /></button>
         <Link prefetch={false} href={`${base}/notes?capture=1`} aria-label={t("Note rapide")} data-tip={t("Note rapide")} className="ep-rail-item"><NotebookPen size={22} strokeWidth={1.8} aria-hidden /></Link>
         {hasPersonalCoach && <Link prefetch={false} href={isCoach ? "/dashboard/client" : "/dashboard/coach"} aria-label={isCoach ? t("Mon coaching perso") : t("Mon espace coach")} data-tip={isCoach ? t("Mon coaching perso") : t("Mon espace coach")} className="ep-rail-item"><ArrowLeftRight size={22} strokeWidth={1.8} aria-hidden /></Link>}
-        <div className="ep-rail-me"><MyAvatar /></div>
       </aside>
 
       {/* ── Page content ─────────────────────────────────────────────────────── */}
@@ -763,7 +771,12 @@ export default function DashboardNav({
         {/* Séance en cours : la bande collait en haut au même endroit que
             l'en-tête de séance (chrono, progression) et passait dessous. */}
         {/* Ma photo puis les pages de la rubrique, qui défilent jusqu'au bord
-            (24/12/2026). Recherche et notes : accueil et onglet Plus. */}
+            (24/12/2026). */}
+        {!onSessionPage && backToMe && (
+          <div className="ep-subnav" data-back>
+            <BackButton fallbackHref={backToMe.href} label={t(backToMe.label)} expect={backToMe.href} />
+          </div>
+        )}
         {!onSessionPage && mobileSubItems.length > 1 && (
           <div className="ep-subnav">
           <nav ref={subnavRef} aria-label={t("Pages de la rubrique")} data-no-swipe>
@@ -806,11 +819,12 @@ export default function DashboardNav({
       {!isDesktop && !onSessionPage && (
         <GlassTabBar
           label={t("Navigation principale")}
-          tabs={tabs.map((tab) => ({ href: tab.href, label: t(tab.label), icon: tab.icon, count: getBadgeCount(tab.badge), active: isTabActive(tab) }))}
+          tabs={tabs.map((tab) => ({ href: tab.href, label: t(tab.label), icon: tab.icon, me: tab.me, count: getBadgeCount(tab.badge), active: isTabActive(tab), subs: subsOf(tab).filter((i) => !i.locked && !(tab.me && !HELD.has(i.segment))).map((i) => ({ label: i.label, icon: i.icon as LucideIcon, href: i.href ?? `${base}/${i.segment}` })) }))}
         />
       )}
 
       <ActiveSessionBanner />
+      <SurprisePop />
       <CommandPalette navItems={commandPaletteNavItems} isCoach={isCoach} />
     </MeProvider>
   );

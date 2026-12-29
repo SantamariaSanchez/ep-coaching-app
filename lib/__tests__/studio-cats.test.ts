@@ -48,3 +48,13 @@ test("un réglage abîmé ne casse rien", () => {
   assert.equal(p.cats.length, AUTO_CATS.length);
   assert.deepEqual(p.marks, {});
 });
+
+test("rien en plus par défaut, et ce qu'on ajoute survit aux autres réglages", () => {
+  assert.deepEqual(cleanStudio(null).show, []);
+  let p = applyStudio(cleanStudio(null), { type: "show", id: "posts", on: true });
+  p = applyStudio(p, { type: "mark", scripts: ["s1"], cat: "new", on: true });
+  p = applyStudio(p, { type: "cats", cats: [mine] });
+  assert.deepEqual(p.show, ["posts"]);
+  assert.deepEqual(applyStudio(p, { type: "show", id: "posts", on: false }).show, []);
+  assert.deepEqual(cleanStudio({ show: ["posts", "x", "posts"] }).show, ["posts"]);
+});

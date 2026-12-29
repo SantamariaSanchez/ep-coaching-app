@@ -13,6 +13,8 @@ export interface DeviceSettings {
   /** 0 = automatique selon l'effort (RIR), sinon des secondes. */
   restDefaultSeconds: number;
   haptics: boolean;
+  /** Proposer un mini-jeu pendant le repos. */
+  restGames: boolean;
   startPage: string;
 }
 
@@ -21,6 +23,7 @@ export const DEVICE_DEFAULTS: DeviceSettings = {
   restVibration: true,
   restDefaultSeconds: 0,
   haptics: true,
+  restGames: true,
   startPage: "",
 };
 

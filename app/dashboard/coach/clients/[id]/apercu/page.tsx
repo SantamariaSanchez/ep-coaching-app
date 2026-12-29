@@ -316,7 +316,7 @@ export default async function ClientPreviewPage({
   }
 
   if (vue === "plus") {
-    content = <PlusMenu space="client" hidden={hidden} isFounder={false} isFreeTier={!isSubscribed(client)} />;
+    content = <PlusMenu space="client" hidden={hidden} isFounder={false} isFreeTier={!isSubscribed(client)} who={client.full_name ?? firstName} />;
   }
 
   return (

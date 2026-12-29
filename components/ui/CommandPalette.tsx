@@ -1,11 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { findSurprise } from "@/lib/find-surprise";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import type { QuickAnswer } from "@/lib/quick-answers";
 import { fuzzyMatch } from "@/lib/fuzzy-search";
+
+const RestGames = dynamic(() => import("@/components/games/RestGames"), { ssr: false });
 
 export interface NavShortcut {
   label: string;
@@ -65,6 +69,7 @@ export default function CommandPalette({
   isCoach: boolean;
 }) {
   const tr = useT();
+  const [playing, setPlaying] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [clients, setClients] = useState<ClientResult[] | null>(null);
@@ -183,6 +188,7 @@ export default function CommandPalette({
     return () => clearTimeout(t);
   }, [open, query, isCoach]);
 
+  if (playing) return <RestGames onClose={() => setPlaying(false)} />;
   if (!open) return null;
 
   const q = query.trim().toLowerCase();
@@ -204,7 +210,10 @@ export default function CommandPalette({
     q ? a.keywords.some((k) => k.startsWith(q) || q.split(/\s+/).some((w) => w.length >= 3 && k.startsWith(w))) : false
   ).slice(0, 3);
 
+  // « jeu » tapé en entier : la salle de jeux s'ouvre (lib/surprises.ts).
+  const wantsGame = /^(jeux?|games?|play)$/.test(q);
   const results: Result[] = [
+    ...(wantsGame ? [{ key: "salle-de-jeux", label: tr("La salle de jeux"), sub: "???", href: "" }] : []),
     ...matchedClients.map((c) => ({
       key: `c-${c.id}`,
       label: c.full_name ?? tr("Sans nom"),
@@ -230,11 +239,12 @@ export default function CommandPalette({
       sub: r.category,
       href: libraryHref(r, isCoach),
     })),
-    ...matchedNav.map((n) => ({ key: `n-${n.href}`, label: n.label, sub: "Page", href: n.href })),
+    ...matchedNav.map((n) => ({ key: `n-${n.href}`, label: n.label, sub: "", href: n.href })),
   ];
 
   function go(href: string) {
     setOpen(false);
+    if (!href) { setPlaying(true); findSurprise("salle_de_jeux"); return; }
     router.push(href);
   }
 
@@ -328,7 +338,7 @@ export default function CommandPalette({
           ))}
         </div>
 
-        <div style={{ display: "flex", gap: 14, padding: "8px 14px", borderTop: "1px solid rgba(var(--ep-line-rgb),0.2)", fontSize: 11, color: "var(--ep-muted)" }}>
+        <div className="ep-kbd-help" style={{ gap: 14, padding: "8px 14px", borderTop: "1px solid rgba(var(--ep-line-rgb),0.2)", fontSize: 11, color: "var(--ep-muted)" }}>
           <span>{tr("↑↓ naviguer")}</span>
           <span>{tr("↵ ouvrir")}</span>
           <span>{tr("esc fermer")}</span>

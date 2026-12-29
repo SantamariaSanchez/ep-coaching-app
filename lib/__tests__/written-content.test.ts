@@ -12,7 +12,7 @@ const WRITTEN_DAILY_TARGETS = { story_insta: 50, story_facebook: 50, post_insta:
 import { CONTENT_FORMATS, getContentFormat, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
 import {
   checkWrittenPost, copyText, countByPlatform, defaultFormatFor, effectiveFormat, foldPreview,
-  formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, writtenPromptRules, WRITTEN_PLATFORMS,
+  formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, LINKEDIN_FORMS, writtenPromptRules, WRITTEN_PLATFORMS,
 } from "../written-content";
 
 // ── Cadence ─────────────────────────────────────────────────────────────
@@ -142,7 +142,9 @@ test("LinkedIn : un post court et propre passe", () => {
   assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }).some((m) => m.message.includes("Lien vers un guide")));
   assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/auth\/client/);
   assert.doesNotMatch(writtenPromptRules("linkedin") ?? "", /\/ressources\//);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }).some((m) => m.message.includes("Pas de lien vers l'appli")));
+  // Un post qui fait répondre n'a pas besoin de lien (29/12/2026).
+  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }), []);
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine" }).some((m) => m.message.includes("Lien pas suivi")));
 });
 
 test("post Insta : légende manquante et slide trop chargée signalées", () => {
@@ -236,9 +238,11 @@ test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", ()
   assert.match(writtenPromptRules("threads") ?? "", /8 mots au plus/);
 });
 
-test("LinkedIn : plusieurs formes au choix, plus de plan unique", () => {
+test("LinkedIn : 6 formes, 20 posts par jour, 1 but par post", () => {
   const rules = writtenPromptRules("linkedin") ?? "";
-  assert.match(rules, /Jamais 2 posts de suite avec la même forme/);
-  assert.match(rules, /Formes au choix : 1\./);
+  assert.equal(LINKEDIN_FORMS.reduce((n, f) => n + f.perDay, 0), 20);
+  assert.ok(LINKEDIN_FORMS.filter((f) => f.link).reduce((n, f) => n + f.perDay, 0) <= 6);
+  for (const f of LINKEDIN_FORMS) assert.ok(rules.includes(f.label), f.label);
+  assert.match(rules, /1 seul but/);
   assert.doesNotMatch(getContentFormat("post_texte").template ?? "", /vrai problème/i);
 });
