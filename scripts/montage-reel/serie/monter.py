@@ -10,6 +10,7 @@
 
 La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
 """
+import difflib
 import json
 import math
 import os
@@ -81,11 +82,26 @@ class Detoure:
         return a[0, 0]
 
 
+def depart(v):
+    """Le sommet du crâne 10 fois par seconde au tout début, sans lissage : il démarre souvent penché vers la caméra."""
+    d, out = Detoure(4), []
+    for im in lire_images(v, 0, 16, 10, 540, 960, 4):
+        d.e = [np.zeros((1, 1, 1, 1), np.float32)] * 4
+        li = np.where((d(im) > .5).sum(1) > 40)[0]
+        out.append(float(li[0] * 2) if len(li) else out[-1] if out else 250.)
+    return out
+
+
 def visage(v):
     """Sommet du crâne et menton toutes les demi-secondes, lissés."""
     c = chemins(v)["visage"]
     if c.exists():
-        return json.loads(c.read_text())
+        out = json.loads(c.read_text())
+        if "depart" not in out:
+            # Dans un programme à part : les fils du détourage bloqueraient ceux du rendu.
+            out["depart"] = json.loads(subprocess.run([sys.executable, __file__, "depart", str(v)], check=True, capture_output=True, text=True).stdout.splitlines()[-1])
+            c.write_text(json.dumps(out))
+        return out
     d, y, out = Detoure(4), cv2.FaceDetectorYN.create(str(MODELES / "yunet.onnx"), "", (360, 640), .6), []
     for im in lire_images(v, 0, 9999, 2, 540, 960, 4):
         d.e = [np.zeros((1, 1, 1, 1), np.float32)] * 4
@@ -101,7 +117,7 @@ def visage(v):
         m = float(np.median(bons))
         q = [m if x is None else x for x in q]
         r.append([float(np.median(q[max(0, i - 1): i + 2])) for i in range(len(q))])
-    out = {"haut": r[0], "menton": r[1]}
+    out = {"haut": r[0], "menton": r[1], "depart": depart(v)}
     c.write_text(json.dumps(out))
     return out
 
@@ -210,7 +226,16 @@ class Reel:
             k = vite(u / .45)
             z, dy = self.p[i - 1]["z"] + (z - self.p[i - 1]["z"]) * k, self.p[i - 1]["dy"] + (dy - self.p[i - 1]["dy"]) * k
         k = 1 + .006 * min(6, u)
-        return z * k, dy - (k - 1) * 700, np.exp(-u * 9) if p["eclat"] else 0.
+        return z * k, dy - (k - 1) * 700 + self.elan(t), np.exp(-u * 9) if p["eclat"] else 0.
+
+    def elan(self, t):
+        """Il démarre souvent penché vers la caméra : on descend le cadre la 1re seconde, sinon sa tête cache le titre sur la 1re image."""
+        if t > 1.5:
+            return 0.
+        q = self.vis["depart"]
+        q = np.convolve(np.pad(q, 1, "edge"), [.25, .5, .25], "valid")
+        h = np.interp(max(0, t) * 10, range(len(q)), q)
+        return borne((self.p[0]["y"] - h) * self.p[0]["z"], 0, 320) * (1 - doux(t - .5))
 
     def geo(self, t):
         """Sommet du crâne et menton à l'écran."""
@@ -220,7 +245,7 @@ class Reel:
         m = np.interp(q, range(len(self.vis["menton"])), self.vis["menton"])
         # Une main devant le visage trompe la mesure : le menton ne s'éloigne jamais beaucoup de sa place.
         q = float(np.median(self.vis["menton"]))
-        return self.p[i]["y"] * z + dy, borne(float(m), q - 80, q + 100) * z + dy
+        return self.p[i]["y"] * z + dy - self.elan(t), borne(float(m), q - 80, q + 100) * z + dy
 
     def poser(self):
         """Les sous-titres : le bloc empilé derrière la tête, ou une petite ligne sur la poitrine quand un format parle."""
@@ -748,6 +773,12 @@ def entendre(l):
         c, script = chemins(v), l[i + 1] if i + 1 < len(l) and l[i + 1].endswith(".txt") else None
         m = transcrire.entendre(v)
         fr = [x for x in transcrire.francais(v).split() if F.nu(x)]
+        # L'oreille des instants décroche parfois sur un long passage : on la fait réécouter par morceaux plus courts et on garde la meilleure.
+        accord = lambda x: difflib.SequenceMatcher(None, [F.nu(q) for q in fr], [F.nu(q["texte"]) for q in x], autojunk=False).ratio()
+        for bloc in (20, 12, 7):
+            if not fr or accord(m) > .88:
+                break
+            m = max(m, transcrire.entendre(v, bloc), key=accord)
         if fr:
             m = [{"texte": x, "debut": round(a, 2), "fin": round(b, 2)} for x, (a, b) in zip(fr, F.caler(fr, m)[0])]
         if script:
@@ -764,6 +795,8 @@ if __name__ == "__main__":
     quoi, l = (sys.argv + ["", ""])[1], sys.argv[2:]
     if quoi == "entendre" and l:
         entendre(l)
+    elif quoi == "depart" and l:
+        print(json.dumps(depart(l[0])))
     elif quoi == "planche" and l:
         planche(l[0], [float(x) for x in l[1:]])
     elif quoi == "clip" and len(l) > 1:

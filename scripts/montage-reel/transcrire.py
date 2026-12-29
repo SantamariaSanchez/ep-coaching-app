@@ -23,16 +23,16 @@ HZ = 16000
 BLOC = 40  # secondes ; on coupe au moment le plus calme juste avant
 
 
-def entendre(video: str) -> list[dict]:
+def entendre(video: str, bloc: int = BLOC) -> list[dict]:
     son = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-map", "0:a:0", "-ac", "1", "-ar", str(HZ), "-f", "f32le", "-"], check=True, capture_output=True).stdout, np.float32)
     r = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=str(D / "encoder.int8.onnx"), decoder=str(D / "decoder.int8.onnx"), joiner=str(D / "joiner.int8.onnx"), tokens=str(D / "tokens.txt"), num_threads=4, model_type="nemo_transducer")
     pas = HZ // 50
     force = np.sqrt(np.convolve(np.add.reduceat(son**2, np.arange(0, len(son), pas)), np.ones(9) / 9, "same") / pas)
     mots, i = [], 0
     while i < len(son):
-        j = min(len(son), i + BLOC * HZ)
+        j = min(len(son), i + bloc * HZ)
         if j < len(son):
-            a = (j - 8 * HZ) // pas
+            a = (j - min(8, bloc // 2) * HZ) // pas
             j = int(a + np.argmin(force[a:j // pas])) * pas
         s = r.create_stream()
         s.accept_waveform(HZ, son[i:j])

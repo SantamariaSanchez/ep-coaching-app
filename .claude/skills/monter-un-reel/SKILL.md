@@ -44,7 +44,7 @@ et t'y es / *quand même
 
 | ce qu'il dit | format épuré |
 |---|---|
-| une date, une heure, un lieu | `@heure 26 décembre \| 8:59 > 9:00` (l'écran verrouillé, sa tête passe devant) |
+| une date, une heure, un lieu | `@heure 26 décembre \| 8:59 > 9:00` (`> 0:00=décompte` : bascule à ce mot ; l'écran verrouillé, sa tête passe devant) |
 | payer, compenser, une addition | `@ticket gratin = ×2 \| à payer = tapis` |
 | un plat, un objet nommé | `@dessin gratin \| salade` (`gratin=irais` : arrive à ce mot-là) |
 | si oui, sinon ; une question à commenter | `@choix oui : ta séance normale \| sinon : pyjama` · `@choix arrêté \| pas du tout` |
@@ -70,11 +70,14 @@ et t'y es / *quand même
 | écrire son plan dans le téléphone | `@noter choisis \| écris \| rentres` |
 | un métier dehors, des foyers | `@maison pluie` · `@maison rentrent \| voient` |
 | se préparer pour rien | `@piscine nager` |
+| un endroit bondé, puis calme | `@serres 15` · `@serres 15 > calme` |
+| quelque chose qui traîne de mois en mois | `@traine fêtes \| janvier \| février : traîner` · `< reviens` : ça se rétracte (bonne fin en boucle) |
 
 - **La 1re image est déjà composée** : l'objet du sujet est là à 0 s, puis il bouge dans les 2 premières secondes (l'heure bascule, le pot tourne). C'est l'accroche.
 - **La fin répond au début** : même objet, changé. La vidéo tourne en boucle sans qu'on le voie.
 - 1 objet toutes les 4 à 6 secondes, et des passages sans rien entre 2.
 - Une idée n'a pas son dessin : l'ajouter dans `serie/scenes_trait.py`, au trait, 20 lignes.
+- Dans `@sommaire` et `@dechire`, « ton retour=prévois » : le texte affiché, puis le mot qui le déclenche.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
 
 ## La bande son

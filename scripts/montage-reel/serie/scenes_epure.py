@@ -2,7 +2,7 @@
 
 Un seul objet au trait fin au-dessus de sa tête, qui joue ce qu'il dit. Pas de carte, pas de gros mot, 1 couleur douce au plus.
 
-    @heure 26 décembre | 8:59 > 9:00          l'écran verrouillé du téléphone, sa tête passe devant l'heure, elle change au mot dit (« 9h »)
+    @heure 26 décembre | 8:59 > 9:00          l'écran verrouillé du téléphone, sa tête passe devant l'heure, elle change au mot dit (« 9h », ou « > 0:00=décompte »)
     @ticket gratin = ×2 | à payer = tapis     un ticket s'imprime ligne à ligne, chaque ligne à son mot
     @dessin gratin | salade                   un objet se dessine au mot dit, le suivant le remplace (gratin, salade, haltere, lune, bol, assiette, basket)
     @choix oui : ta séance normale | sinon : pyjama      un trait se sépare en 2, chaque branche s'allume au mot dit
@@ -98,7 +98,8 @@ def heure(s, acc, g):
     jour, h = items(s["arg"])
     av, _, ap = (x.strip() for x in h.partition(">"))
     # Au mot « 9h » : on cherche les heures écrites sans les minutes.
-    t0 = instants(s, [ap.split(":")[0] + "h"])[0] + .04 if ap else 1e9
+    ap, _, mot = (x.strip() for x in ap.partition("="))
+    t0 = instants(s, [mot or ap.split(":")[0] + "h"])[0] + .04 if ap else 1e9
 
     def dessous(c, t):
         # Déjà en place à la 1re image du reel : c'est elle qu'on voit avant de lancer la vidéo.

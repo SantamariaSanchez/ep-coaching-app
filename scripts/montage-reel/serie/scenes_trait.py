@@ -17,6 +17,10 @@
     @constellation horoscope | reconnaît           des étoiles se relient, puis tout le ciel s'allume
     @pics stressé : stress | matins : réveil       une courbe calme, 1 pic à chaque mot
     @lien cortisol | poids : petit                 2 mots reliés par un fil très fin
+    @serres 15                                     15 personnes serrées dans le même petit carré, ça se bouscule
+    @serres 15 > calme                             au mot dit, elles s'en vont, il en reste 2 qui ont la place
+    @traine fêtes | janvier | février : traîner    1 trait qui s'étale de mois en mois à partir du mot dit
+    @traine fêtes | janvier | février < reviens    le même trait, qui se rétracte au mot dit
     @piece garde                                   une pièce tourne, puis rentre dans le portefeuille
 """
 import math
@@ -536,4 +540,74 @@ def piece(s, acc, g):
     return fond(dessous, [(s["a"] + .02, "mine", .7), (d + .45, "tinte", .9)])
 
 
-FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece)}
+def serres(s, acc, g):
+    n, _, mot = (z.strip() for z in s["arg"].partition(">"))
+    n = int(n)
+    d = instants(s, [mot])[0] if mot else 1e9
+    col = math.ceil(n / 3)
+    restent = {col, 2 * col - 1}  # 1 à chaque bout du rang du milieu
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        Y = max(HAUT_LIBRE + 300, g(t)[0] - 40)
+        a = vite(u / .4) * (1 - f)
+        large_ = 330
+        ligne(c, f"M{540 - large_} {Y:.0f}H{540 + large_}L{540 + large_ - 70} {Y - 74:.0f}H{540 - large_ + 70}Z", vite(u / .5), BLANC, FIN - 1, a * .8)
+        for i in range(n):
+            r, k = i // col, i % col
+            v = vite((u - .035 * i) / .25)
+            x = 540 + (k - (col - 1) / 2) * 104 + (r % 2) * 40 - 20
+            y = Y - 60 + r * 28
+            bouge = 1.
+            if t > d and i not in restent:
+                e = doux((t - d - hasard(i) * .35) / .6)
+                x += (1 if x > 540 else -1) * e * 620
+                v *= 1 - e
+            elif t > d:
+                e = doux((t - d - .3) / .6)
+                x += (540 + (-1 if i == col else 1) * 150 - x) * e
+                bouge = 1 - e
+            # Ça se pousse : chacun remue à son rythme.
+            x += math.sin(t * (5 + 2 * hasard(i)) + i * 1.7) * 7 * bouge
+            c.save()
+            c.translate(x, y)
+            c.scale(1.35, 1.35)
+            c.translate(-x, -y)
+            passant(c, x, y, a * v, .8, .95 if i % 2 else -.95)
+            c.restore()
+    return fond(dessous, [(s["a"] + .05, "pop", .8)] + ([(d, "souffle", .8)] if mot else []))
+
+
+def traine(s, acc, g):
+    retour = "<" in s["arg"]
+    tete, _, mot = (z.strip() for z in s["arg"].partition("<" if retour else ":"))
+    l = items(tete)
+    d = instants(s, [mot])[0]
+    X = [190 + i * 700 / (len(l) - 1) for i in range(len(l))]
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        a, Y = vite(u / .4) * (1 - f), max(HAUT_LIBRE + 170, g(t)[0] - 130)
+        ligne(c, f"M120 {Y:.0f}H960", vite(u / .5), BLANC, FIN - 2, a * .55)
+        k = doux((t - d) / 1.1)
+        k = 1 - k if retour else k
+        bout = X[0] + 26 + (X[-1] - X[0]) * k
+        # Une vague qui coule le long des mois.
+        p = skia.PathBuilder()
+        for z in range(int((bout - 150) / 6) + 1):
+            x = 150 + z * 6
+            y = Y - 12 * math.sin(z * .13 - t * 5) * min(1, z / 6)
+            p.lineTo(x, y) if z else p.moveTo(x, y)
+        q = p.detach()
+        h = pinceau(acc, a * .6, 34)
+        h.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))
+        c.drawPath(q, h)
+        c.drawPath(q, pinceau(acc, a, 15))
+        for x, n in zip(X, l):
+            pris = bout > x
+            ligne(c, f"M{x:.0f} {Y - 34:.0f}V{Y + 34:.0f}", 1, BLANC, FIN - 1, a * (.95 if pris else .5))
+            ecrire(c, n, x, Y - 66, tenir(n, "chicit", 84, 300), "chicit", BLANC, a * (1 if pris else .5))
+    return fond(dessous, [(d, "inverse" if retour else "glisse", .9)])
+
+
+FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece, serres, traine)}

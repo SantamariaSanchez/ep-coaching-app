@@ -7,7 +7,7 @@ Lui à l'image :
     @panneau 3 repas *simples | oeufs | bol=yaourt       le haut devient une page blanche quadrillée, 1 carte, 1 titre ; lui en bas, 1 mot à la fois
     @verre 40 : séances | haltere | machine | bol        3 photos s'ouvrent en éventail derrière lui, puis une plaque de verre où le nombre dit défile
     @relief personne / ne te le dit                      1 mot immense en relief derrière sa tête, le reste en travers de sa poitrine
-    @sommaire 9 aliments *à garder | les œufs | le riz | …       une liste numérotée se remplit derrière lui (5 à 12 choses)
+    @sommaire 9 aliments *à garder | les œufs | le riz | …       une liste numérotée se remplit derrière lui (5 à 12 choses ; « dormir=dors » : arrive à ce mot-là)
     @dechire 5 choses *à faire | dormir | marcher | …     papier déchiré en bas, le surligneur descend sur la ligne qu'il dit
     @cas                                                  la situation entière d'un coup, sur fond noir : on la lit avant sa réponse
 Il se réduit dans un coin (page grise de studio) :
@@ -32,6 +32,18 @@ VERRE = (640, 250)  # la plaque de verre
 def fort(titre):
     """« 3 repas *simples » : les mots, et lesquels sont en couleur."""
     return [(m.lstrip("*"), m.startswith("*")) for m in titre.split()]
+
+
+def cles(l):
+    """« ton retour=prévois » : le texte affiché, et le mot dit qui le déclenche."""
+    l = [[z.strip() for z in x.partition("=")[::2]] for x in l]
+    return [x for x, _ in l], [m or x for x, m in l]
+
+
+def lisible(acc):
+    """Une couleur douce, foncée juste ce qu'il faut pour se lire sur une page claire."""
+    k = skia.Color4f(teinte(acc))
+    return sombre(acc, .62) if .3 * k.fR + .59 * k.fG + .11 * k.fB > .62 else acc
 
 
 def titre_mixte(c, titre, x, y, px, acc, a=1., encre=NOIR, maxi=900):
@@ -143,11 +155,11 @@ def mosaique(s, acc, g):
 
 def panneau(s, acc, g):
     titre, *l = items(s["arg"])
-    l = decors(s, l)
+    l, acc_ = decors(s, l), lisible(acc)
     BAS, L, h0 = 860, 860, 470
 
     def dessous(c, t):
-        v = vite((t - s["a"]) / .3) * (1 - fuite(s, t, .12))
+        v = (1 if s["a"] < .3 else vite((t - s["a"]) / .3)) * (1 - fuite(s, t, .12))  # en ouverture : déjà là à la 1re image
         c.saveLayerAlpha(None, int(255 * v))
         c.drawRect(skia.Rect.MakeWH(W, BAS + 240), skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, BAS + 240)], [teinte("#F7F6F3"), teinte("#F7F6F3"), teinte("#F7F6F3", 0)], [0, (BAS - 40) / (BAS + 240), 1])))
         for i in range(1, 27):
@@ -155,7 +167,7 @@ def panneau(s, acc, g):
         for i in range(1, 22):
             c.drawLine(0, i * 40, W, i * 40, pinceau("#1A1A22", .045, 2))
         i = max([k for k, x in enumerate(l) if t >= x[1]] or [0])
-        u = t - l[i][1]
+        u = t - l[i][1] + (9 if not i and s["a"] < .3 else 0)
         e = ressort(u / .5)
         c.save()
         c.translate(540, 200 + h0 / 2 + (1 - vite(u / .4)) * 60)
@@ -167,7 +179,7 @@ def panneau(s, acc, g):
         c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeWH(L - 32, h0 - 32), 12, 12), True)
         plan(c, s, l[i][0], L - 32, h0 - 32, t, u, (l[i + 1][1] if i + 1 < len(l) else s["z"]) - l[i][1], i)
         c.restore()
-        titre_mixte(c, titre, 540, 768, 66, acc, vite((t - s["a"] - .15) / .3))
+        titre_mixte(c, titre, 540, 768, 66, acc_, 1 if s["a"] < .3 else vite((t - s["a"] - .15) / .3))
         c.restore()
     return {"zone": "coupe", "cible": 830, "derriere": dessous, "legende": ("seul", 1500, False), "sons": [(a, "pop", .8) for _, a in l]}
 
@@ -272,7 +284,8 @@ def relief(s, acc, g):
 
 def sommaire(s, acc, g):
     titre, *l = items(s["arg"])
-    q = instants(s, l)
+    l, m = cles(l)
+    q, acc = instants(s, m), lisible(acc)
     col = 3 if len(l) > 8 else 2 if len(l) > 5 else 1
     rang = math.ceil(len(l) / col)
     cw, pas = 940 / col, min(104 if col == 1 else 84, 440 / rang)
@@ -310,7 +323,8 @@ def bord_dechire(y, graine=5, x0=-20):
 
 def dechire(s, acc, g):
     titre, *l = items(s["arg"])
-    q = instants(s, l)
+    l, m = cles(l)
+    q, acc = instants(s, m), lisible(acc)
     haut = 1035
     pas = min(112, (1640 - haut - 190) / max(1, len(l)))
     px = min(68, pas * .62)
