@@ -70,6 +70,8 @@ et t'y es / *quand même
 | écrire son plan dans le téléphone | `@noter choisis \| écris \| rentres` |
 | un métier dehors, des foyers | `@maison pluie` · `@maison rentrent \| voient` |
 | se préparer pour rien | `@piscine nager` |
+| « 5 notes à garder dans ton téléphone » | `@note 1/5 texte` · `@note 2/5 c'est foutu > tu reprends : suivante` (barré au mot dit, la suite s'écrit dessous) |
+| tout ou rien, un nombre entre 0 et 100 | `@curseur 0 \| 100 \| 50 \| 60` (1 arrêt par nombre dit) |
 | un endroit bondé, puis calme | `@serres 15` · `@serres 15 > calme` |
 | quelque chose qui traîne de mois en mois | `@traine fêtes \| janvier \| février : traîner` · `< reviens` : ça se rétracte (bonne fin en boucle) |
 
@@ -234,6 +236,8 @@ L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste
 
 ## Ce qui fait un bon reel
 
+- La toute 1re image porte déjà le dessin ou le titre, jamais lui seul : le vérifier avec `planche video.mp4 0`.
+- Un mot mal entendu : son script est souvent dans le Studio (`coach_scripts`), le chercher avant de deviner.
 - **Les 3 premières secondes** (styles normal et chic) : bloc énorme derrière la tête et étiquette `titre`, puis un format avant la 4e seconde.
 - En épuré, `@accroche` peut ouvrir le reel à la place de l'objet : 1 reel sur 3 au plus, et jamais avec `titre`.
 - Pas de `titre` quand le 1er bloc a une suite sur la poitrine (`>`) : les 2 se marchent dessus.

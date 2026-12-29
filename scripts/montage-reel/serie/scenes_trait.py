@@ -21,6 +21,9 @@
     @serres 15 > calme                             au mot dit, elles s'en vont, il en reste 2 qui ont la place
     @traine fêtes | janvier | février : traîner    1 trait qui s'étale de mois en mois à partir du mot dit
     @traine fêtes | janvier | février < reviens    le même trait, qui se rétracte au mot dit
+    @note 1/5 texte                                une note de téléphone qui s'écrit lettre par lettre, 1 point par note
+    @note 2/5 c'est foutu > tu reprends : suivante la 1re ligne se barre au mot dit, la 2e s'écrit dessous
+    @curseur 0 | 100 | 50 | 60 | 40                une réglette, le curseur va à chaque nombre quand il est dit
     @piece garde                                   une pièce tourne, puis rentre dans le portefeuille
 """
 import math
@@ -273,7 +276,7 @@ def roue(s, acc, g):
     A = [-90 + 360 * i / n for i in range(n + 1)]
 
     def dessous(c, t):
-        u, f = t - s["a"], fuite(s, t, .28)
+        u, f = depuis(s, t), fuite(s, t, .28)
         X, Y, rx, ry = 540, max(HAUT_LIBRE + 215, g(t)[0] - 205), 225, 142
         a = vite(u / .4) * (1 - f)
         k = sum(doux((t - d + .05) / .45) for d in q[1:])
@@ -295,7 +298,7 @@ def roue(s, acc, g):
             dx, dy, pos = (0, -34, "c") if i == 0 else (26, 62, "c")
             if i == n - 1 and n > 2:
                 dx = -26
-            sortir_du_flou(c, l[i], x + dx, y + dy, 76, "chicit", t - q[i], f, teinte_claire(clair), pos)
+            sortir_du_flou(c, l[i], x + dx, y + dy, 76, "chicit", depuis(s, t) if i == 0 and s["a"] < .3 else t - q[i], f, teinte_claire(clair), pos)
     return fond(dessous, [(d, "clic" if i < n else "bascule", .9) for i, d in enumerate(q)])
 
 
@@ -610,4 +613,61 @@ def traine(s, acc, g):
     return fond(dessous, [(d, "inverse" if retour else "glisse", .9)])
 
 
-FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece, serres, traine)}
+def note(s, acc, g):
+    n, _, txt = s["arg"].partition(" ")
+    i, tot = map(int, n.split("/"))
+    change = ">" in txt
+    un, _, reste = txt.partition(">")
+    deux_, _, mot = reste.partition(":")
+    l = [un.strip()] + ([deux_.strip()] if change else [])
+    d = instants(s, [mot.strip()])[0] if change else 1e9
+    px = min(tenir(z, "chicit", 78, 600) for z in l)
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        k = vite(u / .4)
+        a, L, h = k * (1 - f), 720, 196 + 96 * (len(l) - 1)
+        x0, Y = 540 - L / 2, max(HAUT_LIBRE + 5, g(t)[0] - h - 26) + (1 - k) * 40
+        boite(c, x0, Y, L, h, 40, "#0E0D12", a * .78, trait=FIN - 1, tcoul=BLANC)
+        for z in range(tot):  # 1 point par note : les passées pleines, celle-ci plus large
+            la = 44 if z == i - 1 else 14
+            x = x0 + 48 + z * 30 + (30 if z > i - 1 else 0)
+            c.drawRoundRect(skia.Rect.MakeXYWH(x, Y + 38, la, 14), 7, 7, pinceau(acc if z == i - 1 else BLANC, a * (1 if z < i else .35)))
+        for j, z in enumerate(l):
+            q = (u - .15) if j == 0 else t - d
+            nb = int(borne(q / (len(z) * .032)) * len(z))
+            y = Y + 138 + j * 96
+            b = vite((t - d) / .25) if change and j == 0 else 0
+            if nb:
+                ecrire(c, z[:nb], x0 + 48, y, px, "chicit", acc if j else BLANC, a * (1 - .5 * b), "g")
+            fini = large(z[:nb], "chicit", px) if nb else 0
+            if b > 0:
+                c.drawLine(x0 + 42, y - 20, x0 + 42 + (fini + 14) * b, y - 24, pinceau(acc, a, 7))
+            if q > 0 and (j == len(l) - 1 or t < d) and (nb < len(z) or math.sin(t * 8) > -.2):
+                c.drawLine(x0 + 58 + fini, y - 52, x0 + 58 + fini, y + 8, pinceau(acc, a, 5))
+    return fond(dessous, [(s["a"] + .05, "pose", .7)] + ([(d, "mine", .9)] if change else []))
+
+
+def curseur(s, acc, g):
+    l = items(s["arg"])
+    q, v = instants(s, l), [float(z) for z in l]
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        a, Y = vite(u / .4) * (1 - f), max(HAUT_LIBRE + 215, g(t)[0] - 95)
+        k = v[0] + sum((v[i] - v[i - 1]) * doux((t - q[i] + .06) / .32) for i in range(1, len(l)))
+        X = lambda z: 190 + 7 * z
+        for z in range(0, 101, 10):
+            h = 26 if z % 50 == 0 else 13
+            c.drawLine(X(z), Y - h, X(z), Y + h, pinceau(BLANC, a * vite((u - z * .003) / .3) * .6, FIN - 2))
+        c.drawLine(X(0), Y, X(100), Y, pinceau(BLANC, a * .45, FIN - 1))
+        c.drawLine(X(0), Y, X(k), Y, pinceau(acc, a, 9))
+        o = pinceau(acc, a * .6)
+        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 16))
+        c.drawCircle(X(k), Y, 32, o)
+        c.drawCircle(X(k), Y, 21, pinceau(acc, a))
+        ecrire(c, str(round(k)), X(k), Y - 62, 170, "chicit", BLANC, a)
+    return fond(dessous, [(z, "clic" if i else "pose", .9) for i, z in enumerate(q)])
+
+
+FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece, serres, traine, note, curseur)}
