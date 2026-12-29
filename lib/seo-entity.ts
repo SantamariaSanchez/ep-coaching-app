@@ -30,7 +30,7 @@ export const FOUNDER = {
   nextCity: "Paris",
   photo: "/landing/emmanuel-santamaria-sanchez.webp",
   linkedin: "https://fr.linkedin.com/in/emmanuelsantamariasanch%C3%A9z",
-  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il accompagne en ligne, pendant 6 mois, les femmes qui débutent la musculation.",
+  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il accompagne en ligne, pendant 6 mois, des femmes et des hommes qui veulent perdre du gras, prendre du muscle ou reprendre la salle.",
 };
 
 export const PLACE = {
@@ -99,7 +99,7 @@ export function entityGraph(extra: object[] = []) {
         logo: `${SITE_URL}/icon-512.png`,
         image: `${SITE_URL}/og-image.jpg`,
         description:
-          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois pour les femmes qui débutent la musculation, et l'appli EP Coaching.",
+          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois en musculation et nutrition, fait pour chaque personne, et l'appli EP Coaching.",
         address,
         areaServed: [
           { "@type": "City", name: "Annecy" },

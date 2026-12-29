@@ -13,7 +13,7 @@ import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 const TITLE = "Emmanuel Santamaria Sanchéz, EP Coaching (Emmanuel Peccoux EI)";
 const DESCRIPTION =
-  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Fondateur d'EP Coaching, l'appli et le coaching pour les femmes qui débutent la muscu.";
+  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Il aide en ligne ceux qui vont à la salle et n'arrivent pas à leur objectif.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -53,7 +53,7 @@ export default function AProposPage() {
       </dl>
       <Section title="Pourquoi EP Coaching">
         <p>
-          J&apos;aide les femmes qui débutent la muscu à construire un corps qui leur ressemble, sans s&apos;interdire de vivre.
+          Tu vas à la salle, tu fais des efforts, et t&apos;as pas ce que tu veux. Perdre du gras, prendre du muscle, reprendre après un arrêt : je t&apos;aide à y arriver, sans t&apos;interdire de vivre.
         </p>
         <p>
           Le régime où tu supprimes tout, le programme parfait que tu tiens 3 semaines : j&apos;en veux pas. Je préfère un plan plus simple,
@@ -67,7 +67,7 @@ export default function AProposPage() {
       </Section>
       <Section title="Où j'en suis">
         <p>
-          Je démarre, tu serais une de mes premières. C&apos;est moi qui lis ton point chaque semaine et c&apos;est moi qui te réponds, personne
+          Je démarre, tu serais dans les premiers que j&apos;accompagne. C&apos;est moi qui lis ton point chaque semaine et c&apos;est moi qui te réponds, personne
           d&apos;autre.
         </p>
         <p>Pour commencer, on prend 30 minutes en visio, sans frais. Tu me racontes où t&apos;en es, et si je ne peux pas t&apos;aider, je te le dis.</p>

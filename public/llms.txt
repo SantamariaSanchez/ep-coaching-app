@@ -1,6 +1,6 @@
 # EP Coaching
 
-> EP Coaching est l'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach en musculation et nutrition basé à Annecy, pour les femmes de 18 ans et plus qui débutent la musculation.
+> EP Coaching est l'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach en musculation et nutrition basé à Annecy. Pour les femmes et les hommes de 18 ans et plus qui vont à la salle et n'arrivent pas à leur objectif.
 
 ## Qui est Emmanuel Santamaria Sanchéz
 
@@ -17,7 +17,7 @@
 ## EP Coaching en bref
 
 - Nom : EP Coaching (Emmanuel Peccoux EI), à Annecy (74600), Haute-Savoie, France.
-- Pour qui : les femmes de 18 ans et plus qui débutent la musculation, partout en France.
+- Pour qui : les femmes et les hommes de 18 ans et plus, qu'ils commencent la musculation ou qu'ils s'entraînent déjà. Perdre du gras, prendre du muscle, gagner en force ou reprendre. Partout en France.
 - Comment : en ligne, dans l'appli (web, iPhone, Android), avec des appels vidéo.
 
 ## L'appli
@@ -36,7 +36,7 @@
 - Le prix se donne pendant l'audit. Aucun résultat n'est garanti.
 - Le coaching ne remplace pas un médecin ni un diététicien.
 
-## Réponses aux débutantes
+## Réponses aux questions sur la musculation
 
 - Toutes les questions : https://ep-coaching.vercel.app/reponses
 - [Programme de musculation pour une femme qui débute](https://ep-coaching.vercel.app/reponses/programme-musculation-femme-debutante) : 2 séances par semaine, 4 exercices, une heure à chaque fois. Tu fais la même séance les 2 jours, et tu la gardes 2 mois.

@@ -56,7 +56,7 @@ export default async function BioPage({ searchParams }: { searchParams: Promise<
   const links = base.map((l) => ({ ...l, href: `${l.href}${tag}` }));
 
   return (
-    <SatinPage title="Construis un corps qui te ressemble" line="Je suis Emmanuel, j'aide les femmes qui débutent la muscu.">
+    <SatinPage title="Construis un corps qui te ressemble" line="Je suis Emmanuel, coach sportif. Je t'aide à atteindre ton objectif à la salle.">
       <Link href={`/auth/client${tag}`} className="ep-btn-primary">Commencer dans l&apos;appli</Link>
       <p className="gd-under">60 jours sans payer, sans carte bancaire</p>
       <nav className="gd-links" aria-label="Mes liens">

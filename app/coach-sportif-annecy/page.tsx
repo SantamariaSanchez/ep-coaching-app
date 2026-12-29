@@ -30,7 +30,7 @@ const FAQS = [
   },
   {
     q: "Pour quels objectifs ?",
-    a: "Débuter la muscu, perdre du gras, prendre du muscle ou reprendre après un arrêt. Surtout pour les femmes qui débutent.",
+    a: "Débuter la muscu, perdre du gras, prendre du muscle ou reprendre après un arrêt. Le programme part de toi : ton niveau, ta semaine et ta salle.",
   },
   {
     q: "Combien de temps pour démarrer ?",
@@ -47,7 +47,7 @@ export default function CoachAnnecyPage() {
     <PublicPage
       eyebrow="Annecy, Haute-Savoie"
       title="Coach sportif à Annecy, en musculation et nutrition"
-      intro="J'aide les femmes qui débutent la muscu, à Annecy et partout en ligne. Ta séance, ta diète et tes progrès dans une seule appli."
+      intro="Tu vas à la salle et t'arrives pas à ton objectif ? Je t'accompagne à Annecy et partout en ligne : ta séance, ta diète et tes progrès dans une seule appli."
       jsonLd={entityGraph([
         {
           "@type": "Service",

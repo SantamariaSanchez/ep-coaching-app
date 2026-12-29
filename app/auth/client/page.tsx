@@ -3,7 +3,7 @@ import { shareCard } from "@/lib/share-card";
 import ClientAuth from "./ClientAuth";
 
 const TITLE = "Crée ton compte EP Coaching";
-const DESCRIPTION = "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire.";
+const DESCRIPTION = "Ton programme, tes repas et tes progrès dans une seule appli, faits pour ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
 
 export const metadata: Metadata = { title: TITLE, description: DESCRIPTION, ...shareCard({ url: "/auth/client", title: TITLE, description: DESCRIPTION }) };
 

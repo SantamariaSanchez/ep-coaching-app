@@ -36,7 +36,7 @@ test("une seule personne et une seule entreprise dans les données structurées"
 
 test("llms.txt : la bonne cible, aucun prix, aucun guide", () => {
   const src = read("public/llms.txt");
-  assert.match(src, /femmes de 18 ans et plus/);
+  assert.match(src, /femmes et les hommes de 18 ans et plus/);
   assert.ok(!/\d\s?(€|euros?)/i.test(src), "prix affiché");
   assert.ok(!/\/ressources|\/g\/|WNBF|athlète naturel|[–—]/i.test(src));
 });

@@ -24,9 +24,9 @@ import { ACCOUNT_PHRASE } from "@/lib/account-phrase";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
-const TITLE = "EP Coaching : l'appli de muscu pour les femmes qui débutent";
+const TITLE = "EP Coaching : ton programme de muscu, fait pour ton objectif";
 const DESCRIPTION =
-  "Ta séance, tes repas et tes progrès dans une seule appli, pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire.";
+  "Ton programme, tes repas et tes progrès dans une seule appli, faits pour ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "C'est quoi EP Coaching ?",
-    a: "Une appli et un coaching en ligne pour les femmes de 18 ans et plus qui débutent la muscu : programme, nutrition, suivi des progrès et messages avec ton coach. C'est Emmanuel Santamaria Sanchéz qui l'a créé, à Annecy.",
+    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. T'as ton programme, tes repas, tes progrès et tes messages avec ton coach. C'est pour toi si tu commences, et aussi si tu vas déjà à la salle et que t'arrives pas à ton objectif. À partir de 18 ans.",
   },
   {
     q: "C'est gratuit ?",
@@ -76,7 +76,7 @@ const FAQS = [
   },
   {
     q: "C'est quoi l'Audit Stratégique ?",
-    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui racontes où t'en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou seule.",
+    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui racontes où t'en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou de ton côté.",
   },
 ] as const;
 
@@ -138,8 +138,8 @@ export default async function HomePage() {
           <Satin night={false} />
           <div className="lp-wrap lp-hero-in">
             <div>
-              <h1 id="lp-h1" className="lp-h1"><span>Repars aujourd&apos;hui</span> <span>avec ta première</span> <span>séance de muscu.</span></h1>
-              <p className="lp-sub">Tu réponds à quelques questions, l&apos;appli te fait ton programme et tes repas. Quand t&apos;arrives à la salle, tu sais par quelle machine commencer.</p>
+              <h1 id="lp-h1" className="lp-h1"><span>Tu vas à la salle,</span> <span>et t&apos;arrives pas</span> <span>à ton objectif&nbsp;?</span></h1>
+              <p className="lp-sub">Tu réponds à quelques questions, l&apos;appli te fait ton programme et tes repas, pour ce que tu veux et le temps que t&apos;as. Quand t&apos;arrives à la salle, tu sais quoi faire.</p>
               <Start />
             </div>
             <Phone img="v6-accueil" top="#fdf5f6" alt="Écran d'accueil de l'appli EP Coaching : la séance du jour" priority />
