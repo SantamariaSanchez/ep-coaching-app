@@ -26,7 +26,7 @@ $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la sui
 
 ## Style épuré : celui par défaut depuis le 25/12/2026
 
-`style: epure`. Le mur s'assombrit et devient à peine flou (`FLOU` = .2, jamais plus de .3 : on reconnaît la pièce), sa personne ressort, 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
+`style: epure`. Sa vraie image, nette, entière (29/12/2026 : ni flou, ni mur retiré, ni contour détouré ; `lumiere` dans `monter.py` baisse seulement la lumière en haut quand un dessin s'y pose). Un titre se pose au-dessus de ses cheveux, il ne passe pas derrière. 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
 
 ```
 style: epure
@@ -73,6 +73,11 @@ et t'y es / *quand même
 | « 5 notes à garder dans ton téléphone » | `@note 1/5 texte` · `@note 2/5 c'est foutu > tu reprends : suivante` (barré au mot dit, la suite s'écrit dessous) |
 | tout ou rien, un nombre entre 0 et 100 | `@curseur 0 \| 100 \| 50 \| 60` (1 arrêt par nombre dit) |
 | un endroit bondé, puis calme | `@serres 15` · `@serres 15 > calme` |
+| un poids qui bouge de jour en jour | `@pesees 5e jour / son poids *remonte : remonte` (titre d'ouverture) · `@pesees < plus vite : réaugmenté` (attendu, puis réel) · `@pesees > moyenne` |
+| l'inverse de ce qu'on attendait | `@sens inverse` (la flèche se retourne au mot dit) |
+| tenir 1 jour, 2 semaines, 3 semaines | `@jours -1=jour \| -7=semaine` puis `@jours 14=2 \| 21=3` (« - » : en blanc, trop court) |
+| tout est prêt, on peut y aller | `@feux verts` |
+| de l'eau, une compétition | `@dessin goutte=eau` · `@dessin coupe=compétition` |
 | quelque chose qui traîne de mois en mois | `@traine fêtes \| janvier \| février : traîner` · `< reviens` : ça se rétracte (bonne fin en boucle) |
 
 - **La 1re image est déjà composée** : l'objet du sujet est là à 0 s, puis il bouge dans les 2 premières secondes (l'heure bascule, le pot tourne). C'est l'accroche.
@@ -81,6 +86,17 @@ et t'y es / *quand même
 - Une idée n'a pas son dessin : l'ajouter dans `serie/scenes_trait.py`, au trait, 20 lignes.
 - Dans `@sommaire` et `@dechire`, « ton retour=prévois » : le texte affiché, puis le mot qui le déclenche.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
+
+## Avant d'écrire la fiche : 4 questions (29/12/2026)
+
+Tirées de Kallaway (Notion), du kit Herk (`short-form-edit`) et de 23 références mesurées.
+
+1. **La 1re image se comprend sans le son ?** Il faut un vrai texte, avec ses mots à lui, pas seulement un dessin. Ordre d'importance : le texte, sa voix, le visuel. Les 3 disent la même chose.
+2. **Qu'est-ce qui change avant 3 secondes ?** 1 chose, pile au mot dit (la courbe remonte quand il dit « remonte »).
+3. **Quel objet du début revient à la fin, changé ?** C'est lui qui répond à la question posée (la pesée qui remonte, puis la moyenne qui descend).
+4. **Le dessin répète le sous-titre ?** Alors on l'enlève. Il montre l'exemple, l'écart, la conséquence. Une phrase forte ou émue se passe de dessin.
+
+La couleur se règle toute seule (`balance`) : sa lampe jaunit l'image, on la ramène près des références, visage et mur pareil.
 
 ## La bande son
 

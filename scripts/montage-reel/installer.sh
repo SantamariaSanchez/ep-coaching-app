@@ -50,8 +50,17 @@ musique() {
     [ -s "$m/modeles/$f.gguf" ] || curl -fsSL --retry 4 -o "$m/modeles/$f.gguf" "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/main/$f.gguf"
   done
 }
+skills() {
+  # Cités dans les transcriptions d'Emmanuel, licence MIT : kit Herk (reels, récit visuel, cartes) et reanimate (refaire un mouvement vu dans une vidéo). Rien n'est lancé, on copie seulement.
+  local s="$HOME/.claude/skills" t q; mkdir -p "$s"
+  [ -d "$s/short-form-edit" ] && [ -d "$s/reanimate" ] && return
+  t="$(mktemp -d)"
+  git clone -q --depth 1 https://github.com/nateherkai/herk-edit-kit "$t/herk" && for q in short-form-edit video-storytelling hyperframes-video-beats style-library motion-showreel; do [ -e "$s/$q" ] || cp -r "$t/herk/.claude/skills/$q" "$s/"; done
+  git clone -q --depth 1 https://github.com/NiazMorshed2007/reanimate "$t/re" && { [ -e "$s/reanimate" ] || cp -r "$t/re/skills/reanimate" "$s/"; }
+  rm -rf "$t"
+}
 [ "${1:-}" = musique ] && { musique; echo "PRET"; exit; }
-venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!; son & f=$!
-wait $a; wait $b; wait $c; wait $d; wait $e; wait $f
+venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!; son & f=$!; skills & g=$!
+wait $a; wait $b; wait $c; wait $d; wait $e; wait $f; wait $g || echo "skills en plus : non installés, sans gravité"
 [ -d "$ICI/../../node_modules/playwright" ] || (cd "$ICI/../.." && npm ci --ignore-scripts --no-audit --no-fund >/dev/null)
 echo "PRET"

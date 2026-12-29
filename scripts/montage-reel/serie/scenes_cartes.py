@@ -70,7 +70,7 @@ def accroche(s, acc, g):
 
     def dessous(c, t):
         f = fuite(s, t, .16)
-        y = max(HAUT_LIBRE + 10, g(t)[0] + 26 - sum(pas)) - f * 80
+        y = max(HAUT_LIBRE + 10, g(t)[0] - 22 - sum(pas)) - f * 80
         for i, ((x, st), p, h, a) in enumerate(zip(l, px, pas, q)):
             y += h
             v = vite((t - a) / .3)
@@ -80,7 +80,7 @@ def accroche(s, acc, g):
                 ecrire(c, x, X[i] + (y * .1 if st != "n" else 0), y + (1 - v) * 50, p, nom[st], acc if st == "*" else BLANC, v * (1 - f), "g", ombre=.55)
                 c.restore()
         if t > q[0]:
-            haut = max(HAUT_LIBRE + 10, g(t)[0] + 26 - sum(pas))
+            haut = max(HAUT_LIBRE + 10, g(t)[0] - 22 - sum(pas))
             etoile(c, min(1010, X[0] + L[0] + 70), haut + pas[0] * .55, 44 * (1 - f), t, 0)
             etoile(c, max(56, X[-1] - 52), y - pas[-1] * .3, 30 * (1 - f), t, 1)
     return {"zone": "haut", "cible": 640, "derriere": dessous, "sons": [(max(.05, a), "pose", .8) for a in q[:1]]}

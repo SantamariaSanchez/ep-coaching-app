@@ -57,7 +57,7 @@ def duree(v):
 
 def lire_images(v, de, n, fps=FPS, l=W, h=H, fils=1):
     """Les images à partir de la seconde de, remplies en 1080 × 1920."""
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", str(fils), "-ss", f"{max(0, de - .0005):.5f}", "-i", str(v), "-vf", f"fps={fps},scale={l}:{h}:force_original_aspect_ratio=increase:flags=bicubic,crop={l}:{h}", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=l * h * 3)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", str(fils), "-ss", f"{max(0, de - .0005):.5f}", "-i", str(v), "-vf", f"fps={fps},scale={l}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={l}:{h}" + (",unsharp=7:7:.7:5:5:0" if l == W else ""), "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=l * h * 3)
     while True:
         b = p.stdout.read(l * h * 3)
         if len(b) < l * h * 3:
@@ -65,6 +65,26 @@ def lire_images(v, de, n, fps=FPS, l=W, h=H, fils=1):
         yield np.frombuffer(b, np.uint8).reshape(h, l, 3)
     p.stdout.close()
     p.wait()
+
+
+def balance(v):
+    """Sa lampe jaunit tout : visage à 24-28 de jaune, contre 16 en moyenne chez les 23 références mesurées le 29/12/2026. On rend du bleu à toute l'image, visage et mur pareil, jusqu'à 19, jamais plus."""
+    d, px = None, []
+    for t in (2, 9, 16):
+        for im in lire_images(v, t, 1, l=540, h=960):
+            d = d or cv2.FaceDetectorYN.create(str(MODELES / "yunet.onnx"), "", (540, 960), .7)
+            f = d.detect(im)[1]
+            if f is not None:
+                x, y, l, h = f[0][:4].astype(int)
+                px.append(im[max(0, y + h // 4): y + 3 * h // 4, max(0, x + l // 4): x + 3 * l // 4].reshape(-1, 3))
+    if not px:
+        return [1., 1., 1.]
+    m = np.median(np.concatenate(px), 0)
+    for k in np.arange(1, 1.27, .02):
+        g = np.float32([k, 1, k ** -.3])
+        if cv2.cvtColor(np.float32([[m * g / 255]]).clip(0, 1), cv2.COLOR_BGR2LAB)[0, 0, 2] <= 19:
+            break
+    return [float(q) for q in g]
 
 
 class Detoure:
@@ -97,10 +117,11 @@ def visage(v):
     c = chemins(v)["visage"]
     if c.exists():
         out = json.loads(c.read_text())
-        if "depart" not in out:
-            # Dans un programme à part : les fils du détourage bloqueraient ceux du rendu.
-            out["depart"] = json.loads(subprocess.run([sys.executable, __file__, "depart", str(v)], check=True, capture_output=True, text=True).stdout.splitlines()[-1])
-            c.write_text(json.dumps(out))
+        for q in ("depart", "blancs"):
+            if q not in out:
+                # Dans un programme à part : les fils de ces mesures bloqueraient ceux du rendu.
+                out[q] = json.loads(subprocess.run([sys.executable, __file__, q, str(v)], check=True, capture_output=True, text=True).stdout.splitlines()[-1])
+                c.write_text(json.dumps(out))
         return out
     d, y, out = Detoure(4), cv2.FaceDetectorYN.create(str(MODELES / "yunet.onnx"), "", (360, 640), .6), []
     for im in lire_images(v, 0, 9999, 2, 540, 960, 4):
@@ -117,7 +138,7 @@ def visage(v):
         m = float(np.median(bons))
         q = [m if x is None else x for x in q]
         r.append([float(np.median(q[max(0, i - 1): i + 2])) for i in range(len(q))])
-    out = {"haut": r[0], "menton": r[1], "depart": depart(v)}
+    out = {"haut": r[0], "menton": r[1], "depart": depart(v), "blancs": balance(v)}
     c.write_text(json.dumps(out))
     return out
 
@@ -130,6 +151,7 @@ class Reel:
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"
+        self.blancs = np.clip(np.arange(256, dtype=np.float32)[None, :, None] * np.float32(self.vis["blancs"]), 0, 255).astype(np.uint8) if self.epure else None
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.duo = regl["legende"] == "duo"
         self.regl = regl
@@ -495,14 +517,16 @@ class Reel:
             boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
             ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
 
-    def recul(self, f, a):
-        """Le mur passe au second plan : à peine flou (Emmanuel, 26/12/2026 : 30 % au plus de l'ancien flou, on reconnaît la pièce), plus sombre. La personne est ôtée avant, sinon elle laisse un halo."""
-        p, v = cv2.resize(f, (540, 960), interpolation=cv2.INTER_AREA).astype(np.float32), 1 - cv2.dilate(cv2.resize(a, (540, 960), interpolation=cv2.INTER_AREA), np.ones((11, 11), np.uint8))
-        v = np.clip(v, 0, 1)
-        q = cv2.GaussianBlur(sans_lui(p, v), (0, 0), 18 * FLOU)
-        gris = q @ np.float32([.114, .587, .299])
-        q = (q * .62 + gris[..., None] * .38) * VOILE
-        return cv2.resize(np.clip(q, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC)
+    def lumiere(self, f, t, s):
+        """Sa vraie image, nette, entière (Emmanuel, 29/12/2026 : plus de flou, plus de bord détouré). Seule la lumière baisse en haut quand un dessin s'y pose, sans jamais suivre sa silhouette."""
+        k = 0.
+        if s and s.get("derriere") and not s.get("plein") and s["zone"] not in ("fenetre", "carte"):
+            k = (1. if s["a"] < .3 else vite((t - s["a"]) / .4)) * (1 - doux((t - s["z"] + .3) / .3))
+        crane = self.geo(t)[0]
+        y = np.arange(H // 4, dtype=np.float32) * 4
+        haut = 1 - (.24 + .3 * k) * (1 - np.clip((y - crane + 260) / 420, 0, 1) ** 1.5)
+        v = cv2.resize(haut[:, None] * COINS, (W, H), interpolation=cv2.INTER_LINEAR)
+        return cv2.multiply(f, cv2.merge([v, v, v]), scale=1, dtype=cv2.CV_8U)
 
     def vignette(self, c, im, s, t):
         """Il se réduit en une petite carte dans un coin, comme si la page l'avait poussé."""
@@ -523,6 +547,8 @@ class Reel:
         c.restore()
 
     def image(self, im, al, t):
+        if self.blancs is not None:
+            im = cv2.LUT(im, self.blancs)
         z, dy, ecl = self.cadre(t)
         s = next((s for s in self.scenes if s["a"] - .02 <= t < s["z"]), None)
         a = cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR)
@@ -530,14 +556,15 @@ class Reel:
         f = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
         if dy > 1:
-            # Le mur continue au-dessus : ses lignes en miroir, prises assez loin des cheveux pour qu'aucun ne s'y voie. Ni flou ni étirement, un mur peint le montrerait.
+            # Le mur continue au-dessus : ses lignes en miroir, 1 seule fois si possible : plusieurs reflets font un kaléidoscope. On s'arrête juste avant les cheveux. Ni flou ni étirement, un mur peint le montrerait.
             n = min(int(dy) + 1, H // 2)
-            src = max(8, int(self.p[0]["y"] * .5))
+            src = max(8, int(min(self.vis["haut"] + self.vis["depart"]) * z * .93) - 8)
             p = np.arange(n) % (2 * src)
             f[: n] = f[n + np.minimum(p, 2 * src - 1 - p)][::-1]
         a = cv2.min(cv2.max(cv2.addWeighted(a, 1 / .88, a, 0, -.06 / .88), 0), 1)
         if self.epure:
-            fond = self.recul(f, a)
+            f = self.lumiere(f, t, s)
+            fond = f.copy()
             # Une main rapide devant le torse troue le détourage : au milieu du buste, c'est toujours lui.
             y = int(self.geo(t)[1]) + 130
             if y < H:
@@ -623,11 +650,10 @@ def boucher(a):
     return cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6), (W, a.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
-FLOU = .2  # part de l'ancien flou ; jamais plus de .3
-VOILE = np.float32(.24 + .34 * np.exp(-(((np.mgrid[:960, :540][1] - 270) / 300) ** 2 + ((np.mgrid[:960, :540][0] - 300) / 380) ** 2)))[..., None]
+COINS = np.float32(1 - .2 * np.clip((np.abs(np.arange(W // 4) / (W / 8) - 1) - .35) / .65, 0, 1) ** 2)[None]  # les bords s'éteignent à peine
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
-NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 136)]))
+NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 92)]))
 SOIR = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 96)]))
 
 
@@ -797,6 +823,8 @@ if __name__ == "__main__":
         entendre(l)
     elif quoi == "depart" and l:
         print(json.dumps(depart(l[0])))
+    elif quoi == "blancs" and l:
+        print(json.dumps(balance(l[0])))
     elif quoi == "planche" and l:
         planche(l[0], [float(x) for x in l[1:]])
     elif quoi == "clip" and len(l) > 1:

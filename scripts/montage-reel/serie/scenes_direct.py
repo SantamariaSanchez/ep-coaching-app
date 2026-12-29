@@ -244,13 +244,13 @@ def relief(s, acc, g):
     X = gros.upper()
     px = tenir(X, "affiche", 330, 960)
     haut = police("affiche", px).getMetrics().fCapHeight
-    ky = borne(430 / haut, 1, 2.6)
+    ky = borne(370 / haut, .6, 2.6)
 
     def dessous(c, t):
         u, f = t - q[0], fuite(s, t, .16)
         if u <= 0:
             return
-        Y = max(HAUT_LIBRE + haut * ky, g(t)[0] + 150)
+        Y = max(HAUT_LIBRE + haut * ky, g(t)[0] - 26)
         x = 540 - large(X, "affiche", px) / 2
         for i, m in enumerate(X):
             # Les lettres montent l'une après l'autre.
@@ -279,7 +279,7 @@ def relief(s, acc, g):
         w = L * vite(u / .35)
         c.drawRect(skia.Rect.MakeXYWH(540 - w / 2, y - p * .42, w, p * .22), b)
         sortir_du_flou(c, petit, 540, y, p, "italique", u + .04, f, BLANC, "c", .7)
-    return {"zone": "haut", "cible": 600, "derriere": dessous, "devant": dessus, "sans": True, "sons": [(q[0], "choc", .8)] + [(a, "souffle", .6) for a in q[1:]]}
+    return {"zone": "haut", "cible": 660, "derriere": dessous, "devant": dessus, "sans": True, "sons": [(q[0], "choc", .8)] + [(a, "souffle", .6) for a in q[1:]]}
 
 
 def sommaire(s, acc, g):

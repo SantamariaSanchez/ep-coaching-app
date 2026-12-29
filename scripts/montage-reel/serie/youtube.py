@@ -237,22 +237,10 @@ class Film:
                 k = max(k, doux((t - s["a"] + .08) / .5) * (1 - doux((t - s["z"] + .05) / .5)))
         return z, k * (1385 - x), x
 
-    def fond(self, im, al, z, dx):
-        """Sa pièce, au second plan : à peine floue (30 % au plus de l'ancien flou, 26/12/2026), plus sombre. On l'ôte avant le flou, sinon il laisse un halo."""
-        w, h = AW * 2, AH * 2
-        p = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
-        v = 1 - cv2.resize(cv2.dilate(al, np.ones((7, 7), np.uint8)), (w, h)).astype(np.float32) / 255
-        # Le trou qu'il laisse se remplit avec la pièce autour, sinon son fantôme reste quand il glisse sur le côté.
-        q = cv2.GaussianBlur(sans_lui(p, v), (0, 0), 10 * FLOU)
-        k = L / w
-        M = np.float32([[z, 0, (960 * (1 - z) + dx * .55) / k], [0, z, 0]])  # le fond bouge moins que lui : de la profondeur
-        q = cv2.warpAffine(q, M, (w, h), borderMode=cv2.BORDER_REFLECT)
-        gris = q @ np.float32([.114, .587, .299])
-        q = (q * .8 + gris[..., None] * .2) * VOILE
-        # Un grain fin, qui bouge : sans lui, le fond flou et sombre se compresse en carrés.
-        q = cv2.resize(np.clip(q * 4, 0, 1020).astype(np.int16), (L, H), interpolation=cv2.INTER_LINEAR)
-        i = (int(abs(z * 1e5 + float(im[::97, ::89].sum()))) % 7) * 31
-        return cv2.convertScaleAbs(cv2.add(q, GRAIN[i: i + H, i: i + L]), alpha=.25)
+    def fond(self, im, z, dx):
+        """Sa vraie image, nette et entière (29/12/2026 : ni flou, ni bord détouré). Quand il se décale, toute la pièce le suit, le bord se prolonge en miroir."""
+        q = cv2.warpAffine(cv2.LUT(im, CLAIR), np.float32([[z, 0, 960 * (1 - z) + dx], [0, z, 0]]), (L, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        return cv2.multiply(q, VOILE, scale=1, dtype=cv2.CV_8U)
 
     def image(self, im, al, t):
         s = self.scene(t)
@@ -262,7 +250,8 @@ class Film:
             k4[..., 3] = 255
         else:
             z, dx, _ = self.place(t)
-            k4 = cv2.cvtColor(self.fond(im, al, z, dx), cv2.COLOR_BGR2BGRA)
+            net = self.fond(im, z, dx)
+            k4 = cv2.cvtColor(net, cv2.COLOR_BGR2BGRA)
         surf = skia.Surface(k4, colorType=skia.kBGRA_8888_ColorType)
         with surf as c:
             if mode in ("plein", "carte"):
@@ -273,11 +262,11 @@ class Film:
             else:
                 if s and s.get("derriere"):
                     s["derriere"](c, t)
-                M = np.float32([[z, 0, 960 * (1 - z) + dx], [0, z, 0]])
-                a = cv2.resize(bord_propre(cv2.resize(im, (AW, AH), interpolation=cv2.INTER_AREA), al, [np.interp(t, self.tt, self.tete[:, i]) for i in range(3)]), (L, H), interpolation=cv2.INTER_LINEAR)
-                a = np.clip((a.astype(np.float32) - 46) * 1.28, 0, 255).astype(np.uint8)
-                f = cv2.warpAffine(cv2.merge([*cv2.split(cv2.LUT(im, CLAIR)), a]), M, (L, H), flags=cv2.INTER_LINEAR)
-                c.drawImage(skia.Image.fromarray(f, skia.kBGRA_8888_ColorType, skia.kUnpremul_AlphaType, copy=False), 0, 0)
+                    M = np.float32([[z, 0, 960 * (1 - z) + dx], [0, z, 0]])
+                    a = cv2.resize(bord_propre(cv2.resize(im, (AW, AH), interpolation=cv2.INTER_AREA), al, [np.interp(t, self.tt, self.tete[:, i]) for i in range(3)]), (L, H), interpolation=cv2.INTER_LINEAR)
+                    a = np.clip((a.astype(np.float32) - 46) * 1.28, 0, 255).astype(np.uint8)
+                    f = cv2.merge([*cv2.split(net), cv2.warpAffine(a, M, (L, H), flags=cv2.INTER_LINEAR)])
+                    c.drawImage(skia.Image.fromarray(f, skia.kBGRA_8888_ColorType, skia.kUnpremul_AlphaType, copy=False), 0, 0)
                 c.drawRect(skia.Rect.MakeXYWH(0, 700, L, 380), BAS)
                 if mode == "cote":
                     k = doux((t - s["a"]) / .4) * (1 - doux((t - s["z"] + .15) / .15))
@@ -312,11 +301,9 @@ class Film:
 
 
 LIENS = set("de du des le la les un une et a au aux en sur dans par pour avec sans que qui ce cette ces ton ta tes tu te t il elle on ne pas plus ou si se son sa est es as".split())
-g_ = np.mgrid[:AH * 2, :AW * 2]
-FLOU = .2  # part de l'ancien flou ; jamais plus de .3
-VOILE = np.float32(.46 + .4 * np.exp(-(((g_[1] - 500) / 420) ** 2 + ((g_[0] - 180) / 300) ** 2)))[..., None]
-GRAIN = np.repeat((np.random.default_rng(2).normal(0, 7, (H + 220, L + 220, 1))).astype(np.int16), 3, 2)
-CLAIR = (255 * (np.arange(256) / 255) ** .88).astype(np.uint8)  # lui, à peine plus lumineux que sa pièce
+g_ = np.mgrid[:H, :L].astype(np.float32)
+VOILE = cv2.merge([np.float32(1 - .3 * np.clip(((g_[1] - 960) / 960) ** 2 + ((g_[0] - 400) / 1100) ** 2, 0, 1))] * 3)  # les bords s'éteignent à peine
+CLAIR = (255 * (np.arange(256) / 255) ** .88).astype(np.uint8)  # toute l'image, à peine plus lumineuse
 BAS = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 700), skia.Point(0, 1080)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 190)]))
 
 

@@ -24,6 +24,12 @@
     @note 1/5 texte                                une note de téléphone qui s'écrit lettre par lettre, 1 point par note
     @note 2/5 c'est foutu > tu reprends : suivante la 1re ligne se barre au mot dit, la 2e s'écrit dessous
     @curseur 0 | 100 | 50 | 60 | 40                une réglette, le curseur va à chaque nombre quand il est dit
+    @pesees 5e jour / son poids *remonte : remonte  le titre d'ouverture et 5 pesées en points, la dernière remonte au mot dit
+    @pesees < plus vite : réaugmenté               ce qu'elle attendait en pointillés, puis la vraie pesée, qui remonte au mot dit
+    @sens inverse                                  une flèche qui descend, elle se retourne au mot dit
+    @jours -1=jour | -2=2 | 14=semaines             des cases, 7 par ligne, qui se remplissent au mot dit (« - » : en blanc, trop court)
+    @pesees > moyenne                              2 semaines de pesées qui sautent, puis la moyenne qui descend au mot dit
+    @feux verts                                    un feu tricolore, il passe au vert au mot dit
     @piece garde                                   une pièce tourne, puis rentre dans le portefeuille
 """
 import math
@@ -670,4 +676,142 @@ def curseur(s, acc, g):
     return fond(dessous, [(z, "clic" if i else "pose", .9) for i, z in enumerate(q)])
 
 
-FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece, serres, traine, note, curseur)}
+def pesees(s, acc, g):
+    moy, att = s["arg"].startswith(">"), s["arg"].startswith("<")
+    nom, mot = ("", s["arg"][1:].strip()) if moy else deux_points(s)
+    nom = nom.lstrip("< ")
+    petit, _, gros = (q.strip() for q in nom.partition("/"))
+    d = instants(s, [mot])[0]
+    debut = s["a"] < .3
+    # Des points sans chiffre : on ne lui invente pas de poids.
+    P = [30, 62, 44, 96, 70, 128, 92, 104, 150, 122, 176, 148, 196, 180] if moy else [30, 44, 58, 70, 20] if att else [30, 66, 104, 140, 78]
+    L = 720 if moy else 560
+    pxt = tenir(gros.replace("*", ""), "titre", 150, 930) if gros else 0
+    pas, x0 = L / (len(P) - 1), 540 - L / 2
+
+    def dessous(c, t):
+        u, f = depuis(s, t) + (9 if debut else 0), fuite(s, t, .28)
+        a, Y = 1 - f, max(HAUT_LIBRE + (250 if gros else 40), g(t)[0] - 300)
+        if gros:  # le texte d'abord : c'est lui qu'on lit en premier (Kallaway)
+            ecrire(c, petit, 540, Y - 180, 78, "chicit", BLANC, a, ombre=.6)
+            x = 540 - large(gros.replace("*", ""), "titre", pxt) / 2
+            for m in gros.split():
+                fort = m[0] == "*"
+                ecrire(c, m.strip("*"), x, Y - 48, pxt, "titre", acc if fort else BLANC, a, "g", ombre=.6)
+                x += large(m.strip("*") + " ", "titre", pxt)
+        if att:
+            n = int(12 * doux((u - .2) / .7))
+            for q in range(n):
+                xa, ya = 540 - L / 2 + q * L / 12, Y + 30 + q * 16
+                c.drawLine(xa, ya, xa + 24, ya + 8.5, pinceau(BLANC, a * .8, FIN - 1))
+            if n > 11:
+                ecrire(c, petit, x0 + 24, Y + 208, 70, "chicit", BLANC, a * borne((u - .9) * 4) * .9, "g", ombre=.6)
+        k = doux((t - d) / .8) if moy else 0
+        gris = a * (1 - .5 * k)
+        if not gros:
+            c.drawLine(x0 - 30, Y + 236, x0 + L + 30, Y + 236, pinceau(BLANC, a * vite(u / .4) * .55, FIN - 1))
+        Q = [(x0 + i * pas, Y + y) for i, y in enumerate(P)]
+        for i, (x, y) in enumerate(Q):
+            fin = not moy and i == len(Q) - 1
+            v = vite((t - d + .1) / .35) if fin else vite((u - i * .06) / .3)
+            if i and v > 0:
+                x1, y1 = Q[i - 1]
+                c.drawLine(x1, y1, x1 + (x - x1) * v, y1 + (y - y1) * v, pinceau(acc if fin else BLANC, gris if moy else a, 8 if fin else FIN - 1))
+            if v > .6:
+                if fin:
+                    o = pinceau(acc, a * .6)
+                    o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 14))
+                    c.drawCircle(x, y, 30 + 5 * math.sin(t * 5), o)
+                c.drawCircle(x, y, 17 if fin else 9 if moy else 12, pinceau(acc if fin else BLANC, gris if moy else a))
+                if fin and nom and not gros and not att:
+                    ecrire(c, nom, x + 8, y - 44, 84, "chicit", BLANC, a)
+        if k > 0:  # la moyenne : 1 trait calme qui descend
+            q = skia.PathBuilder()
+            for z in range(int(40 * k) + 1):
+                x, y = x0 + L * z / 40, Y + 40 + 150 * z / 40 + 5 * math.sin(z * .35)
+                q.lineTo(x, y) if z else q.moveTo(x, y)
+            q = q.detach()
+            o = pinceau(acc, a * .55, 26)
+            o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 16))
+            c.drawPath(q, o)
+            c.drawPath(q, pinceau(acc, a, 12))
+            ecrire(c, "la moyenne", x0 + L, Y + 62, 80, "chicit", acc, a * borne((k - .6) * 3), "d")
+    o = fond(dessous, [(d, "monte" if moy else "pop", .8)])
+    if gros:
+        o["cible"] = 780
+    return o
+
+
+def sens(s, acc, g):
+    d = instants(s, [s["arg"]])[0]
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        k, v = vite(u / .4), doux((t - d + .1) / .45)
+        a, Y = k * (1 - f), max(HAUT_LIBRE + 130, g(t)[0] - 190)
+        c.save()
+        c.translate(540, Y)
+        c.rotate(180 * v)
+        for coul, q in ((BLANC, 1 - v), (acc, v)):
+            p = pinceau(coul, a * q, 13)
+            c.drawLine(0, -110, 0, -110 + 220 * k, p)
+            c.drawLine(-62, 48, 0, 110, p)
+            c.drawLine(62, 48, 0, 110, p)
+        c.restore()
+    return fond(dessous, [(d, "souffle", .7)])
+
+
+def jours(s, acc, g):
+    l = [q.strip().partition("=") for q in s["arg"].split("|")]
+    n = [(int(a.strip("- ")), a.strip()[0] == "-") for a, _, _ in l]
+    q = instants(s, [m for _, _, m in l])
+    lignes = -(-max(a for a, _ in n) // 7)
+    T, E = 78, 98
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        a = vite(u / .35) * (1 - f)
+        Y = max(HAUT_LIBRE + 10, g(t)[0] - 50 - lignes * E)
+        for i in range(lignes * 7):
+            x, y, v, blanc = 540 - 3.5 * E + 10 + i % 7 * E, Y + i // 7 * E, 0., False
+            for j, ((m, b), z) in enumerate(zip(n, q)):
+                avant = n[j - 1][0] if j else 0
+                if i < m and t > z:
+                    w = vite((t - z - max(0, i - avant) * .045) / .25)
+                    if w > v or not b:
+                        v, blanc = max(v, w), b
+            r = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, T, T), 20, 20)
+            c.drawRRect(r, pinceau("#0B0A10", a * .35))
+            c.drawRRect(r, pinceau(BLANC, a * .55, FIN - 2))
+            if v > 0:
+                c.save()
+                c.translate(x + T / 2, y + T / 2)
+                c.scale(.7 + .3 * v, .7 + .3 * v)
+                c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-T / 2, -T / 2, T, T), 20, 20), pinceau(BLANC if blanc else acc, a * v * (.8 if blanc else 1)))
+                c.restore()
+    return fond(dessous, [(z, "clic", .8) for z in q])
+
+
+def feux(s, acc, g):
+    d = instants(s, [s["arg"]])[0]
+
+    def dessous(c, t):
+        u, f = depuis(s, t), fuite(s, t, .28)
+        k = vite(u / .4)
+        a, l, h = k * (1 - f), 170, 400
+        X, Y = 540, max(HAUT_LIBRE - 10, g(t)[0] - h - 24) + (1 - k) * 40
+        boite(c, X - l / 2, Y, l, h, 60, "#0E0D12", a * .8, trait=FIN - 1, tcoul=BLANC)
+        v = vite((t - d) / .3)
+        for i, coul in enumerate(("#FF6B5E", "#FFC857", "#5EE08A")):
+            y = Y + 82 + i * 118
+            e = (1 - v) if i == 0 else v if i == 2 else 0
+            c.drawCircle(X, y, 44, pinceau(BLANC, a * .35, FIN - 2))
+            if e > 0:
+                o = pinceau(coul, a * e * .7)
+                o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 26))
+                c.drawCircle(X, y, 54, o)
+                c.drawCircle(X, y, 40, pinceau(coul, a * e))
+    return fond(dessous, [(d, "clic", .9), (d + .12, "tinte", .7)])
+
+
+FORMATS = {f.__name__: f for f in (maison, bulles, bulle, dire, quatre, cartes, roue, piscine, seuls, noter, apercu, signes, constellation, pics, lien, piece, serres, traine, note, curseur, pesees, sens, jours, feux)}
