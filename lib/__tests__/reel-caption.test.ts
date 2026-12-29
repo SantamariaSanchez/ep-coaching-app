@@ -103,3 +103,8 @@ test("on répond à un commentaire par une seule question, différente selon le 
   }
   assert.equal(commentFollowUp(null), commentFollowUp("On fait le point"));
 });
+
+test("une description écrite avant garde sa demande et parle à tout le monde", () => {
+  const old = "T'es laquelle ?\n\nSe peser ou pas.\n\nFollow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs";
+  assert.equal(postedReelCaption({ platform: "reel", instagram_caption: old }, null), `T'es laquelle ?\n\nSe peser ou pas.\n\n${REEL_CAPTION_FOLLOW}`);
+});

@@ -63,7 +63,7 @@ Ce qu'Emmanuel a refusé comme sujet : le riz le soir, tenir la salle après jan
 
 1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>`. `BLOQUE` : la source manque ou n'est pas dans la fiche, la longueur (220 à 440 mots), un titre en double, des points clés qui ne suivent plus le texte. `remarque` : à lire, rien n'est refusé. On garde ce que la transcription dit vraiment.
 2. L'agent `relecteur-oral` : à quel mot elle part, ce qui s'entend mal venant d'un homme, si les mécanismes choisis se voient. Au 2e essai raté, repars de la transcription.
-3. Toute info d'entraînement, de nutrition ou de santé, tout chiffre, toute histoire connue : `verificateur-de-faits`, contre le Mastermind d'abord. Le 29/12/2026, 55 phrases fausses ou trop fortes dormaient dans 105 scripts déjà « relus » : une remontée de charge trop tôt, des secondes à compter, les protéines « qui calent ». Les faits passent avant les mots de la source.
+3. Toute info d'entraînement, de nutrition ou de santé, tout chiffre, toute histoire connue : `verificateur-de-faits`, contre le Mastermind d'abord. Le 29/12/2026, 72 phrases fausses ou trop fortes dormaient dans 44 scripts sur 105, tous déjà « relus » : une remontée de charge trop tôt, des secondes à compter, les protéines « qui calent ». Les faits passent avant les mots de la source.
 
 Enregistre avec `modifier_script` : `titre_origine`, `source`, `sujet`, points clés avec les mots du texte. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la base des mécanismes, note le reel dans « Appliqué dans » et passe l'état à « En test ». Dans la Banque, ajoute « Reel » dans « Servi pour ».
 

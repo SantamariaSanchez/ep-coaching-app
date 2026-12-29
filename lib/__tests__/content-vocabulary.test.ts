@@ -73,7 +73,7 @@ test("shorts viraux : transition qui casse le rythme signalée, ICP et règles d
   assert.ok(found.includes("c'est parti"));
   assert.ok(found.includes("sans plus attendre"));
   assert.deepEqual(checkVocabulary("Du coup j'ai pris le poulet"), []);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /CLIENTE IDÉALE/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /À QUI ON PARLE/);
 });
 
 test("YouTube : critères d'acceptation, hook qui lève le doute, miniatures testées dans le fil", async () => {

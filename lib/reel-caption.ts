@@ -62,9 +62,16 @@ export function commentFollowUp(pillar: string | null | undefined): string {
   return FOLLOW_UP_BY_SERIES[reelSeriesOf(pillar)?.id ?? "on_fait_le_point"];
 }
 
+/** Phrases d'abonnement d'avant le 29/12/2026, encore dans les descriptions déjà écrites : le marché n'est plus « débutante ». */
+const OLD_FOLLOW: [string, string][] = [
+  ["Follow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs", REEL_CAPTION_FOLLOW],
+  ["Abonne-toi si tu t'es reconnue, on parle de tout ça ici", "Abonne-toi si ça t'est déjà arrivé, on parle de tout ça ici"],
+];
+
 export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
   let caption = (script.instagram_caption ?? "").trim();
   if (!caption || script.platform !== "reel") return caption;
+  for (const [before, now] of OLD_FOLLOW) caption = caption.replace(before, now);
   const asks = commentAsks(caption);
   if (asks.length && !caption.includes(DM_REQUEST_LINE)) {
     const [ask, ...rest] = caption.split(/\n\s*\n/);

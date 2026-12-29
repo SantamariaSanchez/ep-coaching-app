@@ -46,7 +46,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle croit",
     items: [
       "Beaucoup de cardio pour perdre du ventre",
-      "La muscu va la rendre trop musclée",
+      "Plus de séances, donc plus de résultats",
       "Il faut manger très peu pour maigrir",
       "Si rien ne bouge en 2 semaines, ça ne marche pas",
     ],
@@ -68,7 +68,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     items: [
       "Je trouve des programmes gratuits",
       "Je n'ai pas le temps",
-      "Je suis trop débutante pour être coachée",
+      "Je n'ai pas le niveau pour être coaché",
       "Un coach en ligne ne voit pas ce que je fais",
     ],
   },
@@ -76,7 +76,7 @@ export const ICP_SECTIONS: IcpSection[] = [
 
 /** Bloc collé dans les prompts de contenu : la cible à avoir en tête. */
 export const ICP_PROMPT_BLOCK = [
-  "CLIENTE IDÉALE (une seule personne par contenu, elle doit se reconnaître dès la première phrase) :",
+  "À QUI ON PARLE (marché large, mais une seule personne et un seul problème par contenu : elle doit se reconnaître dès la première phrase) :",
   ...ICP_SECTIONS.map((s) => `- ${s.label} : ${s.items.join(" ; ")}.`),
-  "- Test : une débutante de 18 ans qui n'a jamais fait de musculation comprend tout et sait quoi faire ensuite.",
+  "- Test : quelqu'un qui n'a jamais fait de musculation comprend tout et sait quoi faire ensuite.",
 ].join("\n");
