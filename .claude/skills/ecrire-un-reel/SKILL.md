@@ -69,6 +69,6 @@ Enregistre avec `modifier_script` : `titre_origine`, `source`, `sujet`, points c
 
 ## Ce qui ne bouge pas
 
-Aucun chiffre, témoignage, cliente ou scène vécue inventé. Elle au féminin, jamais contre elle ni contre une autre fille. Pas de calcul de calories dans un reel. Ce qui touche à la santé (règles, épuisement, perte de contrôle en mangeant) renvoie vers un médecin, dans la légende. Jamais le nom d'un créateur dans un texte publié.
+Aucun chiffre, témoignage, cliente ou scène vécue inventé. « Tu » sans féminin ni masculin quand la phrase le permet, jamais contre la personne qui regarde ni contre une autre personne. Pas de calcul de calories dans un reel. Ce qui touche à la santé (règles, épuisement, perte de contrôle en mangeant) renvoie vers un médecin, dans la légende. Jamais le nom d'un créateur dans un texte publié.
 
 Une erreur qui revient 2 fois se corrige ici ou dans la base des mécanismes, pas seulement dans le script.

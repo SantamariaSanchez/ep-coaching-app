@@ -27,7 +27,7 @@ export const SOURCE_MIN_SHARED = 5;
  * celui qui garde les mots et change seulement le monde autour.
  */
 export const SOURCE_MIN_KEPT = 0.4;
-/** Au-delà, la situation de la débutante n'est plus dedans : c'est sa vidéo recopiée. */
+/** Au-delà, la situation de la personne qui regarde n'est plus dedans : c'est sa vidéo recopiée. */
 export const SOURCE_MAX_RUN = 40;
 /**
  * Part des mots dits qui ne viennent pas des passages cités. Mesuré le 25/12 sur 68
@@ -39,7 +39,7 @@ export const SOURCE_MAX_RUN = 40;
 export const SOURCE_MAX_OWN = 0.75;
 
 export const SCRIPT_SOURCE_RULE =
-  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent) et passe au féminin. Un contenu « Argent et travail » garde le sujet tel quel : on enlève ses montants, ses clients et son histoire, on parle à tout le monde. Cite tout ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. La transcription ne fait pas une minute ? Complète avec une 2e fiche du même créateur sur le même sujet (lien_2), jamais avec tes phrases. Le créateur n'est jamais nommé dans le script.`;
+  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier, créateur, et ${SOURCE_MIN_PASSAGES} à ${SOURCE_MAX_PASSAGES} passages recopiés mot pour mot (${SOURCE_MIN_WORDS} mots au moins en tout). Garde ses mots EXACTS et leur ordre, jamais un synonyme : « complications » reste « complications ». Change seulement ce qui parle de son monde à lui (son métier, son argent), et parle à « tu » sans féminin ni masculin quand la phrase le permet. Un contenu « Argent et travail » garde le sujet tel quel : on enlève ses montants, ses clients et son histoire, on parle à tout le monde. Cite tout ce que tu reprends vraiment, sans recopier plus de ${SOURCE_MAX_RUN} mots d'affilée. La transcription ne fait pas une minute ? Complète avec une 2e fiche du même créateur sur le même sujet (lien_2), jamais avec tes phrases. Le créateur n'est jamais nommé dans le script.`;
 
 const PLATFORMS = ["reel", "youtube", "linkedin"];
 const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
