@@ -13,6 +13,7 @@
 // échec ici ne doit jamais faire échouer l'action d'origine (inscription,
 // paiement, candidature), qui reste prioritaire.
 
+import { GUIDE_PENDING_SOURCE } from "@/lib/guide-sale";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { PREQUAL_LABELS } from "@/lib/prequal-inbox";
 import { notifyUser } from "@/lib/notify";
@@ -710,13 +711,13 @@ export async function syncCatchUp(): Promise<number> {
 
   const { data: magnets } = await admin
     .from("leads")
-    .select("id, email, phone, lead_magnet_slug, created_at")
+    .select("id, email, phone, lead_magnet_slug, source, created_at")
     .gte("created_at", since)
     // Les plus récents d'abord : avec plus de 100 leads dans la fenêtre,
     // l'ordre croissant laissait les derniers arrivés hors du rattrapage.
     .order("created_at", { ascending: false })
     .limit(100);
-  for (const l of (magnets as { id: string; email: string | null; phone: string | null; lead_magnet_slug: string | null }[]) ?? []) {
+  for (const l of (magnets as { id: string; email: string | null; phone: string | null; lead_magnet_slug: string | null; source: string | null }[]) ?? []) {
     const result = await routeInboundLead({
       source: "lead_magnet",
       externalId: `leadmagnet:${l.id}`,
@@ -724,7 +725,7 @@ export async function syncCatchUp(): Promise<number> {
       email: l.email,
       phone: l.phone,
       stage: "nouveau",
-      summary: `A ouvert un guide (${l.lead_magnet_slug ?? "ressource"}).`,
+      summary: `${l.source === GUIDE_PENDING_SOURCE ? "A laissé son email, pas encore payé, pour un guide" : "A ouvert un guide"} (${l.lead_magnet_slug ?? "ressource"}).`,
     });
     if (result === "assigned" || result === "merged") routed++;
   }

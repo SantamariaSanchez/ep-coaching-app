@@ -62,7 +62,7 @@ Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (READM
 
 # Guides (lead magnets)
 
-Un guide s'ouvre seulement avec le lien qu'Emmanuel envoie en DM à quelqu'un qui a commenté le numéro (25/12/2026). Le lien porte un code signé (`guideDmLink`) : le numéro seul, le site, l'appli, Google, LinkedIn, YouTube ou le diagnostic n'ouvrent rien. Ensuite elle lit le début, paie 10 € (Emmanuel, 29/12/2026) et lit ce guide, lui seul. Le prix est dans `lib/guide-price.ts`, le paiement relu chez Stripe dans `lib/guide-sale.ts` : lui seul ouvre le guide. Le prix se dit avant le lien (description du reel, DM, page). Le guide d'un autre coach s'ouvre encore avec l'email.
+Un guide s'ouvre seulement avec le lien qu'Emmanuel envoie en DM à quelqu'un qui a commenté le numéro (25/12/2026). Le lien porte un code signé (`guideDmLink`) : le numéro seul, le site, l'appli, Google, LinkedIn, YouTube ou le diagnostic n'ouvrent rien. Ensuite elle lit le début, laisse son email (gardé tout de suite, même si elle ne paie pas), puis paie 10 € et lit ce guide, lui seul (Emmanuel, 29/12/2026 : « on prend l'email et ensuite c'est payant »). Une relance à quelqu'un qui n'a pas payé mène à la page de paiement, jamais au guide. Le prix est dans `lib/guide-price.ts`, le paiement relu chez Stripe dans `lib/guide-sale.ts` : lui seul ouvre le guide. Le prix se dit avant le lien (description du reel, DM, page). Le guide d'un autre coach s'ouvre encore avec l'email.
 Aucune liste, recherche, visite d'accueil ni email aux membres ne montre les guides. Seul le coach a la liste, pour copier un lien.
 Le texte entier ne quitte jamais le serveur avant le paiement (`lib/guide-access.ts`, test `guide-access.test.ts`).
 

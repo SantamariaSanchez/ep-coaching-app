@@ -1,5 +1,6 @@
 import { trackedAuditUrl } from "@/lib/source-links";
-import { guideUrlWithKey } from "@/lib/guide-access";
+import { guideInviteUrl, guideUrlWithKey } from "@/lib/guide-access";
+import { GUIDE_PENDING_SOURCE, GUIDE_PRICE_LABEL } from "@/lib/guide-sale";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { isNonGuideLead } from "@/lib/lead-followup";
 import { sendBrevoEmail, isBrevoContactSubscribed, NEWSLETTER_LIST_ID } from "@/utils/brevo";
@@ -86,11 +87,11 @@ export async function runSequences(now = Date.now()): Promise<SequenceRunResult>
   const since = new Date(now - 33 * 86_400_000).toISOString();
   const { data: leads } = await admin
     .from("leads")
-    .select("id, email, lead_magnet_slug, status, created_at")
+    .select("id, email, lead_magnet_slug, status, source, created_at")
     .not("email", "is", null)
     .gte("created_at", since)
     .limit(500);
-  const lRows = ((leads ?? []) as { id: string; email: string; lead_magnet_slug: string; status: string | null; created_at: string }[])
+  const lRows = ((leads ?? []) as { id: string; email: string; lead_magnet_slug: string; status: string | null; source: string | null; created_at: string }[])
     .filter((l) => l.status !== "converti" && l.status !== "perdu" && !isNonGuideLead(l.lead_magnet_slug));
   if (lRows.length) {
     const lSent = await sentSteps(admin, "lead", lRows.map((l) => l.id));
@@ -111,7 +112,9 @@ export async function runSequences(now = Date.now()): Promise<SequenceRunResult>
       const mail = leadMail({
         step: step.key,
         guideTitle: titleOf.get(l.lead_magnet_slug) ?? "ton guide",
-        guideUrl: guideUrlWithKey(APP_URL, l.lead_magnet_slug, "email"),
+        // Pas payé : la page de paiement. La clé, elle, ouvre le guide entier.
+        guideUrl: l.source === GUIDE_PENDING_SOURCE ? guideInviteUrl(APP_URL, l.lead_magnet_slug, "email") : guideUrlWithKey(APP_URL, l.lead_magnet_slug, "email"),
+        unpaid: l.source === GUIDE_PENDING_SOURCE ? { price: GUIDE_PRICE_LABEL } : undefined,
         appUrl: APP_URL,
         candidatureUrl: CANDIDATURE_URL,
       });

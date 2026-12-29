@@ -21,6 +21,7 @@ import { LEAD_ORIGIN_PLATFORMS, normalizeLeadPlatform, platformFromReferrerHost,
 import { after } from "next/server";
 import { APP_URL } from "@/lib/app-url";
 import { GUIDE_PRICE_LABEL } from "@/lib/guide-price";
+import { GUIDE_BOUGHT_SOURCE, GUIDE_PENDING_SOURCE } from "@/lib/guide-sale";
 
 // Origine envoyée par le navigateur (voir lib/lead-origin.ts) : jamais crue
 // telle quelle. Plateforme ramenée à la liste connue, script vérifié en base
@@ -59,20 +60,40 @@ export async function captureLead({
   email: string;
   phone: string | null;
   origin?: LeadOriginInput | null;
-  source: "ressources_public" | "guide_achete";
+  /** « guide_a_payer » : l'email est gardé, rien n'est livré (lib/guide-sale.ts). */
+  source: "ressources_public" | typeof GUIDE_PENDING_SOURCE | typeof GUIDE_BOUGHT_SOURCE;
   /** Case « recevoir la newsletter » cochée. Jamais déduite du téléchargement. */
   newsletterOptIn?: boolean;
-  /** Achat : identifiant tiré du paiement (lib/guide-sale.ts), le doublon est refusé par la base. */
+  /** Achat : le contact de l'étape 1, ou un identifiant tiré du paiement. Le doublon est refusé par la base. */
   leadId?: string;
 }): Promise<{ error?: string; leadId?: string; already?: boolean }> {
-  const bought = source === "guide_achete";
+  const bought = source === GUIDE_BOUGHT_SOURCE;
+  const pending = source === GUIDE_PENDING_SOURCE;
   const magnet = await getLeadMagnet(slug);
   if (!magnet) return { error: "Contenu introuvable." };
 
   try {
     const supabase = createAdminClient();
     const originFields = await resolveOrigin(supabase, origin);
-    const { data: leadRow, error } = await supabase
+
+    // Le même email revient sur le même guide sans avoir payé : même fiche.
+    if (pending) {
+      const { data: again } = await supabase
+        .from("leads").select("id").eq("email", email).eq("lead_magnet_slug", slug).eq("source", GUIDE_PENDING_SOURCE)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (again) {
+        if (newsletterOptIn) await joinNewsletter(supabase, again.id as string, email, slug);
+        return { leadId: again.id as string, already: true };
+      }
+    }
+
+    // Elle paie : sa fiche « pas encore payé » devient « acheté ». Stripe et la page
+    // de retour arrivent ensemble, un seul des 2 fait passer la ligne.
+    const upgraded = bought && leadId
+      ? (await supabase.from("leads").update({ source: GUIDE_BOUGHT_SOURCE }).eq("id", leadId).eq("source", GUIDE_PENDING_SOURCE).select("id").maybeSingle()).data
+      : null;
+
+    const { data: leadRow, error } = upgraded ? { data: upgraded, error: null } : await supabase
       .from("leads")
       .insert({
         ...(leadId ? { id: leadId } : {}),
@@ -92,12 +113,12 @@ export async function captureLead({
     // lead reste visible dans Administration > Leads.
     await routeInboundLead({
       source: "lead_magnet",
-      externalId: `leadmagnet:${leadRow.id}`,
+      externalId: `${upgraded ? "leadachat" : "leadmagnet"}:${leadRow.id}`,
       name: null,
       email: email || null,
       phone,
       stage: "nouveau",
-      summary: `${bought ? `A acheté (${GUIDE_PRICE_LABEL})` : "A ouvert"} le guide "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
+      summary: `${bought ? `A acheté (${GUIDE_PRICE_LABEL})` : pending ? "A laissé son email, pas encore payé," : "A ouvert"} le guide "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
     });
 
     // Le propriétaire du guide le sait tout de suite (2026-10-13, retour
@@ -105,7 +126,7 @@ export async function captureLead({
     // fondateur ; guide d'un coach tiers : ce coach.
     const leadBody = `${email || phone || "Contact"} · guide « ${magnet.title} »${originFields.origin_platform ? ` · depuis ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}` : ""}`;
     if (magnet.isOfficial) {
-      pushFounder({ title: bought ? `Guide vendu, ${GUIDE_PRICE_LABEL}` : "🧲 Nouveau lead", body: leadBody, url: "/dashboard/coach/admin/leads" }).catch(() => {});
+      pushFounder({ title: bought ? `Guide vendu, ${GUIDE_PRICE_LABEL}` : pending ? "🧲 Nouvel email, guide pas encore payé" : "🧲 Nouveau lead", body: leadBody, url: "/dashboard/coach/admin/leads" }).catch(() => {});
     } else {
       const { data: owner } = await supabase.from("lead_magnets").select("coach_id").eq("slug", slug).maybeSingle();
       if (owner?.coach_id) {
@@ -114,17 +135,10 @@ export async function captureLead({
     }
 
     const optedIn = !!email && newsletterOptIn;
-    if (optedIn && leadRow) {
-      // Trace du consentement (date + point d'entrée). Colonne absente avant la
-      // migration 20261216b : on n'empêche pas la livraison du guide.
-      await supabase
-        .from("leads")
-        .update({ newsletter_consent_at: new Date().toISOString(), newsletter_consent_source: `guide:${slug}` })
-        .eq("id", leadRow.id)
-        .then(() => {}, () => {});
-    }
+    // Déjà fait à l'étape de l'email quand la fiche vient de là.
+    if (optedIn && !upgraded) await joinNewsletter(supabase, leadRow.id as string, email, slug);
 
-    if (email) {
+    if (email && !pending) {
       const appUrl = APP_URL;
       // Titre injecté dans du HTML : échappé (un titre de lead magnet de
       // coach tiers est une saisie libre). Le sujet reste du texte brut.
@@ -145,10 +159,8 @@ export async function captureLead({
         `),
       }).catch(() => {}));
 
-      // Newsletter et relance commerciale (agent Setter, lib/lead-qualification.ts)
-      // seulement avec la case cochée. Les relances après un guide
-      // (lib/sequences-run.ts) vérifient déjà l'inscription à la liste.
-      if (optedIn) after(() => addBrevoContactToList(email, NEWSLETTER_LIST_ID).catch(() => {}));
+      // Relance commerciale (agent Setter, lib/lead-qualification.ts) seulement avec
+      // la case cochée, et jamais avant le paiement : elle parle du guide lu.
       if (optedIn && leadRow) {
         after(() => maybeSendLeadQualification(leadRow.id, email, magnet.title).catch(() => {}));
       }
@@ -159,6 +171,16 @@ export async function captureLead({
     console.error("captureLead error:", e);
     return { error: "Erreur inattendue, réessaie." };
   }
+}
+
+/** Case cochée : trace du consentement (date et point d'entrée), puis la liste. */
+async function joinNewsletter(supabase: ReturnType<typeof createAdminClient>, leadId: string, email: string, slug: string) {
+  await supabase
+    .from("leads")
+    .update({ newsletter_consent_at: new Date().toISOString(), newsletter_consent_source: `guide:${slug}` })
+    .eq("id", leadId)
+    .then(() => {}, () => {});
+  after(() => addBrevoContactToList(email, NEWSLETTER_LIST_ID).catch(() => {}));
 }
 
 /** Fin du diagnostic : le lead entre dans le CRM et reçoit son résultat par email. */

@@ -10,7 +10,7 @@ import { UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { canWriteAnswer, guideAnswer } from "@/lib/guide-answer";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { stripe } from "@/lib/stripe";
-import { GUIDE_PRICE_CENTS, saleMetadata } from "@/lib/guide-sale";
+import { GUIDE_BOUGHT_SOURCE, GUIDE_PENDING_SOURCE, GUIDE_PRICE_CENTS, saleMetadata } from "@/lib/guide-sale";
 import { APP_URL } from "@/lib/app-url";
 
 // La logique de capture (base, setter, mail de livraison, newsletter) vit
@@ -47,7 +47,7 @@ export async function submitLead(
   origin?: LeadOriginInput | null,
   newsletterOptIn?: boolean,
   invite?: string | null
-): Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string; payUrl?: string }> {
+): Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string; toPay?: boolean }> {
   // Le code du lien reçu en DM, donné par la page une fois l'accès vérifié :
   // sans lui, personne n'ouvre un guide en appelant cette action à la main.
   if (!verifyInvite(slug, invite)) {
@@ -57,17 +57,21 @@ export async function submitLead(
   // en base via le client admin (RLS contournée) ET déclenche un envoi
   // d'email — strictement aucune limite avant ce fix. Même preset que les
   // autres envois d'email déclenchés par un utilisateur (5/h), par IP.
-  const ip = await callerIp();
-  const limited = await checkRateLimit(`lead-submit:${ip}`, PRESETS.email.limit, PRESETS.email.windowSeconds);
+  // Guide d'Emmanuel : aucun email ne part à cette étape, et 2 téléphones du même
+  // opérateur partagent souvent la même adresse. La limite est donc plus large.
+  const wanted = await getLeadMagnet(slug);
+  if (!wanted) return { error: "Contenu introuvable." };
+  const cap = wanted.isOfficial ? PRESETS.publish : PRESETS.email;
+  const limited = await checkRateLimit(`lead-submit:${await callerIp()}`, cap.limit, cap.windowSeconds);
   if (!limited.allowed) {
     return { error: "Trop de tentatives, réessaie dans un instant." };
   }
 
-  const trimmedEmail = email.trim();
+  const trimmedEmail = email.trim().toLowerCase();
   const trimmedPhone = phone.trim();
 
   if (!trimmedEmail) {
-    return { error: "Mets ton email pour ouvrir le guide." };
+    return { error: "Mets ton email pour continuer." };
   }
   if (!EMAIL_RE.test(trimmedEmail)) {
     return { error: "Cet email ne semble pas valide." };
@@ -77,32 +81,57 @@ export async function submitLead(
     return { error: "Ce numéro ne semble pas valide." };
   }
 
-  // Guide d'Emmanuel : il se paie (lib/guide-price.ts). Rien n'est livré ici, c'est
-  // le paiement relu chez Stripe qui ouvre le guide (app/api/guide-paye).
-  const wanted = await getLeadMagnet(slug);
-  if (!wanted) return { error: "Contenu introuvable." };
+  // Guide d'Emmanuel : l'email d'abord, gardé même sans paiement (29/12/2026).
+  // Rien n'est livré ici, le paiement est l'étape d'après (payGuide).
   if (wanted.isOfficial) {
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: "payment",
-        locale: "fr",
-        customer_email: trimmedEmail,
-        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: GUIDE_PRICE_CENTS, product_data: { name: wanted.title } } }],
-        metadata: saleMetadata({ slug, newsletter: newsletterOptIn === true, platform: origin?.platform ?? null, scriptId: origin?.scriptId ?? null, referrer: origin?.referrer ?? null }),
-        success_url: `${APP_URL}/api/guide-paye?session={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${APP_URL}/ressources/${encodeURIComponent(slug)}?lien=${encodeURIComponent(invite ?? "")}`,
-      });
-      return session.url ? { payUrl: session.url } : { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
-    } catch (e) {
-      console.error("guide checkout:", e);
-      return { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
-    }
+    // Déjà acheté avec cet email : on ne fait jamais payer 2 fois.
+    const { data: owned } = await createAdminClient().from("leads").select("id").eq("email", trimmedEmail).eq("lead_magnet_slug", slug).eq("source", GUIDE_BOUGHT_SOURCE).limit(1).maybeSingle();
+    if (owned) return { error: "Tu as déjà payé ce guide. Le lien est dans tes emails." };
+    const kept = await captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: GUIDE_PENDING_SOURCE, newsletterOptIn: newsletterOptIn === true });
+    return kept.error ? { error: kept.error } : { leadId: kept.leadId, toPay: true };
   }
 
   const res = await captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });
   if (res.error) return res;
   await rememberGuide(slug);
   return { magnet: await getLeadMagnet(slug), leadId: res.leadId };
+}
+
+/**
+ * Étape 2 : le paiement. L'email vient de la fiche créée juste avant, jamais du
+ * navigateur. C'est le paiement relu chez Stripe qui ouvre le guide
+ * (app/api/guide-paye et le webhook).
+ */
+export async function payGuide(slug: string, leadId: string, invite?: string | null): Promise<{ error?: string; payUrl?: string; lost?: boolean }> {
+  if (!verifyInvite(slug, invite)) return { error: "Ce guide s'ouvre avec le lien que je t'envoie en message." };
+  if (!UUID_RE.test(leadId)) return { error: "Remets ton email, je l'ai perdu en route.", lost: true };
+  const limited = await checkRateLimit(`guide-pay:${await callerIp()}`, PRESETS.publish.limit, PRESETS.publish.windowSeconds);
+  if (!limited.allowed) return { error: "Trop de tentatives, réessaie dans un instant." };
+  try {
+    const { data: lead } = await createAdminClient()
+      .from("leads").select("id, email, source, newsletter_consent_at, origin_platform, origin_script_id, origin_referrer")
+      .eq("id", leadId).eq("lead_magnet_slug", slug).maybeSingle();
+    if (!lead?.email) return { error: "Remets ton email, je l'ai perdu en route.", lost: true };
+    if (lead.source !== GUIDE_PENDING_SOURCE) return { error: "Tu as déjà payé ce guide. Le lien est dans tes emails." };
+    const wanted = await getLeadMagnet(slug);
+    if (!wanted?.isOfficial) return { error: "Contenu introuvable." };
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      locale: "fr",
+      customer_email: lead.email as string,
+      line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: GUIDE_PRICE_CENTS, product_data: { name: wanted.title } } }],
+      metadata: saleMetadata({
+        slug, newsletter: !!lead.newsletter_consent_at, leadId,
+        platform: (lead.origin_platform as string | null) ?? null, scriptId: (lead.origin_script_id as string | null) ?? null, referrer: (lead.origin_referrer as string | null) ?? null,
+      }),
+      success_url: `${APP_URL}/api/guide-paye?session={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${APP_URL}/ressources/${encodeURIComponent(slug)}?lien=${encodeURIComponent(invite ?? "")}`,
+    });
+    return session.url ? { payUrl: session.url } : { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
+  } catch (e) {
+    console.error("guide checkout:", e);
+    return { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
+  }
 }
 
 /**

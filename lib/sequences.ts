@@ -102,12 +102,20 @@ export interface LeadMailInput {
   guideUrl: string;
   appUrl: string;
   candidatureUrl: string;
+  /** L'email est laissé mais le guide n'est pas payé : on ne parle pas d'un guide qu'elle a. */
+  unpaid?: { price: string };
 }
 
 /** Relances après un guide. Une idée par mail, un seul lien. */
 export function leadMail(i: LeadMailInput): MailContent | null {
   const g = esc(i.guideTitle);
   const stop = `<p style="margin:18px 0 0;font-size:12px;color:#7A5F6B;">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;
+  if (i.unpaid && i.step === "j2") {
+    return {
+      subject: "ton guide est toujours là",
+      html: P("Salut,") + P(`Il y a 2 jours, tu m'as laissé ton email pour « ${g} ». Tu l'as pas encore ouvert.`) + P(`Il est à ${i.unpaid.price}, payé une seule fois. Tu le lis tout de suite, il reste à toi, et s'il te sert à rien, tu réponds à l'email dans les 14 jours et je te rembourse.`) + LINK(i.guideUrl, "Reprendre où j'en étais") + SIGN + stop,
+    };
+  }
   switch (i.step) {
     case "j2":
       return {
@@ -117,17 +125,17 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j4":
       return {
         subject: "le plan qui tient, pas le plan parfait",
-        html: P("Salut,") + P("Ce qui fait perdre du gras, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
+        html: P("Salut,") + P("Ce qui te fait arriver à ton objectif, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
       };
     case "j8":
       return {
-        subject: "tu fais ça seule ?",
-        html: P("Salut,") + P("Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. On se parle 30 minutes en visio, tu me montres ta semaine, et je te dis honnêtement si je peux t'aider. C'est sans frais.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
+        subject: "tu fais ça de ton côté ?",
+        html: P("Salut,") + P(i.unpaid ? "Une semaine que tu m'as laissé ton email. Si tu avances, garde le rythme." : "Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. On se parle 30 minutes en visio, tu me montres ta semaine, et je te dis honnêtement si je peux t'aider. C'est sans frais.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
       };
     case "j16":
       return {
         subject: "une question, une seule",
-        html: P("Salut,") + P("Qu'est-ce qui te bloque le plus en ce moment pour perdre du gras ?") + P("Réponds à ce mail en une phrase. Je lis les réponses, et elles me servent à écrire ce qui t'aide vraiment.") + SIGN + stop,
+        html: P("Salut,") + P("Qu'est-ce qui te bloque le plus en ce moment pour arriver à ton objectif ?") + P("Réponds à ce mail en une phrase. Je lis les réponses, et elles me servent à écrire ce qui t'aide vraiment.") + SIGN + stop,
       };
     case "j30":
       return {

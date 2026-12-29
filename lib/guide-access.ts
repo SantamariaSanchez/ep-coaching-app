@@ -50,6 +50,16 @@ export function verifyInvite(slug: string, given: unknown, key: string | null = 
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** La page du guide avec le début et le prix : ce que voit quelqu'un qui n'a pas payé. */
+export function guideInviteUrl(appUrl: string, slug: string, src?: string): string {
+  const params = new URLSearchParams();
+  if (src) params.set("src", src);
+  const code = inviteCode(slug);
+  if (code) params.set("lien", code);
+  const query = params.toString();
+  return `${appUrl}/ressources/${encodeURIComponent(slug)}${query ? `?${query}` : ""}`;
+}
+
 /** Le lien à envoyer en DM : ep-coaching.vercel.app/g/577-k3f9x2ab. Réservé aux écrans du coach. */
 export function guideDmLink(appUrl: string, slug: string, keyword: string): string {
   const code = inviteCode(slug);

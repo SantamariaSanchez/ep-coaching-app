@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { GUIDE_BOUGHT_SOURCE, GUIDE_PENDING_SOURCE } from "@/lib/guide-price";
 import { Check, ChevronRight, Mail, Phone, Search, SlidersHorizontal, Trash2, UserRound, Copy } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -117,7 +118,9 @@ export default function LeadsPipeline({ leads, eventsByLead, magnetTitleBySlug, 
   const [editing, setEditing] = useState(false);
   const [pipeline, setPipeline] = useState(initialPipeline);
   const today = todayInParis();
-  const fromOf = (l: Lead) => [originLabelById?.[l.id], magnetTitleBySlug[l.lead_magnet_slug] ?? l.lead_magnet_slug].filter(Boolean).join(" · ");
+  // Guide à 10 € : l'email arrive avant le paiement (lib/guide-sale.ts).
+  const paidOf = (l: Lead) => (l.source === GUIDE_PENDING_SOURCE ? t("pas encore payé") : l.source === GUIDE_BOUGHT_SOURCE ? t("guide payé") : null);
+  const fromOf = (l: Lead) => [originLabelById?.[l.id], magnetTitleBySlug[l.lead_magnet_slug] ?? l.lead_magnet_slug, paidOf(l)].filter(Boolean).join(" · ");
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
