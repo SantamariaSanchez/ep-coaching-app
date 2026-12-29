@@ -27,6 +27,8 @@ La capture Instagram du jour (« Résultats des reels ») passe avant tout : un 
 3. **Trouver sa matière à lui.** 1 situation exacte que quelqu'un vit à la salle, dans sa cuisine ou au travail ; 1 comparaison trouvée pour CE sujet, que tout le monde connaît, et qui n'est pas celle de la fiche ; 1 info du Mastermind ; 1 chose à faire à la prochaine séance ou au prochain repas.
 4. **Fermer les fiches, écrire d'un trait**, comme si on répondait à quelqu'un qui vient de poser la question. Puis relire : si une phrase vient d'une fiche, elle se réécrit. On garde leur langue (« en fait », « du coup », « les gens »), jamais leurs phrases.
 5. **Se relire contre soi** : si on enlève le nom du compte, est-ce qu'un autre coach pourrait le publier tel quel ? Oui : il manque l'avis, ou le détail de la vraie vie.
+6. **Changer de plan d'un reel à l'autre** (29/12/2026 : 13 textes neufs, tous avec le même : une image, « c'est pareil », une nuance au milieu, le conseil, un clin d'œil à l'image). Avant d'écrire, regarde le plan des 3 derniers et prends-en un autre : une matinée heure par heure, 2 personnes jour par jour, une question faite en direct, une scène à table avec ce que chacun dit, 3 questions, un calcul. Et la fin peut être une phrase à dire, une consigne ou une question : le clin d'œil à l'image, 1 fois sur 3.
+7. **Faire tourner la scène 2 secondes** : qui fait quoi, quand, et est-ce que les nombres tombent juste ? 1 détail bancal par reel en moyenne à la relecture (des mariés qui rappellent leur photographe, un exercice compté dans le temps perdu).
 
 La base « Banque de passages » sert à comprendre un sujet et à lire « Attention » (ce qui est faux, ce qu'Emmanuel pense à l'inverse), jamais à coller.
 
