@@ -9025,7 +9025,7 @@ export const EN: Record<string, string> = {
   "Tu la choisis le matin, le reste c'est en plus.": "You pick it in the morning, the rest is a bonus.",
   "C'est quoi le truc que t'as réussi cette semaine et que t'as dit à personne ?": "What did you pull off this week and tell no one about?",
   "Comment tu te sentais en sortant de ta dernière séance ?": "How did you feel walking out of your last workout?",
-  "Qu'est-ce qui te freine en ce moment ? Si une copine vivait la même chose, tu lui dirais quoi ?": "What's holding you back right now? If a friend was going through the same thing, what would you tell her?",
+  "Qu'est-ce qui te freine en ce moment ? Si quelqu'un que tu aimes vivait la même chose, tu lui dirais quoi ?": "What's holding you back right now? If a friend was going through the same thing, what would you tell her?",
   "Qu'est-ce qui te rendrait fière en sortant de ta prochaine séance ?": "What would make you proud walking out of your next workout?",
   "Qu'est-ce que ton corps t'a permis de faire aujourd'hui ?": "What did your body let you do today?",
   "Il s'est passé quoi de bien aujourd'hui, même un petit truc ?": "What good thing happened today, even a small one?",
