@@ -27,6 +27,10 @@ Prends-en UNE qui fait déjà ce que tu veux, lis-la en entier, et suis-la : son
 
 La première image compte avant la première phrase (`ouverture` des points clés) : un objet ou un geste de l'histoire, qu'on voit dès la première seconde, jamais « face caméra » tout seul. Test : sans le son, on devine le sujet. Une histoire commence par ce qui arrive et pourquoi ça la touche, le lieu et la date viennent après. Entre 2 idées, « mais » ou « donc » doit tenir (dans le plan, pas écrit partout) : si seul « et puis » tient, l'idée est à couper.
 
+Le milieu se relance avant de filmer, entre 40 et 60 % du texte : c'est là qu'on part. Une phrase qui rouvre (« Et le pire, c'est… », « Mais c'est pas ça le problème », une question, son doute dit avec ses mots : tu lui donnes raison sur ce qui est vrai, puis 1 phrase de réponse). Elle ne redit jamais le début. Le Studio le signale tout seul (`lib/script-middle.ts`).
+
+2 vérifications avant d'écrire la suite. Change le sujet : si ta première phrase marche encore pour la cuisine ou les voitures, elle est trop générale. Garde le même mot pour ce qui bloque, du début à la fin : « pression » ne devient pas « stress », puis « motivation ».
+
 Le titre ne s'invente jamais : c'est le vrai titre de la fiche (texte à l'écran, titre de la vidéo, légende), avec sa forme et ses mots (`titre_origine`, `lib/title-origin.ts`). Un titre en « je » doit être vrai pour Emmanuel, et un chiffre du titre se dit dans la première phrase.
 
 Où la trouver : la « Banque de passages (mot pour mot) », le Dépôt rapide (cherche par mots du sujet dans les titres), ou l'agent `chasseur-de-sujets`. Avant la première ligne, ouvre le passage dans la Banque et lis « Attention » : c'est là qu'est noté ce qui est faux, et ce qu'Emmanuel pense à l'inverse du créateur (« c'est une question de volonté » : lui, non). Un bon passage trouvé en route va dans la Banque.
@@ -49,10 +53,12 @@ Page Notion « Les mots qu'ils disent » et `lib/creator-words.ts` : comptés su
 
 ## 4. Ce qui se répète
 
+Une seule demande par reel : commenter, ou prendre le guide, ou s'abonner à voix haute, jamais 2.
+
 Un bon créateur se répète : c'est à ça qu'on le reconnaît. On ne change pas de sujet, d'angle ou de mots pour changer.
 
 - La phrase qui porte l'avis est dite au début. Elle peut être redite à la fin avec les mêmes mots quand la source le fait (1 vrai reel sur 5), jamais par obligation.
-- La fin est celle de la source, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander (mesuré sur 308 reels). Reel d'aide avec un guide : la demande est toujours la même phrase, dite à voix haute, « Commente 054 et je t'envoie » et ce qu'il y a vraiment dans le guide. Sans guide qui colle, la question pour faire commenter va dans le champ `cta` : elle ouvre la légende, le Studio ne la colle pas au texte dit.
+- La fin est celle de la source, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander (mesuré sur 308 reels). Reel d'aide avec un guide : la demande est toujours la même phrase, dite à voix haute, « Commente [le numéro de ce guide] et je t'envoie », puis ce qu'il y a vraiment dedans. Chaque reel a son guide : jamais le même numéro partout. Sans guide qui colle, la question pour faire commenter va dans le champ `cta` : elle ouvre la légende, le Studio ne la colle pas au texte dit.
 - Les rendez-vous du compte gardent leur première phrase, et finissent en ouvrant le suivant (`REEL_RITUALS`, `lib/reel-series.ts`).
 - Un sujet, un début ou une formule qui a marché revient tel quel quelques semaines après.
 - La légende garde le même ordre : la demande, de quoi parle la vidéo, puis la phrase d'abonnement (`lib/reel-caption.ts`). « Si on s'est jamais parlé : moi c'est Emmanuel... » s'ajoute tout seul à la copie : ne jamais l'écrire.
@@ -70,5 +76,14 @@ Enregistre avec `modifier_script` : `titre_origine`, `source`, `sujet`, points c
 ## Ce qui ne bouge pas
 
 Aucun chiffre, témoignage, cliente ou scène vécue inventé. « Tu » sans féminin ni masculin quand la phrase le permet, jamais contre la personne qui regarde ni contre une autre personne. Pas de calcul de calories dans un reel. Ce qui touche à la santé (règles, épuisement, perte de contrôle en mangeant) renvoie vers un médecin, dans la légende. Jamais le nom d'un créateur dans un texte publié.
+
+## Après la publication
+
+La capture du jour dit quoi changer, une seule chose à la fois, comparée à des reels du même âge :
+
+- vu mais pas commenté : garde le début, refais la demande, plus précise ;
+- commenté mais peu vu : garde le sujet, refais l'ouverture ;
+- une vraie question en commentaire : c'est le prochain reel ;
+- 3 reels qui vont dans le même sens : là, c'est une leçon, elle s'écrit dans Notion.
 
 Une erreur qui revient 2 fois se corrige ici ou dans la base des mécanismes, pas seulement dans le script.

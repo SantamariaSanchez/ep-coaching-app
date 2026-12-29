@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import WeeklyReview from "@/components/ui/WeeklyReview";
 import WeeklyReviewReflection from "@/components/ui/WeeklyReviewReflection";
+import { currentGesture } from "@/lib/checkin-reply";
 import { isOn } from "@/lib/app-setup";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { todayInParis } from "@/lib/dates";
@@ -26,12 +27,15 @@ export default async function SemainePage({ userId, basePath, week, invite }: {
   const today = todayInParis();
   const weekStart = resolveWeekStart(typeof week === "string" ? week : null, today);
   const currentMonday = mondayOf(today);
-  const [data, setup, intake, entries, eating] = await Promise.all([
+  const [data, setup, intake, entries, eating, reply] = await Promise.all([
     getWeeklyReview(userId, weekStart, today),
     getAppSetup(userId),
     createAdminClient().from("client_intake").select("goal_3_months, goal_12_months").eq("client_id", userId).maybeSingle().then((r) => r, () => ({ data: null })),
     getJournalEntries(userId, 20),
     getEatingRelation(userId),
+    weekStart === currentMonday
+      ? createAdminClient().from("check_ins").select("coach_notes, coach_replied_at").eq("client_id", userId).not("coach_replied_at", "is", null).order("coach_replied_at", { ascending: false }).limit(1).maybeSingle().then((r) => r, () => ({ data: null }))
+      : null,
   ]);
   // Relation à la nourriture signalée : ni poids ni repas comptés, comme au check-in.
   const quiet = eatingSafetyLevel(eating) === "stop";
@@ -40,7 +44,9 @@ export default async function SemainePage({ userId, basePath, week, invite }: {
   const intention = weekStart === currentMonday
     ? pickWeekIntention(entries.filter((e) => e.prompt_key === "bilan_semaine" && e.id !== data?.reflection?.id), today)
     : null;
+  const gesture = currentGesture(reply?.data as Parameters<typeof currentGesture>[0]);
   const rows = [
+    gesture && { k: "Le geste de la semaine", v: gesture },
     intention && { k: "Ce que tu voulais faire cette semaine", v: intention },
     goals?.short && { k: "Objectif à 3 mois", v: goals.short },
     goals?.long && { k: "Objectif à 12 mois", v: goals.long },

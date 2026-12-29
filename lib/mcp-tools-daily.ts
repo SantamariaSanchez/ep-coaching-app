@@ -18,6 +18,7 @@ import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceRefe
 import { REEL_RESULTS_RULE, claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
+import { middleNote } from "@/lib/script-middle";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
@@ -404,7 +405,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       args = digitsIn(args);
       const patch: Record<string, string | null | string[] | ScriptBullets> = { updated_at: new Date().toISOString() };
       // Remarques de style : elles informent, elles ne bloquent plus (lib/script-notes.ts).
-      const notes: (string | null)[] = [];
+      const notes: (string | null)[] = [middleNote(script.platform ?? "reel", typeof args.contenu === "string" ? args.contenu : "")];
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
         const bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });

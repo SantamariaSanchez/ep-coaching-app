@@ -90,6 +90,8 @@ interface InitData {
   videoUrlsBySetId?: Record<string, string>;
   /** A un coach à qui envoyer ses vidéos de série. */
   hasCoach?: boolean;
+  /** Dernier retour du coach, clé = nom en minuscules (absent d'une réponse d'avant ce champ). */
+  coachFeedback?: Record<string, string>;
 }
 
 type Step = "warmup" | "session" | "recap";
@@ -1683,6 +1685,7 @@ export default function SessionView({
         recordHolderId={sessionRecords.get(exState.exercise.name.toLowerCase())?.localId ?? null}
         getPrThreshold={(excludeLocalId) => getEffectiveThreshold(exState.exercise.name, excludeLocalId)}
         libraryTip={initData.libraryByName[exState.exercise.name.toLowerCase()]}
+        coachFeedback={initData.coachFeedback?.[exState.exercise.name.trim().toLowerCase()]}
         videoStates={videoStates}
         hasCoach={!!initData.hasCoach}
         canMoveUp={exIdx > 0}

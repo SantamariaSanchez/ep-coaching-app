@@ -20,3 +20,10 @@ export function splitReply(text: string | null | undefined): { seen: string; ges
   if (gesture.includes("\n")) return { seen: full, gesture: "" };
   return { seen: full.slice(0, at).trim(), gesture };
 }
+
+/** Le geste tant qu'il sert : 7 jours après le retour du coach, puis il s'efface. */
+export function currentGesture(row: { coach_notes: string | null; coach_replied_at: string | null } | null | undefined, now: Date = new Date()): string {
+  if (!row?.coach_replied_at) return "";
+  const age = now.getTime() - new Date(row.coach_replied_at).getTime();
+  return age >= 0 && age < 7 * 86400000 ? splitReply(row.coach_notes).gesture : "";
+}

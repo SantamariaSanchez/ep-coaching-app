@@ -9238,4 +9238,11 @@ export const EN: Record<string, string> = {
   "30 minutes en visio, sans frais. Tu me montres ce que tu fais, et je te dis ce que je changerais en premier.": "30 minutes on video, no charge. You show me what you do, and I tell you what I'd change first.",
   "Ou fais ton diagnostic": "Or take your diagnostic",
   "Réserver l'audit": "Book the audit",
+  "Ton coach :": "Your coach:",
+  "Ton coach a modifié ton programme": "Your coach updated your program",
+  "passe dans {jour}": "moved to {jour}",
+  "nouvelle consigne": "new instruction",
+  "libre": "open",
+  "Le regard des autres": "Other people watching",
+  "Être plus à l'aise à la salle": "Feel more at ease at the gym",
 };

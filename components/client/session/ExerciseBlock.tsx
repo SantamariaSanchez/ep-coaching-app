@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Clock3,
   StickyNote,
+  MessageCircle,
   Repeat,
   MoreHorizontal,
   Pencil,
@@ -849,6 +850,7 @@ export default function ExerciseBlock({
   recordHolderId,
   getPrThreshold,
   libraryTip,
+  coachFeedback,
   videoStates,
   hasCoach,
   canMoveUp,
@@ -884,6 +886,8 @@ export default function ExerciseBlock({
   recordHolderId: string | null;
   getPrThreshold: (excludeLocalId: string) => number | null;
   libraryTip?: LibraryTip;
+  /** Dernier retour du coach sur ce mouvement (vidéo corrigée). */
+  coachFeedback?: string;
   videoStates: Record<string, VideoState>;
   hasCoach: boolean;
   canMoveUp: boolean;
@@ -907,6 +911,7 @@ export default function ExerciseBlock({
 }) {
   const t = useT();
   const [panel, setPanel] = useState<Panel>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [painOpen, setPainOpen] = useState(false);
   const [painNoted, setPainNoted] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -1051,6 +1056,21 @@ export default function ExerciseBlock({
             {chip("tips", t("Conseils"))}
             {chip("note", ex.clientNotes ? t("Ma note ✓") : t("Ma note"))}
           </div>
+
+          {/* Ce que le coach a corrigé sur sa vidéo : sous les yeux au moment de refaire la série. */}
+          {coachFeedback && (
+            <button
+              type="button"
+              onClick={() => setFeedbackOpen((o) => !o)}
+              aria-expanded={feedbackOpen}
+              className="w-full min-h-11 flex items-start gap-2 rounded-xl bg-(--ep-s2) px-3 py-2.5 text-left text-[13px] leading-relaxed text-(--ep-ink) active:scale-[0.99] transition-transform"
+            >
+              <MessageCircle size={15} className="shrink-0 mt-0.5 text-(--ep-muted)" aria-hidden />
+              <span className={`min-w-0 break-words whitespace-pre-line ${feedbackOpen ? "" : "line-clamp-2"}`}>
+                <b className="text-(--ep-strong)">{t("Ton coach :")}</b> {coachFeedback}
+              </span>
+            </button>
+          )}
 
           {/* La note écrite à une séance passée (cran du siège, prise, placement)
               se lit sans rien ouvrir : même réglage, donc charges comparables. */}

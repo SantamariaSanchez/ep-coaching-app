@@ -19,7 +19,7 @@ import { WEEKDAY_LONG, estimateMinutes } from "@/lib/program-week";
 import type { Exercise, ProgramWithDays } from "@/utils/programs";
 import type { ProgramFit } from "@/utils/program-fit";
 
-export default function ProgramFitCard({ program, fit, own, messagesHref, editHref, answersHref }: {
+export default function ProgramFitCard({ program, fit, own, messagesHref, editHref, answersHref, gazeHref }: {
   program: ProgramWithDays;
   fit: ProgramFit | null;
   /** Elle fait son programme elle-même ; sinon on passe par le coach. */
@@ -27,6 +27,8 @@ export default function ProgramFitCard({ program, fit, own, messagesHref, editHr
   messagesHref?: string;
   editHref?: string;
   answersHref?: string;
+  /** « Tout le monde me regarde à la salle ? », déjà écrite dans Réponses. */
+  gazeHref?: string;
 }) {
   const t = useT();
   const toast = useToast();
@@ -54,6 +56,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref, editHr
     router.refresh();
   }
 
+  const gaze = gazeHref ? [{ label: "Le regard des autres", hint: "Être plus à l'aise à la salle", href: gazeHref }] : [];
   const behind = fit?.level === "decroche" && choices.length > 0;
 
   if (!own) {
@@ -64,6 +67,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref, editHr
         { label: "Le temps", hint: "Demander moins de séances à ton coach", href: write("Je manque de temps en ce moment, on peut passer à moins de séances par semaine ?") },
         { label: "Un exercice", hint: "Lui demander de le remplacer", href: write("Il y a un exercice de mon programme qui me gêne, tu peux le remplacer ? C'est celui-là : ") },
         { label: "La fatigue", hint: "Lui dire où t'en es", href: write("Je suis à plat en ce moment, on peut alléger mes prochaines séances ?") },
+        ...gaze,
       ]} />
     );
   }
@@ -89,6 +93,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref, editHr
           { label: "Le temps", hint: t("Passer à {n} séances par semaine", { n: fit!.suggested ?? choices[0] }), onClick: () => setOpen(true) },
           ...(editHref ? [{ label: "Un exercice", hint: "Le remplacer dans mon programme", href: editHref }] : []),
           ...(answersHref ? [{ label: "La fatigue", hint: "Y aller quand même ou alléger", href: answersHref }] : []),
+          ...gaze,
         ]} />
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="ep-tile ep-tile-row">

@@ -9,6 +9,7 @@ import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOri
 import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
 import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, readyStockRefusal, READY_SCRIPTS_CAP } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
+import { middleNote } from "@/lib/script-middle";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
@@ -563,7 +564,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
           : null
       );
       if (platform === "reel" && (!bullets || bullets.points.length < 3)) return text(MISSING_POINTS_REFUSAL);
-      notes.push(openingNote(platform, bullets));
+      notes.push(openingNote(platform, bullets), middleNote(platform, typeof args.contenu === "string" ? args.contenu : ""));
       if (platform === "reel") {
         const drift = bulletsDriftRefusal(bullets, typeof args.contenu === "string" ? args.contenu : null);
         if (drift) return text(drift);

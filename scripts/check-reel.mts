@@ -14,6 +14,7 @@ import { cleanSource, flatWords, ownSentences, sourceRefusal, swappedQuotes } fr
 import { reelSeriesOf } from "../lib/reel-series";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "../lib/script-repetition";
+import { middleNote } from "../lib/script-middle";
 import { asNote } from "../lib/script-notes";
 import { creatorWordNotes } from "../lib/creator-words";
 
@@ -59,6 +60,7 @@ for (const r of reels) {
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
     ...creatorWordNotes(spoken(r), said),
+    middleNote(platform, r.content),
     openingNote(platform, sanitizeBullets(r.bullets ?? stock.get(r.id)?.bullets)),
   ].map(asNote).filter(Boolean);
   if (problems.length) refused++;

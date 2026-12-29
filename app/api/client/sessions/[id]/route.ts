@@ -43,6 +43,7 @@ interface InitData {
   // Bouton « Envoyer au coach » des vidéos de série : seulement avec un
   // coach (autre que soi-même, cas du fondateur en double rôle).
   hasCoach: boolean;
+  coachFeedback: Record<string, string>;
 }
 
 // Noms des exercices ajoutés ou remplaçants mémorisés dans l'état de séance
@@ -276,6 +277,25 @@ export async function GET(
   const profile = await getProfile(guard.userId);
   const hasCoach = !!profile?.coach_id && profile.coach_id !== guard.userId;
 
+  // Dernier retour du coach par exercice : utile pendant la série, pas dans une
+  // autre page. Au-delà de 3 mois, le geste a changé depuis.
+  const coachFeedback: Record<string, string> = {};
+  if (hasCoach && !sess.is_completed) {
+    const { data: rows } = await supabase
+      .from("exercise_corrections")
+      .select("exercise_name, coach_feedback")
+      .eq("client_id", guard.userId)
+      .eq("status", "answered")
+      .gte("answered_at", new Date(Date.now() - 90 * 86400000).toISOString())
+      .order("answered_at", { ascending: false })
+      .limit(50);
+    for (const row of (rows as { exercise_name: string | null; coach_feedback: string | null }[]) ?? []) {
+      const key = row.exercise_name?.trim().toLowerCase();
+      const said = row.coach_feedback?.trim();
+      if (key && said && !(key in coachFeedback)) coachFeedback[key] = said;
+    }
+  }
+
   const result: InitData = {
     session: sess,
     exercises,
@@ -289,6 +309,7 @@ export async function GET(
     exerciseNotes,
     videoUrlsBySetId,
     hasCoach,
+    coachFeedback,
   };
 
   return NextResponse.json(result);
