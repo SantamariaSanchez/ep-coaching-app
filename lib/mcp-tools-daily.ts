@@ -407,8 +407,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const notes: (string | null)[] = [];
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
-        patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
-        notes.push(openingNote(script.platform ?? "reel", patch.bullets));
+        const bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
+        // Un champ vide effaçait les points clés (29/12/2026) : on garde ceux d'avant.
+        if (!bullets) return text("points_cles est vide : rien n'a été enregistré. Donne les points, ou enlève ce champ pour garder ceux d'avant.");
+        patch.bullets = bullets;
+        notes.push(openingNote(script.platform ?? "reel", bullets));
       }
       if (typeof args.titre === "string") {
         const t = str(args.titre, 200);
@@ -541,8 +544,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
-      if (patch.title !== undefined || patch.hook !== undefined || patch.content !== undefined || patch.cta !== undefined || patch.instagram_caption !== undefined) {
-        const { data: before } = await admin.from("coach_scripts").select("title, hook, content, cta, pillar, source_reference, instagram_caption, previous_version").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+      if (patch.bullets !== undefined || patch.title !== undefined || patch.hook !== undefined || patch.content !== undefined || patch.cta !== undefined || patch.instagram_caption !== undefined) {
+        const { data: before } = await admin.from("coach_scripts").select("title, hook, content, cta, pillar, bullets, source_reference, instagram_caption, previous_version").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
         if (before) {
           const { previous_version: older, ...current } = before as Record<string, unknown>;
           await admin.from("coach_scripts").update({ previous_version: { ...current, raison: "Modification via Claude", saved_at: new Date().toISOString(), ...(older ? { earlier_version: older } : {}) } }).eq("id", script.id).eq("coach_id", ownerId);

@@ -16,7 +16,7 @@ import { CREATOR_WORDS_MEASURE } from "./creator-words";
 // qui enseignent, rangées par résultat dans Notion, et ce qui revient d'un reel à
 // l'autre est voulu.
 export const REEL_RESULTS_RULE =
-  "Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'elle commente, qu'elle demande le guide (son email, puis l'appli, puis l'audit), que ça l'aide pour de vrai, que ça raconte quelque chose. Avant d'écrire, choisis le résultat visé et 2 ou 3 mécanismes de ce résultat dans la base Notion « Mécanismes qui donnent des résultats » : ils sortent des transcriptions qui enseignent (marque, stratégie de contenu, conférences, podcasts), rien ne s'invente. Un bon créateur se répète, c'est à ça qu'on le reconnaît : la demande de guide est toujours la même phrase (« Commente 054 et je t'envoie… »), un sujet, un début ou une formule qui a marché revient tel quel, et l'avis peut être redit à la fin avec les mêmes mots (1 vrai reel sur 5 le fait). On ne change pas de sujet, d'angle ou de mots pour changer. La fin est celle de la source : 7 vrais reels sur 10 s'arrêtent sur leur dernière phrase. Seule une demande de guide ou COACHING se dit ; une question pour faire commenter va dans le champ cta, elle ouvre la légende et n'est pas dite.";
+  "Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'on commente, qu'on demande le guide (puis l'appli, puis l'audit), que ça aide pour de vrai, que ça raconte quelque chose. Avant d'écrire, choisis le résultat visé et 2 ou 3 mécanismes de ce résultat dans la base Notion « Mécanismes qui donnent des résultats » : ils sortent des transcriptions qui enseignent (marque, stratégie de contenu, conférences, podcasts), rien ne s'invente. Un bon créateur se répète, c'est à ça qu'on le reconnaît : la demande de guide est toujours la même phrase (« Commente 054 et je t'envoie… »), un sujet, un début ou une formule qui a marché revient tel quel, et l'avis peut être redit à la fin avec les mêmes mots (1 vrai reel sur 5 le fait). On ne change pas de sujet, d'angle ou de mots pour changer. La fin est celle de la source : 7 vrais reels sur 10 s'arrêtent sur leur dernière phrase. Seule une demande de guide ou COACHING se dit ; une question pour faire commenter va dans le champ cta, elle ouvre la légende et n'est pas dite.";
 
 // D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
@@ -29,7 +29,7 @@ export const REAL_SOURCE_RULE =
 // un reel sur quatre était une anecdote d'encyclopédie que n'importe qui peut poster.
 // Le même soir, l'aide passe de trois à six : celles qui viennent pour l'histoire
 // ne deviennent pas des clientes, celles qu'on a aidées si. Le 24/12, un tiers du
-// stock était encore hors sujet : plus aucun reel hors de la vie de la débutante.
+// stock était encore hors sujet : plus aucun reel hors de la vie de la personne qui regarde.
 // 24/12 au soir (« y'a toujours des reels méprisables », « Marvin parle de ce qu'il
 // pense, de ses valeurs, je veux ça ») : les avis passent de deux à quatre.
 // 25/12 au soir (« je veux aussi partager du contenu exactement comme son créateur préféré sur

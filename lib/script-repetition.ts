@@ -101,7 +101,7 @@ export function officialToneRefusal(platform: string | null | undefined, spoken:
   const health = text.match(REFERRAL)?.[0];
   if (health) return `Refusé : « ${health} » ne se dit pas dans un reel. Si le sujet touche vraiment à la santé (douleur, règles absentes, alimentation qui fait souffrir), mets une phrase courte d'orientation dans la légende (champ description) et finis le reel sur ta chute. Sinon, enlève-la. Rien n'a été enregistré.`;
   const office = text.match(OFFICE)?.[0];
-  if (office) return `Refusé : « ${office} » ne parle pas à une débutante de 18 ans et plus. Prends une scène de sa vie (les cours, la famille, les copines, le téléphone, la salle). Rien n'a été enregistré.`;
+  if (office) return `Refusé : « ${office} » ne parle pas à quelqu'un qui va à la salle. Prends une scène de sa vie (le travail, la famille, les potes, le téléphone, la salle). Rien n'a été enregistré.`;
   return null;
 }
 
@@ -110,7 +110,7 @@ const ALLOWED = /commente \S+ et (?:je t'envoie|on )|abonne-toi, commente|et je 
 
 // Ce que la chaîne redit exprès : la présentation, la phrase santé, les liens et
 // le repère protéines (1,6 à 2,2 g/kg).
-const ALLOWED_YOUTUBE = /santamaria|moi c'est emmanuel|j'accompagne|j'aide les débutantes|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
+const ALLOWED_YOUTUBE = /santamaria|moi c'est emmanuel|j'accompagne|j'aide (?:les débutantes|les gens|ceux)|débute[ns]?t? la musculation|professionnel de santé|poser un diagnostic|description|un virgule six|à très vite|à la prochaine/i;
 
 // « parce qu'il y a » est dans toutes les vraies vidéos : une suite faite
 // seulement de petits mots de liaison n'est pas un tampon. Pareil pour « tu vas à

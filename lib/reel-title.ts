@@ -53,7 +53,7 @@ const MONEY_SUBJECTS =
 const SUBJECT = new RegExp(`(^|[^a-z])(${SUBJECTS}|${MONEY_SUBJECTS})(?![a-z])`);
 const flat = (s: string) => s.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
 
-/** Le titre nomme-t-il ce que vit ou ce que veut la débutante, ou de quoi parle un reel sur l'argent et le travail ? « pas » ne compte que précédé d'un nombre ou d'un article (10 000 pas, mes pas). */
+/** Le titre nomme-t-il ce que vit ou ce que veut quelqu'un qui va à la salle, ou de quoi parle un reel sur l'argent et le travail ? « pas » ne compte que précédé d'un nombre ou d'un article (10 000 pas, mes pas). */
 export function reelTitleNamesHer(raw: string): boolean {
   const t = flat(raw ?? "").replace(/(^|[^a-z])pas(?![a-z])/g, (m, before, at: number, all: string) => (/(\d|\b(les|mes|tes|ses|de|des))\s$/.test(all.slice(0, at + String(before).length)) ? m : `${before}`));
   return SUBJECT.test(t);
@@ -73,4 +73,4 @@ export function duplicateTitleRefusal(title: string, others: (string | null | un
 }
 
 export const REEL_TITLE_RULE =
-  "Le titre dit ce qu'une débutante veut ou ce qu'elle vit, avec les mots qu'elle taperait dans la recherche (gras, ventre, fessiers, kilos, salle, séance, manger). En le lisant une seconde, elle sait que c'est pour elle. Jamais un détail de l'histoire, un personnage ou une énigme (« Il a mis un poulet au four »). Il ne s'invente jamais (TITLE_ORIGIN_RULE) : pars d'un vrai titre relevé dans Notion (page « Vrais titres et débuts des créatrices ») : un résultat (« Taille fine et fessiers bombés »), un problème qu'elle se dit tout bas (« Je perds du poids et ça se voit pas »), une comparaison (« Marche ou course pour perdre du gras »), une erreur (« Ce qui bloque tes fessiers »), un classement (« Les 5 zones les plus dures à perdre »). Dans le format « Argent et travail », il dit de quoi ça parle avec les mots du vrai titre (argent, vendre, travail, se lancer).";
+  "Le titre dit ce que veut ou ce que vit quelqu'un qui va à la salle, avec les mots qu'on tape dans la recherche (gras, ventre, muscle, charge, kilos, salle, séance, manger). En le lisant une seconde, la personne sait que c'est pour elle. Jamais un détail de l'histoire, un personnage ou une énigme (« Il a mis un poulet au four »). Il ne s'invente jamais (TITLE_ORIGIN_RULE) : pars d'un vrai titre relevé dans Notion (page « Vrais titres et débuts des créatrices ») : un résultat (« Taille fine et fessiers bombés »), un problème qu'on se dit tout bas (« Je perds du poids et ça se voit pas »), une comparaison (« Marche ou course pour perdre du gras »), une erreur (« Ce qui bloque tes fessiers »), un classement (« Les 5 zones les plus dures à perdre »). Dans le format « Argent et travail », il dit de quoi ça parle avec les mots du vrai titre (argent, vendre, travail, se lancer).";

@@ -99,7 +99,8 @@ test("façon d'écrire une vidéo YouTube : l'erreur la plus commune a sa place 
   assert.match(SCRIPT_VOICE_NOTES, /l'erreur la plus commune/);
 });
 
-test("on parle à une femme : le masculin est signalé, le féminin passe", () => {
-  assert.equal(checkVocabulary("Quand t'es vraiment fatigué le soir").some((i) => i.why === "Parlé au masculin"), true);
-  assert.equal(checkVocabulary("Quand t'es vraiment fatiguée, tu te sens perdue").some((i) => i.why === "Parlé au masculin"), false);
+test("le marché est large : ni le masculin ni le féminin n'est signalé", () => {
+  for (const t of ["Quand t'es vraiment fatigué le soir", "Quand t'es vraiment fatiguée, tu te sens perdue"]) {
+    assert.equal(checkVocabulary(t).some((i) => /masculin|féminin/.test(i.why)), false);
+  }
 });

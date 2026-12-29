@@ -34,16 +34,13 @@ interface Rule {
 // Les règles du fondateur passent en premier : ce sont celles qui coûtent le
 // plus cher si elles partent en ligne (bio, étude citée, tiret, etc.).
 const RULES: Rule[] = [
-  // La cible est une femme (page Cible) : on s'adresse à elle au féminin.
-  // 172 guides lui parlaient au masculin jusqu'au 24/12/2026.
-  { re: /(?<![a-zà-ÿ])(?:tu es|t'es|tu te sens|te sentir|tu restes|tu seras|tu arrives|es-tu)(?: (?:pas|plus|trop|déjà|vraiment|souvent|un peu|toujours|très|encore|tout|juste))* (?:perdu|planté|débutant|prêt|motivé|fatigué|stressé|frustré|bloqué|seul|sûr|content|assis|convaincu|découragé|concentré|épuisé|blessé|musclé|régulier|obligé|affamé|satisfait|essoufflé|gêné|inscrit)(?![a-zà-ÿ])/gi, why: "Parlé au masculin", fix: "La cible est une femme : « prête », « seule », « débutante »." },
   { re: /lien (?:est )?(?:en|dans (?:ma|la)) bio|dans (?:ma|la) bio/gi, why: "Jamais de lien dans la bio", fix: "Reel : « Commente [numéro du guide] et je te l'envoie ». YouTube : « le lien est dans la description »." },
   { re: /\b(?:une|selon une|d'après une) [ée]tudes?\b|\bchercheurs?\b|\brevue scientifique\b/gi, why: "Aucune étude ni source citée", fix: "Parle comme un coach qui sait : « je vais être très clair là-dessus », « tu vas voir »." },
   { re: /[—–]/g, why: "Jamais de tiret cadratin ou demi-cadratin", fix: "Une virgule, un point, ou deux phrases." },
   { re: /j'accompagne (?:les|des) (?:gens|personnes|coachs)/gi, why: "Phrase de positionnement corporate", fix: "Dis ce que tu fais en vrai : « je suis coach », « mes clients ont un suivi chaque semaine »." },
   { re: /@santamariasanchezep(?![_\w])|instagram\.com\/santamariasanchez_\b|@santamariasanchez_(?=\s*(?:sur )?(?:insta|instagram|threads))/gi, why: "Compte Instagram mal écrit", fix: "Le compte Instagram et Threads est @santamariasanchezep_ (avec le tiret bas final)." },
   { re: /\bici c'est @\w+/gi, why: "Présentation inutile dans la description", fix: "Commence directement par la douleur ou l'idée du reel." },
-  { re: /aujourd'hui,? on va parler d[eu]/gi, why: "Ouverture interdite", fix: "Ouvre sur la douleur, avec les mots de celle qui regarde." },
+  { re: /aujourd'hui,? on va parler d[eu]/gi, why: "Ouverture interdite", fix: "Ouvre sur la douleur, avec les mots de la personne qui regarde." },
   { re: /\bn'h[ée]sitez? pas\b|\bau plaisir\b/gi, why: "Ton corporate", fix: "« Dis-moi en commentaire », « le lien est dans la description »." },
   // Jargon de coach LinkedIn et de vente.
   { re: /\bgame[- ]changer\b/gi, why: "Jargon", fix: "« ça change tout », « c'est ce qui fait la différence »" },
@@ -182,8 +179,8 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "RÈGLES D'ÉCRITURE (elles passent avant tout le reste de ce message) :",
   `- Le but : ${REEL_RESULTS_RULE}`,
   `- La source : ${REAL_SOURCE_RULE}`,
-  "- Une seule transcription, suivie du début à la fin : son avis, son ordre, ses relances, sa fin. Toutes celles déposées dans Notion ont déjà marché, ne cherche pas leurs vues. Ce que tu ajoutes tient en une phrase sur trois au plus, et seulement ce qui manque à une débutante. Une phrase de la source qui devient fausse à la salle s'enlève.",
-  "- Le plan est celui de la source. Dis l'objection qu'elle se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
+  "- Une seule transcription, suivie du début à la fin : son avis, son ordre, ses relances, sa fin. Toutes celles déposées dans Notion ont déjà marché, ne cherche pas leurs vues. Ce que tu ajoutes tient en une phrase sur trois au plus, et seulement ce qui manque à quelqu'un qui découvre le sujet. Une phrase de la source qui devient fausse à la salle s'enlève.",
+  "- Le plan est celui de la source. Dis l'objection qu'on se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
   `- Titre et ouverture d'un reel : ${REEL_OPENING_RULE}`,
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation.`,
   `- La voix : ${REEL_VOICE_RULE}`,
@@ -191,7 +188,7 @@ export const VOCABULARY_PROMPT_BLOCK = [
   `- La longueur : ${REEL_LENGTH_RULE}`,
   `- Une histoire : ${REEL_STAKES_RULE}`,
   `- Ce qu'il défend : ${REEL_VALUES_RULE}`,
-  "- On parle à une femme : « prête », « seule », « débutante ». Jamais une phrase qui l'accuse, qui parle de sa vie comme si on la connaissait, ou qui la pousse à moins manger.",
+  "- On parle à « tu », femme ou homme : la phrase évite l'accord quand elle peut (« t'as plus de souffle » plutôt que « t'es essoufflée »). Jamais une phrase qui accuse, qui parle de sa vie comme si on la connaissait, ou qui la pousse à moins manger.",
   "- Mots à utiliser : en fait, tout simplement, en gros, du coup, je m'explique, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, glucides, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
   `- ${CREATOR_WORDS_PROMPT_LINE}`,
   "- Honnêteté et forme : aucun chiffre, témoignage ou cliente inventé, jamais l'âge d'Emmanuel, pas de tiret cadratin, ni chapitre ni timecode. Emmanuel dit adhésion (pas adhérence) et Road map.",

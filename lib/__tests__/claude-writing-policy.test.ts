@@ -75,7 +75,7 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
 // 25/12/2026 : Emmanuel, « les mots interdits ça sert à rien », « ton but c'est les
 // résultats », « un bon créateur c'est de toujours se répéter ».
 test("on écrit pour un résultat, avec des mécanismes, et ce qui revient est voulu", async () => {
-  for (const re of [/reconnaisse Emmanuel tout de suite/, /qu'elle commente/, /demande le guide/, /Mécanismes qui donnent des résultats/, /Un bon créateur se répète/, /On ne change pas de sujet, d'angle ou de mots pour changer/]) assert.match(REEL_RESULTS_RULE, re);
+  for (const re of [/reconnaisse Emmanuel tout de suite/, /qu'on commente/, /demande le guide/, /Mécanismes qui donnent des résultats/, /Un bon créateur se répète/, /On ne change pas de sujet, d'angle ou de mots pour changer/]) assert.match(REEL_RESULTS_RULE, re);
   // Plus de liste d'interdits de style, ni de consigne de varier pour varier.
   for (const rule of [REEL_VOICE_RULE, REEL_OPENING_RULE]) assert.doesNotMatch(rule, /Interdit|Varie d'un reel à l'autre|Jamais deux/);
   const { REEL_SERIES_RULE } = await import("../reel-series");
