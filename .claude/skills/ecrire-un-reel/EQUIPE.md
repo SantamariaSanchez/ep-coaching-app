@@ -23,7 +23,7 @@ Le dépôt GitHub est public : aucune citation ni aucun nom de créateur ne va d
 
 ## Où vont les trouvailles
 
-Celle qui a lancé les agents range les meilleures dans Notion, après avoir retrouvé chaque citation dans sa fiche : un passage à reprendre va dans la « Banque de passages (mot pour mot) », une façon de faire qui donne un résultat va dans la base « Mécanismes qui donnent des résultats », ce qu'un créateur répète va dans sa page ADN. Un rapport qui reste dans une conversation est perdu. Jamais plus de 4 agents à la fois : à 16, Notion bloque les lectures.
+Celle qui a lancé les agents range les meilleures dans Notion, après avoir retrouvé chaque citation dans sa fiche : un passage qui apprend quelque chose va dans la « Banque de passages (mot pour mot) », une façon de faire qui donne un résultat va dans la base « Mécanismes qui donnent des résultats », ce qu'un créateur répète va dans sa page ADN. Un rapport qui reste dans une conversation est perdu. Jamais plus de 4 agents à la fois : à 16, Notion bloque les lectures.
 
 ## Le Dépôt est trop grand pour tout lire d'un coup
 
@@ -44,4 +44,4 @@ D'abord `mangeur-famille`, seul : il lit une famille une fois et relève tout. U
 | La voix | `mangeur-mots`, `mangeur-rythme` |
 | Ce qui fait qu'on le reconnaît | `mangeur-signatures`, `mangeur-conseils` |
 
-Donne à chacun le sujet et le format du reel. Un reel suit une seule transcription : il demande 1 lecteur, 2 au plus, pas une équipe. Une seule personne écrit ensuite : 16 trouvailles collées bout à bout ne font pas un script. Chaque phrase du reel doit pouvoir montrer d'où elle vient, et ce qui vient de toi est signalé à Emmanuel.
+Donne à chacun le sujet et le format du reel. 1 lecteur suffit, 2 au plus. Une seule personne écrit ensuite, fiches fermées : les trouvailles apprennent pourquoi ça marche, aucune phrase citée ne va dans le reel (`lib/copy-check.ts` refuse un texte recopié).

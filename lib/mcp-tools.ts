@@ -15,7 +15,7 @@ import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/li
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
-import { unsaidWordsNote } from "@/lib/spoken-index-server";
+import { copiedTextRefusal, unsaidWordsNote } from "@/lib/spoken-index-server";
 import { findRepeatedForms, findSaturatedThemes, repeatedFormsRefusal, saturatedRefusal, subjectText } from "@/lib/saturated-themes";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis, todayInParis } from "@/lib/dates";
@@ -458,7 +458,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       const stale = (r: (typeof rows)[number]) => (isStaleScript(r, now) ? ` · À CORRIGER (${daysSince(r.updated_at, now)} j sans tournage)` : "");
       const staleCount = rows.filter((r) => isStaleScript(r, now)).length;
       const head = staleCount ? `${staleCount} script(s) à corriger en priorité (à tourner inchangés depuis ${SCRIPT_STALE_DAYS} jours pour un reel, ${SCRIPT_STALE_DAYS_YOUTUBE} pour YouTube).\n` : "";
-      const orphanHead = orphans ? `${orphans} script(s) à tourner sans transcription d'origine : à reprendre depuis un vrai passage.\n` : "";
+      const orphanHead = orphans ? `${orphans} script(s) à tourner sans fiche lue notée.\n` : "";
       return text(rows.length ? orphanHead + head + rows.map((r) => `- ${r.id.slice(0, 8)} [${r.status}]${stale(r)}${orphan(r) ? " · SANS SOURCE" : ""} ${r.title}${r.platform ? ` (${r.platform}, ${getContentFormat(r.content_format).label})` : ` (${getContentFormat(r.content_format).label})`}${r.hook ? ` : « ${r.hook} »` : ""}`).join("\n") : "Aucun script.");
     }
 
@@ -526,7 +526,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       if (!title || !content) return text("Titre et contenu obligatoires.");
       // Remarques de style : elles informent, elles ne bloquent plus (lib/script-notes.ts).
       const notes: (string | null)[] = [];
-      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"), source?.passages.join("\n"));
+      const tics = findAiTics([title, content, args.accroche, args.cta, args.description].filter((x) => typeof x === "string").join("\n"));
       if (tics.length) notes.push(aiTicsRefusal(tics));
       const weak = findWeakHooks(typeof args.accroche === "string" ? args.accroche : null, content);
       if (weak.length) notes.push(weakHooksRefusal(weak));
@@ -540,15 +540,15 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       // Ce que Claude peut écrire (25/11) : face caméra, LinkedIn texte, aucun carrousel.
       const policy = claudeFormatRefusal(asked && asked !== platform ? asked : platform, isContentFormatId(args.format_contenu) ? args.format_contenu : null);
       if (policy) return text(policy);
-      const noSource = sourceRefusal(platform, source, content, reelSeriesOf(typeof args.pilier === "string" ? args.pilier : null)?.id === "histoire_vraie");
+      const noSource = sourceRefusal(platform, source, content) ?? await copiedTextRefusal(content);
       if (noSource) return text(noSource);
       const origin = cleanTitleOrigin(args.titre_origine);
       notes.push(titleOriginRefusal(platform, title, origin));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
-      notes.push(...creatorWordNotes(content, source?.passages.join("\n")), await unsaidWordsNote(content, source?.passages.join("\n")));
+      notes.push(...creatorWordNotes(content), await unsaidWordsNote(content));
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
-      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), strangerRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content, source?.passages.join("\n")), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
+      notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), strangerRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));
       const noSeries = reelSeriesRefusal(platform, args.pilier);
       if (noSeries) return text(noSeries);
       if (platform === "reel") {

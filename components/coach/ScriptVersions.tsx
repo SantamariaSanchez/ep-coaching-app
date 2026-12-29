@@ -217,7 +217,7 @@ export function BulletsPanel({
   );
 }
 
-const DRAFT_PLACEHOLDER = `Pour qui ? (ex. quelqu'un qui va à la salle depuis 8 mois et dont les bras bougent plus)
+const DRAFT_PLACEHOLDER = `Pour qui ? (ex. quelqu'un qui va à la salle depuis 8 mois et qui stagne)
 Son problème, avec ses mots :
 Ce qu'il faut retenir :
 Mes exemples ou situations :

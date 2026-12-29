@@ -95,7 +95,7 @@ export const NICHE_PRESETS: NichePreset[] = [
       avatarName: "Yanis",
       avatarAge: "22 ans, étudiant",
       avatarSituation: "Va à la salle depuis 2 ans, suit des programmes trouvés sur YouTube, ne voit plus de progrès",
-      pains: "Il se trouve trop fin, ses charges ne bougent plus, il compare son physique aux autres",
+      pains: "Il se trouve trop fin, il stagne sur ses charges, il compare son physique aux autres",
       desires: "Des épaules larges, des bras qui remplissent le t-shirt, être pris au sérieux à la salle",
       objections: "Je peux le faire seul, c'est trop cher, je suis ectomorphe",
       tried: "Programmes PPL gratuits, gainer, changement de programme toutes les 3 semaines",

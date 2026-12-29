@@ -178,9 +178,9 @@ export const SCRIPT_VOICE_NOTES = [
 export const VOCABULARY_PROMPT_BLOCK = [
   "RÈGLES D'ÉCRITURE (elles passent avant tout le reste de ce message) :",
   `- Le but : ${REEL_RESULTS_RULE}`,
-  `- La source : ${REAL_SOURCE_RULE}`,
-  "- Une seule transcription, suivie du début à la fin : son avis, son ordre, ses relances, sa fin. Toutes celles déposées dans Notion ont déjà marché, ne cherche pas leurs vues. Ce que tu ajoutes tient en une phrase sur trois au plus, et seulement ce qui manque à quelqu'un qui découvre le sujet. Une phrase de la source qui devient fausse à la salle s'enlève.",
-  "- Le plan est celui de la source. Dis l'objection qu'on se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
+  `- Ce que tu as appris : ${REAL_SOURCE_RULE}`,
+  "- Toutes les transcriptions déposées dans Notion ont déjà marché, ne cherche pas leurs vues : cherche ce qu'elles font, et refais-le avec ton idée à toi.",
+  "- Le plan : une forme qui a déjà marché, avec ton sujet dedans. Dis l'objection qu'on se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
   `- Titre et ouverture d'un reel : ${REEL_OPENING_RULE}`,
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation.`,
   `- La voix : ${REEL_VOICE_RULE}`,
@@ -192,7 +192,7 @@ export const VOCABULARY_PROMPT_BLOCK = [
   "- Mots à utiliser : en fait, tout simplement, en gros, du coup, je m'explique, c'est du cas par cas. Métier : diète, déficit, surplus, maintenance, macros, glucides, adhésion, séance, monter en charge, proche de l'échec, check-in, suivi, logbook. Dis « prise de muscle » et « perte de gras » ; « prise de masse » et « sèche » seulement quand le sujet reprend le mot que les gens tapent.",
   `- ${CREATOR_WORDS_PROMPT_LINE}`,
   "- Honnêteté et forme : aucun chiffre, témoignage ou client inventé, jamais l'âge d'Emmanuel, pas de tiret cadratin, ni chapitre ni timecode. Emmanuel dit adhésion (pas adhérence) et Road map.",
-  "- La fin : celle de la source, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander. Reel d'aide avec un guide : « Commente [numéro] et je t'envoie » et ce que le guide contient vraiment, dit à voix haute, rien après. Sinon la question pour faire commenter va dans le champ cta : elle ouvre la légende, elle n'est pas dite. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
-  "- Avant de rendre le texte, relis chaque phrase et demande-toi de quelle vraie vidéo elle vient. Pas de réponse : enlève-la.",
+  "- La fin : ta phrase la plus forte, et le reel s'arrête là : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander. Reel d'aide avec un guide : « Commente [numéro] et je t'envoie » et ce que le guide contient vraiment, dit à voix haute, rien après. Sinon la question pour faire commenter va dans le champ cta : elle ouvre la légende, elle n'est pas dite. YouTube : « le lien est dans la description ». LinkedIn : un lien ou une question, jamais les deux.",
+  "- Avant de rendre le texte, 2 questions par phrase : est-ce que quelqu'un d'autre l'a déjà dite comme ça (réécris-la), est-ce qu'elle apporte quelque chose (sinon enlève-la).",
   ICP_PROMPT_BLOCK,
 ].join("\n");

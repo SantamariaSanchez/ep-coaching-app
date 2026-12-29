@@ -28,7 +28,6 @@ test("la règle est donnée aux deux outils d'écriture et n'invente pas de clie
   for (const f of ["lib/mcp-tools.ts", "lib/mcp-tools-daily.ts"]) assert.match(readFileSync(f, "utf8"), /REEL_MIX_RULE \+ " " \+ REEL_SERIES_RULE/);
   assert.match(REEL_SERIES_RULE, /Jamais présentée comme un vrai client/);
   assert.match(REEL_SERIES_RULE, /Pas de lien naturel, pas de guide/);
-  assert.match(REEL_SERIES_RULE, /L'ordre du reel est celui de sa transcription/);
   assert.doesNotMatch(REEL_SERIES_RULE, /—/);
 });
 

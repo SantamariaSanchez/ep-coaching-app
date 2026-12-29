@@ -120,7 +120,11 @@ const PATTERNS: Pattern[] = [
   },
   {
     re: /\bplateaux?\b/gi,
-    why: "Matis Clouet et Denis Gallois ne disent jamais « plateau » : dis « tu stagnes », « ça bouge plus »",
+    why: "Matis Clouet et Denis Gallois ne disent jamais « plateau » : dis « tu stagnes »",
+  },
+  {
+    re: /\bboug(?:e|ent) plus\b(?!\s+(?:vite|souvent|longtemps|que|de)\b)/gi,
+    why: "« Ça bouge plus » : 0 fois dans les 750 transcriptions. Dis « tu stagnes » ou « rien ne change »",
   },
   {
     re: /\blundis?\b/gi,
@@ -227,7 +231,7 @@ export function aiTicsRefusal(tics: AiTic[]): string {
   return [
     "Script refusé : il contient des tournures qui ne viennent pas des transcripts.",
     ...tics.slice(0, 8).map((t) => `- « ${t.found} » : ${t.why}`),
-    "Relis les transcripts (Notion, page Transcription) et remets les mots exacts du passage, sans synonyme. Rien n'a été enregistré.",
+    "Dis-le comme tu le dirais à un pote, avec tes mots (page Notion « Les mots qu'ils disent »). Rien n'a été enregistré.",
   ].join("\n");
 }
 

@@ -288,7 +288,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Post LinkedIn : une seule idée, écrite avec les mots de sa source, sur ce que vit quelqu'un qui va à la salle et n'arrive pas à son objectif, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Une forme qui a fait répondre ou cliquer se refait. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, avec tes phrases à toi (une transcription apprend, elle ne se recopie pas), sur ce que vit quelqu'un qui va à la salle et n'arrive pas à son objectif, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Une forme qui a fait répondre ou cliquer se refait. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");

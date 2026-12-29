@@ -26,7 +26,7 @@ export function asNote(refusal: string | null | undefined): string | null {
   return note.charAt(0).toUpperCase() + note.slice(1);
 }
 
-export const NOTES_HEAD = "Remarques, rien n'est bloqué (à relire à voix haute, garde ce que la transcription dit vraiment) :";
+export const NOTES_HEAD = "Remarques, rien n'est bloqué (à relire à voix haute, garde ce qui se dit vraiment) :";
 
 /** Les remarques ajoutées à la réponse d'un enregistrement réussi. */
 export function notesBlock(notes: (string | null | undefined)[]): string {

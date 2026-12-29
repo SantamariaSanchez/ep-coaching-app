@@ -11,7 +11,7 @@
 // Une suite absente est sûre ; environ 1 suite sur 100 passe pour dite à tort.
 
 export type SaidLevel = "souvent" | "rare" | "jamais";
-type Bloom = { bits: Uint8Array; size: number; hashes: number };
+export type Bloom = { bits: Uint8Array; size: number; hashes: number };
 export type SpokenIndex = { transcriptions: number; words: number; once: Bloom; often: Bloom };
 
 export const OFTEN = 3;
@@ -72,9 +72,9 @@ function* places(bloom: Pick<Bloom, "size" | "hashes">, gram: string): Generator
   const a = fnv(gram, 0x811c9dc5), b = (fnv(gram, 0x1b873593) | 1) >>> 0;
   for (let i = 0; i < bloom.hashes; i++) yield (a + i * b) % bloom.size;
 }
-const has = (bloom: Bloom, gram: string) => { for (const p of places(bloom, gram)) if (!(bloom.bits[p >> 3] & (1 << (p & 7)))) return false; return true; };
+export const bloomHas = (bloom: Bloom, gram: string) => { for (const p of places(bloom, gram)) if (!(bloom.bits[p >> 3] & (1 << (p & 7)))) return false; return true; };
 
-function bloomOf(grams: string[]): Bloom {
+export function bloomOf(grams: string[]): Bloom {
   const size = Math.max(64, Math.ceil(grams.length * 9.6));
   const bloom = { bits: new Uint8Array(Math.ceil(size / 8)), size, hashes: 7 };
   for (const g of grams) for (const p of places(bloom, g)) bloom.bits[p >> 3] |= 1 << (p & 7);
@@ -116,8 +116,8 @@ const windows = (text: string): string[] => {
 /** Une expression courte : dite au moins 3 fois, 1 ou 2 fois, ou jamais. */
 export function saidLevel(index: SpokenIndex, expression: string): SaidLevel {
   const parts = windows(expression);
-  if (!parts.length || parts.some((g) => !has(index.once, g))) return "jamais";
-  return parts.every((g) => has(index.often, g)) ? "souvent" : "rare";
+  if (!parts.length || parts.some((g) => !bloomHas(index.once, g))) return "jamais";
+  return parts.every((g) => bloomHas(index.often, g)) ? "souvent" : "rare";
 }
 
 /** Les mots d'un texte que personne ne dit, ni les transcriptions, ni la source suivie. */
@@ -127,7 +127,7 @@ export function unsaidWords(index: SpokenIndex, text: string, source?: string | 
   const seen = new Set<string>();
   return spokenWords(bare).filter((w) => {
     const stem = spokenStem(w);
-    if (w.length < 4 || /\d/.test(w) || seen.has(stem) || own.has(stem) || has(index.once, stem)) return false;
+    if (w.length < 4 || /\d/.test(w) || seen.has(stem) || own.has(stem) || bloomHas(index.once, stem)) return false;
     seen.add(stem);
     return true;
   });

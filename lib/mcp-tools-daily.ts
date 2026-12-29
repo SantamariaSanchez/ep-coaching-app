@@ -23,7 +23,7 @@ import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/li
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
-import { saidReport, unsaidWordsNote } from "@/lib/spoken-index-server";
+import { copiedTextRefusal, saidReport, unsaidWordsNote } from "@/lib/spoken-index-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -487,7 +487,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       if (source) {
         if (typeof patch.content !== "string") return text("Donne aussi le contenu : la source se vérifie avec le texte. Rien n'a été enregistré.");
-        const badSource = sourceRefusal(script.platform, source, patch.content, reelSeriesOf(typeof patch.pillar === "string" ? patch.pillar : script.pillar)?.id === "histoire_vraie");
+        const badSource = sourceRefusal(script.platform, source, patch.content) ?? await copiedTextRefusal(patch.content);
         if (badSource) return text(badSource);
         const titleLine = typeof patch.source_reference === "string" ? patch.source_reference : script.source_reference;
         patch.source_reference = withTitleOrigin(sourceReference(source, script.source_reference), null, titleLine);
@@ -526,16 +526,16 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       }
       // Tournures, accroches, rythme : des remarques. Une phrase qui revient d'un
       // reel à l'autre n'est plus signalée : une marque se reconnaît à ce qu'elle répète.
-      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"), source?.passages.join("\n"));
+      const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));
       if (tics.length) notes.push(aiTicsRefusal(tics));
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
       if (weak.length) notes.push(weakHooksRefusal(weak));
       if (typeof patch.content === "string") {
-        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), strangerRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content, source?.passages.join("\n")));
+        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), strangerRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content));
       }
       notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
       // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
-      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content, source?.passages.join("\n")), await unsaidWordsNote(patch.content, source?.passages.join("\n")));
+      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content), await unsaidWordsNote(patch.content));
       // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
       if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
         const { data: cur } = await admin.from("coach_scripts").select("content, cta, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();

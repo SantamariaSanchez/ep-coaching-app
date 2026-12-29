@@ -27,7 +27,7 @@ test("LinkedIn reste en post texte", () => {
 test("un script part d'un autre créateur, jamais des reels d'Emmanuel", () => {
   const refusal = claudeFormatRefusal("reel", "tier_list") ?? "";
   assert.ok(refusal.includes(REAL_SOURCE_RULE));
-  assert.match(REAL_SOURCE_RULE, /AUTRE créateur/);
+  assert.match(REAL_SOURCE_RULE, /elles ne donnent pas un script/);
   assert.match(REAL_SOURCE_RULE, /reels d'Emmanuel ne servent pas de modèle/);
 });
 
@@ -82,11 +82,11 @@ test("on écrit pour un résultat, avec des mécanismes, et ce qui revient est v
   assert.doesNotMatch(REEL_SERIES_RULE, /jamais une phrase/);
   const { VOCABULARY_PROMPT_BLOCK } = await import("../content-vocabulary");
   assert.ok(VOCABULARY_PROMPT_BLOCK.includes(REEL_RESULTS_RULE));
-  // Mesuré sur 308 vrais reels (25/12) : la fin est celle de la source, la question va dans la légende.
+  // Mesuré sur 308 vrais reels (25/12) : on finit sur la phrase la plus forte, la question va dans la légende.
   // Chaque reel a son guide : le 054 donné en exemple avait été recopié comme un code unique (29/12).
   assert.match(REEL_RESULTS_RULE, /le numéro de CE guide/);
   assert.doesNotMatch(REEL_RESULTS_RULE, /054/);
-  assert.match(REEL_RESULTS_RULE, /7 vrais reels sur 10 s'arrêtent sur leur dernière phrase/);
+  assert.match(REEL_RESULTS_RULE, /7 vrais reels sur 10 finissent comme ça/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /elle ouvre la légende, elle n'est pas dite/);
   assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /Sinon une question facile/);
   assert.match(VOCABULARY_PROMPT_BLOCK, /« maigrir » \(3 fois\) se dit « perdre du gras »/);

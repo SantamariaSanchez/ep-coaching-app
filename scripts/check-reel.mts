@@ -1,17 +1,16 @@
 // Preuve avant d'enregistrer un reel ou une vidéo YouTube (platform: "youtube") : les mêmes contrôles que le Studio, en local.
-// Ce qui bloque : la transcription d'origine, les citations, la durée, les points clés, un titre déjà pris.
+// Ce qui bloque : pas de fiche ni de leçon, un texte recopié d'une transcription, la durée, les points clés, un titre déjà pris.
 // Le reste (mots, tournures, titre) est une remarque : on la lit, on décide.
 // Usage : npx tsx scripts/check-reel.mts nouveaux.json [stock.json]
-// Chaque fichier : [{ id, platform?, title, content, cta, titre_origine: { texte, lien }, source: { lien, createur, passages, fichier } }].
-// source.fichier : la transcription entière, copiée de Notion dans un fichier texte (les 2 à la suite quand il y a un lien_2). Chaque
-// passage doit s'y trouver mot pour mot, c'est la seule preuve qu'il n'est pas inventé. Le stock sert à repérer les phrases déjà utilisées ailleurs.
+// Chaque fichier : [{ id, platform?, title, content, cta, titre_origine: { texte, lien }, source: { lien, lien_2, createur, lecon } }].
 import fs from "node:fs";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "../lib/ai-tics";
 import { reelLengthRefusal } from "../lib/claude-writing-policy";
 import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "../lib/reel-title";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "../lib/script-bullets";
-import { cleanSource, flatWords, ownSentences, sourceRefusal, swappedQuotes } from "../lib/script-source";
-import { reelSeriesOf } from "../lib/reel-series";
+import { cleanSource, sourceRefusal } from "../lib/script-source";
+import { ACCOUNT_PHRASE } from "../lib/account-phrase";
+import { copyRefusal, copyReport, unpackCopyIndex } from "../lib/copy-check";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "../lib/script-repetition";
 import { middleNote } from "../lib/script-middle";
@@ -19,7 +18,7 @@ import { asNote } from "../lib/script-notes";
 import { creatorWordNotes } from "../lib/creator-words";
 import { unsaidWordsNote } from "../lib/spoken-index-server";
 
-type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; titre_origine?: unknown; source?: { fichier?: string } & Record<string, unknown> };
+type Reel = { id: string; platform?: string; title: string; content: string; cta?: string | null; bullets?: unknown; pillar?: string | null; titre_origine?: unknown; source?: unknown };
 const read = (path: string): Reel[] => JSON.parse(fs.readFileSync(path, "utf8"));
 
 const [file, stockFile] = process.argv.slice(2);
@@ -29,23 +28,17 @@ const stock = new Map((stockFile ? read(stockFile) : []).map((r) => [r.id, r]));
 for (const r of reels) stock.set(r.id, { ...stock.get(r.id), ...r });
 
 const spoken = (r: Reel) => `${r.content}\n${r.cta ?? ""}`;
-function quoteRefusal(r: Reel): string | null {
-  const passages = cleanSource(r.source)?.passages ?? [];
-  if (!r.source?.fichier) return "source.fichier manque : copie la transcription entière dans un fichier texte, pour vérifier les citations.";
-  const full = flatWords(fs.readFileSync(r.source.fichier, "utf8"));
-  const missing = passages.filter((p) => !full.includes(flatWords(p)));
-  return missing.length ? `Citation absente de la transcription : ${missing.map((p) => `« ${p} »`).join(", ")}` : null;
-}
+const copies = unpackCopyIndex(fs.readFileSync("assets/empreintes.bin"));
 
 let refused = 0;
 for (const r of reels) {
   const platform = r.platform ?? "reel";
-  const said = cleanSource(r.source)?.passages.join("\n") ?? "";
-  const tics = findAiTics([r.title, spoken(r)].join("\n"), said);
+  const copy = copyReport(copies, r.content, [ACCOUNT_PHRASE]);
+  const tics = findAiTics([r.title, spoken(r)].join("\n"));
   const weak = findWeakHooks(null, r.content);
   const problems = [
-    sourceRefusal(platform, cleanSource(r.source), r.content, reelSeriesOf(stock.get(r.id)?.pillar)?.id === "histoire_vraie"),
-    quoteRefusal(r),
+    sourceRefusal(platform, cleanSource(r.source), r.content),
+    copyRefusal(copy),
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal(platform, r.content),
     platform === "reel" ? bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content) : null,
@@ -56,27 +49,18 @@ for (const r of reels) {
     bodyRefusal(platform, r.content),
     reportedSourceRefusal(platform, r.content),
     rhythmRefusal(platform, r.content),
-    connectorRefusal(platform, r.content, said),
+    connectorRefusal(platform, r.content),
     officialToneRefusal(platform, spoken(r)),
     tics.length ? aiTicsRefusal(tics) : null,
     weak.length ? weakHooksRefusal(weak) : null,
-    ...creatorWordNotes(spoken(r), said),
-    await unsaidWordsNote(spoken(r), r.source?.fichier ? fs.readFileSync(r.source.fichier, "utf8") : said),
+    ...creatorWordNotes(spoken(r)),
+    await unsaidWordsNote(spoken(r)),
     middleNote(platform, r.content),
     openingNote(platform, sanitizeBullets(r.bullets ?? stock.get(r.id)?.bullets)),
   ].map(asNote).filter(Boolean);
   if (problems.length) refused++;
   console.log(`${problems.length ? "NON" : "OK "} ${r.id.slice(0, 8)} ${r.title} (${r.content.trim().split(/\s+/).length} mots, ${Math.round(connectorStartShare(r.content) * 100)} % Et/Donc)`);
-  // Comparé à la transcription entière, pas aux seuls passages cités : ce qui reste est vraiment à nous.
-  // Un podcast contient presque tous les mots du français : là, seulement les passages cités.
-  if (r.source?.fichier) {
-    const whole = fs.readFileSync(r.source.fichier, "utf8");
-    const long = platform !== "youtube" && whole.split(/\s+/).length > 2500;
-    const own = ownSentences(long ? (r.source.passages as string[]) : [whole], r.content);
-    console.log(`     ${Math.round(own.share * 100)} % des mots ne sont pas dans ${long ? "les passages cités" : "la transcription"}${own.share > 0.35 ? ", relis ces phrases d'abord" : ""} :`);
-    for (const line of own.sentences) console.log(`       · ${line}`);
-    for (const [first, second] of swappedQuotes(whole, r.content)) remarks.push(`Dans la transcription, « ${second} » vient avant « ${first} ». Remets l'ordre, ou relis qui parle à qui.`);
-  }
+  console.log(`     ${Math.round(copy.share * 100)} % de phrases déjà dites par quelqu'un${copy.runs.length ? ` : ${copy.runs.map((x) => `« ${x} »`).join(" ")}` : ""}`);
   for (const p of problems) console.log("     BLOQUE :", String(p).replace(/\n/g, "\n     "));
   for (const p of remarks) console.log("     remarque :", String(p).replace(/\n/g, "\n     "));
 }

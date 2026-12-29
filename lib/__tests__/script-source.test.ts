@@ -2,46 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { findAiTics } from "../ai-tics";
-import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, longestCopy, ownSentences, sharedPhrases, sourceReference, sourceRefusal, swappedQuotes } from "../script-source";
+import { cleanSource, hasRealSource, isNotionPage, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "../script-source";
 
-// Textes écrits pour le test : le dépôt est public, aucune vraie transcription ici.
 const url = "https://app.notion.com/p/43e7c035d8f0000000000000000000aa";
-const passages = [
-  "La majorité des gens qui ouvrent jamais leur boutique, c'est à cause de cinq ou six personnes autour d'eux, et ces gens-là pensent même pas à toi.",
-  "Alors tu vas prendre une feuille, tu vas écrire leurs prénoms, et tu vas regarder combien de fois ils t'ont vraiment aidé cette année.",
-];
-const source = { url, creator: "@quelquun", passages };
-const real = "La majorité des filles qui osent pas s'inscrire à la salle, c'est à cause de 5 ou 6 personnes autour d'elles. Et ces gens-là pensent même pas à toi quand ils mangent le soir. Donc prends une feuille, écris leurs prénoms, et regarde combien de fois ils t'ont vraiment aidé.";
-const unrelated = "Le gras du ventre part en dernier chez beaucoup de femmes. Tu te regardes dans la glace et tu vois rien bouger, alors que ton jean flotte déjà un peu à la taille.";
+const lesson = "Il dit la peur tout haut avant de donner la solution : je fais pareil avec la peur du regard des autres à la salle.";
+const source = { url, creator: "@quelquun", lesson };
+const text = "Le gras du ventre part en dernier chez beaucoup de gens. Tu te regardes dans la glace et tu vois rien changer, alors que ton jean flotte déjà un peu à la taille.";
 
-test("un texte parti de son passage est accepté, même quand les nombres passent en chiffres", () => {
-  assert.equal(sourceRefusal("reel", source, real), null);
-});
-
-test("un script sans source, avec Claude pour source ou sans rapport avec elle est refusé", () => {
-  assert.match(sourceRefusal("reel", null, real) ?? "", /d'où il vient/);
-  assert.match(sourceRefusal("youtube", { ...source, creator: "Claude" }, real) ?? "", /jamais Claude/);
-  assert.match(sourceRefusal("reel", { ...source, url: "https://instagram.com/reel/abc" }, real) ?? "", /fiche Notion/);
-  assert.match(sourceRefusal("reel", { ...source, passages: ["Une petite phrase."] }, real) ?? "", /passages au moins/);
-  assert.match(sourceRefusal("reel", source, unrelated) ?? "", /presque pas de sa source/);
-});
-
-test("recopier la vidéo d'un autre est refusé", () => {
-  assert.match(sourceRefusal("reel", source, passages.join(" ")) ?? "", /recopiés d'affilée/);
-  assert.ok(longestCopy(passages, real).split(" ").length < 20);
-});
-
-test("un post LinkedIn demande aussi sa source, une fiche sans texte non", () => {
-  assert.match(sourceRefusal("linkedin", null, real) ?? "", /d'où il vient/);
+test("un script dit la fiche lue et ce qu'elle lui a appris", () => {
+  assert.equal(sourceRefusal("reel", source, text), null);
+  assert.match(sourceRefusal("reel", null, text) ?? "", /ce qu'il a appris/);
+  assert.match(sourceRefusal("linkedin", null, text) ?? "", /ce qu'il a appris/);
+  assert.match(sourceRefusal("youtube", { ...source, creator: "Claude" }, text) ?? "", /jamais Claude/);
+  assert.match(sourceRefusal("reel", { ...source, url: "https://instagram.com/reel/abc" }, text) ?? "", /fiche Notion/);
+  assert.match(sourceRefusal("reel", { ...source, lesson: "Bonne idée." }, text) ?? "", /lecon/);
+  assert.match(sourceRefusal("reel", { ...source, url3: "https://instagram.com/reel/abc" }, text) ?? "", /lien_3/);
   assert.equal(sourceRefusal("reel", null, null), null);
 });
 
-test("des synonymes à la place des mots du créateur sont refusés", () => {
-  const p = ["Quel que soit le métier que tu vas choisir, il y aura des complications, et tu laisses jamais assez de temps pour maîtriser celui que t'as commencé.", "À la fin du mois t'as rien maîtrisé, t'es bon nulle part, alors fais la même chose pendant 30 jours."];
-  const exact = "Quel que soit le régime que tu vas choisir, il y aura des complications, et tu laisses jamais assez de temps pour maîtriser celui que t'as commencé. À la fin du mois t'as rien maîtrisé, t'es bonne nulle part, alors fais la même chose pendant 30 jours.";
-  const synonyms = "Prends n'importe quel régime, t'auras des galères, et tu laisses jamais assez de temps à celui que t'as démarré. Au bout du mois tu sais rien faire, alors fais la même chose pendant 30 jours.";
-  assert.equal(sourceRefusal("reel", { ...source, passages: p }, exact), null);
-  assert.match(sourceRefusal("reel", { ...source, passages: p }, synonyms) ?? "", /synonymes/);
+test("plus rien ne demande de recopier les phrases d'un créateur (Emmanuel, 29/12/2026)", () => {
+  assert.equal("passages" in SOURCE_SCHEMA.properties, false);
+  assert.match(SCRIPT_SOURCE_RULE, /entièrement à toi/);
+  for (const file of ["lib/script-source.ts", "lib/claude-writing-policy.ts", "lib/content-vocabulary.ts", "lib/mcp-tools.ts", "lib/mcp-tools-daily.ts", "lib/reel-series.ts", "lib/ai-agents.ts", ".claude/skills/ecrire-un-reel/SKILL.md", ".claude/agents/scenariste.md", ".claude/agents/relecteur-oral.md"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /mots EXACTS|ses mots exacts, sa fin|jamais un synonyme|jamais (?:avec )?tes phrases|garde (?:ses|les) mots de la/, file);
+  }
 });
 
 test("un mot que le créateur dit n'est plus refusé comme un tic, un lien en bio si", () => {
@@ -57,15 +41,11 @@ test("les mots corrigés par Emmanuel passent avant ceux du créateur", () => {
   assert.equal(findAiTics("Mange des glucides.").length, 0);
 });
 
-test("les petits mots partagés par tout le monde ne comptent pas", () => {
-  assert.deepEqual(sharedPhrases(["il y a et c'est ça que tu as"], "il y a et c'est ça que tu as"), []);
-});
-
 test("la source rangée se relit, et le suivi des leads n'est pas perdu", () => {
-  const ref = sourceReference(source, "Claude lead_magnets:131 guide");
+  const ref = sourceReference({ ...source, url2: url.replace("aa", "bb"), url3: url.replace("aa", "cc") }, "Claude lead_magnets:131 guide");
   assert.ok(hasRealSource(ref));
   assert.match(ref, /lead_magnets:131/);
-  assert.match(ref, /cinq ou six/);
+  assert.match(ref, /bb\n.*cc\nAppris : Il dit la peur/);
   assert.equal(hasRealSource("Claude"), false);
   assert.equal(hasRealSource(null), false);
   assert.ok(isNotionPage("https://www.notion.so/Titre-43e7c035-d8f0-0000-0000-0000000000aa"));
@@ -73,70 +53,22 @@ test("la source rangée se relit, et le suivi des leads n'est pas perdu", () => 
 });
 
 test("une faute corrigée ne redemande pas la source, un texte réécrit si", () => {
-  assert.ok(isSmallEdit(real, real.replace("le soir", "le midi")));
-  assert.equal(isSmallEdit(real, unrelated), false);
-  assert.equal(isSmallEdit(null, real), false);
+  assert.ok(isSmallEdit(text, text.replace("à la taille", "aux cuisses")));
+  assert.equal(isSmallEdit(text, "Ta séance est finie, tu ranges tes poids et tu rentres manger avec les autres."), false);
+  assert.equal(isSmallEdit(null, text), false);
 });
 
-test("une source mal formée ne casse rien", () => {
+test("une source mal formée ou envoyée en texte se lit sans casser", () => {
+  const sent = { lien: url, createur: "@quelquun", lecon: lesson };
   assert.equal(cleanSource("x"), null);
-  assert.deepEqual(cleanSource({ passages: [1, " a "] }), { url: "", creator: "", passages: ["a"] });
-});
-
-test("une source envoyée en texte (connecteur ouvert avant l'ajout du champ) se lit pareil", () => {
-  const sent = { lien: url, createur: "@quelquun", passages };
-  assert.deepEqual(cleanSource(JSON.stringify(sent)), cleanSource(sent));
   assert.equal(cleanSource("[1"), null);
-  assert.equal(sourceRefusal("reel", cleanSource(JSON.stringify(sent)), "Un texte sans rapport.") === null, false);
+  assert.deepEqual(cleanSource({ lecon: 3 }), { url: "", creator: "", lesson: "" });
+  assert.deepEqual(cleanSource(JSON.stringify(sent)), source);
 });
 
-test("le connecteur n'écrit plus « Claude » à la place de la source", () => {
-  const code = readFileSync("lib/mcp-tools.ts", "utf8");
-  assert.doesNotMatch(code, /source_reference: "Claude"/);
-  assert.match(code, /sourceRefusal\(platform, source, content, /);
-  assert.match(code, /titleOriginRefusal\(platform, title, origin\)/);
-  assert.match(readFileSync("lib/mcp-tools-daily.ts", "utf8"), /patch\.source_reference = withTitleOrigin\(sourceReference\(/);
-});
-
-test("un reel écrit surtout par Claude est refusé avec ses phrases, une histoire vraie non", () => {
-  const mine = [
-    "Le matin tu ouvres ton placard et tu restes plantée devant sans savoir quoi mettre.",
-    "Ta copine t'attend en bas depuis un quart d'heure et elle commence à klaxonner.",
-    "Tu finis par garder ton vieux jogging gris avec le trou au genou.",
-    "Dans la voiture personne parle, la radio passe une chanson que t'aimes pas.",
-    "En arrivant vous cherchez une place pendant 10 minutes sous la pluie.",
-    "Le vestiaire sent le chlore et y'a plus un seul casier de libre.",
-    "Du coup tu poses ton sac par terre dans un coin, tant pis.",
-    "Et quand tu lèves la tête, la séance a déjà commencé sans toi.",
-    "Une dame au premier rang se retourne, te sourit et te montre un tapis bleu.",
-    "Tu poses ta bouteille à côté, elle roule jusqu'au miroir du fond.",
-    "Dehors il fait nuit et le parking se vide petit à petit.",
-    "La prof met de la musique trop forte et compte à voix haute dans son micro.",
-    "Tu regardes l'horloge accrochée au-dessus de la porte, il reste encore 40 minutes.",
-    "Quelqu'un ouvre une fenêtre, un courant d'air froid traverse toute la pièce.",
-  ].join(" ");
-  const own = ownSentences(passages, `${real} ${mine}`);
-  assert.equal(own.sentences.length, 14);
-  assert.ok(own.share > 0.75);
-  assert.match(sourceRefusal("reel", source, `${real} ${mine}`) ?? "", /viennent de toi[\s\S]*vieux jogging/);
-  assert.equal(sourceRefusal("reel", source, `${real} ${mine}`, true), null);
-  assert.equal(sourceRefusal("youtube", source, `${real} ${mine}`), null);
-  assert.ok(ownSentences(passages, real).share < 0.35);
-});
-
-test("une 2e fiche du même créateur complète une transcription courte", () => {
-  const two = { lien: url, lien_2: url.replace("aa", "bb"), createur: "@quelquun", passages };
-  assert.equal(cleanSource(two)?.url2, two.lien_2);
-  assert.equal(sourceRefusal("reel", cleanSource(two), real), null);
-  assert.match(sourceReference(cleanSource(two)!, null), /bb/);
-  assert.match(sourceRefusal("reel", cleanSource({ ...two, lien_2: "https://instagram.com/reel/abc" }), real) ?? "", /lien_2/);
-});
-
-test("un échange remonté dans l'autre ordre est signalé", () => {
-  // La transcription donne souvent une version coupée puis la version entière.
-  const heard = "Je tenais la caisse toute seule. Il me dit débrouille-toi avec les cartons, alors tu portes, tu portes. Tu rigoles, t'es sérieuse là ? Et voilà, le lendemain j'y étais encore.";
-  assert.deepEqual(swappedQuotes(heard, "Y'a une fille, elle tient la caisse.\nOn lui dit : « Tu rigoles, t'es sérieuse ? » Et elle : « Alors tu portes, tu portes. »"), [["Tu rigoles, t'es sérieuse ?", "Alors tu portes, tu portes."]]);
-  assert.deepEqual(swappedQuotes(heard, "Le soir.\nElle dit : « Alors tu portes, tu portes. » Et l'autre : « Tu rigoles, t'es sérieuse ? »"), []);
-  assert.deepEqual(swappedQuotes(heard, "« Tu rigoles, t'es sérieuse ? »\nElle répond : « Alors tu portes, tu portes. »"), []);
-  assert.deepEqual(swappedQuotes(heard, "Le soir.\n« J'ai jamais le temps. » « Tu rigoles, t'es sérieuse ? »"), []);
+test("les 2 outils refusent un texte recopié", () => {
+  assert.match(readFileSync("lib/mcp-tools.ts", "utf8"), /sourceRefusal\(platform, source, content\) \?\? await copiedTextRefusal\(content\)/);
+  const daily = readFileSync("lib/mcp-tools-daily.ts", "utf8");
+  assert.match(daily, /await copiedTextRefusal\(patch\.content\)/);
+  assert.match(daily, /patch\.source_reference = withTitleOrigin\(sourceReference\(/);
 });

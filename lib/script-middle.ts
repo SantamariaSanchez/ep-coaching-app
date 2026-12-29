@@ -27,5 +27,5 @@ export function hasRelaunch(content: string): boolean {
 export function middleNote(platform: string, content: string): string | null {
   if (platform !== "reel" || !content.trim() || hasRelaunch(content)) return null;
   const [first] = middleSentences(content);
-  return `Rien ne relance au milieu${first ? ` (autour de « ${first.slice(0, 70)} »)` : ""} : c'est là qu'on part. Va chercher la relance de la transcription (« Et le pire, c'est… », « Mais c'est pas ça le problème », une question, l'objection dite tout haut), et écris-la avant de filmer.`;
+  return `Rien ne relance au milieu${first ? ` (autour de « ${first.slice(0, 70)} »)` : ""} : c'est là qu'on part. Relance ici (« Et le pire, c'est… », « Mais c'est pas ça le problème », une question, l'objection dite tout haut), et écris-la avant de filmer.`;
 }

@@ -189,7 +189,7 @@ export function strangerRefusal(platform: string | null | undefined, content: st
   if (!content || (platform !== "youtube" && platform !== "reel")) return null;
   const found = content.replace(/’/g, "'").match(STRANGER);
   if (!found) return null;
-  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Garde les mots de la transcription et dis-les à « tu » (la scène t'arrive), en avis (« moi je pense que ») ou avec « imagine, t'es… ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
+  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Dis la même idée à « tu » (la scène t'arrive), en avis (« moi je pense que ») ou avec « imagine, t'es… ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
 }
 
 export function reportedSourceRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
@@ -199,5 +199,5 @@ export function reportedSourceRefusal(platform: string | null | undefined, conte
   if (named.length > 1) return `Refusé : « ${named[0]} » revient ${named.length} fois. Personne ne vient écouter le résumé du podcast d'un autre. Un avis de la transcription est aussi celui d'Emmanuel : dis-le à la première personne (« moi je pense que »), sans parler de la source. Rien n'a été enregistré.`;
   const said = (text.match(REPORTED) ?? []).length;
   if (platform !== "youtube" || said < REPORTED_MIN || (said * 1000) / Math.max(1, words(text).length) < REPORTED_PER_1000) return null;
-  return `Refusé : ${said} fois « elle dit », « il explique », « elle raconte ». La vidéo raconte quelqu'un d'autre au lieu de parler à celle qui regarde. Garde les mots de la source et dis-les directement (« moi je pense que », « tu »). Seule une histoire vraie se raconte à la troisième personne, une fois, et pas toute la vidéo. Rien n'a été enregistré.`;
+  return `Refusé : ${said} fois « elle dit », « il explique », « elle raconte ». La vidéo raconte quelqu'un d'autre au lieu de parler à celle qui regarde. Dis l'idée directement (« moi je pense que », « tu »). Seule une histoire vraie se raconte à la troisième personne, une fois, et pas toute la vidéo. Rien n'a été enregistré.`;
 }

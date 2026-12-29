@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ACCOUNT_PHRASE } from "@/lib/account-phrase";
+import { copyRefusal, copyReport, unpackCopyIndex } from "@/lib/copy-check";
 import { frNumber } from "@/lib/fr-number";
-import { saidLevel, unpackSpokenIndex, unsaidWords, type SpokenIndex } from "@/lib/spoken-index";
+import { saidLevel, unpackSpokenIndex, unsaidWords, type Bloom, type SpokenIndex } from "@/lib/spoken-index";
 
 // Lu une seule fois, à la première demande : 2 Mo qui ne partent jamais dans le navigateur.
 let loaded: Promise<SpokenIndex> | null = null;
@@ -26,4 +28,15 @@ export async function saidReport(expressions: string[]): Promise<string> {
     ...expressions.map((e) => `- « ${e} » : ${label[saidLevel(index, e)]}`),
     "Au-delà de 3 mots, chaque bout de 3 mots est vérifié, pas la phrase entière : teste l'image ou l'expression seule. Une phrase nouvelle faite de mots ordinaires n'est pas une faute.",
   ].join("\n");
+}
+
+let copies: Promise<Bloom> | null = null;
+const copyIndex = () => (copies ??= readFile(join(process.cwd(), "assets/empreintes.bin")).then(unpackCopyIndex).catch((e) => { copies = null; throw e; }));
+
+/** Refus d'un texte recopié d'une transcription. Les empreintes illisibles n'arrêtent jamais l'écriture. */
+export async function copiedTextRefusal(text: string | null | undefined): Promise<string | null> {
+  if (!text?.trim()) return null;
+  try {
+    return copyRefusal(copyReport(await copyIndex(), text, [ACCOUNT_PHRASE]));
+  } catch { return null; }
 }
