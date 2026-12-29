@@ -1,5 +1,5 @@
 import { reelSeriesOf, type ReelSeriesId } from "./reel-series";
-import { GUIDE_PRICE_LINE } from "./guide-price";
+import { GUIDE_PRICE_LABEL, GUIDE_PRICE_LINE } from "./guide-price";
 
 /**
  * Description d'un reel : la demande dite à la caméra, une ligne vide, puis la
@@ -76,7 +76,8 @@ export function postedReelCaption(script: { platform?: string | null; instagram_
   if (asks.length && !caption.includes(DM_REQUEST_LINE)) {
     const [ask, ...rest] = caption.split(/\n\s*\n/);
     // Un numéro, c'est un guide : son prix se dit avant le lien, jamais après.
-    const price = asks.some((a) => /^\d+$/.test(a)) ? `${GUIDE_PRICE_LINE} ` : "";
+    // Déjà écrit dans la description : il ne se répète pas.
+    const price = asks.some((a) => /^\d+$/.test(a)) && !caption.includes(GUIDE_PRICE_LABEL) ? `${GUIDE_PRICE_LINE} ` : "";
     caption = [ask, `${price}${DM_REQUEST_LINE}`, ...rest].join("\n\n");
   }
   if (!intro || caption.includes(intro)) return caption;

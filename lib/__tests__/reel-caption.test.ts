@@ -108,3 +108,9 @@ test("une description écrite avant garde sa demande et parle à tout le monde",
   const old = "T'es laquelle ?\n\nSe peser ou pas.\n\nFollow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs";
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: old }, null), `T'es laquelle ?\n\nSe peser ou pas.\n\n${REEL_CAPTION_FOLLOW}`);
 });
+
+test("un prix déjà écrit dans la description ne se répète pas", () => {
+  const posted = postedReelCaption({ platform: "reel", instagram_caption: "Commente 177 et je t'envoie ta première semaine (10 €).\n\nTrop timide pour aller à la salle" }, null);
+  assert.equal(posted.split("10 €").length - 1, 1);
+  assert.ok(posted.includes(DM_REQUEST_LINE));
+});
