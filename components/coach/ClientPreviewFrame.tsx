@@ -69,7 +69,7 @@ export default function ClientPreviewFrame({
     return suiviVue;
   }
 
-  // Onglets « Coach » et « Plus » : leurs pages sont listées telles que le
+  // Onglets « Coach » et « Profil » : leurs pages sont listées telles que le
   // client les voit (cadenas compris pour un membre gratuit).
   const subItems = nav.mobileSubItems;
 
