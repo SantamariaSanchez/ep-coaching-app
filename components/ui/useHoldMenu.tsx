@@ -70,5 +70,7 @@ export function useHoldMenu<T>(describe: (item: T) => { title: string; actions: 
       </div>
     </Sheet>
   );
-  return [hold, menu] as const;
+  /** 3e valeur : ouvrir le même menu depuis un bouton « … ». */
+  const openMenu = (v: T) => setItem({ v });
+  return [hold, menu, openMenu] as const;
 }

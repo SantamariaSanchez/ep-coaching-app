@@ -14,9 +14,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PublicRessourcesPage({ searchParams }: { searchParams: Promise<{ src?: string }> }) {
+export default async function PublicRessourcesPage({ searchParams }: { searchParams: Promise<{ src?: string; paiement?: string }> }) {
   const t = await getT();
-  const { src } = await searchParams;
+  const { src, paiement } = await searchParams;
+  // Retour de Stripe avant que l'argent soit confirmé (app/api/guide-paye).
+  if (paiement === "attente") {
+    return (
+      <SatinPage back title={t("Ton paiement est en cours")} line={t("Dès qu'il est confirmé, ton guide part par email. Rien reçu dans 10 minutes ? Écris-moi, je te l'envoie.")}>
+        <Link href="/support" className="ep-btn-primary">{t("M'écrire")}</Link>
+      </SatinPage>
+    );
+  }
   const known = typeof src === "string" && SOURCES[src.toLowerCase()] ? src.toLowerCase() : null;
   const tag = known ? `?src=${known}` : "";
   // Un vieux post LinkedIn, une vidéo ou un mail : on ne la renvoie pas sur

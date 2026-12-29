@@ -12,6 +12,7 @@ Un nombre s'écrit en chiffres (0, 2, 100), dans l'appli, le site et les scripts
 Jamais de fenêtre du navigateur (`alert`, `confirm`, `prompt`) ni de `<select>` natif : `useConfirm` et `useToast` (`components/ui/ConfirmDialogProvider.tsx`), `components/ui/Select.tsx`.
 Une action réversible se fait tout de suite, avec « Annuler » dans le message du bas, sans question avant.
 Publier un script l'envoie à la corbeille du Studio (`lib/script-trash.ts`), effacée au bout de 5 jours.
+Studio (29/12/2026) : aucun bouton copier ni valider sur une ligne. On glisse vers la droite (`components/ui/SwipeRow.tsx`, au survol sur ordinateur). « Publier » copie, ouvre le réseau et range d'un seul geste (`lib/post-to.ts`). Un texte se modifie en écrivant dedans, enregistré tout seul (`components/coach/LiveText.tsx`) : ni crayon, ni « Enregistrer ».
 Pas de stats réseaux dans l'appli (Instagram a déjà son tableau de bord) et pas d'onglet Idées : tout se note dans Notes.
 Style (24/12/2026) : bord à bord comme Instagram, icônes sans nom, jamais deux fois la même information, textes fins et petits, tout compris sans défiler. Une couleur par sujet (`data-hue`), la même dans l'agenda, la nutrition et l'accueil. Le détail s'ouvre dans `components/ui/Sheet.tsx`, une image vient de `lib/pics.ts`. Un réglage n'est jamais un questionnaire.
 Créer un programme ou une diète : l'espace plein écran `.ep-space`. Pas de mode tournage ni de prompteur.

@@ -56,9 +56,13 @@ test("un reel qui change de sujet apporte ses accroches d'essai", () => {
 test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", () => {
   const part = REEL_MIX_RULE.split("Sur dix reels :")[1].split(". Un sujet")[0];
   const n: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, six: 6 };
-  const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|histoires)/g)].reduce((a, m) => a + n[m[1]], 0);
+  const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|racontées)/g)].reduce((a, m) => a + n[m[1]], 0);
   assert.equal(total, 10);
   assert.match(REEL_MIX_RULE, /encyclopédie/);
+  // 29/12/2026 : tout le monde à la salle, le Mastermind pour les infos, jamais la vie d'un inconnu.
+  assert.match(REEL_MIX_RULE, /toute personne qui va à la salle/);
+  assert.match(REEL_MIX_RULE, /vient du Mastermind/);
+  assert.match(REEL_MIX_RULE, /ne raconte pas la vie d'un inconnu/);
   assert.match(REEL_OPENING_RULE, /5 à 18 mots/);
   assert.match(REEL_VALUES_RULE, /commencer mal/);
   // La phrase du compte est donnée mot pour mot, une seule fois.

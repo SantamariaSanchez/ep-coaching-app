@@ -76,7 +76,7 @@ export default function VideoSheet({
       />
       {!hasCoach && (
         <p className="text-[15px] leading-snug mt-3 text-(--ep-ink)">
-          {t("Regarde si tu freines le poids au retour (2 secondes), ton dos (même forme du début à la fin), et ta dernière répétition (aussi loin que la première).")}
+          {t("Regarde si tu freines le poids au retour, ton dos (même forme du début à la fin), et ta dernière répétition (aussi loin que la première).")}
         </p>
       )}
       {hasCoach && (

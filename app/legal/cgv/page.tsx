@@ -134,7 +134,8 @@ const sections: LegalSection[] = [
           souscription pour changer d&apos;avis, sans avoir à se justifier, même si l&apos;accompagnement a
           déjà commencé. Il lui suffit de l&apos;écrire depuis la Plateforme ou par email : la somme versée
           lui est intégralement remboursée, au plus tard 14 jours après sa demande, par le moyen de
-          paiement utilisé.
+          paiement utilisé. Un guide acheté à l&apos;unité suit la même règle : 14 jours, même s&apos;il a
+          déjà été lu.
         </P>
       </>
     ),

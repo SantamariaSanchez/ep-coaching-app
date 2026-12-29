@@ -1,4 +1,5 @@
 import { reelSeriesOf, type ReelSeriesId } from "./reel-series";
+import { GUIDE_PRICE_LINE } from "./guide-price";
 
 /**
  * Description d'un reel : la demande dite à la caméra, une ligne vide, puis la
@@ -6,7 +7,7 @@ import { reelSeriesOf, type ReelSeriesId } from "./reel-series";
  * perd du monde (23/12/2026 : un reel disait « commente 798 », sa description
  * « commente 817 », deux guides différents).
  */
-export const REEL_CAPTION_FOLLOW = "Follow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs";
+export const REEL_CAPTION_FOLLOW = "Follow si tu vas à la salle et que tu veux enfin atteindre tes objectifs";
 
 /**
  * Un reel qui parle d'autre chose que d'entraînement ou de perte de gras promet
@@ -18,7 +19,7 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
   sous_tes_yeux: "Abonne-toi si t'aimes apprendre des trucs que tu vas ressortir à table",
   on_te_le_vend: "Abonne-toi si tu veux savoir ce qu'il y a derrière ce qu'on te vend",
   histoire_vraie: "Abonne-toi si t'aimes les histoires vraies, il y en a d'autres sur le compte",
-  ca_t_est_arrive: "Abonne-toi si tu t'es reconnue, on parle de tout ça ici",
+  ca_t_est_arrive: "Abonne-toi si ça t'est déjà arrivé, on parle de tout ça ici",
   // La même phrase que les avis : c'en est un, et elle se reconnaît d'un reel à l'autre.
   argent_et_travail: "Abonne-toi si t'es d'accord, et si t'es pas d'accord dis-le en commentaire",
 };
@@ -31,7 +32,7 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
  * se change ici pour tous les reels d'un coup. Seulement sur le compte du
  * propriétaire, un autre coach n'est pas Emmanuel.
  */
-export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne et j'accompagne des femmes qui débutent la muscu.";
+export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne, et j'aide les gens qui vont à la salle et qui arrivent pas à leur objectif.";
 
 /**
  * Le message d'un compte qu'elle ne suit pas n'arrive pas dans ses discussions,
@@ -64,9 +65,12 @@ export function commentFollowUp(pillar: string | null | undefined): string {
 export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
   let caption = (script.instagram_caption ?? "").trim();
   if (!caption || script.platform !== "reel") return caption;
-  if (commentAsks(caption).length && !caption.includes(DM_REQUEST_LINE)) {
+  const asks = commentAsks(caption);
+  if (asks.length && !caption.includes(DM_REQUEST_LINE)) {
     const [ask, ...rest] = caption.split(/\n\s*\n/);
-    caption = [ask, DM_REQUEST_LINE, ...rest].join("\n\n");
+    // Un numéro, c'est un guide : son prix se dit avant le lien, jamais après.
+    const price = asks.some((a) => /^\d+$/.test(a)) ? `${GUIDE_PRICE_LINE} ` : "";
+    caption = [ask, `${price}${DM_REQUEST_LINE}`, ...rest].join("\n\n");
   }
   if (!intro || caption.includes(intro)) return caption;
   return `${caption}\n\n${intro}`;

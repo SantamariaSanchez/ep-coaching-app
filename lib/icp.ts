@@ -1,7 +1,7 @@
 // Client idéal (ICP) d'EP Coaching, version courte pour les prompts.
-// Source de vérité : Notion « Cible » et le « Dossier ICP complet » (16/12,
-// décision d'Emmanuel : un ICP qui cumule toutes les données et que tout le
-// contenu utilise). Ici on ne garde que ce qu'un script doit avoir sous les
+// Source de vérité : Notion « Nouvelle direction » (Emmanuel, 29/12/2026) : « mon
+// marché c'est toutes les personnes qui vont à la salle, peu importe l'objectif ».
+// Le problème est commun : je fais des efforts et j'ai pas ce que je veux. Ici on ne garde que ce qu'un script doit avoir sous les
 // yeux. Chaque ligne est une situation ou un mot de la cible, jamais un
 // verbatim inventé ni un chiffre. Fichier pur, utilisable côté client.
 
@@ -16,9 +16,9 @@ export const ICP_SECTIONS: IcpSection[] = [
     id: "qui",
     label: "Qui elle est",
     items: [
-      "Femme de 18 ans et plus, souvent étudiante ou en premier job, emploi du temps qui bouge",
-      "Débutante : jamais suivi un vrai programme, ou déjà commencé plusieurs fois puis arrêté",
-      "Souvent un passé sportif (danse, gym, sport d'équipe)",
+      "Toute personne qui va à la salle ou veut y aller, femme ou homme, 18 ans et plus, quel que soit l'objectif",
+      "Elle fait des efforts et n'arrive pas à son objectif : elle commence, elle recommence, ou elle stagne depuis des mois",
+      "Un travail, des études ou des enfants : l'emploi du temps bouge",
     ],
   },
   {
@@ -26,7 +26,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle veut",
     items: [
       "Perdre du gras, surtout le ventre",
-      "Développer fessiers et épaules sans devenir massive",
+      "Prendre du muscle là où elle veut : fessiers, épaules, dos, bras",
       "Un objectif clair qu'elle atteint en 6 mois",
       "Aimer son corps et arrêter de se comparer",
     ],

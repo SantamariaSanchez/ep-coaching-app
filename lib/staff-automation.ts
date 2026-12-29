@@ -443,6 +443,10 @@ export interface PaymentEvent {
   amountCents: number;
   product: ProductKey | null;
   firstPayment: boolean;
+  /** Une vente à l'unité (un guide) : son nom et sa catégorie en trésorerie. */
+  label?: string;
+  category?: string;
+  note?: string;
 }
 
 export async function recordPayment(p: PaymentEvent): Promise<void> {
@@ -450,7 +454,7 @@ export async function recordPayment(p: PaymentEvent): Promise<void> {
     const admin = createAdminClient();
     if (!p.amountCents || p.amountCents <= 0) return;
     const amount = Math.round(p.amountCents) / 100;
-    const label = p.product ? PRODUCT_LABELS[p.product] : "Paiement";
+    const label = p.label ?? (p.product ? PRODUCT_LABELS[p.product] : "Paiement");
     const who = p.name || p.email || "Client";
     const email = p.email?.toLowerCase() ?? null;
 
@@ -464,9 +468,9 @@ export async function recordPayment(p: PaymentEvent): Promise<void> {
           occurred_on: parisToday(),
           data: {
             direction: "encaissement",
-            category: p.product === "formation" ? "formation" : p.product?.startsWith("saas") ? "saas" : "coaching",
+            category: p.category ?? (p.product === "formation" ? "formation" : p.product?.startsWith("saas") ? "saas" : "coaching"),
             party: who,
-            notes: p.firstPayment ? "Premier paiement (Stripe)." : "Renouvellement (Stripe).",
+            notes: p.note ?? (p.firstPayment ? "Premier paiement (Stripe)." : "Renouvellement (Stripe)."),
             _external_id: `stripe:${p.externalId}`,
           },
         });

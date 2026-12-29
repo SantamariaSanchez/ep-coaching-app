@@ -1,3 +1,5 @@
+import { GUIDE_PRICE_LABEL } from "./guide-price";
+
 // Réponse en DM à quelqu'un qui a commenté « NNN » sous un reel (25/11).
 // Constat : 66 scripts à tourner finissent par « commente NNN », aucun lien
 // /g/NNN n'a jamais été ouvert, et aucune réponse n'était préparée. Le Studio
@@ -26,7 +28,7 @@ export function openingQuestion(title: string): string {
 
 /** Le message complet : le guide promis, le lien, une seule question. */
 export function guideDmReply(title: string, link: string): string {
-  return [`Hey ! Comme promis, voilà le guide « ${title} » :`, link, "", openingQuestion(title)].join("\n");
+  return [`Hey ! Comme promis, voilà le guide « ${title} ». Il est à ${GUIDE_PRICE_LABEL}, tu peux lire le début avant de payer :`, link, "", openingQuestion(title)].join("\n");
 }
 
 /** La fiche (pseudo en première ligne de la note) est-elle celle de ce pseudo ? */

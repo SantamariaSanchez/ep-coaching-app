@@ -14,10 +14,10 @@ export const REEL_SERIES = [
   { id: "ce_que_je_pense", label: "Ce que je pense", role: "Se faire connaître", shape: "ton avis sur un sujet de sa vie, dit cash dès la première phrase, avec lequel on peut être en désaccord. Tu dis pourquoi, avec un exemple ordinaire, tu reconnais ce qui est vrai en face, et tu restes sur ta position. Tu t'en prends à une idée ou à ceux qui la vendent, jamais à celle qui regarde." },
   { id: "sous_tes_yeux", label: "Sous tes yeux", role: "Se faire découvrir", shape: "un aliment, une machine ou un moment de sa journée qu'elle croit connaître, et ce que personne lui a dit dessus. Tu le tiens ou tu le montres à l'image." },
   { id: "on_te_le_vend", label: "Ce qu'on te vend", role: "Se faire découvrir", shape: "une promesse, un prix, une pub ou un régime. Tu dis ce qu'on te raconte, puis ce qu'il y a derrière, puis comment vérifier toi-même." },
-  { id: "histoire_vraie", label: "Histoire vraie", role: "Donner envie de rester", shape: "une personne qui vit la même chose qu'elle (la salle, son poids, son corps, le regard des autres). Tu gardes ce qui s'est passé pour la fin." },
+  { id: "histoire_vraie", label: "Histoire vraie", role: "Donner envie de rester", shape: "une histoire que tout le monde peut vérifier (une marque, un sportif, une invention, un fait d'actualité), ou ce qui t'arrive à toi qui regardes, raconté à « tu ». Jamais la vie d'un inconnu ou d'un créateur. Tu gardes ce qui s'est passé pour la fin." },
   { id: "ca_t_est_arrive", label: "Ça t'est arrivé", role: "Donner envie de rester", shape: "un moment gênant ou une habitude que tout le monde connaît, pourquoi on le fait, et quoi dire ou quoi faire la prochaine fois." },
-  { id: "on_fait_le_point", label: "On fait le point", role: "Aider et vendre", shape: "une débutante avec une situation précise. Tu fais le point avec elle comme en audit : ce qui coince, pourquoi, et la première chose à faire. Jamais présentée comme une vraie cliente." },
-  { id: "argent_et_travail", label: "Argent et travail", role: "Se faire connaître", shape: "ce que tu penses de l'argent, du travail, de se lancer ou de vendre, dit cash dès la première phrase, contre ce que tout le monde répète. Tu l'expliques avec un métier que tout le monde connaît (un boulanger, un coiffeur, une vendeuse), et tu finis sur ce qu'il y a à faire. Là tu parles à n'importe qui, pas à une débutante de la salle." },
+  { id: "on_fait_le_point", label: "On fait le point", role: "Aider et vendre", shape: "une situation précise à la salle ou dans l'assiette, dite à « tu ». Tu fais le point comme en audit : ce qui coince, pourquoi, et la première chose à faire. Jamais présentée comme un vrai client." },
+  { id: "argent_et_travail", label: "Argent et travail", role: "Se faire connaître", shape: "ce que tu penses de l'argent, du travail, de se lancer ou de vendre, dit cash dès la première phrase, contre ce que tout le monde répète. Tu l'expliques avec un métier que tout le monde connaît (un boulanger, un coiffeur, une vendeuse), et tu finis sur ce qu'il y a à faire. Là tu parles à n'importe qui." },
 ] as const;
 
 export type ReelSeriesId = (typeof REEL_SERIES)[number]["id"];
@@ -44,9 +44,9 @@ export function reelSeriesRefusal(platform: string | null | undefined, value: un
  * l'épisode 3 d'une série, 16 000 pour l'autre. D'où la fin qui ouvre le suivant.
  */
 export const REEL_RITUALS = [
-  { start: "Je te traduis ce que dit vraiment", topic: "ceux qui lui vendent du rêve : une pub pour maigrir, une salle, un thé minceur, un programme gratuit. Leur phrase, puis ce qu'elle veut dire. Jamais une phrase de débutante." },
+  { start: "Je te traduis ce que dit vraiment", topic: "ceux qui lui vendent du rêve : une pub pour maigrir, une salle, un thé minceur, un programme gratuit. Leur phrase, puis ce qu'elle veut dire. Jamais une phrase de quelqu'un qui commence." },
   { start: "Vrai ou faux version", topic: "5 ou 6 choses qu'elle entend partout. Au moins une est vraie, une autre « ça dépend »." },
-  { start: "Pourquoi je te ferai jamais", topic: "ce qu'Emmanuel refuse de faire à une cliente, et pourquoi. 3 raisons, la plus forte à la fin." },
+  { start: "Pourquoi je te ferai jamais", topic: "ce qu'Emmanuel refuse de faire à quelqu'un qu'il coache, et pourquoi. 3 raisons, la plus forte à la fin." },
   { start: "Même question, 2 réponses", topic: "3 ou 4 questions posées en commentaire. Le coach répond, puis la meilleure pote, plus courte et plus drôle. La pote a le dernier mot." },
 ] as const;
 

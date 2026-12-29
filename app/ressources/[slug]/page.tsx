@@ -8,6 +8,7 @@ import { answerGuide, openGuide, submitLead } from "../actions";
 import { GUIDE_COOKIE, inviteCode, openedFromInstagram, toTeaser, verifyGuideKey, verifyInvite } from "@/lib/guide-access";
 import { getProfile, getUser } from "@/utils/auth";
 import { APP_URL } from "@/lib/app-url";
+import { GUIDE_PRICE_LABEL } from "@/lib/guide-price";
 
 
 // Un guide ne s'affiche qu'à quelqu'un qui a reçu son lien en DM (25/12/2026).
@@ -52,5 +53,5 @@ export default async function LeadMagnetPage({ params, searchParams }: Props) {
 
   // Seul l'aperçu part dans la page : le texte entier est renvoyé par
   // submitLead, une fois l'email laissé pour CE guide.
-  return <LeadMagnetLanding teaser={toTeaser(magnet)} invite={inviteCode(slug)} submitLead={submitLead} openGuide={openGuide} answerGuide={answerGuide} />;
+  return <LeadMagnetLanding teaser={toTeaser(magnet)} price={magnet.isOfficial ? GUIDE_PRICE_LABEL : null} invite={inviteCode(slug)} submitLead={submitLead} openGuide={openGuide} answerGuide={answerGuide} />;
 }

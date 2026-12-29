@@ -594,7 +594,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Pourquoi autant",
-        p: ["C'est avec elles que ton muscle se construit après la séance, et c'est ce qui le garde quand tu perds du gras. En plus, elles calent bien."],
+        p: ["C'est avec elles que ton muscle se construit après la séance, et c'est ce qui le garde quand tu perds du gras."],
       },
       {
         h: "Est-ce qu'il te faut de la whey ?",
@@ -627,7 +627,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Est-ce qu'elle fait grossir ?",
-        p: ["Elle ne fait pas prendre de gras. Ton poids peut monter un peu la première semaine, parce que ton corps garde plus d'eau. Dans cette même étude, les femmes qui en prenaient avaient un demi-kilo de plus au bout d'une semaine, avant même de s'entraîner, et c'était pas du gras."],
+        p: ["Elle ne fait pas prendre de gras. Ton poids peut monter un peu la première semaine, parce que ton corps garde plus d'eau. C'est pas du gras, et ça veut pas dire que ça marche mal."],
       },
       {
         h: "Est-ce qu'elle fait tomber les cheveux ?",

@@ -35,7 +35,7 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 
 # Cible
 
-Femmes de 18 ans et plus qui débutent la muscu (page Cible de Notion, 23/12/2026). Le repère d'âge est dans `lib/icp.ts`.
+Toute personne qui va à la salle et n'arrive pas à son objectif, femme ou homme, quel que soit l'objectif (Emmanuel, 29/12/2026, page « Nouvelle direction » de Notion). La marque, c'est Emmanuel Santamaria Sanchéz ; EP Coaching est le nom de l'entreprise et de l'appli. Le repère est dans `lib/icp.ts`.
 
 # Adaptation à la vraie vie
 
@@ -52,6 +52,7 @@ Avant de toucher à un exercice ou à un programme : lire `.claude/rules/exercic
 # Reels et vidéos YouTube d'Emmanuel
 
 Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md`, un seul script à la fois, preuve avant d'enregistrer. Les règles sont dans `lib/claude-writing-policy.ts` et `lib/reel-series.ts`, jamais recopiées ailleurs.
+Une info d'entraînement, de nutrition ou de santé vient du Mastermind, sinon on ne la dit pas. Jamais l'anecdote d'un inconnu ou d'un créateur : on parle à « tu », on donne un avis, ou on raconte une histoire connue de tous (`REEL_TRUTH_RULE`, 29/12/2026).
 Ce qu'Emmanuel dépose dans Notion est ce qu'il pense : un avis ou une valeur de ces transcriptions est le sien (« moi je pense »), jamais une scène vécue inventée. Jamais ses propres reels comme modèle.
 Sur dix reels : trois avis (« Ce que je pense »), trois d'aide, deux histoires, deux « Argent et travail » (25/12/2026 : l'argent, le travail, se lancer, vendre ; jamais une promesse de gain, `MONEY_RULE`). Il parle brut, avec les mots que disent les créateurs (`lib/creator-words.ts`).
 Un reel vise un résultat (être reconnu, faire commenter, convertir, aider, raconter) avec des mécanismes sortis des transcriptions qui enseignent (base Notion « Mécanismes qui donnent des résultats »). Un bon créateur se répète : pas de liste d'interdits, le style ne bloque plus un script (`lib/script-notes.ts`).
@@ -61,9 +62,9 @@ Montage : seulement quand il envoie un reel, avec `scripts/montage-reel/` (READM
 
 # Guides (lead magnets)
 
-Un guide s'ouvre seulement avec le lien qu'Emmanuel envoie en DM à quelqu'un qui a commenté le numéro (25/12/2026). Le lien porte un code signé (`guideDmLink`) : le numéro seul, le site, l'appli, Google, LinkedIn, YouTube ou le diagnostic n'ouvrent rien. Ensuite elle laisse son email et lit ce guide, lui seul. On ne dit jamais qu'un guide est gratuit.
+Un guide s'ouvre seulement avec le lien qu'Emmanuel envoie en DM à quelqu'un qui a commenté le numéro (25/12/2026). Le lien porte un code signé (`guideDmLink`) : le numéro seul, le site, l'appli, Google, LinkedIn, YouTube ou le diagnostic n'ouvrent rien. Ensuite elle lit le début, paie 10 € (Emmanuel, 29/12/2026) et lit ce guide, lui seul. Le prix est dans `lib/guide-price.ts`, le paiement relu chez Stripe dans `lib/guide-sale.ts` : lui seul ouvre le guide. Le prix se dit avant le lien (description du reel, DM, page). Le guide d'un autre coach s'ouvre encore avec l'email.
 Aucune liste, recherche, visite d'accueil ni email aux membres ne montre les guides. Seul le coach a la liste, pour copier un lien.
-Le texte entier ne quitte jamais le serveur avant l'email (`lib/guide-access.ts`, test `guide-access.test.ts`).
+Le texte entier ne quitte jamais le serveur avant le paiement (`lib/guide-access.ts`, test `guide-access.test.ts`).
 
 # Interface
 

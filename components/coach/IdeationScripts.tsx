@@ -14,8 +14,11 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { frenchSpaces } from "@/lib/i18n";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Search, Sparkles, Wand2, RotateCcw, Trash2 } from "lucide-react";
+import { AlignLeft, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, MoreHorizontal, ListChecks, StickyNote, Pencil, Search, Sparkles, Wand2, RotateCcw, Trash2 } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import SwipeRow from "@/components/ui/SwipeRow";
+import LiveText from "@/components/coach/LiveText";
+import { networkName, sendToNetwork } from "@/lib/post-to";
 import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
@@ -38,7 +41,6 @@ import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptR
 
 // Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
 const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "tourne" };
-const STATUS_ACTIONS: Record<ScriptStatus, string> = { a_tourner: "J'ai tourné", tourne: "J'ai posté", publie: "Récupérer" };
 
 function formatDuration(seconds: number | null): string | null {
   if (!seconds) return null;
@@ -228,12 +230,10 @@ export default function MyScripts({
     setDraftOpenId(null);
     setDeleteTarget(null);
   }
-  const [draft, setDraft] = useState("");
   // Retour direct 2026-09-11 ("on peut copier mais je veux pouvoir
   // modifier") : même schéma openId/draft que pour le script, appliqué à
   // la description (instagram_caption) — jusque-là copiable seulement.
   const [captionOpenId, setCaptionOpenId] = useState<string | null>(null);
-  const [captionDraft, setCaptionDraft] = useState("");
   // Recherche multi-mots, tolérante aux accents et aux fautes de frappe.
   const [searchQuery, setSearchQuery] = useState("");
   if (!searching && searchQuery) setSearchQuery("");
@@ -319,7 +319,8 @@ export default function MyScripts({
         title: t,
         format,
         platform: newPlatform,
-        content: null,
+        // La bonne forme du format (répliques A/B, plans, tiers) est déjà posée.
+        content: getContentFormat(newContentFormat).template,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         duration_seconds: null,
@@ -341,39 +342,15 @@ export default function MyScripts({
       onCreateClose?.();
       setExpandedId(newScript.id);
       setOpenId(newScript.id);
-      // Le modèle du format est déjà posé dans l'éditeur : la bonne forme
-      // (répliques A/B, plans B-roll, tiers S/A/B/C...) sans la deviner.
-      setDraft(getContentFormat(newContentFormat).template);
     });
   }
 
-  // MASTERCLASS.md Axe B (rattrapé le 2026-08-19) : résultat jamais
-  // vérifié — un échec serveur laissait l'écran afficher un état faux
-  // sans retour en arrière, jusqu'au prochain rechargement complet.
-  function saveContent(id: string) {
-    const backup = allScripts;
-    setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, content: draft || null } : s)));
-    setOpenId(null);
-    startTransition(async () => {
-      const result = await safeAction(() => updateScript(id, { content: draft }));
-      if (result.error) {
-        setScripts(backup);
-        setError(result.error);
-      }
-    });
-  }
-
-  function saveCaption(id: string) {
-    const backup = allScripts;
-    setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, instagram_caption: captionDraft || null } : s)));
-    setCaptionOpenId(null);
-    startTransition(async () => {
-      const result = await safeAction(() => updateScript(id, { caption: captionDraft }));
-      if (result.error) {
-        setScripts(backup);
-        setError(result.error);
-      }
-    });
+  // Enregistré pendant qu'on écrit (LiveText) : l'écran suit tout de suite,
+  // l'erreur revient sous le texte et rien de ce qui est tapé ne se perd.
+  async function saveText(id: string, field: "content" | "caption", text: string): Promise<string | null> {
+    setScripts((prev) => prev.map((x) => (x.id === id ? { ...x, [field === "content" ? "content" : "instagram_caption"]: text || null } : x)));
+    const result = await safeAction(() => updateScript(id, field === "content" ? { content: text } : { caption: text }));
+    return result.error ?? null;
   }
 
   function changeContentFormat(id: string, contentFormat: string) {
@@ -401,8 +378,20 @@ export default function MyScripts({
     });
   }
 
-  function cycleStatus(id: string, current: ScriptStatus) {
-    if (expandedId === id) closeSheet();
+  /** Copie, ouvre le réseau, range : un seul geste (lib/post-to.ts). */
+  function publish(script: CoachScript) {
+    sendToNetwork(script.platform, copyText(script));
+    cycleStatus(script.id, "tourne", `${tr("Copié")}. ${networkName(script.platform)}`);
+  }
+
+  function cycleStatus(id: string, current: ScriptStatus, said?: string) {
+    // Fiche ouverte : le script suivant prend sa place, sans repasser par la liste.
+    if (expandedId === id) {
+      const at = activeScripts.findIndex((x) => x.id === id);
+      const following = activeScripts[at + 1] ?? activeScripts[at - 1];
+      closeSheet();
+      if (at >= 0 && following) setExpandedId(following.id);
+    }
     const next = STATUS_CYCLE[current];
     const backup = allScripts;
     // Posté : le script quitte la liste et part à la corbeille, d'où il se
@@ -417,7 +406,7 @@ export default function MyScripts({
           toast(tr(result.error), { error: true });
           return;
         }
-        toast(tr("Publié. Récupérable 5 jours dans la corbeille."), { onAction: () => reopen(id, before) });
+        toast(said ?? tr("Publié. Récupérable 5 jours dans la corbeille."), { onAction: () => reopen(id, before) });
       });
       return;
     }
@@ -438,12 +427,6 @@ export default function MyScripts({
   function copyText(script: CoachScript): string {
     return (script.status === "tourne" && !isNotFilmed(script) ? postedReelCaption(script, captionIntro) : script.content) ?? "";
   }
-  /** Copié : l'étape d'après est à un toucher, sans jamais l'imposer. */
-  function offerDone(script: CoachScript) {
-    const written = isNotFilmed(script) && script.status === "a_tourner";
-    toast(tr("Copié"), { actionLabel: tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status]), onAction: () => cycleStatus(script.id, written ? "tourne" : script.status) });
-  }
-
   // Supprimé à l'écran tout de suite, en base quand « Annuler » a disparu.
   const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>());
   useEffect(() => {
@@ -486,17 +469,17 @@ export default function MyScripts({
   // deleteScript) pour repérer plus tard les piliers/angles les plus
   // souvent rejetés, un vrai signal pour la stratégie de contenu.
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
-  const [hold, holdMenu] = useHoldMenu<CoachScript>((s) => {
+  const [hold, holdMenu, openMenu] = useHoldMenu<CoachScript>((s) => {
     const written = isNotFilmed(s) && s.status === "a_tourner";
     const text = copyText(s);
     return {
       title: s.title,
       actions: [
         !!text && { label: s.status === "tourne" && !isNotFilmed(s) ? "Copier la description" : "Copier le script", icon: Copy, run: () => void navigator.clipboard.writeText(text).then(() => toast(tr("Copié"))).catch(() => toast(tr("Impossible de copier."), { error: true })) },
-        { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); setDraft(s.content ?? ""); } },
-        { label: written || s.status === "tourne" ? "Posté" : "Tourné", icon: Check, run: () => cycleStatus(s.id, written ? "tourne" : s.status) },
+        { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); } },
+        { label: written || s.status === "tourne" ? "Déjà posté" : "Tourné", icon: Check, run: () => cycleStatus(s.id, written ? "tourne" : s.status) },
         s.status === "tourne" && !isNotFilmed(s) && { label: "Remettre à tourner", icon: RotateCcw, run: () => reopen(s.id, "a_tourner") },
-        { label: "Supprimer", icon: Trash2, danger: true, run: () => remove(s.id, "autre") },
+        { label: "Supprimer", icon: Trash2, danger: true, run: () => { setExpandedId(s.id); setDeleteTarget({ id: s.id, title: s.title }); } },
       ],
     };
   });
@@ -531,12 +514,13 @@ export default function MyScripts({
               const soon = seasonLabel(left);
               return (
                 <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-                  <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)}>
-                    <small data-kind={script.platform}><b>{script.platform === "youtube" ? "YouTube" : script.platform === "reel" ? "Reel" : PLATFORM_LABELS[script.platform]?.label ?? script.platform}</b>{spokenTime(script.content)}{soon && <i>{tr(soon)}</i>}</small>
-                    <strong>{frenchSpaces(script.title)}</strong>
-                  </button>
-                  {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
-                  <button type="button" className="ep-post-done" aria-label={tr(stage === "tourne" ? "Posté" : "Tourné")} title={tr(stage === "tourne" ? "Posté" : "Tourné")} onClick={() => cycleStatus(script.id, script.status)}><Check size={20} strokeWidth={2.4} aria-hidden /></button>
+                  <SwipeRow icon={stage === "tourne" ? ArrowUpRight : Check} label={tr(stage === "tourne" ? "Publier" : "Tourné")} onDone={() => (stage === "tourne" ? publish(script) : cycleStatus(script.id, script.status))}>
+                    <button type="button" className="ep-shot" {...hold(script)} onClick={() => setExpandedId(script.id)}>
+                      <strong>{frenchSpaces(script.title)}</strong>
+                      {script.hook && !script.hook.toLowerCase().startsWith(script.title.toLowerCase().replace(/[.?!]+$/, "")) && <span>{frenchSpaces(script.hook)}</span>}
+                      <small data-kind={script.platform}>{script.platform !== "reel" && <b>{script.platform === "youtube" ? "YouTube" : PLATFORM_LABELS[script.platform]?.label ?? script.platform}</b>}{spokenTime(script.content)}{reelSeriesOf(script.pillar) && <em>{tr(reelSeriesOf(script.pillar)!.label)}</em>}{soon && <i>{tr(soon)}</i>}</small>
+                    </button>
+                  </SwipeRow>
                 </motion.li>
               );
             })}
@@ -578,6 +562,7 @@ export default function MyScripts({
 
   function renderSheet(script: CoachScript) {
     const written = isNotFilmed(script) && script.status === "a_tourner";
+    const posting = script.status === "tourne";
     const theme = groupLabel(groupOf(script.pillar));
     const duration = formatDuration(script.duration_seconds);
     const mode = versionMode[script.id] ?? "script";
@@ -588,6 +573,8 @@ export default function MyScripts({
     };
     const slug = leadTracking?.slugByScriptId[script.id];
     const link = leadTracking?.dmLinkByScriptId[script.id] ?? null;
+    const at = activeScripts.findIndex((x) => x.id === script.id);
+    const goTo = (i: number) => { const to = activeScripts[i]; if (!to) return; closeSheet(); setExpandedId(to.id); };
     const leads = (slug ? leadTracking?.trackedByScriptId[script.id]?.total : 0) || realLeadsByScriptId[script.id]?.total || 0;
     return (
       <Sheet
@@ -595,15 +582,15 @@ export default function MyScripts({
         label={script.title}
         onClose={closeSheet}
         footer={
-          deleteTarget ? undefined : openId === script.id ? (
-            <div className="flex gap-2">
-              <button type="button" onClick={() => setOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
-              <button type="button" onClick={() => saveContent(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
-            </div>
-          ) : (
+          deleteTarget ? undefined : (
             <div className="ep-script-bar">
-              {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="main" label={script.status === "tourne" && !isNotFilmed(script) ? "Copier la description" : "Copier"} />}
-              <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-secondary">{tr(written || script.status === "tourne" ? "Posté" : script.status === "a_tourner" ? "Tourné" : "Récupérer")}</button>
+              <button type="button" className="ep-round-btn" disabled={at <= 0} onClick={() => goTo(at - 1)} aria-label={tr("Précédent")}><ChevronLeft size={22} aria-hidden /></button>
+              {at >= 0 && <small>{at + 1}<i>/{activeScripts.length}</i></small>}
+              <button type="button" className="ep-round-btn" disabled={at < 0 || at >= activeScripts.length - 1} onClick={() => goTo(at + 1)} aria-label={tr("Suivant")}><ChevronRight size={22} aria-hidden /></button>
+              <button type="button" className="ep-round-btn" data-push onClick={() => openMenu(script)} aria-label={tr("Plus")}><MoreHorizontal size={22} aria-hidden /></button>
+              {script.status === "tourne" || written
+                ? <button type="button" className="ep-script-do" onClick={() => publish(script)}>{tr("Publier")}<ArrowUpRight size={18} aria-hidden /></button>
+                : <button type="button" className="ep-script-do" onClick={() => cycleStatus(script.id, script.status)}><Check size={18} strokeWidth={2.4} aria-hidden />{tr(script.status === "a_tourner" ? "Tourné" : "Récupérer")}</button>}
             </div>
           )
         }
@@ -633,7 +620,6 @@ export default function MyScripts({
                   <button key={id} type="button" role="tab" aria-selected={view === id} aria-label={tr(label)} title={tr(label)} onClick={() => setView(id)}><Icon size={19} aria-hidden /></button>
                 ))}
               </div>
-              {view === "script" && openId !== script.id && <button type="button" className="ep-round-btn" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }} aria-label={tr("Modifier")} title={tr("Modifier")}><Pencil size={18} aria-hidden /></button>}
             </div>
 
             {view === "brouillon" ? (
@@ -641,36 +627,19 @@ export default function MyScripts({
             ) : view === "points" ? (
               <BulletsPanel scriptId={script.id} bullets={script.bullets ?? null} onSaved={(b) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, bullets: b } : x)))} />
             ) : openId === script.id ? (
-              <>
-                <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={14} aria-label={tr("Contenu du script")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.55 }} autoFocus />
-                {(() => {
-                  const f = getContentFormat(script.content_format);
-                  if (f.shape === "texte" || draft.includes(f.template.split("\n")[0])) return null;
-                  return <button type="button" onClick={() => setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${f.template}` : f.template))} className="ep-pill-btn" style={{ marginTop: 10 }}>{tr("Insérer le modèle")}</button>;
-                })()}
-              </>
+              <LiveText key="script" value={script.content ?? ""} label={tr("Contenu du script")} autoFocus onSave={(v) => saveText(script.id, "content", v)} onDone={() => setOpenId(null)} />
             ) : (
-              <>
-                <div className="ep-script-text" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}>
-                  {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
-                </div>
-              </>
+              <div className="ep-script-text" role="button" tabIndex={0} aria-label={tr("Modifier")} onClick={() => setOpenId(script.id)} onKeyDown={(e) => { if (e.key === "Enter") setOpenId(script.id); }}>
+                {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
+              </div>
             )}
 
             {!WRITTEN_PLATFORMS.has(script.platform) && (
               <section className="ep-sec">
                 <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={postedReelCaption(script, captionIntro)} variant="round" label="Copier la description" />}</div>
-                {captionOpenId === script.id ? (
-                  <>
-                    <textarea value={captionDraft} onChange={(e) => setCaptionDraft(e.target.value)} rows={8} aria-label={tr("Description")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.5 }} autoFocus />
-                    <div className="flex gap-2" style={{ marginTop: 10 }}>
-                      <button type="button" onClick={() => setCaptionOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
-                      <button type="button" onClick={() => saveCaption(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
-                    </div>
-                  </>
-                ) : (
-                  <button type="button" onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(script.instagram_caption ?? ""); }} className="ep-clamp">{postedReelCaption(script, captionIntro) || tr("Touche pour écrire")}</button>
-                )}
+                {captionOpenId === script.id
+                  ? <LiveText key="description" className="petit" value={script.instagram_caption ?? ""} label={tr("Description")} autoFocus onSave={(v) => saveText(script.id, "caption", v)} onDone={() => setCaptionOpenId(null)} />
+                  : <button type="button" onClick={() => setCaptionOpenId(script.id)} className="ep-clamp">{postedReelCaption(script, captionIntro) || tr("Touche pour écrire")}</button>}
               </section>
             )}
 
@@ -686,9 +655,9 @@ export default function MyScripts({
             {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
 
             <div className="ep-group" style={{ marginTop: 28 }}>
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr(link.includes("/g/") ? "Lien du guide, à envoyer en DM" : "Lien de l'appli, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Réponse sous son commentaire")}</strong></span><CopyButton text={COMMENT_SENT_REPLY} /></div>}
-              {script.platform === "reel" && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Relancer un commentaire")}</strong><small>{commentFollowUp(script.pillar)}</small></span><CopyButton text={commentFollowUp(script.pillar)} /></div>}
+              {posting && link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr(link.includes("/g/") ? "Lien du guide, à envoyer en DM" : "Lien de l'appli, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
+              {posting && link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Réponse sous son commentaire")}</strong></span><CopyButton text={COMMENT_SENT_REPLY} /></div>}
+              {posting && script.platform === "reel" && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Relancer un commentaire")}</strong><small>{commentFollowUp(script.pillar)}</small></span><CopyButton text={commentFollowUp(script.pillar)} /></div>}
               <div className="ep-group-row">
                 <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
                 <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">
@@ -700,7 +669,6 @@ export default function MyScripts({
                   })()}
                 </Select>
               </div>
-              <button type="button" onClick={() => setDeleteTarget({ id: script.id, title: script.title })} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong style={{ color: "var(--ep-bad)" }}>{tr("Supprimer")}</strong></span></button>
             </div>
           </>
         )}

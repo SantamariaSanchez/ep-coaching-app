@@ -2242,21 +2242,35 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 /* ── Studio : lire et copier (24/12/2026) ── */
 /* Studio : une liste, ce que c'est puis son titre */
 .ep-shots { list-style: none; margin: 10px -16px 0; padding: 0; }
-.ep-shots li { display: flex; align-items: center; gap: 4px; padding-right: 8px; overflow: hidden; }
+.ep-shots li { overflow: hidden; }
 .ep-shots li + li { box-shadow: inset 0 1px 0 rgba(var(--ep-ink-rgb), 0.07); }
-.ep-shots li > button:first-child { flex: 1; min-width: 0; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 0 10px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ep-shot { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ep-shot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; letter-spacing: -0.01em; color: var(--ep-muted); }
+.ep-shot > small { margin-top: 2px; }
+/* Une ligne qui glisse : l'action est dessous, au survol sur ordinateur. */
+.ep-swipe { position: relative; }
+.ep-swipe-under { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; padding-left: 0; overflow: hidden; background: var(--ep-accent); color: var(--ep-on-accent); }
+.ep-swipe-under i { flex-shrink: 0; display: grid; place-items: center; margin-left: 22px; }
+.ep-swipe-row { position: relative; display: flex; align-items: center; touch-action: pan-y; }
+.ep-swipe-more { width: 44px; height: 44px; margin-right: 6px; flex-shrink: 0; display: none; place-items: center; border: 0; border-radius: 999px; background: none; color: var(--ep-muted); cursor: pointer; opacity: 0; transition: opacity 0.16s, background-color 0.16s; }
+@media (hover: hover) and (pointer: fine) {
+  .ep-swipe-more { display: grid; }
+  .ep-swipe-row:hover .ep-swipe-more, .ep-swipe-more:focus-visible { opacity: 1; }
+  .ep-swipe-more:hover { background: rgba(var(--ep-ink-rgb), 0.08); color: var(--ep-strong); }
+}
+/* Écrire directement dans le texte. */
+.ep-live textarea { display: block; width: 100%; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; font: inherit; font-size: 19px !important; line-height: 1.5; letter-spacing: -0.012em; color: var(--ep-ink); caret-color: var(--ep-accent); }
+.ep-live[data-kind="petit"] textarea { font-size: 16px !important; line-height: 1.55; }
+.ep-live small { display: block; min-height: 18px; margin-top: 6px; font-size: 13px; color: var(--ep-muted); }
 .ep-shots small { display: flex; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ep-muted); }
 .ep-shots small b { font-weight: 560; color: var(--ep-accent); }
 .ep-shots small[data-kind="youtube"] b { color: var(--ep-bad); }
+.ep-shots small em { font-style: normal; }
 .ep-shots small i { font-style: normal; color: var(--ep-warn, var(--ep-ink)); }
 .ep-shots strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 480; letter-spacing: -0.02em; color: var(--ep-strong); }
-.ep-shots .ep-copy-round:not([data-copied]) { color: var(--ep-muted); }
-@media (hover: hover) { .ep-shots li:hover { background: rgba(var(--ep-ink-rgb), 0.035); } }
 @media (min-width: 768px) {
   .ep-shots { margin-inline: 0; }
-  .ep-shots li > button:first-child { flex-direction: row; justify-content: flex-start; align-items: center; min-height: 56px; padding-left: 8px; }
-  .ep-shots small { flex: 0 0 168px; }
-  .ep-shots small b { min-width: 62px; }
+  .ep-shot { padding-inline: 8px; }
 }
 .ep-script-list { list-style: none; margin: 22px 0 0; padding: 0; }
 .ep-script-list li { position: relative; display: flex; align-items: center; gap: 8px; overflow: hidden; }
@@ -2277,15 +2291,7 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 .ep-post-next > button span { display: block; max-height: 232px; overflow: hidden; font-size: 16.5px; line-height: 1.5; letter-spacing: -0.012em; white-space: pre-line; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
 .ep-post-next > button span::first-line { font-weight: 540; color: var(--ep-strong); }
 .ep-post-next footer { display: flex; gap: 8px; padding: 14px; }
-.ep-post-next footer .ep-btn-primary { flex: 1; }
-.ep-post-next footer [data-ready] { background: var(--ep-strong); color: var(--ep-page); }
-.ep-post-list .ep-script-open { padding-right: 4px; }
-.ep-post-list .ep-copy-round { margin-right: -2px; }
-.ep-post-list .ep-copy-round[data-copied] { background: none; color: var(--ep-accent-hi2, var(--ep-accent)); }
-.ep-post-done { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid rgba(var(--ep-ink-rgb), 0.16); border-radius: 999px; background: none; color: var(--ep-muted); cursor: pointer; transition: scale 0.22s var(--ep-ease-out), background-color 0.18s, color 0.18s; }
-.ep-post-done:active { scale: 0.9; }
-.ep-post-done[data-ready] { border-color: transparent; background: var(--ep-strong); color: var(--ep-page); }
-@media (hover: hover) { .ep-post-done:hover { color: var(--ep-strong); border-color: rgba(var(--ep-ink-rgb), 0.4); } .ep-post-done[data-ready]:hover { color: var(--ep-page); } }
+.ep-post-next footer { justify-content: flex-end; }
 .ep-post-text { font-size: 16px; line-height: 1.55; }
 .ep-post-text p { margin: 0 0 16px; white-space: pre-wrap; }
 .ep-copy { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; cursor: pointer; }
@@ -2300,11 +2306,14 @@ html .ep-round-btn.ep-round-btn[data-on] { background: var(--ep-strong); }
 .ep-script-head small { display: block; margin-top: 3px; font-size: 14px; color: var(--ep-muted); }
 .ep-script-tools { display: flex; align-items: center; gap: 10px; margin: 18px 0 20px; }
 .ep-script-tools .ep-seg { flex: 1; }
-.ep-script-bar { display: flex; align-items: center; gap: 10px; }
-.ep-script-bar .ep-btn-primary { flex: 1; min-height: 54px; white-space: nowrap; }
-.ep-script-bar .ep-btn-primary[data-copied] { background: var(--ep-strong); color: var(--ep-page); }
-.ep-script-bar .ep-round-btn { width: 54px; height: 54px; }
-.ep-script-bar .ep-btn-secondary { min-height: 54px; }
+.ep-script-bar { display: flex; align-items: center; gap: 4px; }
+.ep-script-bar small { min-width: 52px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ep-strong); }
+.ep-script-bar small i { font-style: normal; color: var(--ep-muted); }
+.ep-script-bar .ep-round-btn { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; }
+.ep-script-bar .ep-round-btn:disabled { opacity: 0.3; }
+.ep-script-bar .ep-round-btn[data-push] { margin-left: auto; }
+.ep-script-do { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ep-strong); color: var(--ep-page); font: inherit; font-size: 15px; font-weight: 540; letter-spacing: -0.015em; cursor: pointer; transition: scale 0.2s var(--ep-ease-out); }
+.ep-script-do:active { scale: 0.95; }
 
 /* Une teinte par sujet, la même partout : anneaux, macros, graphiques. */
 :root { --hue-kcal: #ff9c8a; --hue-prot: #f59ab8; --hue-glu: #f5c67c; --hue-lip: #b8a4f7; --hue-seance: #86d6c0; --hue-pas: #f5c67c; --hue-sommeil: #a9b4ff; }

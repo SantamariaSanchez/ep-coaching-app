@@ -8,6 +8,8 @@ import { notifyUser } from "@/lib/notify";
 import { rewardReferrerForNewPayment, applyPendingRewardsFor } from "@/lib/referral-rewards";
 import { logStripeCoachingPayment, logStripeRenewalPayment } from "@/lib/coach-finance-stripe-import";
 import { recordPayment } from "@/lib/staff-automation";
+import { isGuideSession } from "@/lib/guide-sale";
+import { deliverPaidGuide } from "@/lib/guide-sale-server";
 import { STRIPE_PRICE_TO_PRODUCT, type ProductKey } from "@/lib/stripe-products";
 
 // Reconnaît le produit payé à partir de son Price ID (voir
@@ -59,6 +61,13 @@ export async function POST(request: Request) {
     case "checkout.session.async_payment_succeeded":
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
+
+      // Un guide à l'unité (lib/guide-sale.ts) : livré ici même si l'onglet a été
+      // fermé après le paiement. Ni accès à l'appli, ni suivi de cliente.
+      if (isGuideSession(session)) {
+        await deliverPaidGuide(session);
+        break;
+      }
 
       // Espace équipe (lib/staff-automation.ts) : vente closée chez le
       // closer et le setter, écriture en trésorerie, suivi des 30 premiers

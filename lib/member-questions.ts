@@ -95,7 +95,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
-    a: "Pose ton téléphone et regarde 3 choses : tu freines le poids 2 secondes au retour, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
+    a: "Pose ton téléphone et regarde 3 choses : tu freines le poids au retour, il retombe jamais tout seul, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
     link: { path: "program", label: "Voir ma séance" },
   },
   {
@@ -213,7 +213,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "faim", theme: "manger", q: "J'ai tout le temps faim, c'est normal ?", short: "Un peu oui, tout le temps non.",
-    a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par les protéines, les légumes et les patates, qui calent bien. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
+    a: "Si tu y penses du matin au soir, tu manges trop peu : remets-en. Commence par une protéine à chaque repas, des légumes et des patates. Et regarde ton sommeil, parce que quand tu dors mal, tu as plus faim.",
   },
   {
     id: "penser-manger", theme: "manger", q: "Je pense à manger toute la journée ?", short: "Regarde d'abord si tu manges assez.",
@@ -260,7 +260,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "apres-perte", theme: "poids", q: "J'ai fini de perdre du gras, et après ?", short: "Tu remanges un peu plus, doucement.",
-    a: "Pas d'un coup : sur quelques semaines, rajoute un peu de riz, de pâtes ou de pain à tes repas. Ton poids monte un peu au début, c'est de l'eau et ce que tu viens de manger, pas du gras. Garde tes séances et tes protéines, c'est ce qui fait tenir ton résultat.",
+    a: "Après une longue perte de gras, fais-le sur quelques semaines : un peu plus de riz, de pâtes ou de pain. Si tu avais juste baissé un peu, remonte d'un coup. Ton poids monte un peu au début, c'est de l'eau et ce que tu viens de manger, pas du gras. Garde tes séances et tes protéines, c'est ce qui fait tenir ton résultat.",
     link: { path: "progress", label: "Ma courbe" },
   },
   {

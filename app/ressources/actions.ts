@@ -9,6 +9,9 @@ import { getProfile, getUser } from "@/utils/auth";
 import { UUID_RE, type LeadOriginInput } from "@/lib/lead-origin";
 import { canWriteAnswer, guideAnswer } from "@/lib/guide-answer";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { stripe } from "@/lib/stripe";
+import { GUIDE_PRICE_CENTS, saleMetadata } from "@/lib/guide-sale";
+import { APP_URL } from "@/lib/app-url";
 
 // La logique de capture (base, setter, mail de livraison, newsletter) vit
 // dans lib/lead-capture.ts, partagée avec la route publique du site vitrine.
@@ -44,7 +47,7 @@ export async function submitLead(
   origin?: LeadOriginInput | null,
   newsletterOptIn?: boolean,
   invite?: string | null
-): Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string }> {
+): Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string; payUrl?: string }> {
   // Le code du lien reçu en DM, donné par la page une fois l'accès vérifié :
   // sans lui, personne n'ouvre un guide en appelant cette action à la main.
   if (!verifyInvite(slug, invite)) {
@@ -72,6 +75,28 @@ export async function submitLead(
   const normalizedPhone = trimmedPhone ? normalizePhone(trimmedPhone) : null;
   if (trimmedPhone && !normalizedPhone) {
     return { error: "Ce numéro ne semble pas valide." };
+  }
+
+  // Guide d'Emmanuel : il se paie (lib/guide-price.ts). Rien n'est livré ici, c'est
+  // le paiement relu chez Stripe qui ouvre le guide (app/api/guide-paye).
+  const wanted = await getLeadMagnet(slug);
+  if (!wanted) return { error: "Contenu introuvable." };
+  if (wanted.isOfficial) {
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        locale: "fr",
+        customer_email: trimmedEmail,
+        line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: GUIDE_PRICE_CENTS, product_data: { name: wanted.title } } }],
+        metadata: saleMetadata({ slug, newsletter: newsletterOptIn === true, platform: origin?.platform ?? null, scriptId: origin?.scriptId ?? null, referrer: origin?.referrer ?? null }),
+        success_url: `${APP_URL}/api/guide-paye?session={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${APP_URL}/ressources/${encodeURIComponent(slug)}?lien=${encodeURIComponent(invite ?? "")}`,
+      });
+      return session.url ? { payUrl: session.url } : { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
+    } catch (e) {
+      console.error("guide checkout:", e);
+      return { error: "Le paiement ne s'ouvre pas, réessaie dans un instant." };
+    }
   }
 
   const res = await captureLead({ slug, email: trimmedEmail, phone: normalizedPhone, origin, source: "ressources_public", newsletterOptIn: newsletterOptIn === true });

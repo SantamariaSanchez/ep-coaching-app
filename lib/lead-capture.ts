@@ -20,6 +20,7 @@ import { notifyUser } from "@/lib/notify";
 import { LEAD_ORIGIN_PLATFORMS, normalizeLeadPlatform, platformFromReferrerHost, UUID_RE, type LeadOriginInput, type LeadOriginPlatform } from "@/lib/lead-origin";
 import { after } from "next/server";
 import { APP_URL } from "@/lib/app-url";
+import { GUIDE_PRICE_LABEL } from "@/lib/guide-price";
 
 // Origine envoyée par le navigateur (voir lib/lead-origin.ts) : jamais crue
 // telle quelle. Plateforme ramenée à la liste connue, script vérifié en base
@@ -52,15 +53,19 @@ export async function captureLead({
   origin,
   source,
   newsletterOptIn = false,
+  leadId,
 }: {
   slug: string;
   email: string;
   phone: string | null;
   origin?: LeadOriginInput | null;
-  source: "ressources_public";
+  source: "ressources_public" | "guide_achete";
   /** Case « recevoir la newsletter » cochée. Jamais déduite du téléchargement. */
   newsletterOptIn?: boolean;
-}): Promise<{ error?: string; leadId?: string }> {
+  /** Achat : identifiant tiré du paiement (lib/guide-sale.ts), le doublon est refusé par la base. */
+  leadId?: string;
+}): Promise<{ error?: string; leadId?: string; already?: boolean }> {
+  const bought = source === "guide_achete";
   const magnet = await getLeadMagnet(slug);
   if (!magnet) return { error: "Contenu introuvable." };
 
@@ -70,6 +75,7 @@ export async function captureLead({
     const { data: leadRow, error } = await supabase
       .from("leads")
       .insert({
+        ...(leadId ? { id: leadId } : {}),
         lead_magnet_slug: slug,
         email: email || null,
         phone,
@@ -78,6 +84,7 @@ export async function captureLead({
       })
       .select("id")
       .single();
+    if (leadId && error?.code === "23505") return { leadId, already: true };
     if (error) return { error: "Erreur lors de l'enregistrement, réessaie." };
 
     // Le lead part directement dans le CRM d'un setter (voir
@@ -90,7 +97,7 @@ export async function captureLead({
       email: email || null,
       phone,
       stage: "nouveau",
-      summary: `A ouvert le guide "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
+      summary: `${bought ? `A acheté (${GUIDE_PRICE_LABEL})` : "A ouvert"} le guide "${magnet.title}".${originFields.origin_platform ? ` Arrivé depuis : ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}.` : ""}`,
     });
 
     // Le propriétaire du guide le sait tout de suite (2026-10-13, retour
@@ -98,7 +105,7 @@ export async function captureLead({
     // fondateur ; guide d'un coach tiers : ce coach.
     const leadBody = `${email || phone || "Contact"} · guide « ${magnet.title} »${originFields.origin_platform ? ` · depuis ${LEAD_ORIGIN_PLATFORMS[originFields.origin_platform as LeadOriginPlatform] ?? originFields.origin_platform}` : ""}`;
     if (magnet.isOfficial) {
-      pushFounder({ title: "🧲 Nouveau lead", body: leadBody, url: "/dashboard/coach/admin/leads" }).catch(() => {});
+      pushFounder({ title: bought ? `Guide vendu, ${GUIDE_PRICE_LABEL}` : "🧲 Nouveau lead", body: leadBody, url: "/dashboard/coach/admin/leads" }).catch(() => {});
     } else {
       const { data: owner } = await supabase.from("lead_magnets").select("coach_id").eq("slug", slug).maybeSingle();
       if (owner?.coach_id) {
@@ -131,6 +138,7 @@ export async function captureLead({
           <h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${safeTitle}</h1>
           <p style="margin:0 0 4px;">Il est ouvert. Tu peux y revenir quand tu veux avec ce bouton.</p>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${magnetUrl}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Lire le guide</a></td></tr></table>
+          ${bought ? `<p style="margin:0 0 4px;color:#3B2530;">Payé : ${GUIDE_PRICE_LABEL}. Vendu par Emmanuel Peccoux EI, Annecy, TVA non applicable, article 293 B du CGI. Tu as 14 jours pour changer d'avis : réponds à cet email et je te rembourse. <a href="${appUrl}/legal/cgv" style="color:#C43D6E;">Conditions de vente</a></p>` : ""}
           ${optedIn ? `<p style="margin:0 0 4px;color:#3B2530;">Tu recevras aussi un email court par jour, avec une chose à faire le jour même. Tu te désabonnes en un clic.</p>` : ""}
           <p style="margin:16px 0 4px;">Et si tu veux un vrai suivi, l'appli est en essai gratuit.</p>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0;"><tr><td style="border-radius:999px;border:1px solid #F3D9E2;"><a href="${appUrl}/auth/client" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:#C43D6E;text-decoration:none;border-radius:999px;">Créer mon compte</a></td></tr></table>

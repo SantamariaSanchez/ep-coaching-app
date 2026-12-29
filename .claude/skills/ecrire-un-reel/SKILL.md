@@ -3,7 +3,13 @@ name: ecrire-un-reel
 description: Écrire ou reprendre un reel du compte d'Emmanuel, du résultat visé jusqu'à l'enregistrement dans le Studio. À utiliser pour tout nouveau script, toute réécriture et chaque passage de la routine reels.
 ---
 
-Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'elle commente, qu'elle demande le guide (son email, puis l'appli, puis l'audit), que ça l'aide pour de vrai, que ça raconte quelque chose. Un seul script à la fois.
+Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'elle commente, qu'elle demande le guide (10 €, puis l'appli, puis l'audit), que ça l'aide pour de vrai, que ça raconte quelque chose. Un seul script à la fois.
+
+Décidé par Emmanuel le 29/12/2026, et ça passe avant le reste de cette page :
+
+- **Pour qui** : toute personne qui va à la salle et n'arrive pas à son objectif, femme ou homme. « Tu » sans féminin ni masculin quand la phrase le permet. Un reel pour une femme qui commence reste un sujet parmi d'autres. Teste chaque sujet : est-ce que ça parle à quelqu'un qui fait des efforts et n'a pas ce qu'il veut ?
+- **Les infos** : entraînement, nutrition, santé viennent du Mastermind (Notion « Base de connaissances Mastermind », `lib/coaching-knowledge.ts`). Un créateur donne la forme, jamais la preuve. Pas dedans : on ne le dit pas.
+- **Les histoires** : jamais la vie d'un inconnu ou d'un créateur (« Y'a une fille, elle… »), Emmanuel ne l'a pas vécue et ne la connaît pas. Garde la forme et les phrases fortes de la transcription, et fais arriver la scène à « tu », ou change-la en avis, ou prends une histoire connue de tous (marque, sportif, invention, actualité) vérifiée.
 
 Rien ne sort de nulle part, et on n'écrit plus contre une liste d'interdits. Le comment est dans les transcriptions qu'Emmanuel dépose dans Notion : celles qui enseignent (marque, stratégie de contenu, conférences, podcasts) donnent les mécanismes, celles qui les appliquent donnent le modèle. Toutes ont déjà marché : on ne cherche pas leurs vues, on ne les note pas.
 
@@ -15,7 +21,7 @@ La capture Instagram du jour (« Résultats des reels ») passe avant tout : un 
 
 ## 2. Une transcription, suivie du début à la fin
 
-Prends-en UNE qui fait déjà ce que tu veux, lis-la en entier, et suis-la : son avis, son ordre, ses relances, ses mots exacts, sa fin (sauf quand elle vend autre chose). Change seulement le monde autour (la salle, manger, son physique, sa vie quand elle commence) et passe au féminin. Un avis du créateur est aussi celui d'Emmanuel, il l'a déposé parce qu'il est d'accord : « moi je pense » est permis, une scène vécue inventée jamais. C'est un homme qui parle.
+Prends-en UNE qui fait déjà ce que tu veux, lis-la en entier, et suis-la : son avis, son ordre, ses relances, ses mots exacts, sa fin (sauf quand elle vend autre chose). Change seulement le monde autour (la salle, manger, son physique, sa vie). Un avis du créateur est aussi celui d'Emmanuel, il l'a déposé parce qu'il est d'accord : « moi je pense » est permis, une scène vécue inventée jamais. C'est un homme qui parle.
 
 Écris 2 colonnes : à gauche ses phrases, à droite ce que chacune devient pour elle. Une phrase qui devient fausse à la salle ne se transpose pas. Une phrase sans rien à gauche est de toi : 1 sur 3 au plus. Il en manque pour tenir 1 minute ? Une 2e fiche du même créateur sur le même sujet (`lien_2`), jamais tes phrases. Avant d'enregistrer, retrouve ses 3 phrases les plus fortes, mots crus compris : elles sont dans le reel.
 
@@ -25,7 +31,7 @@ Le titre ne s'invente jamais : c'est le vrai titre de la fiche (texte à l'écra
 
 Où la trouver : la « Banque de passages (mot pour mot) », le Dépôt rapide (cherche par mots du sujet dans les titres), ou l'agent `chasseur-de-sujets`. Avant la première ligne, ouvre le passage dans la Banque et lis « Attention » : c'est là qu'est noté ce qui est faux, et ce qu'Emmanuel pense à l'inverse du créateur (« c'est une question de volonté » : lui, non). Un bon passage trouvé en route va dans la Banque.
 
-Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Les meilleures sont celles qu'un créateur raconte sur sa propre vie : à la 3e personne, sans nom, sans rien ajouter. Son contexte se dit aussi (elle préparait une compétition), et ce qu'elle fait aujourd'hui ne se colle pas sur l'époque de l'histoire.
+Pour une histoire : qui veut quoi, ce que la personne perd si ça rate, 2 choses qui changent la situation, ce qu'on garde pour la fin. Quand un créateur raconte sa propre vie, on prend le plan de son histoire (ce qui bloque, ce qui se retourne, la dernière phrase) et la scène devient celle de « tu », avec des choses que tout le monde vit à la salle. Une histoire connue de tous se vérifie avant, date et noms compris.
 
 ## 2 bis. Argent et travail : 2 reels sur 10
 
@@ -33,7 +39,7 @@ Emmanuel, 25/12/2026 : il veut aussi parler d'argent, de travail et de vente, av
 
 Le sujet reste celui de la fiche : l'argent, le travail, se lancer, vendre, la discipline. On ne le ramène pas de force à la salle. Une comparaison avec la salle est la bienvenue quand elle est vraie : c'est là qu'on reconnaît Emmanuel.
 
-On parle à n'importe qui (« tu », « les gens »), sans féminin quand la phrase le permet. Ce qu'il pense est à Emmanuel, ce qu'il a vécu non : ses montants, ses boîtes, ses clients, son père restent chez lui. Une anecdote d'une autre personne se raconte à la 3e personne, sans nom. Jamais une promesse de gain ni un placement (`MONEY_RULE`).
+On parle à n'importe qui (« tu », « les gens »), sans féminin quand la phrase le permet. Ce qu'il pense est à Emmanuel, ce qu'il a vécu non : ses montants, ses boîtes, ses clients, son père restent chez lui. Son anecdote devient un exemple à « tu » (« t'es coiffeur, tu montes ton prix… »), jamais « Y'a un gars, il… ». Jamais une promesse de gain ni un placement (`MONEY_RULE`).
 
 Ces reels ne demandent pas de guide de muscu. Ils finissent sur leur dernière phrase, et la question pour faire réagir va dans `cta`.
 
@@ -57,7 +63,7 @@ Ce qu'Emmanuel a refusé comme sujet : le riz le soir, tenir la salle après jan
 
 1. `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>`. `BLOQUE` : la source manque ou n'est pas dans la fiche, la longueur (220 à 440 mots), un titre en double, des points clés qui ne suivent plus le texte. `remarque` : à lire, rien n'est refusé. On garde ce que la transcription dit vraiment.
 2. L'agent `relecteur-oral` : à quel mot elle part, ce qui s'entend mal venant d'un homme, si les mécanismes choisis se voient. Au 2e essai raté, repars de la transcription.
-3. Un chiffre, une affirmation de santé ou une histoire vraie : `verificateur-de-faits`. Les faits passent avant les mots de la source.
+3. Toute info d'entraînement, de nutrition ou de santé, tout chiffre, toute histoire connue : `verificateur-de-faits`, contre le Mastermind d'abord. Le 29/12/2026, 55 phrases fausses ou trop fortes dormaient dans 105 scripts déjà « relus » : une remontée de charge trop tôt, des secondes à compter, les protéines « qui calent ». Les faits passent avant les mots de la source.
 
 Enregistre avec `modifier_script` : `titre_origine`, `source`, `sujet`, points clés avec les mots du texte. Fini veut dire enregistré dans le Studio et relu là-bas. Dans la base des mécanismes, note le reel dans « Appliqué dans » et passe l'état à « En test ». Dans la Banque, ajoute « Reel » dans « Servi pour ».
 

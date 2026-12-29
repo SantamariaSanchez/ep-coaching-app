@@ -514,7 +514,7 @@ export function withYoutubeAppLink(description: string | null): string | null {
 }
 
 export const YT_WHO =
-  "Je suis Emmanuel Santamaria Sanchéz, coach en ligne et fondateur d'EP Coaching. J'accompagne des femmes qui débutent la muscu, avec un vrai suivi dans la durée.";
+  "Je suis Emmanuel Santamaria Sanchéz, coach en ligne. J'aide les gens qui vont à la salle et qui arrivent pas à leur objectif, avec un vrai suivi dans la durée.";
 
 export interface DescriptionInput {
   /** Phrase qui donne envie, avant le lien. */

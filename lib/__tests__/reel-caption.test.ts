@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { GUIDE_PRICE_LINE } from "../guide-price";
 import { DM_REQUEST_LINE, REEL_CAPTION_FOLLOW, REEL_CAPTION_INTRO, buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, commentAsks, commentFollowUp, postedReelCaption, withCaptionSubject } from "../reel-caption";
 import { REEL_SERIES } from "../reel-series";
 
@@ -26,7 +27,7 @@ test("un reel sans lien avec le coaching ne promet pas de perte de gras", () => 
   const maths = buildReelCaption("Envoie ça à ton pote", { title: "Personne a résolu ce calcul", content: "Prends un nombre, disons 57.", pillar: "Sous tes yeux" });
   assert.match(maths ?? "", /à table$/);
   assert.doesNotMatch(maths ?? "", /gras/);
-  assert.match(buildReelCaption("T'es laquelle ?", { content: "Deux filles rigolent au fond de la salle.", pillar: "Ça t'est arrivé" }) ?? "", /reconnue/);
+  assert.match(buildReelCaption("T'es laquelle ?", { content: "Deux filles rigolent au fond de la salle.", pillar: "Ça t'est arrivé" }) ?? "", /déjà arrivé/);
 });
 
 test("un reel de coaching, de guide ou d'audit garde la promesse de coaching", () => {
@@ -86,7 +87,7 @@ test("la description copiée dit qui parle, une seule fois, et seulement pour un
 test("un reel qui promet un message dit où il arrive, une seule fois", () => {
   const caption = "Commente 947 et je t'envoie le guide.\n\nLe ventre gonflé le soir.\n\nFollow si t'es débutante";
   const posted = postedReelCaption({ platform: "reel", instagram_caption: caption }, null);
-  assert.equal(posted, `Commente 947 et je t'envoie le guide.\n\n${DM_REQUEST_LINE}\n\nLe ventre gonflé le soir.\n\nFollow si t'es débutante`);
+  assert.equal(posted, `Commente 947 et je t'envoie le guide.\n\n${GUIDE_PRICE_LINE} ${DM_REQUEST_LINE}\n\nLe ventre gonflé le soir.\n\nFollow si t'es débutante`);
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: posted }, null), posted);
   assert.ok(postedReelCaption({ platform: "reel", instagram_caption: "Commente APPLI et je t'envoie le lien." }, null).includes(DM_REQUEST_LINE));
   assert.equal(postedReelCaption({ platform: "youtube", instagram_caption: caption }, null), caption);

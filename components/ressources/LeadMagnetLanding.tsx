@@ -114,9 +114,9 @@ function WhereAreYou({ answer, onAnswer }: { answer: GuideAnswerKey | null; onAn
 
 // ── L'email ──
 
-type Submit = (email: string, newsletterOptIn: boolean) => Promise<{ error?: string; magnet?: LeadMagnet }>;
+type Submit = (email: string, newsletterOptIn: boolean) => Promise<{ error?: string; magnet?: LeadMagnet; payUrl?: string }>;
 
-function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string }) {
+function CaptureForm({ submit, ctaLabel, price }: { submit: Submit; ctaLabel: string; price: string | null }) {
   const t = useT();
   // Pré-rempli si ce visiteur a déjà laissé son email ailleurs : il valide,
   // il ne retape pas. Mais il valide pour chaque guide.
@@ -139,7 +139,12 @@ function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string })
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const res = await submit(email, newsletter).catch(() => ({ error: "Erreur inattendue, réessaie." }));
+    const res: Awaited<ReturnType<Submit>> = await submit(email, newsletter).catch(() => ({ error: "Erreur inattendue, réessaie." }));
+    if (res.payUrl) {
+      rememberContact(email, readRememberedContact()?.phone ?? "");
+      window.location.assign(res.payUrl); // le bouton reste occupé jusqu'à Stripe
+      return;
+    }
     setSubmitting(false);
     if (res.error) {
       setError(res.error);
@@ -155,8 +160,8 @@ function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string })
         <input type="email" name="email" required autoComplete="email" inputMode="email" autoCapitalize="none" enterKeyHint="go" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("ton@email.com")} />
       </label>
       {error && <p className="ep-auth-error" role="alert">{t(error)}</p>}
-      <button type="submit" disabled={submitting} className="ep-btn-primary">{submitting ? t("Ouverture…") : ctaLabel}</button>
-      <p className="gd-under">{t("Il s'ouvre tout de suite, et tu le reçois aussi par email.")}</p>
+      <button type="submit" disabled={submitting} className="ep-btn-primary">{submitting ? t("Ouverture…") : price ? t("Payer {prix}", { prix: price }) : ctaLabel}</button>
+      <p className="gd-under">{t("Il s'ouvre tout de suite, et tu le reçois aussi par email.")}{price && <> {t("Remboursé pendant 14 jours.")} <Link href="/legal/cgv">{t("Conditions de vente")}</Link></>}</p>
       <label className="ep-auth-ok">
         <input type="checkbox" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
         <span>{t("Je veux aussi la newsletter : 1 email court par jour, désinscription en 1 clic.")}</span>
@@ -167,7 +172,7 @@ function CaptureForm({ submit, ctaLabel }: { submit: Submit; ctaLabel: string })
 
 // ── Le haut ──
 
-function Header({ magnet, keyword }: { magnet: GuideTeaser; keyword?: string }) {
+function Header({ magnet, keyword, price }: { magnet: GuideTeaser; keyword?: string; price?: string | null }) {
   const t = useT();
   // « Sujet : la promesse » : le sujet en grand, la suite en petit.
   const [main, ...rest] = magnet.title.split(" : ");
@@ -178,7 +183,7 @@ function Header({ magnet, keyword }: { magnet: GuideTeaser; keyword?: string }) 
       <div className="gd-in">
         <Link href="/" className="gd-logo" aria-label={t("Accueil")}><EPLogo size="sm" showCoaching={false} /></Link>
         <h1 data-long={main.length > 46 || undefined}>{main}{more && <span>{more.charAt(0).toUpperCase()}{more.slice(1)}</span>}</h1>
-        <p>{magnet.readTime}{keyword ? ` · #${keyword}` : ""}</p>
+        <p>{magnet.readTime}{price ? ` · ${price}` : ""}{keyword ? ` · #${keyword}` : ""}</p>
       </div>
     </header>
   );
@@ -256,6 +261,7 @@ function QuizFlow({
   teaser,
   full,
   submit,
+  price,
   isLoggedIn,
   isCoach,
 }: {
@@ -263,17 +269,33 @@ function QuizFlow({
   /** Le quiz avec ses résultats : seulement une fois l'email laissé. */
   full: QuizMagnet | null;
   submit: Submit;
+  price: string | null;
   isLoggedIn: boolean;
   isCoach: boolean;
 }) {
   const t = useT();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
+  // Ses réponses l'attendent au retour de Stripe : elle ne refait pas le quiz.
+  const kept = `ep-quiz-${teaser.slug}`;
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(kept) ?? "[]") as unknown;
+        if (cancelled || !Array.isArray(saved) || saved.length !== teaser.questions.length) return;
+        setAnswers(saved.map(String));
+        setStep(saved.length);
+      } catch { /* rien de gardé : le quiz repart du début */ }
+    });
+    return () => { cancelled = true; };
+  }, [kept, teaser.questions.length]);
   const finished = step >= teaser.questions.length;
 
   function selectAnswer(resultKey: string) {
     const next = [...answers, resultKey];
     setAnswers(next);
+    try { sessionStorage.setItem(kept, JSON.stringify(next)); } catch { /* stockage refusé */ }
     setStep((s) => s + 1);
   }
 
@@ -306,7 +328,7 @@ function QuizFlow({
     return (
       <div className="gd-quiz">
         <h2>{t("Ton résultat est prêt.")}</h2>
-        <CaptureForm submit={submit} ctaLabel={t("Voir mon résultat")} />
+        <CaptureForm submit={submit} price={price} ctaLabel={t("Voir mon résultat")} />
       </div>
     );
   }
@@ -331,6 +353,7 @@ function QuizFlow({
 export default function LeadMagnetLanding({
   teaser,
   invite,
+  price,
   submitLead,
   openGuide,
   answerGuide,
@@ -338,7 +361,9 @@ export default function LeadMagnetLanding({
   teaser: GuideTeaser;
   /** Code du lien reçu en DM, vérifié par la page. */
   invite: string | null;
-  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean, invite?: string | null) => Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string }>;
+  /** « 10 € », ou null pour le guide d'un autre coach (lib/guide-price.ts). */
+  price: string | null;
+  submitLead: (slug: string, email: string, phone: string, origin?: LeadOriginInput | null, newsletterOptIn?: boolean, invite?: string | null) => Promise<{ error?: string; magnet?: LeadMagnet; leadId?: string; payUrl?: string }>;
   openGuide: (slug: string, linkKey?: string | null) => Promise<{ magnet: LeadMagnet | null; isCoach: boolean }>;
   answerGuide: (leadId: string, key: string) => Promise<{ error?: string }>;
 }) {
@@ -362,9 +387,11 @@ export default function LeadMagnetLanding({
     captureLeadOrigin();
     const url = new URL(window.location.href);
     const linkKey = url.searchParams.get("cle");
-    if (linkKey) {
+    const bought = url.searchParams.get("achat");
+    if (linkKey || bought) {
       // Retiré de la barre d'adresse : partager la page ne donne pas la clé.
       url.searchParams.delete("cle");
+      url.searchParams.delete("achat");
       window.history.replaceState(window.history.state, "", url);
     }
     createClientSupabase().auth.getUser().then(({ data: { user } }) => {
@@ -374,6 +401,8 @@ export default function LeadMagnetLanding({
       if (cancelled) return;
       setIsCoach(res.isCoach);
       if (res.magnet) setFull(res.magnet);
+      // Elle vient de payer : la question « T'en es où ? » se pose une fois.
+      if (res.magnet && bought && UUID_RE.test(bought)) setLeadId(bought);
     }).catch(() => {});
     return () => {
       cancelled = true;
@@ -394,10 +423,10 @@ export default function LeadMagnetLanding({
 
   return (
     <div className="gd">
-      <Header magnet={teaser} keyword={isCoach ? full?.keyword : undefined} />
+      <Header magnet={teaser} keyword={isCoach ? full?.keyword : undefined} price={full ? null : price} />
       <main className="gd-sheet">
         {teaser.format === "quiz" ? (
-          <QuizFlow teaser={teaser} full={full?.format === "quiz" ? full : null} submit={submit} isLoggedIn={isLoggedIn} isCoach={isCoach} />
+          <QuizFlow teaser={teaser} full={full?.format === "quiz" ? full : null} submit={submit} price={price} isLoggedIn={isLoggedIn} isCoach={isCoach} />
         ) : full ? (
           <>
             {leadId && !isLoggedIn && <WhereAreYou answer={answer} onAnswer={say} />}
@@ -407,7 +436,7 @@ export default function LeadMagnetLanding({
           </>
         ) : (
           <>
-            <CaptureForm submit={submit} ctaLabel={t("Ouvrir mon guide")} />
+            <CaptureForm submit={submit} price={price} ctaLabel={t("Ouvrir mon guide")} />
             {/* Le début se lit avant l'email : on sait ce qu'on va ouvrir. */}
             <div className="gd-text gd-peek">
               {teaser.intro && <p className="gd-lead">{teaser.intro}</p>}
