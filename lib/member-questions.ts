@@ -82,11 +82,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "quel-poids", theme: "salle", q: "Quel poids je mets quand je débute ?", short: `Celui qui te laisse ${rir.min} ou ${rir.max} répétitions.`,
-    a: `À la fin de ta série, tu dois sentir que tu aurais pu en faire encore ${rir.min} ou ${rir.max}. S'il t'en restait 8, monte d'un cran. Si ton geste change ou que tu donnes des coups, descends d'un cran.`,
+    a: `À la fin de ta série, tu dois sentir que tu aurais pu en faire encore ${rir.min} ou ${rir.max}. S'il t'en restait 8, mets un peu plus lourd. Si ta technique change ou que tu donnes des coups, mets un peu moins lourd.`,
   },
   {
     id: "quand-monter", theme: "salle", q: "Quand est-ce que je monte mes poids ?", short: "Quand t'arrives en haut de ta fourchette.",
-    a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
+    a: "Si ton programme dit 8 à 12 et que tu fais 12 sur toutes tes séries avec une bonne technique, tu mets un peu plus lourd. Tu vas redescendre à 8 ou 9, c'est normal, et tu recommences à monter.",
   },
   {
     id: "changer-programme", theme: "salle", q: "Je change de programme tous les combien ?", short: "Tant que tu avances, tu le gardes.",
@@ -95,7 +95,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "geste", theme: "salle", q: "Comment je sais si je fais bien le geste ?", short: "Filme une série, de côté.",
-    a: "Pose ton téléphone et regarde 3 choses : tu freines le poids au retour, il retombe jamais tout seul, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en route, baisse d'un cran. Tu remonteras quand le geste tient.",
+    a: "Pose ton téléphone et regarde 3 choses : tu contrôles le poids au retour, il retombe jamais tout seul, ton dos garde la même forme du début à la fin, et ta dernière répétition va aussi loin que la première. Si ça change en cours de série, mets un peu moins lourd. Tu remettras plus lourd quand ta technique est bonne.",
     link: { path: "program", label: "Voir ma séance" },
   },
   {
@@ -172,7 +172,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   {
     id: "manger-plus-muscle", theme: "manger", q: "Je dois manger plus pour prendre du muscle ?", short: "Rarement, quand tu débutes.",
-    a: "C'est ta séance qui construit le muscle : les mêmes exercices, et un peu plus lourd avec le temps. À côté, mange à ta faim, avec des protéines à chaque repas. Si tu es très mince ou que tu finis tes journées à plat, là oui, mange un peu plus.",
+    a: "C'est ta séance qui construit le muscle : les mêmes exercices, et un peu plus lourd avec le temps. À côté, mange à ta faim, avec des protéines à chaque repas. Si tu es très mince ou que t'as pas d'énergie le soir, là oui, mange un peu plus.",
   },
   {
     id: "compter", theme: "manger", q: "Je dois compter mes calories ?", short: "Non, c'est pas obligé.",
@@ -326,7 +326,7 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "C'est pratique quand t'as pas le temps, et c'est tout. 200 g de skyr ou une boîte de thon font le même travail.",
   },
   {
-    id: "bruleurs", theme: "complements", q: "Les brûleurs de graisse, ça marche ?", short: "Garde tes sous.",
+    id: "bruleurs", theme: "complements", q: "Les brûleurs de graisse, ça marche ?", short: "Garde ton argent.",
     a: "Ça ne fait pas fondre le gras. Dedans y'a souvent de la caféine, et parfois des plantes qui peuvent abîmer ton foie, comme le garcinia. N'en prends pas.",
   },
   // ── Pas et sommeil ──

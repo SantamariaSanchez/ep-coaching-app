@@ -99,13 +99,13 @@ export const ANSWER_PAGES: AnswerPage[] = [
       {
         h: "Quel poids mettre",
         p: [
-          `Arrête ta série quand tu sens que tu aurais pu faire encore ${rir.min} ou ${rir.max} répétitions. Si t'aurais pu en faire 10, c'est trop léger. Si ton geste change pour finir, c'est trop lourd.`,
+          `Arrête ta série quand tu sens que tu aurais pu faire encore ${rir.min} ou ${rir.max} répétitions. Si t'aurais pu en faire 10, c'est trop léger. Si ta technique change pour finir, c'est trop lourd.`,
           "Note le poids et les répétitions dès la première séance. Pendant plusieurs semaines, c'est là que tu verras que ça avance, bien avant le miroir.",
         ],
       },
       {
         h: "Quand mettre plus lourd",
-        p: ["Le jour où tu fais 12 répétitions sur toutes tes séries avec un geste propre, tu prends le cran au-dessus. Tu redescends à 8 ou 9, c'est normal, et tu recommences à monter."],
+        p: ["Le jour où tu fais 12 répétitions sur toutes tes séries avec une bonne technique, tu mets un peu plus lourd. Tu redescends à 8 ou 9, c'est normal, et tu recommences à monter."],
       },
       {
         h: "La première semaine, pose-toi 2 questions",
@@ -151,7 +151,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         steps: [
           "Choisis 2 jours avec du repos entre les 2, par exemple mardi et vendredi.",
           "Fais travailler tout le corps les 2 fois. Séparer le haut et le bas, ça devient utile à partir de 4 séances.",
-          "Garde un 3e jour de secours, par exemple dimanche. Tu rates mardi, tu fais vendredi et dimanche.",
+          "Garde un 3e jour en plan B, par exemple dimanche. Tu rates mardi, tu fais vendredi et dimanche.",
           "Si toute ta semaine est fichue, tu reprends la semaine d'après là où t'en étais. Jamais 2 séances en une.",
         ],
         link: "programme-musculation-femme-debutante",
@@ -515,7 +515,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Les ceintures, les thés et les brûleurs de graisse",
-        p: ["Garde tes sous. Une ceinture te fait transpirer : tu perds de l'eau, et elle revient dès que tu bois. Dans les brûleurs, y'a souvent de la caféine, et parfois des plantes qui peuvent abîmer ton foie, comme le garcinia. N'en prends pas."],
+        p: ["Garde ton argent. Une ceinture te fait transpirer : tu perds de l'eau, et elle revient dès que tu bois. Dans les brûleurs, y'a souvent de la caféine, et parfois des plantes qui peuvent abîmer ton foie, comme le garcinia. N'en prends pas."],
       },
     ],
     next: ["perdre-du-gras-et-prendre-du-muscle", "poids-qui-ne-bouge-pas", "programme-musculation-femme-debutante"],

@@ -66,7 +66,7 @@ export default function ProgramFitCard({ program, fit, own, messagesHref, editHr
       <WhatBlocks rows={[
         { label: "Le temps", hint: "Demander moins de séances à ton coach", href: write("Je manque de temps en ce moment, on peut passer à moins de séances par semaine ?") },
         { label: "Un exercice", hint: "Lui demander de le remplacer", href: write("Il y a un exercice de mon programme qui me gêne, tu peux le remplacer ? C'est celui-là : ") },
-        { label: "La fatigue", hint: "Lui dire où t'en es", href: write("Je suis à plat en ce moment, on peut alléger mes prochaines séances ?") },
+        { label: "La fatigue", hint: "Lui dire où t'en es", href: write("J'ai pas d'énergie en ce moment, on peut lever le pied sur mes prochaines séances ?") },
         ...gaze,
       ]} />
     );
