@@ -9245,4 +9245,8 @@ export const EN: Record<string, string> = {
   "libre": "open",
   "Le regard des autres": "Other people watching",
   "Être plus à l'aise à la salle": "Feel more at ease at the gym",
+  "Ta semaine change ?": "Is your week changing?",
+  "Décaler une séance": "Move a session",
+  "Dans ton agenda, juste ce jour-là": "In your calendar, just that day",
+  "Aucun rappel jusqu'à ton retour": "No reminders until you're back",
 };

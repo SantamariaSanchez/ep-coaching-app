@@ -20,7 +20,8 @@ import { getWeeklyReview } from "@/lib/weekly-review";
 import { resolveWeekStart, trainingSummary } from "@/lib/weekly-review-helpers";
 import { nowInParis, todayInParis } from "@/lib/dates";
 import CoachOnlyGate from "@/components/ui/CoachOnlyGate";
-import { CalendarDays, Check, ChevronDown } from "lucide-react";
+import { hasSomethingPlanned } from "@/lib/next-week-plan";
+import { CalendarDays, Check, ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 const DAY_NAMES = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -91,6 +92,21 @@ export default async function CheckinPage() {
                 <small>{t("Ton coach te répond ici.")}</small>
               </span>
             </div>
+          )}
+          {hasSomethingPlanned(existing.upcoming_obstacles) && (
+            <section className="ep-sec">
+              <div className="ep-sec-head"><h2>{t("Ta semaine change ?")}</h2></div>
+              <div className="ep-group">
+                <Link href="/dashboard/client/agenda" className="ep-group-row">
+                  <span className="ep-group-text"><strong>{t("Décaler une séance")}</strong><small>{t("Dans ton agenda, juste ce jour-là")}</small></span>
+                  <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+                </Link>
+                <Link href="/dashboard/client/parametres#notifications" className="ep-group-row">
+                  <span className="ep-group-text"><strong>{t("Je pars")}</strong><small>{t("Aucun rappel jusqu'à ton retour")}</small></span>
+                  <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
+                </Link>
+              </div>
+            </section>
           )}
           <section className="ep-sec">
             <div className="ep-sec-head">
