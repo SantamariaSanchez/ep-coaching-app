@@ -14,8 +14,8 @@ export default function Film() {
   return (
     <div className="lp-film-c" data-on={on || undefined}>
       <video ref={video} controls playsInline preload="none" aria-label="Vidéo de présentation de l'appli EP Coaching, avec tout le texte à l'écran">
-        <source src="/video/ep-coaching-v5-haut.mp4" type="video/mp4" media="(max-width: 720px)" />
-        <source src="/video/ep-coaching-v5.mp4" type="video/mp4" />
+        <source src="/video/ep-coaching-v6-haut.mp4" type="video/mp4" media="(max-width: 720px)" />
+        <source src="/video/ep-coaching-v6.mp4" type="video/mp4" />
       </video>
       {!on && (
         <button type="button" onClick={play}>
