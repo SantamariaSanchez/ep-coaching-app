@@ -28,6 +28,7 @@ import skia  # noqa: E402
 
 import fiche as F  # noqa: E402
 from outils import *  # noqa: E402,F403
+from outils import _mode  # noqa: E402
 from scenes_epure import FORMATS as EPURES  # noqa: E402
 from scenes_cartes import FORMATS as CARTES  # noqa: E402
 from scenes_direct import FORMATS as DIRECTS  # noqa: E402
@@ -36,8 +37,10 @@ from scenes_textures import FORMATS as TEXTURES  # noqa: E402
 from scenes_trait import FORMATS as TRAITS  # noqa: E402
 from scenes_fins import FORMATS as FINES  # noqa: E402
 from scenes_idees import FORMATS as IDEES  # noqa: E402
+from scenes_motion import FORMATS as MOTION  # noqa: E402
+from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -57,9 +60,9 @@ def duree(v):
     return float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", v], capture_output=True, text=True, check=True).stdout.strip().strip(","))
 
 
-def lire_images(v, de, n, fps=FPS, l=W, h=H, fils=1):
+def lire_images(v, de, n, fps=FPS, l=W, h=H, fils=1, net=False):
     """Les images à partir de la seconde de, remplies en 1080 × 1920."""
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", str(fils), "-ss", f"{max(0, de - .0005):.5f}", "-i", str(v), "-vf", f"fps={fps},scale={l}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={l}:{h}" + (",unsharp=7:7:.7:5:5:0" if l == W else ""), "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=l * h * 3)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", str(fils), "-ss", f"{max(0, de - .0005):.5f}", "-i", str(v), "-vf", f"fps={fps},scale={l}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={l}:{h}" + (",unsharp=7:7:.7:5:5:0" if l == W and net else ""), "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE, bufsize=l * h * 3)
     while True:
         b = p.stdout.read(l * h * 3)
         if len(b) < l * h * 3:
@@ -156,10 +159,9 @@ class Reel:
         self.allume = regl["arrivee"] == "allume"
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"
-        self.blancs = np.clip(np.arange(256, dtype=np.float32)[None, :, None] * np.float32(self.vis["blancs"]), 0, 255).astype(np.uint8) if self.epure else None
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.duo = regl["legende"] == "duo"
-        self.regl, self.z0 = regl, 1.
+        self.regl = regl
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
@@ -193,7 +195,6 @@ class Reel:
         for cle in ("silence", "etouffe", "ouvre"):  # une faute ici se voit tout de suite, pas après 4 minutes de rendu
             if self.regl[cle]:
                 quand(self.regl[cle])
-        self.couleur = quand(self.regl["couleur"]) if self.regl["couleur"] else 1e9
 
     def rappel(self, c, t):
         if self.camps:
@@ -241,6 +242,16 @@ class Reel:
         bas = menton + 85 * self.encre  # à l'encre : sous le col, souvent noir
         return (min(bas + 580, 1500 if menton < 1000 else 1650), bas) if self.sur_buste(s) else (haut, menton)
 
+    def perche(self, s):
+        if self.ciel or s.get("sans") or s.get("devant") or self.menton < 1000 or not self.leg:
+            return None
+        if "perche" not in s:
+            v = self.vis["haut"]
+            place = min(np.interp(q * 2, range(len(v)), v) for q in np.arange(max(0, s["a"]), min(self.d, s["z"]) + .25, .25)) - 70
+            k = borne(place / 420, .72, 1.1)
+            s["perche"] = (max(75 + place / 2, 80 + 200 * k), k)
+        return s["perche"]
+
     def toit(self, t):
         """`place: ciel` : la dernière ligne, juste au-dessus du point le plus haut de ses cheveux pendant ce passage. Elle ne bouge pas tant que la phrase est là."""
         b = next((b for b in self.blocs if b["a"] - .2 <= t < b["z"]), self.blocs[-1])
@@ -255,10 +266,7 @@ class Reel:
         m = self.vis["menton"]
         # Il marche, téléphone à la main : on se cale sur ses passages les plus bas, les mots ne touchent jamais sa bouche.
         self.menton = float(np.percentile(m, 70 if np.percentile(m, 90) - np.percentile(m, 10) < 110 else 90))
-        # Le visage bas dans l'image : on resserre un peu par le bas, pour que les mots tiennent au-dessus des boutons d'Instagram.
-        self.z0 = 1.15 if self.menton > 1000 and not self.ciel else 1.
         self.crane = float(np.median(self.vis["haut"]))
-        self.base = borne(250 - self.crane, 0, 250) if self.z0 == 1 else -(self.z0 - 1) * H
         self.p, large_ = [], True
         for i, b in enumerate(self.blocs):
             zone = b["scene"]["zone"] if b["scene"] else "torse"
@@ -270,7 +278,7 @@ class Reel:
                 change = b["serre"] or der["serre"] and b["coupe"] or b["coupe"] and b["a"] - der["a"] > 7
             if change:
                 large_ = not large_ if not b["serre"] else large_
-                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone if ecran else "torse", "scene": b["scene"], "ecran": ecran, "serre": b["serre"], "z": (1.13 if self.z0 == 1 else 1.09) if b["serre"] else 1.05 if large_ and i else 1., "franc": True, "eclat": False, "y": self.crane})
+                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone if ecran else "torse", "scene": b["scene"], "ecran": ecran, "serre": b["serre"], "z": 1., "franc": True, "eclat": False, "y": self.crane})
                 if ecran:
                     self.p[-1]["dy"] = borne((b["scene"].get("cible") or CIBLE[zone]) - self.crane, 0, 900)
 
@@ -301,10 +309,9 @@ class Reel:
         p, u = self.p[i], t - self.p[i]["a"]
         if self.epure:
             fin = self.p[i + 1]["a"] if i + 1 < len(self.p) else self.d
-            z = p["z"] * (1 + .045 * min(1, u / max(8, fin - p["a"])))  # l'avancée dure tout le plan, on la sent sans la voir
             if p["ecran"]:
-                return z, p["dy"] - (z - 1) * self.crane, 0.
-            return z * self.z0, self.base - (z - 1) * self.z0 * self.menton, 0.  # le menton reste à sa place : les mots et les dessins aussi
+                return p["z"], p["dy"] - (p["z"] - 1) * self.crane, 0.
+            return 1., 0., 0.
         z, dy = p["z"], p["dy"]
         if i and not p["franc"]:
             k = vite(u / .45)
@@ -336,6 +343,10 @@ class Reel:
     def poser(self):
         """Les sous-titres : le bloc empilé derrière la tête, ou une petite ligne sur la poitrine quand un format parle."""
         self.sons = []
+        self.leg = Legendes(self, self.regl["legende"]) if self.regl["legende"] in LEGENDES else None
+        _mode["vif"] = bool(self.leg)
+        self.sons += self.leg.sons if self.leg else []
+        self.duo = self.duo and not self.leg
         for i, b in enumerate(self.blocs):
             s = b["scene"]
             b["sens"] = 1 if i % 2 else -1
@@ -395,13 +406,20 @@ class Reel:
                     self.sons.append((der["a"] + .05, "volet" if j else "pose", .6))
             if b["coupe"] and i:
                 self.sons.append((b["a"], "souffle", .55))
+        if self.leg:
+            # Les motions d'abord, puis les mots forts là où il reste de la place : 1 bruitage toutes les 1,2 à 2 secondes, pas une mitraillette.
+            pris, forts = [q for s in self.scenes for q in s["sons"]], self.sons
+            self.sons = []
+            for q in sorted(forts, key=lambda q: (-q[2], q[0])):
+                if all(abs(q[0] - w[0]) > .55 for w in pris) and all(abs(q[0] - w[0]) > 1.7 for w in self.sons):
+                    self.sons.append(q)
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
         rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
-            if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.8 if self.epure else 1.6) for x in g):
+            if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.42 if self.leg else .8 if self.epure else 1.6) for x in g):
                 g.append((round(float(q[0]), 3), q[1], q[2]))
         self.sons = sorted(g)
 
@@ -437,7 +455,7 @@ class Reel:
             a = l[0][-1] - .06
             z = b["duo"][i + 1][0][-1] - .06 if i + 1 < len(b["duo"]) else b["z"]
             if a <= t < z:
-                Y = min(self.geo(t)[1] + (235 if self.z0 > 1 else 150) + 75 * self.encre, 1400)  # sous le col, quand il est filmé de près
+                Y = min(self.geo(t)[1] + 150 + 75 * self.encre, 1400)  # sous le col, quand il est filmé de près
                 for m, x, y, px, nom, coul, q in l:
                     sortir_du_flou(c, m, x, Y + y, px, nom, t - q + .06, borne((t - z + .1) / .1), coul, ombre=.65)
 
@@ -588,21 +606,6 @@ class Reel:
             boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
             ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
 
-    def lumiere(self, f, t, s):
-        """Sa vraie image, nette, entière (Emmanuel, 29/12/2026 : plus de flou, plus de bord détouré). Seule la lumière baisse en haut quand un dessin s'y pose, sans jamais suivre sa silhouette."""
-        k = 0.
-        if s and s.get("derriere") and not self.sur_buste(s) and not s.get("plein") and s["zone"] not in ("fenetre", "carte"):
-            k = (1. if s["a"] < .3 else vite((t - s["a"]) / .4)) * (1 - doux((t - s["z"] + .3) / .3))
-        if self.encre:
-            return f
-        crane = self.geo(t)[0]
-        y = np.arange(H // 4, dtype=np.float32) * 4
-        haut = 1 - (.1 + .4 * k) * (1 - np.clip((y - crane + 260) / 420, 0, 1) ** 1.5)
-        v = cv2.resize(haut[:, None] * COINS, (W, H), interpolation=cv2.INTER_LINEAR)
-        # Un ciel blanc assombri vire au gris sale : on le laisse tranquille.
-        v = 1 - (1 - v) * borne((205 - float(f[:200:8, ::8].mean())) / 40)
-        return cv2.multiply(f, cv2.merge([v, v, v]), scale=1, dtype=cv2.CV_8U)
-
     def derriere_lui(self, s):
         """Le détourage ne sert que si quelque chose passe vraiment derrière lui."""
         return bool(s and s.get("derriere") and not self.sur_buste(s) and not s.get("plein"))
@@ -626,19 +629,12 @@ class Reel:
         c.restore()
 
     def image(self, im, al, t):
-        if self.blancs is not None:
-            im = cv2.LUT(im, self.blancs)
-        if self.regl["image"] == "nb" and t < self.couleur + 1.2:
-            # Noir et blanc un peu contrasté ; la couleur revient en 1,2 seconde.
-            g = cv2.addWeighted(im[..., 2], .72, im[..., 1], .28, 0)  # surtout le rouge : la peau reste douce
-            g = cv2.cvtColor(cv2.LUT(g, GRIS), cv2.COLOR_GRAY2BGR)
-            k = doux((t - self.couleur) / 1.2)
-            im = g if k <= 0 else cv2.addWeighted(im, k, g, 1 - k, 0)
         z, dy, ecl = self.cadre(t)
         s = next((s for s in self.scenes if s["a"] - .02 <= t < s["z"]), None)
         a = cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR) if al is not None else None
         M = np.float32([[z, 0, 540 * (1 - z)], [0, z, dy]])
-        f = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC if self.epure else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        # Emmanuel, 30/12/2026 : « ton job c'est pas l'image de base ». En épuré, son image passe telle quelle, au pixel près.
+        f = im if z == 1 and dy == 0 else cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC if self.epure else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if a is not None:
             a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
         if dy > 1:
@@ -650,7 +646,6 @@ class Reel:
         if a is not None:
             a = cv2.min(cv2.max(cv2.addWeighted(a, 1 / .88, a, 0, -.06 / .88), 0), 1)
         if self.epure:
-            f = self.lumiere(f, t, s)
             fond = f.copy()
             # Une main rapide devant le torse troue le détourage : au milieu du buste, c'est toujours lui.
             y = int(self.geo(t)[1]) + 130
@@ -697,7 +692,7 @@ class Reel:
             k4[:] = k3
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
-            sombre = not self.encre and not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
+            sombre = not self.epure and not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
             if sombre and not (s and s.get("clair")):
                 c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
             if sombre and (self.chic or self.haut_clair) and not (s and s.get("clair")):
@@ -706,16 +701,26 @@ class Reel:
                 c.translate(0, self.geo(t)[1] - 30)
                 c.drawRect(skia.Rect.MakeWH(W, H), NUIT if self.chic else SOIR)
                 c.restore()
-            if self.sur_buste(s) and self.encre:
-                s["derriere"](c, t)
-            elif self.sur_buste(s):
-                # Le buste s'éteint doucement sous le dessin : c'est lui qu'on regarde, puis la lumière revient.
-                k = (1. if s["a"] < .3 else doux((t - s["a"]) / .5)) * (1 - doux((t - s["z"] + .35) / .35))
+            if self.sur_buste(s) and s.get("derriere"):
+                # Le dessin porte sa propre ombre, l'image dessous n'est pas touchée.
+                haut, bas = (0, self.toit(t)) if self.ciel else (self.geo(t)[1] + 20, 1760)
                 c.save()
-                c.translate(0, self.geo(t)[1] + 40)
-                c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Shader=BUSTE, Alphaf=float(k)))
+                if self.perche(s):
+                    # Filmé de près, le buste n'a de place que pour les mots : le dessin se pose au-dessus de sa tête, à la taille du vide.
+                    haut, bas = 0, H
+                    y, k = self.perche(s)
+                    c.translate(540, y)
+                    c.scale(k, k)
+                    c.translate(-540, -(self.appui(t, s)[0] - 270))
+                c.clipRect(skia.Rect.MakeLTRB(0, haut, W, bas))
+                if s.get("ombre", 1):
+                    n = "#FFFFFF" if self.encre else "#05070C"
+                    c.saveLayer(skia.Rect.MakeLTRB(0, haut, W, bas), skia.Paint(ImageFilter=skia.ImageFilters.DropShadow(0, 3, 14, 14, skia.Color(*[int(n[i:i + 2], 16) for i in (1, 3, 5)], 190), skia.ImageFilters.DropShadow(0, 1, 3, 3, skia.Color(*[int(n[i:i + 2], 16) for i in (1, 3, 5)], 200)))))
+                    s["derriere"](c, t)
+                    c.restore()
+                else:
+                    s["derriere"](c, t)
                 c.restore()
-                s["derriere"](c, t)
             if not (s and (s["nom"] == "plein" or s.get("plein") or s["zone"] in CADRES)):
                 self.titre_haut(c, t)
             if s and s.get("plein"):
@@ -725,7 +730,11 @@ class Reel:
                     self.vignette(c, im, s, t)
             elif not (s and (s["zone"] in CADRES or s["zone"] == "haut")):
                 self.rappel(c, t)
+            if self.leg:
+                self.leg.dessiner(c, t)
             for b in self.blocs:
+                if self.leg and not (b["scene"] and b["scene"].get("legende")):
+                    continue
                 if b["a"] - .2 < t < b["z"] and (not (s and s.get("legende")) or b["scene"] is s):
                     self.en_boite(c, t, b) if self.boite and not (b["scene"] and (b["scene"].get("legende") or b["scene"].get("sans"))) else self.petit(c, t, b) if b["scene"] else self.pose_duo(c, t, b) if self.duo else self.pose_chic(c, t, b) if self.chic else self.bloc(c, t, b, 1)
             if s and s.get("devant") and not s.get("plein"):
@@ -748,12 +757,9 @@ def boucher(a):
     return cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6), (W, a.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
-GRIS = np.uint8(np.clip(255 * (np.linspace(0, 1, 256) + .10 * np.sin((np.linspace(0, 1, 256) - .5) * 2 * np.pi)), 0, 255))
-COINS = np.float32(1 - .2 * np.clip((np.abs(np.arange(W // 4) / (W / 8) - 1) - .35) / .65, 0, 1) ** 2)[None]  # les bords s'éteignent à peine
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 
 NUIT = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 92)]))
-BUSTE = skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 200)], [skia.Color(6, 7, 11, 0), skia.Color(6, 7, 11, 150)])
 SOIR = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, 330)], [skia.Color(8, 8, 12, 0), skia.Color(8, 8, 12, 96)]))
 
 
@@ -766,7 +772,7 @@ def morceau(arg):
     dern, k = None, 0
     avant = attente = None
     sans = r.epure and not any(r.derriere_lui(s) and s["a"] - .1 < (de + n) / FPS and s["z"] + .1 > de / FPS for s in r.scenes)
-    flux = enumerate(lire_images(v, (de - av) / FPS, n + av))
+    flux = enumerate(lire_images(v, (de - av) / FPS, n + av, net=not r.epure))
 
     def sortir(k, im, al):
         nonlocal dern

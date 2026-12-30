@@ -4,11 +4,10 @@ La fiche dit tout ce qui est dit, une ligne par bloc :
     mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan ; « !+ » : plan serré sur cette phrase (épuré, 2 ou 3 par reel)
     « ~ » colle 2 morceaux qui ne se séparent jamais (200~000~$)
     @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
-    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début ; avec un « *mot » : 1 grande boîte blanche, mots forts en capitales), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur à peine flou, plus sombre), legende (boite : sous-titres en petites étiquettes blanches ; duo : petite ligne en capitales puis LE mot en grande italique colorée), mur (couleur du fond, rien = le vrai mur)
+    cle: valeur  réglages, avant le premier bloc : titre (étiquette du début ; avec un « *mot » : 1 grande boîte blanche, mots forts en capitales), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur à peine flou, plus sombre), legende (pastille, rafale, empile, tape, vague, duo : voir legendes.py ; boite : sous-titres en petites étiquettes blanches ; duo : petite ligne en capitales puis LE mot en grande italique colorée), mur (couleur du fond, rien = le vrai mur)
     camps: je garde = les œufs, le riz | je jette = le jus       2 étiquettes tout le reel ; celle dont il parle grandit aux mots donnés
     chapitres: le squat = le premier | le tirage = le deuxième    le numéro et le nom du point en cours, en haut à gauche
     lettres: livre        l'écriture de tout le reel : fine (rien), livre (roman), affiche (capitales serrées), machine (à écrire), main (le mot fort écrit à la main)
-    image: nb             tout en noir et blanc ; avec « couleur: des vrais repas », la couleur revient à ces mots-là
     encre: noire          tout s'écrit en noir, sans assombrir l'image : un ciel clair, une veste claire
     place: ciel           les mots et les dessins au-dessus de sa tête, quand il filme d'en bas et que le ciel est vide
     arrivee: allume       la phrase est là, éteinte, et chaque mot s'allume quand il est dit (rien : le mot sort du flou)
@@ -57,14 +56,14 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "", "camps": "", "chapitres": "", "lettres": "fine", "image": "", "couleur": "", "arrivee": "", "encre": "", "place": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):
             continue
         if not l:
             ouverte = None
-        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende|camps|chapitres|lettres|image|couleur|arrivee|encre|place) ?:", l):
+        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende|camps|chapitres|lettres|arrivee|encre|place) ?:", l):
             k, v = l.split(":", 1)
             regl[k.strip()] = v.split(" //")[0].strip()
         elif l.startswith("@"):
@@ -83,7 +82,10 @@ def lire(texte, mots):
                         w = [(st if i == 0 else m[0] if m[0] in "#*" else "n", m.lstrip("#*_")) for i, m in enumerate(q.split())]
                         li.append({"st": "n", "mots": [m.replace("~", " ") for _, m in w], "marques": [x for x, _ in w]})
                     else:
-                        li.append({"st": st, "mots": [(m.lstrip("#*_") or m).replace("~", " ") for m in q.split()]})
+                        w, marque = q.split(), []
+                        for i, m in enumerate(w):  # une marque au milieu vaut pour son mot, et pour la fin de la ligne si elle est courte : « en *surplus calorique »
+                            marque.append(st if st != "n" else m[0] if m[0] in "#*" else marque[-1] if marque and marque[-1] != "n" and len(w) - marque.index(marque[-1]) <= 3 else "n")
+                        li.append({"st": st, "mots": [(m.lstrip("#*_") or m).replace("~", " ") for m in w], "marques": marque})
                 if li:
                     b["parts"].append(li)
             blocs.append(b)

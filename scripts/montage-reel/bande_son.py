@@ -175,7 +175,7 @@ def bruitages(l, n):
             x, p = x[-p:], 0
         x = x[: max(0, n - p)]
         # Dans le kit, chaque son est déjà à sa juste force pour une voix à -16.
-        out[p:p + len(x)] += x * db(16 + ecart - 3) * vol
+        out[p:p + len(x)] += x * db(16 + ecart - 1) * vol
     return out
 
 

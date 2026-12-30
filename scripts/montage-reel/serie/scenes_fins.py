@@ -45,7 +45,7 @@ def mots(s, acc, g):
     for l in pages:
         r, y = [], 0.
         for x, gros in l:
-            nom = ("serif" if _mode.get("veste") else "chicit") if gros else "titre" if _mode.get("veste") else "leger"
+            nom = ("serif" if _mode.get("veste") or _mode.get("vif") and _mode.get("nom") == "fine" else "chicit") if gros else "titre" if _mode.get("veste") else "leger"
             px = tenir(x, nom, 300 if len(x) < 5 else 172, 900) if gros else 62
             y += px * (.8 if gros else 1.12) + (18 if gros and r else 0)
             r.append((x, nom, px, y))
@@ -62,7 +62,7 @@ def mots(s, acc, g):
             Y = min(menton + 330 - h / 2, 1500 - h)
             Y = max(Y, menton + (125 if _mode.get("veste") else 70))  # à l'encre sur la veste : sous le col noir
             for j, (x, nom, px, y) in enumerate(l):
-                sortir_du_flou(c, x, 540, Y + y, px, nom, t - q[i] - j * .09, k, pos="c", coul=acc if nom == "serif" else BLANC)
+                sortir_du_flou(c, x, 540, Y + y, px, nom, t - q[i] - j * .09, k, pos="c", coul=acc if nom != "titre" and nom != "leger" and _mode.get("vif") and _mode.get("nom") != "main" or nom == "serif" else BLANC)
     return {"zone": "haut", "derriere": dessous, "sans": True, "sons": [(max(.05, a), "volet", .6) for a in q]}
 
 

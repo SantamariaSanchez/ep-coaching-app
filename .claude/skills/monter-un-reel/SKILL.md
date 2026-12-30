@@ -87,22 +87,39 @@ et t'y es / *quand même
 - Dans `@sommaire` et `@dechire`, « ton retour=prévois » : le texte affiché, puis le mot qui le déclenche.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
 
+### L'image de base ne se touche jamais (30/12/2026)
+
+Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bruitages et les motion design en plusieurs styles, pas l'image de base (un reel rendu en noir et blanc avait perdu en qualité). En `style: epure`, son image passe donc au pixel près : ni noir et blanc, ni correction de couleur, ni netteté, ni assombrissement, ni recadrage, ni zoom. Un texte ou un dessin porte sa propre ombre. Ne jamais remettre un de ces effets sans sa demande.
+
 ### Un style différent par reel (30/12/2026)
 
-Il l'a demandé : « varier les styles de montage, innover, rester subtil ». Dans un lot, 2 reels ne se ressemblent jamais. On change l'écriture, la couleur, la musique et l'idée dessinée ; la caméra calme et la vraie image nette restent.
+Dans un lot, 2 reels ne se ressemblent jamais : la famille de sous-titres, la couleur, la musique et les motions changent. 1 mouvement toutes les 3 à 5 secondes, 1 bruitage toutes les 1,2 à 2 secondes.
 
-| Réglage de la fiche | Ce que ça donne | Quand |
-|---|---|---|
-| `lettres: livre` | empattements, comme une page | un sujet tendre, le corps |
-| `lettres: main` | écriture à la main, stylo de couleur | corriger une phrase, des mots à remplacer |
-| `lettres: affiche` | capitales serrées | un avis tranché |
-| `lettres: machine` | machine à écrire | le travail, l'IA, une idée froide |
-| `image: nb` + `couleur: 3 mots` | noir et blanc, la couleur revient quand il dit ces mots | 1 bascule dans le discours |
-| `arrivee: allume` | la phrase est là, éteinte, chaque mot s'allume quand il le dit | un passage lent |
-| `encre: noire` | tout s'écrit en noir, rien n'est assombri | veste claire, ciel clair |
-| `place: ciel` | mots et dessins au-dessus de ses cheveux | filmé d'en bas, ciel vide |
+| `legende:` | Ce que ça donne |
+|---|---|
+| `pastille` | une ligne, une pastille de couleur saute de mot en mot |
+| `rafale` | 1 ou 2 mots énormes à la fois (avec `lettres: affiche`) |
+| `empile` | des lignes de tailles très différentes, qui arrivent de chaque côté |
+| `tape` | machine à écrire, curseur, le mot fort dans un bloc (avec `lettres: machine`) |
+| `vague` | chaque lettre saute à son tour |
+| `duo` | petites capitales, puis LE mot en grande italique de couleur (le style qu'il a choisi avec 6200) |
 
-`legende: duo` + `encre: noire` va bien sur une veste claire ; `legende: boite` va partout. Une idée se dessine 1 fois, puis revient changée plus loin (la semaine, le bol, la peau) : le retour fait le sens.
+`*mot` marque le mot fort, même au milieu d'une ligne : plus grand, en couleur, avec son bruitage. Autres réglages : `lettres: main` (écriture à la main), `encre: noire` (tout s'écrit en noir), `place: ciel` (filmé d'en bas, ciel vide : tout se pose au-dessus de sa tête). Filmé de près (menton sous 1000), les dessins montent seuls au-dessus de sa tête et le buste reste aux mots.
+
+Motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
+
+| Il dit | Format |
+|---|---|
+| 2 à 4 choses à la suite | `@lancer poulet=poulet \| legume=brocoli` |
+| 1 chose, puis elle devient une autre | `@tourne diamant=rare` · `@tourne loupe=regardes \| bilan=calories` |
+| non, inutile, trop | `@refus chocolat=gâteau : non` |
+| l'un ou l'autre | `@duel diner=restos \| fromage=pizzas` |
+| plein, partout | `@pluie avocat \| pates : énormément` |
+| le cœur, l'important | `@bat coeur=normal` |
+| du temps, des jours | `@pages semaines` · `@minuteur temps` |
+| arrêter quelque chose | `@bascule culpabiliser` |
+| les gens, les autres | `@reseau proximité \| gens` · `@foule plupart` |
+| cocher, automatiser, augmenter | `@series combien` (`*` : toutes) · `@monte évoluer` |
 
 | Il dit | Format |
 |---|---|
@@ -114,12 +131,14 @@ Il l'a demandé : « varier les styles de montage, innover, rester subtil ». Da
 | 1 chose rare parmi les autres | `@rare rare` |
 | les tâches qui se font seules, celle qui reste | `@taches tâches \| valeur` |
 
+Au trait fin (`@peau`, `@volume`, `@taches`, `@rare`) : seulement sur un buste sombre, jamais au-dessus de sa tête, on ne les voit pas.
+
 Avant de choisir, `antialgorithm` garde le carnet des idées déjà prises. Après `entendre`, un passage où plusieurs mots portent le même instant est mal calé : réécouter ce passage seul et répartir les mots avant d'écrire la fiche.
 
 ## La caméra (30/12/2026 : « tes zooms sont trop agressifs, ceux de Leila Hormozi sont pros »)
 
 Mesuré image par image : chez Leila Hormozi, le visage bouge de 1 à 3 % de la hauteur de l'écran. Chez nous il sautait de 12 à 16 %, parce que la caméra plongeait pour faire de la place au dessin. En `style: epure`, le moteur fait maintenant :
-- **le menton ne bouge jamais**. L'image avance de 4,5 % sur tout un plan, on la sent sans la voir. Un nouveau plan toutes les 7 secondes au moins, en coupe nette, 5 % plus serré ou plus large.
+- **aucune caméra** : l'image reste exactement celle qu'il a envoyée (30/12/2026). Le mouvement vient des sous-titres et des motions.
 - **`!+` en tête de ligne** : plan serré (13 %) sur une phrase forte. 2 ou 3 par reel, sans dessin.
 - **le dessin se pose sur le buste**, sous les mots, et le buste s'assombrit doucement. Jamais au-dessus de la tête, jamais de faux mur.
 - **aucun détourage** tant que rien ne passe derrière lui.

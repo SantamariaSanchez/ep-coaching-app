@@ -164,6 +164,19 @@ def ecrire(c, txt, x, y, px, nom="fin", coul=BLANC, a=1., pos="c", flou=(0, 0), 
     c.drawTextBlob(b, x, y, p)
 
 
+def porter(c, txt, x, y, px, nom, a, pos="c"):
+    """L'ombre d'un texte posé sur une image qu'on n'assombrit pas : serrée pour le contour, large pour le détacher."""
+    g, xs = _pos(txt, nom, px)
+    x -= {"g": 0, "c": .5, "d": 1}[pos] * large(txt, nom, px)
+    b = skia.TextBlobBuilder()
+    b.allocRunPosH(police(nom, px), g, [float(q) for q in xs[: len(g)]], 0)
+    b = b.make()
+    for s, k, dy in ((px * .16, .55, .05), (max(1.5, px * .035), .85, .02)):
+        o = pinceau("#05070C", a * k)
+        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, s))
+        c.drawTextBlob(b, x, y + px * dy, o)
+
+
 def sortir_du_flou(c, txt, x, y, px, nom, u, f=0., coul=BLANC, pos="g", ombre=.5):
     """Un mot naît d'un flou, se pose, puis repart dans le flou (u : temps depuis qu'il est dit, f : 0 à 1 à la sortie)."""
     if u <= 0:
