@@ -17,7 +17,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Qui elle est",
     items: [
       "Toute personne qui va à la salle ou veut y aller, femme ou homme, 18 ans et plus, quel que soit l'objectif",
-      "On parle d'abord à quelqu'un qui débute ou à qui il manque des bases : elle commence, elle recommence, ou elle stagne depuis des mois",
+      "On parle d'abord à quelqu'un qui débute ou à qui il manque des bases : elle commence ou elle recommence, elle doute de son corps et elle a envie de changer",
       "Un travail, des études ou des enfants : l'emploi du temps bouge",
     ],
   },

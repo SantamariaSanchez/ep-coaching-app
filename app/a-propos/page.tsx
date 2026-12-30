@@ -53,8 +53,8 @@ export default function AProposPage() {
       </dl>
       <Section title="Pourquoi EP Coaching">
         <p>
-          J&apos;aide les personnes qui s&apos;entraînent sans obtenir ce qu&apos;elles veulent : perdre du gras, prendre du muscle, reprendre après un
-          arrêt. L&apos;objectif est un corps harmonieux, et la confiance qui revient avec.
+          J&apos;aide les personnes qui débutent, ou qui recommencent, à construire un corps harmonieux et à reprendre confiance. Tu
+          n&apos;as besoin d&apos;aucune base pour venir me voir.
         </p>
         <p>
           Un régime qui supprime tout ou un programme parfait tenu 3 semaines ne changent pas grand-chose. Je préfère un plan plus simple,

@@ -47,7 +47,7 @@ export default function CoachAnnecyPage() {
     <PublicPage
       eyebrow="Annecy, Haute-Savoie"
       title="Coach sportif à Annecy, en musculation et nutrition"
-      intro="Tu t'entraînes sans obtenir ce que tu veux ? Je t'accompagne à Annecy et partout en ligne : tes séances, tes repas et tes progrès dans une seule appli."
+      intro="Tu veux changer et tu ne sais pas par où commencer ? Je t'accompagne à Annecy et partout en ligne : tes séances, tes repas et tes progrès dans une seule appli."
       jsonLd={entityGraph([
         {
           "@type": "Service",

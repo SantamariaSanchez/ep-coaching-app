@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Qu'est-ce qu'EP Coaching ?",
-    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. Elle réunit ton programme, tes repas, tes progrès et tes messages avec ton coach. Elle est faite pour toi si tu débutes, et aussi si tu t'entraînes déjà sans obtenir ce que tu veux. À partir de 18 ans.",
+    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. Elle réunit ton programme, tes repas, tes progrès et tes messages avec ton coach. Elle est faite pour toi si tu débutes ou si tu recommences. À partir de 18 ans.",
   },
   {
     q: "Est-ce vraiment gratuit ?",
@@ -137,8 +137,8 @@ export default async function HomePage() {
           <Satin night={false} />
           <div className="lp-wrap lp-hero-in">
             <div>
-              <h1 id="lp-h1" className="lp-h1"><span>Tu t&apos;entraînes.</span> <span>Il est temps</span> <span>que ça se voie.</span></h1>
-              <p className="lp-sub">Un programme et des repas construits sur ton objectif, ton niveau et tes vraies semaines. Tu suis ton plan, et tu vois ce qui avance.</p>
+              <h1 id="lp-h1" className="lp-h1"><span>Tu veux changer.</span> <span>Voilà par où</span> <span>commencer.</span></h1>
+              <p className="lp-sub">Un programme et des repas faits pour toi, même si tu n&apos;as jamais touché une machine. Pour construire un corps harmonieux, et reprendre confiance en toi.</p>
               <Start />
             </div>
             <Phone img="v6-accueil" top="#fdf5f6" alt="Écran d'accueil de l'appli EP Coaching : la séance du jour" priority />
@@ -146,8 +146,8 @@ export default async function HomePage() {
         </section>
 
         <section id="video" className="lp-wrap lp-film" aria-labelledby="lp-video">
-          <h2 id="lp-video" className="lp-h2">Tu fais déjà les efforts. Il leur manque un plan.</h2>
-          <p className="lp-sub">Regarde-le en action, en 1 minute 20.</p>
+          <h2 id="lp-video" className="lp-h2">Avec un plan, tu sais quoi faire</h2>
+          <p className="lp-sub">L&apos;appli en 1 minute 20.</p>
           <Film />
           <Start />
         </section>
