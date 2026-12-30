@@ -1,7 +1,7 @@
 """Lit la fiche d'un reel et cale chaque mot écrit sur la voix.
 
 La fiche dit tout ce qui est dit, une ligne par bloc :
-    mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan
+    mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan ; « !+ » : plan serré sur cette phrase (épuré, 2 ou 3 par reel)
     « ~ » colle 2 morceaux qui ne se séparent jamais (200~000~$)
     @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
     cle: valeur  réglages, avant le premier bloc : titre (étiquette du début ; avec un « *mot » : 1 grande boîte blanche, mots forts en capitales), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur à peine flou, plus sombre), legende (boite : sous-titres en petites étiquettes blanches ; duo : petite ligne en capitales puis LE mot en grande italique colorée), mur (couleur du fond, rien = le vrai mur)
@@ -67,8 +67,8 @@ def lire(texte, mots):
             ouverte = {"nom": nom, "arg": reste.strip(), "ligne": n, "blocs": []}
             scenes.append(ouverte)
         else:
-            b = {"coupe": l.startswith("!"), "scene": ouverte, "parts": []}
-            for p in l.lstrip("! ").split(">"):
+            b = {"coupe": l.startswith("!"), "serre": l.startswith("!+"), "scene": ouverte, "parts": []}
+            for p in l.lstrip("!+ ").split(">"):
                 li = []
                 for q in filter(None, (x.strip() for x in p.split("/"))):
                     st = q[0] if q[0] in "_#*" else "n"

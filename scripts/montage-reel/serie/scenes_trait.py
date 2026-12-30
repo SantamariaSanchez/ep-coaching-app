@@ -739,6 +739,7 @@ def pesees(s, acc, g):
     o = fond(dessous, [(d, "monte" if moy else "pop", .8)])
     if gros:
         o["cible"] = 780
+        o["texte"] = 1530  # le titre est sous le menton : les mots passent dessous
     return o
 
 

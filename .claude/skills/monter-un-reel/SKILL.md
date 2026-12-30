@@ -87,6 +87,18 @@ et t'y es / *quand même
 - Dans `@sommaire` et `@dechire`, « ton retour=prévois » : le texte affiché, puis le mot qui le déclenche.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
 
+## La caméra (30/12/2026 : « tes zooms sont trop agressifs, ceux de Leila Hormozi sont pros »)
+
+Mesuré image par image : chez Leila Hormozi, le visage bouge de 1 à 3 % de la hauteur de l'écran. Chez nous il sautait de 12 à 16 %, parce que la caméra plongeait pour faire de la place au dessin. En `style: epure`, le moteur fait maintenant :
+- **le menton ne bouge jamais**. L'image avance de 4,5 % sur tout un plan, on la sent sans la voir. Un nouveau plan toutes les 7 secondes au moins, en coupe nette, 5 % plus serré ou plus large.
+- **`!+` en tête de ligne** : plan serré (13 %) sur une phrase forte. 2 ou 3 par reel, sans dessin.
+- **le dessin se pose sur le buste**, sous les mots, et le buste s'assombrit doucement. Jamais au-dessus de la tête, jamais de faux mur.
+- **aucun détourage** tant que rien ne passe derrière lui.
+
+Scènes fines faites pour ça (`scenes_fins.py`) : `@mots petite ligne / #GRAND / petite ligne | page suivante` (l'accroche, la question à retenir), `@balance baisser`, `@semaines 68 | alimentation : assiette`, `@reprise arrêté | repris | tiers : 2/3`, `@ordonnance prescrit`, `@trio chrono=horaire | haltere=exercice | lune=fatigue`.
+
+Contrôle après rendu : `mesurer_zooms.py video.monte.mp4`, colonne « vertical » sous 6 % (il bouge lui-même de 2 à 3 %).
+
 ## Avant d'écrire la fiche : 4 questions (29/12/2026)
 
 Tirées de Kallaway (Notion), du kit Herk (`short-form-edit`) et de 23 références mesurées.
