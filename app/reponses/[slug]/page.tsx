@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import FirstSession from "@/components/auth/FirstSession";
 import PublicPage from "@/components/public/PublicPage";
 import { AnswerBody, AnswerLinks, nb, WrittenBy } from "@/components/public/AnswerBlocks";
 import { ANSWER_PAGES, answerPage } from "@/lib/answer-pages";
+import { sampleSessions } from "@/lib/first-session";
 import { breadcrumbNode, entityGraph, FOUNDER_REF, SITE_URL } from "@/lib/seo-entity";
 import { answerShareImage, shareCard } from "@/lib/share-card";
 
@@ -68,6 +70,13 @@ export default async function AnswerRoute({ params }: Props) {
           <h2>Si tu veux qu&apos;on regarde ensemble</h2>
           <p>On prend 30 minutes en visio, sans frais. Tu me racontes où t&apos;en es, et si je ne peux pas t&apos;aider, je te le dis.</p>
           <Link href="/s/app/audit" className="ep-btn-primary gd-go">Réserver l&apos;audit</Link>
+        </section>
+      )}
+      {page.theme === "salle" && !page.audit && (
+        <section>
+          <h2>Une première séance, faite par l&apos;appli</h2>
+          <FirstSession sample={sampleSessions()} />
+          <Link href="/auth/client" className="ep-btn-primary gd-go">Régler la mienne</Link>
         </section>
       )}
       <WrittenBy />

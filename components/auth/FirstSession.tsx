@@ -12,27 +12,27 @@ export default function FirstSession({ sample }: { sample: { salle: SessionLine[
   if (!lines.length) return null;
 
   return (
-    <section className="ep-first" aria-label={t("Exemple de première séance")}>
-      <div role="group">
+    <div role="group" className="ep-first" aria-label={t("Exemple de première séance")}>
+      <div className="ep-first-place">
         {([["salle", "En salle"], ["maison", "Chez toi"]] as const).map(([v, label]) => (
           <button key={v} type="button" aria-pressed={place === v} onClick={() => setPlace(v)}>{t(label)}</button>
         ))}
       </div>
       <SessionList lines={lines.slice(0, 3)} />
-    </section>
+    </div>
   );
 }
 
 export function SessionList({ lines }: { lines: SessionLine[] }) {
   const t = useT();
   return (
-    <ol className="ep-first-list">
+    <div role="list" className="ep-first-list">
       {lines.map((l) => (
-        <li key={l.name}>
+        <div role="listitem" key={l.name}>
           <span><b>{t(l.name)}</b>{l.how && <small>{t(l.how)}</small>}</span>
           <em>{l.sets} × {l.reps}</em>
-        </li>
+        </div>
       ))}
-    </ol>
+    </div>
   );
 }

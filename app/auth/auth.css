@@ -34,13 +34,3 @@ html:not([data-theme]) .ep-auth-top p { color: #f7c9d5; }
   .ep-auth-top p { font-size: 19px; }
   .ep-auth-body { align-self: center; margin: 0 auto; padding: 48px 32px; border-radius: 0; }
 }
-
-/* La première séance, visible avant le compte (components/auth/FirstSession.tsx). */
-.ep-first { margin-top: 18px; max-width: 480px; }
-.ep-first > div { display: flex; gap: 6px; margin-bottom: 8px; }
-.ep-first button { position: relative; min-height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.4); font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
-.ep-first button::after { content: ""; position: absolute; inset: -5px 0; }
-.ep-first button[aria-pressed="true"] { background: var(--ep-strong); color: var(--ep-bg); }
-html:not([data-theme]) .ep-first button[aria-pressed="false"] { background: rgba(255, 255, 255, 0.14); }
-/* Au téléphone, seul le premier exercice est expliqué : le compte reste tout près. */
-@media (max-width: 899px) { .ep-first li + li small { display: none; } }

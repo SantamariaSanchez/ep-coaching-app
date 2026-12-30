@@ -3045,14 +3045,23 @@ body:has(.ep-ag-bar) .ep-bottom-nav, body:has(.ep-ag-bar) .ep-fab { display: non
 .ep-ready strong { display: block; font-size: 18px; font-weight: 520; letter-spacing: -0.025em; color: var(--ep-strong); }
 .ep-ready small { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.4; color: var(--ep-muted); }
 /* Une séance en quelques lignes, avant le compte et à la fin des questions (components/auth/FirstSession.tsx). */
+.ep-first { margin-top: 18px; max-width: 480px; }
+.ep-first-place { display: flex; gap: 6px; margin-bottom: 8px; }
+.ep-first button { position: relative; min-height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.4); font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
+.ep-first button::after { content: ""; position: absolute; inset: -5px 0; }
+.ep-first button[aria-pressed="true"] { background: var(--ep-strong); color: var(--ep-bg); }
+html:not([data-theme]) .ep-first button[aria-pressed="false"] { background: rgba(255, 255, 255, 0.14); }
+.gd-text .ep-first { max-width: none; }
 .ep-first-title { margin: 26px 0 8px; font-size: 18px; font-weight: 520; letter-spacing: -0.025em; color: var(--ep-strong); }
-.ep-first-list { list-style: none; margin: 0; padding: 0 16px; border-radius: 24px; background: var(--ep-s1); color: var(--ep-strong); }
-.ep-first-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; }
-.ep-first-list li + li { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
+.ep-first-list { margin: 0; padding: 0 16px; border-radius: 24px; background: var(--ep-s1); color: var(--ep-strong); }
+.ep-first-list > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; }
+.ep-first-list > div + div { border-top: 1px solid rgba(var(--ep-ink-rgb), 0.08); }
 .ep-first-list span { min-width: 0; display: grid; gap: 2px; }
 .ep-first-list b { font-size: 16px; font-weight: 530; letter-spacing: -0.02em; }
 .ep-first-list small { font-size: 13.5px; line-height: 1.35; color: var(--ep-muted); }
 .ep-first-list em { flex-shrink: 0; font-style: normal; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ep-muted); }
+/* Au téléphone, seul le premier exercice est expliqué : la suite reste tout près. */
+@media (max-width: 899px) { .ep-first .ep-first-list > div + div small { display: none; } }
 .ep-q-hello { margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
 .ep-q-hello .ep-pic { margin-bottom: 18px; }
 .ep-q-spin { width: 34px; height: 34px; margin-bottom: 20px; border-radius: 99px; border: 3px solid rgba(var(--ep-ink-rgb), 0.1); border-top-color: var(--ep-accent); animation: epQSpin 0.8s linear infinite; }

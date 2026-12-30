@@ -54,6 +54,18 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [submitting, setSubmitting] = useState<string | null>(null); // "free" | "coaching" | null
 
+  // Compté une fois par onglet, sans rien de ce qui est tapé : on saura si
+  // les gens repartent devant le formulaire ou pendant (lib/visit-tracking.ts).
+  function markStarted() {
+    try {
+      if (sessionStorage.getItem("ep-visit:debut")) return;
+      sessionStorage.setItem("ep-visit:debut", "1");
+      navigator.sendBeacon?.("/api/public/visit", new Blob([JSON.stringify({ path: "/auth/client/debut", ref: null, utm: origin })], { type: "application/json" }));
+    } catch {
+      // jamais bloquant
+    }
+  }
+
   async function handleCreateAccount(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -135,7 +147,7 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
 
   return (
     <>
-      <form method="post" onSubmit={handleCreateAccount}>
+      <form method="post" onSubmit={handleCreateAccount} onChange={markStarted}>
         <label className="ep-af">
           <span>{t("Prénom")}</span>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} type="text" name="name" autoComplete="given-name" autoCapitalize="words" placeholder={t("Ton prénom")} />
