@@ -178,6 +178,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "program", label: "Voir ma séance" },
   },
   {
+    id: "rien-ne-change", theme: "salle", q: "Je vais à la salle et rien ne change ?", short: "Ouvre ton logbook avant de tout changer.",
+    a: "Regarde ton dernier mois. Il te manque des séances ? Mets-en moins, mais que tu fais vraiment. Elles y sont toutes et tes poids montent ? Alors ça avance, ton corps a juste besoin de plus de temps pour le montrer. Et si tes poids bougent pas non plus, change une seule chose à la fois.",
+    link: { path: "logbook", label: "Mon logbook" },
+  },
+  {
     id: "stagne", theme: "salle", q: "Je stagne à la salle, je fais quoi ?", short: "Change une seule chose.",
     a: `Regarde d'abord si tu dors et si tu manges assez. Si ça fait ${PROGRESSION_RULES.stagnationSessions} séances que t'as pas gagné une répétition sur un exercice, change un seul truc : le nombre de répétitions, ton temps de repos, ou l'exercice. Si tu changes tout d'un coup, tu sauras jamais ce qui a marché.`,
     link: { path: "logbook", label: "Mes records" },

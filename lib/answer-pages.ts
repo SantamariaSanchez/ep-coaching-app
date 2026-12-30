@@ -390,7 +390,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         link: "combien-de-proteines-femme",
       },
     ],
-    next: ["poids-qui-ne-bouge-pas", "perdre-du-gras-et-prendre-du-muscle", "stagner-en-musculation"],
+    next: ["aucun-resultat-musculation", "poids-qui-ne-bouge-pas", "perdre-du-gras-et-prendre-du-muscle"],
     published: "2026-12-26",
     updated: "2026-12-26",
   },
@@ -664,6 +664,58 @@ export const ANSWER_PAGES: AnswerPage[] = [
   },
   // Pour tous ceux qui vont déjà à la salle (29/12/2026) : les 3 objections qui
   // reviennent le plus dans les transcriptions et que le site ne traitait pas.
+  // « Ça marche pas » (30/12/2026) : avant de changer de méthode, on regarde ensemble ce qui a été fait.
+  {
+    slug: "aucun-resultat-musculation",
+    theme: "resultats",
+    h1: "Je vais à la salle et je ne vois aucun résultat",
+    title: "Aucun résultat en musculation : quoi regarder d'abord",
+    description: "Tu vas à la salle, tu fais des efforts, et ton corps ne change pas. Quoi vérifier avant de changer de programme, et par où recommencer.",
+    short: "Avant de tout changer, regarde ton dernier mois : tes séances, tes poids, ce que tu manges. Souvent, ce qui bloque se voit là, et une seule chose suffit pour repartir.",
+    sections: [
+      {
+        h: "Ouvre ce que t'as noté",
+        p: [
+          "Quand on dit « j'ai tout fait », on se souvient surtout des semaines où on y est allé. C'est normal, tout le monde fait ça. Alors prends ton téléphone et compte tes séances des 4 dernières semaines. T'en avais prévu combien, et t'en as fait combien ?",
+          "Si t'as rien noté, tu peux pas répondre, et c'est par là que tu commences. Pendant un mois, tu notes le poids et les répétitions de chaque série. Ça prend 5 secondes, pendant ton repos.",
+        ],
+      },
+      {
+        h: "Ensuite, regarde dans lequel de ces 3 cas t'es",
+        table: {
+          head: ["Ce que tu vois", "Ce que tu fais"],
+          rows: [
+            ["Il manque des séances", `Prévois-en moins. ${start} séances que tu fais vraiment valent mieux que 4 dans l'agenda.`],
+            ["Les séances y sont, et tes poids montent", "Garde ton programme. Ton corps avance déjà, il met plus de temps à le montrer."],
+            ["Les séances y sont, et tes poids bougent pas", `Regarde la fin de tes séries : arrête-toi quand il te reste ${rir.min} ou ${rir.max} répétitions à faire, pas 6.`],
+          ],
+        },
+        link: "stagner-en-musculation",
+      },
+      {
+        h: "Depuis quand tu t'y tiens ?",
+        p: [
+          "Sur ton physique, compte 3 à 4 mois de séances régulières. Si ça fait 5 semaines, t'as rien raté, t'es juste au début. Et si t'as changé de programme 3 fois depuis la rentrée, tu peux comparer à rien : garde le même 2 mois.",
+          "Prends une photo aujourd'hui, même si t'as pas envie, et range-la. Tu te vois tous les jours, donc tu remarques rien. Dans 2 mois, tu en refais une au même endroit, avec la même lumière, et tu compares.",
+        ],
+        link: "musculation-combien-de-temps-resultats",
+      },
+      {
+        h: "Et dans ton assiette",
+        p: [
+          "Ton prochain repas, regarde où sont les protéines : des œufs, du poulet, du poisson, du tofu, des lentilles. Si tu les cherches longtemps, commence par en mettre une source à chaque repas, et garde le reste comme c'est.",
+          "Si manger te fait peur, ou que t'y penses toute la journée, laisse ça de côté et parles-en à ton médecin. Ça passe avant la salle.",
+        ],
+      },
+      {
+        h: "Change une seule chose, et regarde",
+        p: ["Choisis ce qui manque le plus, une seule chose, et tiens-la un mois. Si tu changes ton programme, tes repas et tes horaires le même jour, tu sauras jamais ce qui a marché. Et si une douleur part pas, tu arrêtes l'exercice et tu vas voir un médecin ou un kiné."],
+      },
+    ],
+    next: ["stagner-en-musculation", "musculation-2-fois-par-semaine", "seance-de-30-minutes"],
+    published: "2026-12-30",
+    updated: "2026-12-30",
+  },
   {
     slug: "stagner-en-musculation",
     theme: "resultats",
@@ -823,7 +875,7 @@ export const answerPage = (slug: string) => ANSWER_PAGES.find((x) => x.slug === 
 export const QUESTIONS_WITH_PAGE = new Set([
   "trop-musclee", "combien-seances", "quand-ca-se-voit", "ventre", "quel-poids", "quand-monter", "series-longues", "muscu-ou-cardio",
   "proteines", "kilo-pris", "poids-bouge-pas", "se-peser", "regard", "creatine", "whey", "bruleurs",
-  "stagne", "plus-exercices", "peu-de-temps", "programme-des-autres",
+  "rien-ne-change", "stagne", "plus-exercices", "peu-de-temps", "programme-des-autres",
 ]);
 
 /** Nombre de mots lus sur la page. */
