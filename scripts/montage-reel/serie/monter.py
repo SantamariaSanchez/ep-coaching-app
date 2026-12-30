@@ -35,8 +35,9 @@ from scenes_studio import CARTE, FORMATS as STUDIO  # noqa: E402
 from scenes_textures import FORMATS as TEXTURES  # noqa: E402
 from scenes_trait import FORMATS as TRAITS  # noqa: E402
 from scenes_fins import FORMATS as FINES  # noqa: E402
+from scenes_idees import FORMATS as IDEES  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -150,12 +151,15 @@ class Reel:
         c = chemins(v)
         self.v, self.mots = str(v), json.loads(c["mots"].read_text())
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
+        self.encre, self.ciel = regl["encre"] == "noire", regl["place"] == "ciel"
+        habiller(regl["lettres"], self.encre)
+        self.allume = regl["arrivee"] == "allume"
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"
         self.blancs = np.clip(np.arange(256, dtype=np.float32)[None, :, None] * np.float32(self.vis["blancs"]), 0, 255).astype(np.uint8) if self.epure else None
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.duo = regl["legende"] == "duo"
-        self.regl = regl
+        self.regl, self.z0 = regl, 1.
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
@@ -189,6 +193,7 @@ class Reel:
         for cle in ("silence", "etouffe", "ouvre"):  # une faute ici se voit tout de suite, pas après 4 minutes de rendu
             if self.regl[cle]:
                 quand(self.regl[cle])
+        self.couleur = quand(self.regl["couleur"]) if self.regl["couleur"] else 1e9
 
     def rappel(self, c, t):
         if self.camps:
@@ -231,12 +236,29 @@ class Reel:
     def appui(self, t, s):
         """Ce sur quoi un dessin s'appuie : ses cheveux, ou en épuré une ligne fixe sur son buste."""
         haut, menton = self.geo(t)
-        return (min(menton + 580, 1500), menton) if self.sur_buste(s) else (haut, menton)
+        if self.ciel and self.sur_buste(s):
+            return self.toit(t) - 70, self.toit(t) - 650
+        bas = menton + 85 * self.encre  # à l'encre : sous le col, souvent noir
+        return (min(bas + 580, 1500 if menton < 1000 else 1650), bas) if self.sur_buste(s) else (haut, menton)
+
+    def toit(self, t):
+        """`place: ciel` : la dernière ligne, juste au-dessus du point le plus haut de ses cheveux pendant ce passage. Elle ne bouge pas tant que la phrase est là."""
+        b = next((b for b in self.blocs if b["a"] - .2 <= t < b["z"]), self.blocs[-1])
+        b = b["scene"] or b
+        if "toit" not in b:
+            v, ts = self.vis["haut"], np.arange(max(0, b["a"]), min(self.d, b["z"]) + .25, .25)
+            hs = [np.interp(q * 2, range(len(v)), v) for q in ts]
+            b["toit"] = max(430., min(h * z + dy for h, (z, dy, _) in zip(hs, map(self.cadre, ts))) - 62)
+        return b["toit"]
 
     def calme(self):
-        self.menton = float(np.percentile(self.vis["menton"], 70))
+        m = self.vis["menton"]
+        # Il marche, téléphone à la main : on se cale sur ses passages les plus bas, les mots ne touchent jamais sa bouche.
+        self.menton = float(np.percentile(m, 70 if np.percentile(m, 90) - np.percentile(m, 10) < 110 else 90))
+        # Le visage bas dans l'image : on resserre un peu par le bas, pour que les mots tiennent au-dessus des boutons d'Instagram.
+        self.z0 = 1.15 if self.menton > 1000 and not self.ciel else 1.
         self.crane = float(np.median(self.vis["haut"]))
-        self.base = borne(250 - self.crane, 0, 250)
+        self.base = borne(250 - self.crane, 0, 250) if self.z0 == 1 else -(self.z0 - 1) * H
         self.p, large_ = [], True
         for i, b in enumerate(self.blocs):
             zone = b["scene"]["zone"] if b["scene"] else "torse"
@@ -248,7 +270,7 @@ class Reel:
                 change = b["serre"] or der["serre"] and b["coupe"] or b["coupe"] and b["a"] - der["a"] > 7
             if change:
                 large_ = not large_ if not b["serre"] else large_
-                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone if ecran else "torse", "scene": b["scene"], "ecran": ecran, "serre": b["serre"], "z": 1.13 if b["serre"] else 1.05 if large_ and i else 1., "franc": True, "eclat": False, "y": self.crane})
+                self.p.append({"a": 0. if i == 0 else b["a"] - .04, "zone": zone if ecran else "torse", "scene": b["scene"], "ecran": ecran, "serre": b["serre"], "z": (1.13 if self.z0 == 1 else 1.09) if b["serre"] else 1.05 if large_ and i else 1., "franc": True, "eclat": False, "y": self.crane})
                 if ecran:
                     self.p[-1]["dy"] = borne((b["scene"].get("cible") or CIBLE[zone]) - self.crane, 0, 900)
 
@@ -282,7 +304,7 @@ class Reel:
             z = p["z"] * (1 + .045 * min(1, u / max(8, fin - p["a"])))  # l'avancée dure tout le plan, on la sent sans la voir
             if p["ecran"]:
                 return z, p["dy"] - (z - 1) * self.crane, 0.
-            return z, self.base - (z - 1) * self.menton, 0.  # le menton reste à sa place : les mots et les dessins aussi
+            return z * self.z0, self.base - (z - 1) * self.z0 * self.menton, 0.  # le menton reste à sa place : les mots et les dessins aussi
         z, dy = p["z"], p["dy"]
         if i and not p["franc"]:
             k = vite(u / .45)
@@ -415,7 +437,7 @@ class Reel:
             a = l[0][-1] - .06
             z = b["duo"][i + 1][0][-1] - .06 if i + 1 < len(b["duo"]) else b["z"]
             if a <= t < z:
-                Y = min(self.geo(t)[1] + 150, 1400)
+                Y = min(self.geo(t)[1] + (235 if self.z0 > 1 else 150) + 75 * self.encre, 1400)  # sous le col, quand il est filmé de près
                 for m, x, y, px, nom, coul, q in l:
                     sortir_du_flou(c, m, x, Y + y, px, nom, t - q + .06, borne((t - z + .1) / .1), coul, ombre=.65)
 
@@ -439,11 +461,18 @@ class Reel:
             bas = max(self.geo(d + (b["z"] - d) * i / 6)[1] for i in range(7)) + 50
             b["k"] = max(.62, min(1, (1560 - bas) / b["haut"]))
         f, Y = borne((t - b["z"] + .16) / .16), min(self.geo(t)[1] + 105, 1560 - b["haut"] * b["k"])
+        if self.ciel:
+            b["k"] = min(1, (self.toit(t) - 210) / b["haut"])
+            Y = self.toit(t) - b["haut"] * b["k"]
         c.save()
-        c.translate(540, max(Y, self.geo(t)[1] + 50))
+        c.translate(540, Y if self.ciel else max(Y, self.geo(t)[1] + 50))
         c.scale(b["k"], b["k"])
         c.translate(-540, 0)
         for m, x, y, px, nom, a in b["places"]:
+            if self.allume:
+                u = t - b["places"][0][5] + .06
+                ecrire(c, m, x, y, px, nom, BLANC, borne(u * 8) * (1 - f) * (.3 + .7 * borne((t - a + .06) / .12)), "g", ombre=.5)
+                continue
             sortir_du_flou(c, m, x, y, px, nom, t - a + .06, f)
         c.restore()
 
@@ -526,14 +555,14 @@ class Reel:
                     boite(c, 540 - w / 2, y - px * .92, w, px * 1.3, 4, "#0B0A0D", .86)
                 ecrire(c, x, 540, y, px, nom, NOIR if nom == "livre" else BLANC, borne(u * 20), ombre=0 if nom == "livre" else .8)
                 continue
-            y = b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
+            y = self.toit(t) if self.ciel else b["scene"].get("texte") or min(self.geo(t)[1] + 100, 1500)
             l = [(m.strip(".,;:"), st) for m, _, _, st in q]
             px, nom = (60 if self.epure else 70, "leger") if self.chic else (66, "gras")
             esp = px * .24
             x = 540 - (sum(large(m, nom, px) for m, _ in l) + esp * (len(l) - 1)) / 2
             for (m, st), (_, a, _, _) in zip(l, q):
                 v = vite((t - a + .06) / .18)
-                ecrire(c, m, x, y + (1 - v) * 14, px, nom, self.acc if st in "#*" and v > .3 and not self.chic else BLANC, borne(u * 14) * (.25 + .75 * v), "g", ombre=.6)
+                ecrire(c, m, x, y + (1 - v) * 14 * (not self.allume), px, nom, self.acc if st in "#*" and v > .3 and not self.chic else BLANC, borne(u * 14) * (.25 + .75 * v), "g", ombre=.6)
                 x += large(m, nom, px) + esp
 
     def titre_haut(self, c, t):
@@ -564,10 +593,14 @@ class Reel:
         k = 0.
         if s and s.get("derriere") and not self.sur_buste(s) and not s.get("plein") and s["zone"] not in ("fenetre", "carte"):
             k = (1. if s["a"] < .3 else vite((t - s["a"]) / .4)) * (1 - doux((t - s["z"] + .3) / .3))
+        if self.encre:
+            return f
         crane = self.geo(t)[0]
         y = np.arange(H // 4, dtype=np.float32) * 4
         haut = 1 - (.1 + .4 * k) * (1 - np.clip((y - crane + 260) / 420, 0, 1) ** 1.5)
         v = cv2.resize(haut[:, None] * COINS, (W, H), interpolation=cv2.INTER_LINEAR)
+        # Un ciel blanc assombri vire au gris sale : on le laisse tranquille.
+        v = 1 - (1 - v) * borne((205 - float(f[:200:8, ::8].mean())) / 40)
         return cv2.multiply(f, cv2.merge([v, v, v]), scale=1, dtype=cv2.CV_8U)
 
     def derriere_lui(self, s):
@@ -595,6 +628,12 @@ class Reel:
     def image(self, im, al, t):
         if self.blancs is not None:
             im = cv2.LUT(im, self.blancs)
+        if self.regl["image"] == "nb" and t < self.couleur + 1.2:
+            # Noir et blanc un peu contrasté ; la couleur revient en 1,2 seconde.
+            g = cv2.addWeighted(im[..., 2], .72, im[..., 1], .28, 0)  # surtout le rouge : la peau reste douce
+            g = cv2.cvtColor(cv2.LUT(g, GRIS), cv2.COLOR_GRAY2BGR)
+            k = doux((t - self.couleur) / 1.2)
+            im = g if k <= 0 else cv2.addWeighted(im, k, g, 1 - k, 0)
         z, dy, ecl = self.cadre(t)
         s = next((s for s in self.scenes if s["a"] - .02 <= t < s["z"]), None)
         a = cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR) if al is not None else None
@@ -658,7 +697,7 @@ class Reel:
             k4[:] = k3
         surf.notifyContentWillChange(skia.Surface.ContentChangeMode.kRetain_ContentChangeMode)
         with surf as c:
-            sombre = not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
+            sombre = not self.encre and not (s and (s.get("plein") or s["zone"] in ("fenetre", "carte")))
             if sombre and not (s and s.get("clair")):
                 c.drawRect(skia.Rect.MakeXYWH(0, 1050, W, H - 1050), OMBRE)
             if sombre and (self.chic or self.haut_clair) and not (s and s.get("clair")):
@@ -667,7 +706,9 @@ class Reel:
                 c.translate(0, self.geo(t)[1] - 30)
                 c.drawRect(skia.Rect.MakeWH(W, H), NUIT if self.chic else SOIR)
                 c.restore()
-            if self.sur_buste(s):
+            if self.sur_buste(s) and self.encre:
+                s["derriere"](c, t)
+            elif self.sur_buste(s):
                 # Le buste s'éteint doucement sous le dessin : c'est lui qu'on regarde, puis la lumière revient.
                 k = (1. if s["a"] < .3 else doux((t - s["a"]) / .5)) * (1 - doux((t - s["z"] + .35) / .35))
                 c.save()
@@ -707,6 +748,7 @@ def boucher(a):
     return cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6), (W, a.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
+GRIS = np.uint8(np.clip(255 * (np.linspace(0, 1, 256) + .10 * np.sin((np.linspace(0, 1, 256) - .5) * 2 * np.pi)), 0, 255))
 COINS = np.float32(1 - .2 * np.clip((np.abs(np.arange(W // 4) / (W / 8) - 1) - .35) / .65, 0, 1) ** 2)[None]  # les bords s'éteignent à peine
 OMBRE = skia.Paint(Shader=skia.GradientShader.MakeLinear([skia.Point(0, 1050), skia.Point(0, 1750)], [skia.Color(10, 4, 8, 0), skia.Color(10, 4, 8, 107)]))
 

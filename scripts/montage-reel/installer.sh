@@ -53,10 +53,12 @@ musique() {
 skills() {
   # Cités dans les transcriptions d'Emmanuel, licence MIT : kit Herk (reels, récit visuel, cartes) et reanimate (refaire un mouvement vu dans une vidéo). Rien n'est lancé, on copie seulement.
   local s="$HOME/.claude/skills" t q; mkdir -p "$s"
-  [ -d "$s/short-form-edit" ] && [ -d "$s/reanimate" ] && return
+  [ -d "$s/short-form-edit" ] && [ -d "$s/reanimate" ] && [ -d "$s/antialgorithm" ] && return
   t="$(mktemp -d)"
   git clone -q --depth 1 https://github.com/nateherkai/herk-edit-kit "$t/herk" && for q in short-form-edit video-storytelling hyperframes-video-beats style-library motion-showreel; do [ -e "$s/$q" ] || cp -r "$t/herk/.claude/skills/$q" "$s/"; done
   git clone -q --depth 1 https://github.com/NiazMorshed2007/reanimate "$t/re" && { [ -e "$s/reanimate" ] || cp -r "$t/re/skills/reanimate" "$s/"; }
+  # antialgorithm (MIT) : tient le carnet des idées déjà utilisées, pour ne pas refaire 2 fois le même montage.
+  git clone -q --depth 1 https://github.com/mankidev/antialgorithm "$t/anti" && { [ -e "$s/antialgorithm" ] || { q="$(dirname "$(find "$t/anti" -name SKILL.md | head -1)")"; cp -r "$q" "$s/antialgorithm"; rm -rf "$s/antialgorithm/.git"; }; }
   rm -rf "$t"
 }
 [ "${1:-}" = musique ] && { musique; echo "PRET"; exit; }

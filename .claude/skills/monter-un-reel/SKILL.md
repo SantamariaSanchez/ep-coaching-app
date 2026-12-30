@@ -87,6 +87,35 @@ et t'y es / *quand même
 - Dans `@sommaire` et `@dechire`, « ton retour=prévois » : le texte affiché, puis le mot qui le déclenche.
 - `200~000~$` : le « ~ » empêche de couper un nombre en 2 sous-titres.
 
+### Un style différent par reel (30/12/2026)
+
+Il l'a demandé : « varier les styles de montage, innover, rester subtil ». Dans un lot, 2 reels ne se ressemblent jamais. On change l'écriture, la couleur, la musique et l'idée dessinée ; la caméra calme et la vraie image nette restent.
+
+| Réglage de la fiche | Ce que ça donne | Quand |
+|---|---|---|
+| `lettres: livre` | empattements, comme une page | un sujet tendre, le corps |
+| `lettres: main` | écriture à la main, stylo de couleur | corriger une phrase, des mots à remplacer |
+| `lettres: affiche` | capitales serrées | un avis tranché |
+| `lettres: machine` | machine à écrire | le travail, l'IA, une idée froide |
+| `image: nb` + `couleur: 3 mots` | noir et blanc, la couleur revient quand il dit ces mots | 1 bascule dans le discours |
+| `arrivee: allume` | la phrase est là, éteinte, chaque mot s'allume quand il le dit | un passage lent |
+| `encre: noire` | tout s'écrit en noir, rien n'est assombri | veste claire, ciel clair |
+| `place: ciel` | mots et dessins au-dessus de ses cheveux | filmé d'en bas, ciel vide |
+
+`legende: duo` + `encre: noire` va bien sur une veste claire ; `legende: boite` va partout. Une idée se dessine 1 fois, puis revient changée plus loin (la semaine, le bol, la peau) : le retour fait le sens.
+
+| Il dit | Format |
+|---|---|
+| la cellulite, la peau | `@peau attaches \| pousse \| bosses` · `@peau croise \| garçons` · `@peau muscle` |
+| un mot à enlever | `@corrige je fais [que] 2 séances : enlèves` |
+| une phrase à remplacer | `@corrige je recommence à zéro > je continue` (sans sous-titre dessous) |
+| l'envie gardée pour le samedi, puis répartie | `@envies samedi` · `@envies > petits` |
+| beaucoup de volume, peu de calories, puis l'inverse | `@volume volume \| calories` · `@volume > simples \| hauts` |
+| 1 chose rare parmi les autres | `@rare rare` |
+| les tâches qui se font seules, celle qui reste | `@taches tâches \| valeur` |
+
+Avant de choisir, `antialgorithm` garde le carnet des idées déjà prises. Après `entendre`, un passage où plusieurs mots portent le même instant est mal calé : réécouter ce passage seul et répartir les mots avant d'écrire la fiche.
+
 ## La caméra (30/12/2026 : « tes zooms sont trop agressifs, ceux de Leila Hormozi sont pros »)
 
 Mesuré image par image : chez Leila Hormozi, le visage bouge de 1 à 3 % de la hauteur de l'écran. Chez nous il sautait de 12 à 16 %, parce que la caméra plongeait pour faire de la place au dessin. En `style: epure`, le moteur fait maintenant :

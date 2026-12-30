@@ -12,9 +12,27 @@ CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
 W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
-POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "titre": ("inter-tight", 800), "cap": ("inter-tight", 900), "capfin": ("inter-tight", 700)}
-SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "titre": -.035, "cap": .012, "capfin": .015}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "roman": ("source-serif", 500), "machine": ("space-mono", 400), "titre": ("inter-tight", 800), "cap": ("inter-tight", 900), "capfin": ("inter-tight", 700)}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "roman": -.02, "machine": -.05, "titre": -.035, "cap": .012, "capfin": .015}
 _f, _i = {}, {}
+
+# `lettres:` dans la fiche : tout le reel change d'écriture, sous-titres et dessins ensemble. (police prise à la place, taille, en capitales ?)
+LETTRES = {"fine": {},
+           "livre": {"leger": ("roman", .96, 0), "chicit": ("serif", .84, 0), "chic": ("serif", .84, 0)},
+           "affiche": {"leger": ("capfin", .74, 1), "chicit": ("affiche", .86, 1), "chic": ("affiche", .86, 1)},
+           "machine": {"leger": ("machine", .82, 0), "chicit": ("mono", .74, 0), "chic": ("mono", .74, 0)},
+           "main": {"leger": ("leger", 1., 0), "chicit": ("main", 1.12, 0), "chic": ("main", 1.12, 0)}}
+_mode = {}
+ENCRE = {"#FFFFFF": ("#14161C", 1.), "#05070C": ("#FFFFFE", .5), "#14040A": ("#FFFFFE", 1.6), "#000000": ("#FFFFFE", .4), "#0A0C11": ("#F4F5F7", 1.), "#C9CBD1": ("#6B6F78", 1.)}
+
+
+def habiller(nom, encre=False):
+    if nom not in LETTRES:
+        raise SystemExit(f"lettres : au choix {', '.join(LETTRES)}")
+    if _mode.get("nom", "fine") != nom:
+        for k in [k for k in _i if len(k) == 3 and isinstance(k, tuple)]:
+            del _i[k]
+    _mode.update(nom=nom, a=LETTRES[nom], encre=encre)
 
 
 def preparer_polices():
@@ -56,6 +74,8 @@ def hasard(i):
 
 
 def teinte(h, a=1.):
+    if _mode.get("encre"):  # `encre: noire` : le blanc devient de l'encre, les ombres deviennent un léger halo clair
+        h, a = ENCRE.get(h, (h, 1.))[0], a * ENCRE.get(h, (h, 1.))[1]
     h = COULEURS.get(h, h).lstrip("#")
     return skia.Color(int(h[:2], 16), int(h[2:4], 16), int(h[4:6], 16), int(255 * borne(a)))
 
@@ -71,6 +91,8 @@ def pinceau(c, a=1., trait=0, **k):
 
 
 def police(nom, px):
+    nom, e, _ = _mode.get("a", {}).get(nom, (nom, 1., 0))
+    px *= e
     k = (nom, round(px, 1))
     if k not in _f:
         if nom not in _f:
@@ -86,8 +108,9 @@ def _pos(txt, nom, px):
     k = (txt, nom, round(px, 1))
     if k not in _i:
         f = police(nom, px)
-        g = f.textToGlyphs(txt)
-        l = np.array(f.getWidths(g)) + SERRE[nom] * px
+        vrai, e, cap = _mode.get("a", {}).get(nom, (nom, 1., 0))
+        g = f.textToGlyphs(txt.upper() if cap else txt)
+        l = np.array(f.getWidths(g)) + SERRE[vrai] * px * e
         _i[k] = (g, np.concatenate([[0], np.cumsum(l)]))
     return _i[k]
 
@@ -133,7 +156,7 @@ def ecrire(c, txt, x, y, px, nom="fin", coul=BLANC, a=1., pos="c", flou=(0, 0), 
     b = b.make()
     if ombre and flou[0] + flou[1] < 2:
         o = pinceau("#14040A", a * ombre)
-        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, max(1., px * .05)))
+        o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, max(1., px * .05) if not _mode.get("encre") else 13.))
         c.drawTextBlob(b, x, y + px * .025, o)
     p = pinceau(coul, a)
     if flou[0] + flou[1] > .6:
