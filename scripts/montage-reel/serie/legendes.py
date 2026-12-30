@@ -1,7 +1,7 @@
 """Les sous-titres du compte : toujours les mêmes (30/12/2026, Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, laisse les polices qui fonctionnent, copie les références »).
 
 Relevé sur 14 reels de Marvin Ndiaye : 1 à 3 mots blancs, police droite et serrée, une ombre douce, toujours à la même place sous le menton.
-    mot normal    blanc, 72 px
+    mot normal    blanc, 74 px, le groupe entier d'un coup
     *mot fort     la même police, en gras, plus gros, sur la ligne d'en dessous (« version / restauration. »)
     #mot clé      noir dans une boîte blanche (« PARTIE 1 »), 3 par reel au plus
 Rien d'autre : ni couleur, ni autre police, ni bas ou haut de l'écran. Ce qui change d'un reel à l'autre, c'est l'accroche et les dessins.
@@ -54,27 +54,31 @@ class Legendes:
                 self.sons.append((p["a"] + .03, "touche", .5))
 
     def couper(self, w, b, coupe):
-        """1 à 3 mots, coupés où il respire. Le mot fort ferme sa page."""
-        q, premier = [], True
-        def fin():
-            nonlocal q, premier
-            if q:
-                self.pages.append({"mots": q, "z": b["z"], "coupe": coupe and premier, "b": b})
-                q, premier = [], False
-        for i, m in enumerate(w):
-            calme = [x[0] for x in q if not x[3]]
-            suite = q and q[-1][3] and m[3] == q[-1][3] and len(" ".join(x[0] for x in q if x[3])) + len(m[0]) < 16
-            if q and not suite and (q[-1][3] or (not m[3] and (len(" ".join(calme)) + len(m[0]) > 18 or len(calme) >= 3))):
-                fin()
-            q.append(m)
-            reste = len(w) - i - 1
-            if m[4] and not m[3] and len(q) >= 2 and reste > 1 and nu(m[0]) not in VIDES and not w[i + 1][3]:
-                fin()
-        # Jamais 1 petit mot tout seul à la fin.
-        if len(q) == 1 and not q[0][3] and self.pages and self.pages[-1]["b"] is b and not self.pages[-1]["mots"][-1][3]:
-            self.pages[-1]["mots"] += q
-            q = []
-        fin()
+        """Des groupes de 2 à 4 mots qui veulent dire quelque chose : jamais « du » ou « qui » tout seul, jamais une page qui finit sur « de »."""
+        def cout(l, reste):
+            calme = [m for m in l if not m[3]]
+            fort = [m for m in l if m[3]]
+            c = " ".join(m[0] for m in calme)
+            if any(not m[3] and any(q[3] for q in l[:k]) for k, m in enumerate(l)) or len({m[3] for m in fort}) > 1 or len(" ".join(m[0] for m in fort)) > 20:
+                return 1e6  # le mot fort ferme toujours sa page
+            v = max(0, len(c) - 19) * 6. + max(0, len(calme) - 4) * 12 + 5
+            v += 9 * (len(l) == 1 and not fort) + 14 * (len(l) == 1 and nu(l[0][0]) in VIDES) + 5 * (len(c) < 6 and not fort)
+            v += 11 * (reste and not l[-1][3] and nu(l[-1][0]) in VIDES) + 9 * (reste and l[-1][0].endswith("'"))
+            v += 14 * sum(b[1] - a[2] > .3 for a, b in zip(l, l[1:]))  # il a respiré au milieu
+            v += 16 * sum(a[4] for a in l[:-1] if not a[3])  # « / » dans la fiche : on coupe là
+            v += 8 * (l[-1][2] - l[0][1] < .35)
+            return v
+        n = len(w)
+        best = [(0., 0)] + [(1e9, 0)] * n
+        for z in range(1, n + 1):
+            best[z] = min((best[a][0] + cout(w[a:z], z < n), a) for a in range(max(0, z - 8), z))
+        z, pages = n, []
+        while z:
+            a = best[z][1]
+            pages.append(w[a:z])
+            z = a
+        for k, l in enumerate(reversed(pages)):
+            self.pages.append({"mots": l, "z": b["z"], "coupe": coupe and k == 0, "b": b})
 
     def poser(self, p):
         """Chaque mot : texte, x du milieu, y, taille, police, instant, style."""
@@ -122,7 +126,8 @@ class Legendes:
                 boite(c, -w / 2, -h / 2, w, h, 14, BLANC, borne((t - a) * 14), .35)
                 c.restore()
         for q, x, y, px, nom, a, st in p["l"]:
-            u = t - a
+            # Le groupe arrive d'un coup, comme dans les références ; seul le mot fort attend d'être dit.
+            u = t - (a if st else p["a"])
             if u <= 0:
                 continue
             v = ressort(u / (.34 if st else .24))

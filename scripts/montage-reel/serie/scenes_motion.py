@@ -14,6 +14,10 @@
     @series combien                                             les séries d'une machine, cochées une par une (« combien *» : toutes se cochent)
     @monte valeur                                               une courbe pleine qui grimpe et dépasse le cadre
     @cartes machine:métabolisme=métabolisme | haltere:séance=salle   des cartes « ? » au-dessus de lui, chacune se retourne au mot dit, avec son nom dessous
+            … : bullshit                                         au mot final, chaque carte reçoit une croix rouge (« : +mot » : une coche verte)
+    @plaque 1 : Construis ton *plan                             rupture plein écran, fond orange, chiffre ou signe géant ; 1 phrase courte, 1 à 2 s, 2 à 4 par reel
+    @page ce qui marche | 1/3 | construis ton / *plan | logbook   page sombre plein écran : les numéros, un grand titre, 1 illustration ; 1,5 à 4 s, les pages d'une même série se suivent
+    @etapes 2/3 : tu appliques                                  où on en est : les numéros, celui en cours allumé, son nom dessous
     @photo riz=prendre | huile=manger                           1 carte blanche, son objet dedans, elle change au mot dit
     @plateaux bol:tu manges=mangés,apportes | haltere:tu dépenses=dépense   une balance : le côté dont il parle descend, 2 étiquettes
 """
@@ -319,7 +323,7 @@ def monte(s, acc, g):
 def nommes(s):
     """« objet:étiquette=mot,mot » : l'étiquette et les mots qui déclenchent."""
     l = []
-    for x in items(s["arg"]):
+    for x in items(s["arg"].partition(" : ")[0]):
         g, _, m = x.partition("=")
         o, _, e = g.partition(":")
         l.append((o.strip(), e.strip(), [q.strip() for q in (m or o).split(",")]))
@@ -332,6 +336,9 @@ def cartes(s, acc, g):
     q = instants(s, [m[0] for *_, m in l])
     if s["a"] < .3:
         q = [-9. if x < .5 else x for x in q]
+    fin = s["arg"].partition(" : ")[2].strip()
+    bon, fin = fin.startswith("+"), fin.lstrip("+ ")
+    qf = instants(s, [fin])[0] if fin else 1e9
     w = min(300, (1010 - 24 * (n - 1)) / n)
     h = min(w * .92, 270)
     px = min([tenir(e, "sous", 46, w + 16) for _, e, _ in l if e] or [42])
@@ -346,7 +353,8 @@ def cartes(s, acc, g):
             k = abs(math.cos(math.pi * borne(r))) if 0 < r < 1 else 1.
             z = 1 + (.09 * ressort((t - q[i]) / .4) if i == ici else 0)
             c.save()
-            c.translate(x, Y - 30 + (1 - a) * -260 + f * -200)
+            c.translate(x + f * 60 * (i - (n - 1) / 2), Y - 30 + (1 - a) * -260 + f * f * 620)
+            c.rotate(f * 40 * (1 if i % 2 else -1))
             c.scale(max(.02, k) * z, z)
             if r > .5:
                 boite(c, -w / 2, -h / 2, w, h, 26, "#FFFFFE", 1 - f, .4)
@@ -354,12 +362,26 @@ def cartes(s, acc, g):
             else:
                 boite(c, -w / 2, -h / 2, w, h, 26, "#17181D", (1 - f) * .94, .4, 4, "#FFFFFE")
                 ecrire(c, "?", 0, h * .16, h * .5, "titre", "#FFFFFE", 1 - f, ombre=0)
+            m = t - qf - i * .09
+            if m > 0:
+                v, R = ressort(m / .3), min(58, h * .24)
+                c.save()
+                c.translate(w / 2 - R * .86, -h / 2 + R * .6)
+                c.scale(2 - v, 2 - v)
+                c.drawCircle(0, 0, R + 6, pinceau("#FFFFFE", borne(m * 12) * (1 - f)))
+                c.drawCircle(0, 0, R, pinceau("#1FA74A" if bon else "#E5322D", borne(m * 12) * (1 - f)))
+                p = pinceau("#FFFFFE", borne(m * 12) * (1 - f), R * .24)
+                p.setStrokeCap(skia.Paint.kRound_Cap)
+                z1 = R * .36
+                for x1, y1, x2, y2 in ((-z1 * 1.1, 0, -z1 * .25, z1 * .85), (-z1 * .25, z1 * .85, z1 * 1.2, -z1 * .8)) if bon else ((-z1, -z1, z1, z1), (-z1, z1, z1, -z1)):
+                    c.drawLine(x1, y1, x2, y2, p)
+                c.restore()
             c.restore()
             if e and r > .5:
                 v = ressort((r - .5) * .36 / .3)
                 porter(c, e, x, Y - 30 + h / 2 + 56 + (1 - v) * 24, px, "sous", (1 - f) * borne(v * 2))
                 ecrire(c, e, x, Y - 30 + h / 2 + 56 + (1 - v) * 24, px, "sous", BLANC, (1 - f) * borne(v * 2), ombre=0)
-    return {**scene(dessin, [(x, "papier" if i % 2 else "pop", 1.) for i, x in enumerate(q) if x > 0]), "h": h + 100}
+    return {**scene(dessin, [(x, "papier" if i % 2 else "pop", 1.) for i, x in enumerate(q) if x > 0] + ([(qf, "pop" if bon else "casse", 1.)] if fin else [])), "h": h + 100}
 
 
 def photo(s, acc, g):
@@ -376,8 +398,8 @@ def photo(s, acc, g):
         o, e, _ = l[ici]
         v = ressort((t - q[ici]) / .42)
         c.save()
-        c.translate(540, Y + (1 - v) * 240 + f * 300)
-        c.rotate((-3 if ici % 2 else 3) + (1 - v) * 14)
+        c.translate(540 + f * 160, Y + (1 - v) * 240 + f * f * 700)
+        c.rotate((-3 if ici % 2 else 3) + (1 - v) * 14 + f * 32)
         c.scale(.75 + .25 * v, .75 + .25 * v)
         boite(c, -270, -205, 540, 410, 34, "#FFFFFE", 1 - f, .4)
         coller(c, o, 0, -40 if e else 0, 500, 340 if e else 390, 1 - f)
@@ -426,4 +448,122 @@ def plateaux(s, acc, g):
     return scene(dessin, [(x, "bascule", 1.) for x, _ in bascules])
 
 
-FORMATS = {f.__name__: f for f in (lancer, tourne, refus, duel, pluie, bat, pages, minuteur, bascule, reseau, foule, series, monte, cartes, photo, plateaux)}
+_grain = {}
+
+
+def grain(c, a=.10):
+    """Le grain du papier, pour que l'aplat ne fasse pas « logiciel »."""
+    if "i" not in _grain:
+        import numpy as np
+        r = np.random.default_rng(3).normal(128, 46, (480, 270)).clip(0, 255).astype(np.uint8)
+        z = np.dstack([r, r, r, np.full_like(r, 255)])
+        _grain["i"] = skia.Image.fromarray(np.ascontiguousarray(z), skia.kBGRA_8888_ColorType)
+    p = skia.Paint(Alphaf=a, BlendMode=skia.BlendMode.kOverlay)
+    c.drawImageRect(_grain["i"], skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kNearest), p)
+
+
+def plaque(s, acc, g):
+    signe, _, txt = s["arg"].partition(" : ")
+    l = [[(m.lstrip("*"), m[0] == "*") for m in x.split()] for x in txt.split("/")]
+    maxi = max(len(" ".join(m for m, _ in x)) for x in l)
+    px = min(tenir(" ".join(m for m, _ in x), "capit", 132, 900) for x in l)
+
+    def dessus(c, t):
+        u = t - s["a"]
+        v = vite(u / .22)
+        c.save()
+        c.translate(0, (1 - v) * H)
+        c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((540, 860), 1250, [skia.Color(255, 164, 52), skia.Color(249, 128, 22)])))
+        # Le signe, énorme, ton sur ton, un peu flou : il donne le rythme sans gêner la lecture.
+        c.save()
+        c.translate(540, 900)
+        k = 1 + .05 * u
+        c.scale(k, k)
+        T = 1500 if signe.isdigit() else 1150
+        p = police("capit" if signe.isdigit() else "cap", T)
+        r = p.getBounds(p.textToGlyphs(signe))[0]
+        b = pinceau("#FF5A12", .92)
+        b.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 9))
+        c.drawString(signe, -r.centerX(), -r.centerY(), p, b)
+        c.restore()
+        y = 900 - (len(l) - 1) * px * .56 + px * .34
+        for i, x in enumerate(l):
+            e = ressort((u - .1 - i * .07) / .4)
+            if u > .1 + i * .07:
+                ecrire(c, " ".join(m.upper() if q else m for m, q in x), 540, y + i * px * 1.12 + (1 - e) * 90, min(px, tenir(" ".join(m.upper() if q else m for m, q in x), "capit", px, 940)), "capit", "#1B0D04", borne((u - .1) * 10), ombre=0)
+        c.restore()
+        grain(c, .22 * v)
+    return {"zone": "ecran", "plein": True, "devant": dessus, "sans": True, "sons": [(max(0, s["a"] - .06), "souffle", 1.), (s["a"] + .14, "choc", .9)]}
+
+
+def page(s, acc, g):
+    haut, num, txt, obj = (items(s["arg"]) + ["", "", "", ""])[:4]
+    k, n = (int(x) for x in num.split("/")) if "/" in num else (0, 0)
+    l = [(x.replace("*", "").upper().strip(), "*" in x) for x in txt.split("/")]
+    px = [tenir(x, "cap", 170 if q else 104, 930) for x, q in l]
+
+    def dessus(c, t):
+        u = t - s["a"]
+        v = vite(u / .2)
+        c.save()
+        c.translate((1 - v) * W, 0)
+        c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((540, 900), 1200, [skia.Color(44, 45, 54), skia.Color(14, 14, 18)])))
+        y = 400
+        ecrire(c, haut.upper(), 540, y, 44, "cap", acc, borne((u - .1) * 8), ombre=0)
+        for i in range(n):
+            e, ici = ressort((u - .12 - i * .05) / .35), i == k - 1
+            m = ressort((u - .3) / .35) if ici else 1.
+            X = 540 + (i - (n - 1) / 2) * 104
+            c.drawCircle(X, y + 74, 36 * e, pinceau(acc if i < k and m > .2 else "#3A3B45"))
+            if ici:
+                c.drawCircle(X, y + 74, 36 + 26 * m, pinceau(acc, .5 * (1 - borne(m)), 6))
+            ecrire(c, str(i + 1), X, y + 90, 42, "titre", "#1B0D04" if i < k and m > .2 else "#9A9BA6", borne(e), ombre=0)
+        y += 160 if n else 40
+        for i, ((x, q), p) in enumerate(zip(l, px)):
+            y += p * (.86 if i else .9)
+            e = ressort((u - .16 - i * .1) / .4)
+            if u > .16 + i * .1:
+                ecrire(c, x, 540, y + (1 - e) * 70, p, "cap", acc if q else BLANC, borne((u - .16 - i * .1) * 10), ombre=0)
+            y += p * .2
+        if obj:
+            e = ressort((u - .32) / .5)
+            Y = (y + 1640) / 2
+            h = min(560, 1600 - y)
+            c.save()
+            c.translate(540, Y + (1 - e) * 900 + math.sin(t * 1.8) * 8)
+            c.rotate((1 - e) * 26 - 4 + math.sin(t * 1.3) * 1.5)
+            boite(c, -h * .62, -h / 2, h * 1.24, h, 44, "#FFFFFE", 1, .5)
+            coller(c, obj, 0, 0, h * 1.05, h * .86)
+            c.restore()
+        c.restore()
+        grain(c, .16 * v)
+    return {"zone": "ecran", "plein": True, "devant": dessus, "sans": True, "sons": [(max(0, s["a"] - .06), "souffle", 1.), (s["a"] + .3, "pop", .9), (s["a"] + .5, "pose", .8)]}
+
+
+def etapes(s, acc, g):
+    a, _, nom = s["arg"].partition(" : ")
+    k, n = (int(x) for x in a.split("/"))
+
+    def dessin(c, t):
+        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, depuis(s, t)
+        pas = min(170, 900 / n)
+        for i in range(n):
+            e = ressort((u - i * .05) / .4)
+            ici = i == k - 1
+            R = 50 + 14 * ici * ressort((u - .25) / .35)
+            c.save()
+            c.translate(540 + (i - (n - 1) / 2) * pas, Y - 50 + (1 - e) * -180)
+            c.drawCircle(0, 5, R + 4, pinceau("#05070C", .3 * (1 - f)))
+            c.drawCircle(0, 0, R, pinceau(acc if ici and u > .25 else "#17181D", 1 - f))
+            c.drawCircle(0, 0, R, pinceau("#FFFFFE", 1 - f, 5))
+            ecrire(c, str(i + 1), 0, 19 + ici * 5, 54 + ici * 14, "titre", "#1B0D04" if ici and u > .25 else "#FFFFFE", (1 - f) * (1 if i < k else .55), ombre=0)
+            c.restore()
+        if nom and u > .3:
+            v = ressort((u - .3) / .35)
+            px = tenir(nom, "cap", 84, 940)
+            porter(c, nom, 540, Y + 110 + (1 - v) * 40, px, "cap", (1 - f) * borne(v * 2))
+            ecrire(c, nom, 540, Y + 110 + (1 - v) * 40, px, "cap", BLANC, (1 - f) * borne(v * 2), ombre=0)
+    return {**scene(dessin, [(s["a"] + .05, "clic", .8), (s["a"] + .27, "pop", 1.)]), "h": 300}
+
+
+FORMATS = {f.__name__: f for f in (lancer, tourne, refus, duel, pluie, bat, pages, minuteur, bascule, reseau, foule, series, monte, cartes, photo, plateaux, plaque, page, etapes)}

@@ -95,14 +95,19 @@ Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bru
 
 Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
-- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 1 à 3 mots blancs, Inter, même place sous le menton. `*mot` : même police, plus gros, sur la ligne d'en dessous. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
+- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 4 mots blancs qui arrivent ensemble, Inter, même place sous le menton. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : même police, plus gros, sur la ligne d'en dessous. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
 - **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@photo`, `@plateaux` ou `@cartes`.
 - **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
-- Ce qui varie d'un reel à l'autre : l'accroche, les dessins, la musique. Rien d'autre.
+- **1 fil par reel, qui revient et se conclut** (relevé du début à la fin sur 19 références) : une série numérotée 1, 2, 3 (`@page`), des cartes que l'on juge à la fin (`@cartes … : mot`), une balance qui revient. Pas 10 dessins sans lien.
+- **2 à 4 ruptures plein écran de 1 à 4 s**, sur les idées fortes seulement : `@plaque` (orange, 1 phrase) ou `@page` (sombre, 1 étape). Entre elles, on revient toujours à son visage. Les mots de la rupture sont les siens, raccourcis.
+- Ce qui varie d'un reel à l'autre : l'accroche, le fil, les dessins, les ruptures, la musique. Jamais l'écriture.
 
 | Il dit | Format |
 |---|---|
 | une liste de 2 à 4 choses | `@cartes flamme:métabolisme=métabolisme \| haltere:la salle=salle` (cartes « ? » qui se retournent au mot dit) |
+| une liste, puis son avis dessus | `@cartes … : bullshit` (croix rouge au mot dit) · `@cartes … : +réel` (coche verte). Garder 1 s de texte après le mot, sinon les croix partent aussitôt |
+| 1 phrase forte, un avis tranché | `@plaque × : C'est / complètement / *faux` (signe ou chiffre géant ton sur ton) |
+| une étape, une méthode | `@page ce qui marche \| 1/3 \| construis / *ton plan \| logbook` · `@etapes 2/3 : tu appliques` (petit, au-dessus de la tête) |
 | des choses qui se remplacent, l'accroche | `@photo logbook:ton programme=programme \| dejeuner:ta diète=diète` (1 carte blanche) |
 | l'un contre l'autre, plus que | `@plateaux bol:tu manges=apportes,manges \| flamme:tu dépenses=dépense,dépense` (balance) |
 
