@@ -13,7 +13,7 @@ import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 const TITLE = "Emmanuel Santamaria Sanchéz, EP Coaching (Emmanuel Peccoux EI)";
 const DESCRIPTION =
-  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Il aide en ligne ceux qui vont à la salle et n'arrivent pas à leur objectif.";
+  "Coach en musculation et nutrition né en Colombie, installé à Annecy. Il aide en ligne les débutants à construire un corps harmonieux et à reprendre confiance.";
 
 export const metadata: Metadata = {
   title: TITLE,

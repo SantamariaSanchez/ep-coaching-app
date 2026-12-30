@@ -107,6 +107,8 @@ test("on répond à un commentaire par une seule question, différente selon le 
 test("une description écrite avant garde sa demande et parle à tout le monde", () => {
   const old = "T'es laquelle ?\n\nSe peser ou pas.\n\nFollow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs";
   assert.equal(postedReelCaption({ platform: "reel", instagram_caption: old }, null), `T'es laquelle ?\n\nSe peser ou pas.\n\n${REEL_CAPTION_FOLLOW}`);
+  const yesterday = old.replace("Follow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs", "Follow si tu vas à la salle et que tu veux enfin atteindre tes objectifs");
+  assert.ok(postedReelCaption({ platform: "reel", instagram_caption: yesterday }, null).endsWith(REEL_CAPTION_FOLLOW));
 });
 
 test("un prix déjà écrit dans la description ne se répète pas", () => {

@@ -1,7 +1,7 @@
 // Client idéal (ICP) d'EP Coaching, version courte pour les prompts.
-// Source de vérité : Notion « Nouvelle direction » (Emmanuel, 29/12/2026) : « mon
-// marché c'est toutes les personnes qui vont à la salle, peu importe l'objectif ».
-// Le problème est commun : je fais des efforts et j'ai pas ce que je veux. Ici on ne garde que ce qu'un script doit avoir sous les
+// Source de vérité : sa bio et Notion « CERVEAU CLAUDE » (Emmanuel, 30/12/2026) :
+// un débutant de 18 ans et plus, femme ou homme, qui se sent mal dans son corps et
+// veut vraiment changer. Une personne qui s'entraîne déjà est la bienvenue. Ici on ne garde que ce qu'un script doit avoir sous les
 // yeux. Chaque ligne est une situation ou un mot de la cible, jamais un
 // verbatim inventé ni un chiffre. Fichier pur, utilisable côté client.
 

@@ -7,7 +7,7 @@ import { GUIDE_PRICE_LABEL, GUIDE_PRICE_LINE } from "./guide-price";
  * perd du monde (23/12/2026 : un reel disait « commente 798 », sa description
  * « commente 817 », deux guides différents).
  */
-export const REEL_CAPTION_FOLLOW = "Follow si tu vas à la salle et que tu veux enfin atteindre tes objectifs";
+export const REEL_CAPTION_FOLLOW = "Follow si tu débutes et que tu veux te sentir bien dans ton corps";
 
 /**
  * Un reel qui parle d'autre chose que d'entraînement ou de perte de gras promet
@@ -27,12 +27,11 @@ const FOLLOW_BY_SERIES: Partial<Record<ReelSeriesId, string>> = {
 /**
  * Qui parle, toujours les mêmes mots en bas de chaque description (25/12/2026) :
  * 89 % des vues des reels viennent de gens qui ne le suivent pas, et aucune
- * description ne disait qui il est. C'est la phrase qu'il dit au début de ses
- * vidéos YouTube. Posée à l'affichage et à la copie, jamais enregistrée : elle
+ * description ne disait qui il est. Elle dit la même chose que sa bio (30/12/2026). Posée à l'affichage et à la copie, jamais enregistrée : elle
  * se change ici pour tous les reels d'un coup. Seulement sur le compte du
  * propriétaire, un autre coach n'est pas Emmanuel.
  */
-export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne, et j'aide les gens qui vont à la salle et qui arrivent pas à leur objectif.";
+export const REEL_CAPTION_INTRO = "Si on s'est jamais parlé : moi c'est Emmanuel, je suis coach en ligne, et j'aide les débutants à construire un corps harmonieux et à reprendre confiance.";
 
 /**
  * Le message d'un compte qu'elle ne suit pas n'arrive pas dans ses discussions,
@@ -62,9 +61,10 @@ export function commentFollowUp(pillar: string | null | undefined): string {
   return FOLLOW_UP_BY_SERIES[reelSeriesOf(pillar)?.id ?? "on_fait_le_point"];
 }
 
-/** Phrases d'abonnement d'avant le 29/12/2026, encore dans les descriptions déjà écrites : le marché n'est plus « débutante ». */
+/** Phrases d'abonnement d'avant le 30/12/2026, encore dans les descriptions déjà écrites. */
 const OLD_FOLLOW: [string, string][] = [
   ["Follow si t'es débutante et que tu veux perdre du gras et atteindre tes objectifs", REEL_CAPTION_FOLLOW],
+  ["Follow si tu vas à la salle et que tu veux enfin atteindre tes objectifs", REEL_CAPTION_FOLLOW],
   ["Abonne-toi si tu t'es reconnue, on parle de tout ça ici", "Abonne-toi si ça t'est déjà arrivé, on parle de tout ça ici"],
 ];
 
