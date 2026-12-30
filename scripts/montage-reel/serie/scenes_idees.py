@@ -142,7 +142,8 @@ def corrige(s, acc, g):
             trait_stylo(c, x + la + esp, x + la + esp + lt, Y - px * .27, k, (1 - f) * (1 - r), acc, 3)
         return {"zone": "ecran", "derriere": dessous, "sons": [(q, "mine", 1.), (q + .55, "glisse", .6)], "sans": True}
     faux, juste = (x.strip() for x in arg.split(">"))
-    qa, qb = instants(s, [faux, juste])
+    juste, _, tot = (y.strip() for y in juste.partition(" : "))  # `faux > juste : plutôt` : la réponse s'écrit dès « plutôt », on a le temps de la lire
+    qa, qb = instants(s, [faux, tot or juste])
     lf, lj = couper(faux, "chicit", 104, 780), couper(juste, "main", 150, 860)
     pj = min(tenir(x, "main", 150, 860) for x in lj)
     n = sum(map(len, lj))

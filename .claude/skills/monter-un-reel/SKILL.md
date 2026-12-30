@@ -108,7 +108,7 @@ Il l'a demandé : « varier les styles de montage, innover, rester subtil ». Da
 |---|---|
 | la cellulite, la peau | `@peau attaches \| pousse \| bosses` · `@peau croise \| garçons` · `@peau muscle` |
 | un mot à enlever | `@corrige je fais [que] 2 séances : enlèves` |
-| une phrase à remplacer | `@corrige je recommence à zéro > je continue` (sans sous-titre dessous) |
+| une phrase à remplacer | `@corrige je recommence à zéro > je continue : simplement` (le mot après `:` lance la réponse, assez tôt pour la lire ; sans sous-titre dessous) |
 | l'envie gardée pour le samedi, puis répartie | `@envies samedi` · `@envies > petits` |
 | beaucoup de volume, peu de calories, puis l'inverse | `@volume volume \| calories` · `@volume > simples \| hauts` |
 | 1 chose rare parmi les autres | `@rare rare` |
