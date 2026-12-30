@@ -53,24 +53,25 @@ export default function AProposPage() {
       </dl>
       <Section title="Pourquoi EP Coaching">
         <p>
-          Tu vas à la salle, tu fais des efforts, et t&apos;as pas ce que tu veux. Perdre du gras, prendre du muscle, reprendre après un arrêt : je t&apos;aide à y arriver, sans t&apos;interdire de vivre.
+          J&apos;aide les personnes qui s&apos;entraînent sans obtenir ce qu&apos;elles veulent : perdre du gras, prendre du muscle, reprendre après un
+          arrêt. L&apos;objectif est un corps harmonieux, et la confiance qui revient avec.
         </p>
         <p>
-          Le régime où tu supprimes tout, le programme parfait que tu tiens 3 semaines : j&apos;en veux pas. Je préfère un plan plus simple,
-          que tu fais vraiment, et on l&apos;adapte quand ta semaine change.
+          Un régime qui supprime tout ou un programme parfait tenu 3 semaines ne changent pas grand-chose. Je préfère un plan plus simple,
+          que tu suis vraiment, et que l&apos;on adapte quand ta semaine change.
+        </p>
+        <p>
+          Je m&apos;entraîne pour monter sur scène en 2028, en Classic Physique. C&apos;est long, et cela m&apos;apprend chaque jour ce que
+          je te demande : avancer sans te punir.
         </p>
         <p>{ACCOUNT_PHRASE}</p>
-        <p>
-          De mon côté je m&apos;entraîne pour monter sur scène en 2028, en Classic Physique. C&apos;est long, et ça m&apos;apprend tous
-          les jours ce que je te demande : avancer sans te punir.
-        </p>
       </Section>
       <Section title="Où j'en suis">
         <p>
           Je démarre, tu serais dans les premiers que j&apos;accompagne. C&apos;est moi qui lis ton point chaque semaine et c&apos;est moi qui te réponds, personne
           d&apos;autre.
         </p>
-        <p>Pour commencer, on prend 30 minutes en visio, sans frais. Tu me racontes où t&apos;en es, et si je ne peux pas t&apos;aider, je te le dis.</p>
+        <p>Pour commencer, on prend 30 minutes en visio, sans frais. Tu me racontes où tu en es, et si je ne peux pas t&apos;aider, je te le dis.</p>
         <Link href="/s/app/audit" className="ep-btn-primary gd-go">Réserver l&apos;audit</Link>
       </Section>
       <Section title="Ce que je te dois">

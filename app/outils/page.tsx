@@ -22,18 +22,18 @@ const FAQS = [
   },
   {
     q: "Et pour perdre du gras ?",
-    a: `Retire ${pct(deficitPct.min)} à ${pct(deficitPctDefault)} %, pas plus. Si t'enlèves trop, t'as faim et tu ne tiens pas. Si manger est déjà compliqué pour toi, laisse les chiffres de côté et parles-en à un médecin ou à un diététicien.`,
+    a: `Retire ${pct(deficitPct.min)} à ${pct(deficitPctDefault)} %, pas plus. Si tu retires trop, la faim revient et tu ne tiens pas. Si manger est déjà compliqué pour toi, laisse les chiffres de côté et parles-en à un médecin ou à un diététicien.`,
   },
   {
     q: "Et pour prendre du muscle ?",
-    a: `Ajoute ${pct(surplusPct.min)} à ${pct(surplusPct.max)} %. Quand tu débutes, tu peux même en prendre sans manger plus, si t'as du gras à perdre.`,
+    a: `Ajoute ${pct(surplusPct.min)} à ${pct(surplusPct.max)} %. Quand tu débutes, tu peux même en prendre sans manger plus, si tu as du gras à perdre.`,
   },
   {
-    q: "C'est quoi, les macros ?",
+    q: "Que sont les macros ?",
     a: "Les protéines, les glucides et les lipides : c'est eux qui apportent tes calories. Commence par les protéines, le reste se règle ensuite.",
   },
   {
-    q: "C'est quoi, la charge max ?",
+    q: "Qu'est-ce que la charge max ?",
     a: "Le poids le plus lourd que tu pourrais soulever une seule fois. Il se calcule à partir d'une série normale, pas besoin de le tester en vrai.",
   },
 ];

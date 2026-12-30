@@ -20,13 +20,12 @@ import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
-import { ACCOUNT_PHRASE } from "@/lib/account-phrase";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
 import "./landing.css";
 
-const TITLE = "EP Coaching : ton programme de muscu, fait pour ton objectif";
+const TITLE = "EP Coaching : ton programme de musculation sur mesure";
 const DESCRIPTION =
-  "Ton programme, tes repas et tes progrès dans une seule appli, faits pour ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
+  "Ton programme, tes repas et tes progrès dans une seule appli, construits sur ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -59,24 +58,24 @@ export const metadata: Metadata = {
 // correspondent à aucun contenu réellement visible sur la page.
 const FAQS = [
   {
-    q: "C'est quoi EP Coaching ?",
-    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. T'as ton programme, tes repas, tes progrès et tes messages avec ton coach. C'est pour toi si tu commences, et aussi si tu vas déjà à la salle et que t'arrives pas à ton objectif. À partir de 18 ans.",
+    q: "Qu'est-ce qu'EP Coaching ?",
+    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. Elle réunit ton programme, tes repas, tes progrès et tes messages avec ton coach. Elle est faite pour toi si tu débutes, et aussi si tu t'entraînes déjà sans obtenir ce que tu veux. À partir de 18 ans.",
   },
   {
-    q: "C'est gratuit ?",
-    a: `Oui, l'appli est à toi pendant ${FREE_TIER_DAYS} jours, sans engagement et sans carte bancaire. Après, ton compte est mis en pause, et tu retrouves tout si tu prends un accompagnement. Le coaching avec Emmanuel, lui, est payant.`,
+    q: "Est-ce vraiment gratuit ?",
+    a: `Oui, pendant ${FREE_TIER_DAYS} jours, sans engagement et sans carte bancaire. Ensuite, ton compte se met en pause, et tu retrouves tout si tu prends un accompagnement. Le coaching avec Emmanuel est payant.`,
   },
   {
-    q: "J'ai jamais fait de muscu, je vais m'y retrouver ?",
+    q: "Je n'ai jamais fait de musculation, vais-je m'y retrouver ?",
     a: "Oui. Tu réponds à quelques questions, et l'appli te propose un programme sur des machines simples et une journée de repas. Tu changes ce que tu veux.",
   },
   {
-    q: "Je dois peser ce que je mange ?",
-    a: "Non. Tu peux écrire ton repas en une phrase, ou cocher ce qui était prévu.",
+    q: "Dois-je peser ce que je mange ?",
+    a: "Non. Tu peux décrire ton repas en une phrase, ou cocher ce qui était prévu.",
   },
   {
-    q: "C'est quoi l'Audit Stratégique ?",
-    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui racontes où t'en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou de ton côté.",
+    q: "Qu'est-ce que l'Audit Stratégique ?",
+    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui expliques où tu en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou en autonomie.",
   },
 ] as const;
 
@@ -89,15 +88,15 @@ const AUDIT_URL = "/s/app/audit";
 // Écrans réels de l'appli (comptes de démonstration), à reprendre à chaque
 // changement visible. Une carte = une idée = un écran = une lumière.
 const SCREENS = [
-  { img: "v6-seance", h: 1688, top: "#fceef2", scene: "salle", alt: "Écran d'une séance : presse à cuisses, 3 séries", t: "Tu sais par quelle machine commencer", d: "Des machines simples, dans l'ordre. Tu valides, et la fois d'après tes charges sont déjà notées." },
-  { img: "v6-repas", h: 1180, top: "#7f7b7b", scene: "table", alt: "Écran d'un dîner écrit en une phrase : pizza et tiramisu", t: "Tu manges ta pizza, l'appli compte", d: "Tu l'écris en une phrase. Et si t'as pas envie de compter, tu coches le repas prévu." },
-  { img: "v6-semaine", h: 1688, top: "#fdf5f7", scene: "nuit", alt: "Écran Ma semaine : séances faites et habitudes tenues", t: "Tu vois que t'avances", d: "Y'a des semaines où ton poids bouge pas. Là, tu regardes tes charges et tes photos côte à côte." },
+  { img: "v6-seance", h: 1688, top: "#fceef2", scene: "salle", alt: "Écran d'une séance : presse à cuisses, 3 séries", t: "Tu arrives, tu sais quoi faire", d: "Tes exercices sont dans l'ordre, et tu retrouves tes charges de la dernière fois." },
+  { img: "v6-repas", h: 1180, top: "#7f7b7b", scene: "table", alt: "Écran d'un dîner écrit en une phrase : pizza et tiramisu", t: "Tes plats préférés rentrent dans le plan", d: "Écris « pizza et tiramisu », l'appli fait le calcul. Ou coche simplement le repas prévu." },
+  { img: "v6-semaine", h: 1688, top: "#fdf5f7", scene: "nuit", alt: "Écran Ma semaine : séances faites et habitudes tenues", t: "Tu vois ce que le miroir ne montre pas encore", d: "Quand ton poids ne bouge pas, tes charges et tes photos côte à côte te disent si tu avances." },
 ] as const;
 
 const STEPS = [
-  { img: "compte", t: "Tu crées ton compte", d: "Ton prénom, ton email et un mot de passe. C'est tout ce qu'on te demande." },
-  { img: "question", t: "Tu réponds à quelques questions", d: "Ce que tu veux, tes jours, où tu t'entraînes et ce que tu manges." },
-  { img: "haltere", t: "Tu ouvres ta séance", d: "Elle est dans l'appli, avec l'échauffement. T'as plus qu'à y aller." },
+  { img: "compte", t: "Crée ton compte", d: "Un prénom, un email, un mot de passe." },
+  { img: "question", t: "Réponds aux questions", d: "Ton objectif, tes jours, ton matériel et ce que tu aimes manger." },
+  { img: "haltere", t: "Ouvre ta première séance", d: "Elle t'attend dans l'appli, échauffement compris." },
 ] as const;
 
 function Phone({ img, alt, h = 1688, top, priority = false }: { img: string; alt: string; h?: number; top?: string; priority?: boolean }) {
@@ -138,8 +137,8 @@ export default async function HomePage() {
           <Satin night={false} />
           <div className="lp-wrap lp-hero-in">
             <div>
-              <h1 id="lp-h1" className="lp-h1"><span>Tu vas à la salle,</span> <span>et t&apos;arrives pas</span> <span>à ton objectif&nbsp;?</span></h1>
-              <p className="lp-sub">Tu réponds à quelques questions, l&apos;appli te fait ton programme et tes repas, pour ce que tu veux et le temps que t&apos;as. Quand t&apos;arrives à la salle, tu sais quoi faire.</p>
+              <h1 id="lp-h1" className="lp-h1"><span>Tu t&apos;entraînes.</span> <span>Il est temps</span> <span>que ça se voie.</span></h1>
+              <p className="lp-sub">Un programme et des repas construits sur ton objectif, ton niveau et tes vraies semaines. Tu suis ton plan, et tu vois ce qui avance.</p>
               <Start />
             </div>
             <Phone img="v6-accueil" top="#fdf5f6" alt="Écran d'accueil de l'appli EP Coaching : la séance du jour" priority />
@@ -147,8 +146,8 @@ export default async function HomePage() {
         </section>
 
         <section id="video" className="lp-wrap lp-film" aria-labelledby="lp-video">
-          <h2 id="lp-video" className="lp-h2">T&apos;es à la salle, et tu sais pas par quelle machine commencer&nbsp;?</h2>
-          <p className="lp-sub">Regarde comment ça se passe avec l&apos;appli.</p>
+          <h2 id="lp-video" className="lp-h2">Tu fais déjà les efforts. Il leur manque un plan.</h2>
+          <p className="lp-sub">Regarde-le en action, en 1 minute 20.</p>
           <Film />
           <Start />
         </section>
@@ -164,8 +163,7 @@ export default async function HomePage() {
         </section>
 
         <section id="etapes" className="lp-wrap lp-steps" aria-labelledby="lp-etapes">
-          <h2 id="lp-etapes" className="lp-h2">Tu commences comme ça</h2>
-          <p className="lp-sub">{ACCOUNT_PHRASE}</p>
+          <h2 id="lp-etapes" className="lp-h2">Ton programme en 3 étapes</h2>
           <ol>
             {STEPS.map((s) => (
               <li key={s.img}>
@@ -189,17 +187,17 @@ export default async function HomePage() {
                 <p>{a}</p>
               </details>
             ))}
-            <Link href="/reponses">Comment débuter, quoi manger, quand ça se voit<ChevronRight size={20} aria-hidden /></Link>
+            <Link href="/reponses">Débuter, bien manger, voir ses résultats<ChevronRight size={20} aria-hidden /></Link>
           </div>
         </section>
 
         <section id="coaching" className="lp-coach" aria-labelledby="lp-coaching">
           <Satin night />
           <div className="lp-wrap">
-            <h2 id="lp-coaching" className="lp-h2">Et si tu veux quelqu&apos;un avec toi&nbsp;?</h2>
-            <p className="lp-sub">Emmanuel t&apos;accompagne pendant 6 mois. Il fait ton programme lui-même, tu filmes une série et il te dit quoi corriger, et quand t&apos;as une question, c&apos;est lui qui répond.</p>
+            <h2 id="lp-coaching" className="lp-h2">Avance avec un coach pendant 6 mois</h2>
+            <p className="lp-sub">Emmanuel construit ton plan, corrige tes mouvements en vidéo et l&apos;ajuste avec toi chaque semaine. Quand tu as une question, c&apos;est lui qui répond.</p>
             <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--lg lp-btn--clair">Réserver mon Audit Stratégique</a>
-            <p className="lp-note">30 minutes en visio, sans frais. S&apos;il peut pas t&apos;aider, il te le dit.</p>
+            <p className="lp-note">30 minutes en visio, sans frais. S&apos;il ne peut pas t&apos;aider, il te le dit.</p>
           </div>
         </section>
       </main>
@@ -214,7 +212,7 @@ export default async function HomePage() {
             <nav aria-label="Plus sur EP Coaching" style={{ marginTop: 10 }}>
               <Link href="/a-propos">À propos</Link>
               <Link href="/coach-sportif-annecy">Coach sportif à Annecy</Link>
-              <Link href="/reponses">Débuter la muscu</Link>
+              <Link href="/reponses">Débuter la musculation</Link>
               <Link href="/diagnostic">Diagnostic gratuit</Link>
               <Link href="/outils">Calculateurs</Link>
               <Link href="/coachs">Les coachs</Link>

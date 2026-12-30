@@ -25,7 +25,7 @@ export default function Film() {
             <img src="/video/ep-coaching-v5.webp" alt="" width={1280} height={720} loading="lazy" />
           </picture>
           <span>
-            <Play size={20} fill="currentColor" strokeWidth={0} aria-hidden /> Voir la vidéo, 1 min 20
+            <Play size={20} fill="currentColor" strokeWidth={0} aria-hidden /> Voir la vidéo
           </span>
         </button>
       )}
