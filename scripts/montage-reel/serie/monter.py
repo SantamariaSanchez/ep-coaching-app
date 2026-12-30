@@ -865,6 +865,12 @@ def rendre(v):
     t0, c = time.time(), chemins(v)
     r = Reel(v)
     N = round(r.d * FPS)
+    # Répétition à vide, quelques secondes : un nom d'image faux se voit ici, pas après 5 minutes de rendu.
+    vide = skia.Surface(W, H).getCanvas()
+    for s in r.scenes:
+        for q in ("derriere", "devant"):
+            for u in np.arange(s["a"], s["z"], .5) if callable(s.get(q)) else ():
+                s[q](vide, float(u))
     c["tmp"].mkdir(exist_ok=True)
     k = os.cpu_count() or 4
     pas = [round(N * i / k) for i in range(k + 1)]
