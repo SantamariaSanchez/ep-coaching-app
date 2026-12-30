@@ -86,7 +86,14 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
         setCreatingAccount(false);
         return;
       }
-      setCoachBookingUrl(result.bookingUrl ?? null);
+      // Rien à choisir avant d'avoir vu l'appli : le coaching se propose sur
+      // l'accueil. Seule une personne invitée par un coach garde le choix.
+      if (!result.bookingUrl) {
+        router.push("/dashboard/client");
+        router.refresh();
+        return;
+      }
+      setCoachBookingUrl(result.bookingUrl);
       setStep("choix");
       onCreated();
     } catch {

@@ -14,10 +14,10 @@ import { getAccessType } from "@/utils/auth-client";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
 import { createOwnDietPlan, saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
-import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
 import { nowInParis } from "@/lib/dates";
 import { firstWeekdays } from "@/lib/program-week";
-import { firstDietMeals, FIRST_DIET_MEALS, priorityFirst } from "@/lib/first-plans";
+import { firstDietMeals, FIRST_DIET_MEALS } from "@/lib/first-plans";
+import { firstProgramDays, sessionLines, type SessionLine } from "@/lib/first-session";
 import { getAllFoods } from "@/utils/nutrition";
 import { isOn, MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
 import { getAppSetup } from "@/lib/app-setup-server";
@@ -28,7 +28,7 @@ import type { DietType } from "@/lib/diet-models";
 import { deficitAllowed, eatingSafetyLevel, parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
 import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
-import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
+import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, preferencesFrom, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
 import { APP_URL } from "@/lib/app-url";
 
@@ -184,6 +184,15 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
   }
 }
 
+/** Sa première séance, montrée à la fin des questions, avant de l'enregistrer. */
+export async function previewFirstSession(raw: Answers): Promise<SessionLine[]> {
+  const guard = await requireAuth();
+  if (!guard.ok) return [];
+  const a = cleanAnswers(raw, [...APP_QUESTIONS, ...PRIORITY_QUESTIONS]);
+  if (saysMaternity(a)) return [];
+  return sessionLines(firstProgramDays(a, await getExerciseLibrary())[0]);
+}
+
 /** Ses premiers repas, sur ses calories, sans ce qu'elle ne mange pas. Jamais à la place d'un plan déjà actif. */
 async function createFirstDiet(id: string, a: Answers, targets: { calories: number; proteins: number; carbs: number; fats: number }): Promise<void> {
   const { data: active, error } = await createAdminClient().from("diet_plans").select("id").eq("client_id", id).eq("is_active", true).limit(1);
@@ -198,12 +207,7 @@ async function createFirstProgram(id: string, a: Answers): Promise<void> {
   const admin = createAdminClient();
   const { data: active, error } = await admin.from("programs").select("id").eq("client_id", id).eq("is_active", true).limit(1);
   if (error || active?.length) return;
-  const n = num(a, "seances") ?? 3;
-  const access = (one(a, "lieu") || "salle") as TrainingAccess;
-  const plan = generateProgramPlan(n, await getExerciseLibrary(), null, null, access, painText(a), {
-    level: programLevel(a), sessionMinutes: num(a, "duree") ?? 60, priorityGroups: many(a, "muscles"),
-  });
-  const days = priorityFirst(plan.days.filter((d) => d.exercises.length > 0), many(a, "muscles"));
+  const days = firstProgramDays(a, await getExerciseLibrary());
   if (!days.length) return;
   const own = many(a, "jours").map(Number);
   // Prête aujourd'hui : elle peut commencer aujourd'hui. Inscrite le soir, c'est demain.

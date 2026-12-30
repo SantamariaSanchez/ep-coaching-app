@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
 import QuestionSpace from "./QuestionSpace";
-import { completeOnboarding, finishAppOnboarding } from "@/app/onboarding/actions";
+import { completeOnboarding, finishAppOnboarding, previewFirstSession } from "@/app/onboarding/actions";
+import { SessionList } from "@/components/auth/FirstSession";
+import type { SessionLine } from "@/lib/first-session";
 import { deficitAllowed, eatingSafetyLevel } from "@/lib/eating-safety";
 import { FIRST_DIET_MEALS } from "@/lib/first-plans";
 import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
@@ -39,6 +41,15 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(() => { if (loaded) saveDraft(DRAFT, { answers, phase, at }); }, [loaded, answers, phase, at]);
+
+  // Sa vraie première séance, relue quand elle précise ses muscles.
+  const [first, setFirst] = useState<SessionLine[]>([]);
+  useEffect(() => {
+    if (!loaded || coached || phase !== "pret") return;
+    let live = true;
+    previewFirstSession(answers).then((l) => { if (live) setFirst(l); }).catch(() => {});
+    return () => { live = false; };
+  }, [loaded, coached, phase, answers]);
 
   function leave() {
     clearDraft(DRAFT);
@@ -90,7 +101,6 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
     target
       ? { pic: mealPic(null, null, one(answers, "regime")), title: `${frNumber(target.calories)} kcal ${t("par jour")}`, line: `${one(answers, "nourriture") === "plan" && deficitAllowed(eatingSafetyLevel(target.relation)) ? `${t("{n} repas prêts").replace("{n}", String(FIRST_DIET_MEALS))}, ` : ""}${target.proteins} g ${t("de protéines")}` }
       : { pic: mealPic(null, null, one(answers, "regime")), title: t("Tes repas"), line: t("Tu notes, l'appli compte") },
-    { pic: "flamme", title: t("Ton rythme"), line: t("Une semaine ratée ? L'appli allège, elle gronde pas") },
   ];
 
   return (
@@ -110,6 +120,7 @@ export default function OnboardingFlow({ coached = false }: { coached?: boolean 
                 <div key={r.pic}><Pic name={r.pic} size={56} /><p><strong>{r.title}</strong><small>{r.line}</small></p></div>
               ))}
             </div>
+            {first.length > 0 && <><h2 className="ep-first-title">{t("Ta première séance")}</h2><SessionList lines={first} /></>}
             {error && <p className="ep-q-note" role="alert">{t(error)}</p>}
           </div>
         )}

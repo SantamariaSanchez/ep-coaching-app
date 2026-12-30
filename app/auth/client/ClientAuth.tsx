@@ -4,12 +4,14 @@ import { Suspense, useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { requestPasswordReset } from "@/app/auth/password-reset-action";
+import FirstSession from "@/components/auth/FirstSession";
 import NextField from "@/components/auth/NextField";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import { useT } from "@/components/i18n/I18nProvider";
 import Satin from "@/components/landing/Satin";
 import { EPLogo } from "@/components/ui/EPLogo";
 import PasswordInput from "@/components/ui/PasswordInput";
+import type { SessionLine } from "@/lib/first-session";
 import { loginClient } from "./actions";
 import SignupFlow from "./SignupFlow";
 
@@ -61,7 +63,7 @@ function Login({ onSignup }: { onSignup: () => void }) {
   );
 }
 
-export default function ClientAuth({ login }: { login: boolean }) {
+export default function ClientAuth({ login, sample }: { login: boolean; sample: { salle: SessionLine[]; maison: SessionLine[] } }) {
   const t = useT();
   const [tab, setTab] = useState<"inscription" | "connexion">(login ? "connexion" : "inscription");
   const [created, setCreated] = useState(false);
@@ -74,8 +76,8 @@ export default function ClientAuth({ login }: { login: boolean }) {
     } catch { /* navigation privée */ }
   }, []);
 
-  const title = created ? t("Ton espace est prêt.") : tab === "connexion" ? t("Te revoilà.") : t("Crée ton compte.");
-  const sub = created ? t("Tu commences solo, ou avec quelqu'un ?") : tab === "connexion" ? null : t("L'appli te fait ton programme et tes repas. 60 jours gratuits, sans carte bancaire.");
+  const title = created ? t("Ton espace est prêt.") : tab === "connexion" ? t("Te revoilà.") : t("Ta première séance ressemble à ça.");
+  const sub = created ? t("Tu commences solo, ou avec quelqu'un ?") : tab === "connexion" ? null : t("Quelques questions et l'appli la règle sur toi. 60 jours gratuits, sans carte bancaire.");
 
   return (
     <div className="ep-auth">
@@ -85,6 +87,7 @@ export default function ClientAuth({ login }: { login: boolean }) {
         <div style={{ width: "fit-content" }}><EPLogo size="md" showCoaching={false} /></div>
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
+        {!created && tab === "inscription" && <FirstSession sample={sample} />}
       </div>
       <main className="ep-auth-body">
         {!created && (
