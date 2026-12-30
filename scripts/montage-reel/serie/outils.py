@@ -64,8 +64,19 @@ def doux(x):
 
 
 def ressort(x):
-    """Dépasse de 9 %, puis se pose."""
-    return 0. if x <= 0 else 1. if x >= 1 else 1 - math.exp(-6.5 * x) * math.cos(9 * x)
+    """Dépasse à peine (3 %), puis se pose : un gros rebond fait amateur, aucune référence n'en a."""
+    return 0. if x <= 0 else 1. if x >= 1 else 1 - math.exp(-6.5 * x) * math.cos(5 * x)
+
+
+def pose(u):
+    """Ce qui reste à parcourir, de 1 à 0 (mesuré image par image sur Marvin Ndiaye et artzenmedia le 30/12/2026).
+    3 images pour faire l'essentiel, puis un dernier dixième qui s'éteint en 1 à 2 s : ça ne rebondit jamais et ça ne se fige jamais."""
+    return 1. if u <= 0 else .82 * math.exp(-u * 17) + .18 * math.exp(-u * 1.9)
+
+
+def file(u, px):
+    """Le flou de vitesse des 3 premières images."""
+    return max(0., 1 - u / .1) * px
 
 
 def hasard(i):

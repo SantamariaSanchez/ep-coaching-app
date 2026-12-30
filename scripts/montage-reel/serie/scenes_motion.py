@@ -488,7 +488,7 @@ def plaque(s, acc, g):
         c.restore()
         y = 900 - (len(l) - 1) * px * .56 + px * .34
         for i, x in enumerate(l):
-            e = ressort((u - .1 - i * .07) / .4)
+            e = 1 - pose(u - .1 - i * .07)
             if u > .1 + i * .07:
                 ecrire(c, " ".join(m.upper() if q else m for m, q in x), 540, y + i * px * 1.12 + (1 - e) * 90, min(px, tenir(" ".join(m.upper() if q else m for m, q in x), "capit", px, 940)), "capit", "#1B0D04", borne((u - .1) * 10), ombre=0)
         c.restore()
@@ -521,16 +521,16 @@ def page(s, acc, g):
         y += 160 if n else 40
         for i, ((x, q), p) in enumerate(zip(l, px)):
             y += p * (.86 if i else .9)
-            e = ressort((u - .16 - i * .1) / .4)
+            e = 1 - pose(u - .16 - i * .1)
             if u > .16 + i * .1:
                 ecrire(c, x, 540, y + (1 - e) * 70, p, "cap", acc if q else BLANC, borne((u - .16 - i * .1) * 10), ombre=0)
             y += p * .2
         if obj:
-            e = ressort((u - .32) / .5)
+            e = 1 - pose(u - .32)
             Y = (y + 1640) / 2
             h = min(560, 1600 - y)
             c.save()
-            c.translate(540, Y + (1 - e) * 900 + math.sin(t * 1.8) * 8)
+            c.translate(540, Y + (1 - e) * 700 + math.sin(t * 1.8) * 8)
             c.rotate((1 - e) * 26 - 4 + math.sin(t * 1.3) * 1.5)
             boite(c, -h * .62, -h / 2, h * 1.24, h, 44, "#FFFFFE", 1, .5)
             coller(c, obj, 0, 0, h * 1.05, h * .86)

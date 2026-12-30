@@ -36,8 +36,8 @@ def compose(s, acc, g):
         fort = x[0] == "*"
         x = x.lstrip("*").strip()
         x = x.upper() if fort else x
-        px = tenir(x, "capit", 205 if fort else 118 if i == 0 else 84, 900)
-        y += px * (.8 if i == 0 else .86) + 16 * (i > 0)
+        px = tenir(x, "capit", 205 if fort else 118 if i == 0 else 84, 850 if fort else 900)
+        y += px * (.8 if i == 0 else .86) + (34 if fort else 16) * (i > 0)
         lignes.append((x, fort, px, y))
     H0 = y + 10
     decale = [0] if len(l) == 1 else [-45 + 90 * i / (len(l) - 1) for i in range(len(l))]
@@ -48,11 +48,15 @@ def compose(s, acc, g):
             u = t - a
             if u <= 0:
                 continue
-            v = vite(u / .24)
+            v = pose(u)
             X = 540 + max(-(980 - large(x, "capit", px)) / 2, min(dx, (980 - large(x, "capit", px)) / 2))
-            # Il tombe d'en haut dans un flou de vitesse, puis se pose net.
-            b = (1 - v) * 30 + f * 14
-            ecrire(c, x, X, Y - H0 / 2 + y - (1 - v) * 190 - f * 60, px, "capit", acc if fort else TRAIT, borne(u * 12) * (1 - f), flou=(b * .15, b), ombre=0)
+            # Il monte d'un coup dans un flou de vitesse, puis continue de se poser tout doucement.
+            k = 1 + (.16 if fort else .07) * v
+            c.save()
+            c.translate(X, Y - H0 / 2 + y + 95 * v - f * 40)
+            c.scale(k, k)
+            ecrire(c, x, 0, 0, px, "capit", acc if fort else TRAIT, borne(.35 + u * 14) * (1 - f), flou=(file(u, 5) + f * 4, file(u, 26) + f * 16), ombre=0)
+            c.restore()
     return {**scene(dessin, [(max(0, a), "choc" if x[0] == "*" else "souffle", 1. if x[0] == "*" else .7) for x, a in zip(l, q) if a > .3]), "h": H0 + 60, "muet": True}
 
 
@@ -64,7 +68,7 @@ def chapitre(s, acc, g):
     nom, _, choix = nom.strip().partition(" ")
     choix = [x.strip() for x in choix.split(",")] if choix else []
     q = instants(s, [x.strip() for x in m.split(",")]) if m else []
-    px = tenir(grand, "cap", 168, 960)
+    px = tenir(grand, "cap", 168, 880)
     lg, lp = large(grand, "cap", px), large(petit, "serif", 84)
 
     def cran(t):
@@ -85,17 +89,17 @@ def chapitre(s, acc, g):
         boite(c, -lp / 2 - 34, -62, lp + 68, 92, 6, acc, a)
         ecrire(c, petit, 0, 4, 84, "serif", "#1B0D04", a, ombre=0)
         c.restore()
-        v = ressort(u / .4)
-        b = (1 - borne(u / .16)) * 14
-        c.save()
-        c.translate(0, 0)
-        c.scale(1.25 - .25 * v, 1.25 - .25 * v)
-        ecrire(c, grand, 0, 10, px, "cap", TRAIT, a * borne(u * 9), flou=(b, b), ombre=0)
-        c.restore()
-        w = ressort((u - .16) / .4)
-        if nom and u > .16:
-            c.translate(0, 125 + (1 - w) * 50)
-            c.scale(.8 + .2 * w, .8 + .2 * w)
+        # D'abord le petit mot, puis le grand 0,1 s après : il arrive trop grand et rétrécit longtemps.
+        v = pose(u - .1)
+        if u > .1:
+            c.save()
+            c.scale(1 + .2 * v, 1 + .2 * v)
+            ecrire(c, grand, 0, 10, px, "cap", TRAIT, a * borne(.35 + (u - .1) * 14), flou=(file(u - .1, 12) + f * 10, file(u - .1, 12) + f * 10), ombre=0)
+            c.restore()
+        w = 1 - pose(u - .18)
+        if nom and u > .18:
+            c.translate(0, 125 + (1 - w) * 60)
+            c.scale(.9 + .1 * w, .9 + .1 * w)
             k = cran(t)
             if nom == "feutre":
                 z = vite((t - q[0]) / .35) if q else e

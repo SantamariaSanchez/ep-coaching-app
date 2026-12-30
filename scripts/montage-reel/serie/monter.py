@@ -636,7 +636,7 @@ class Reel:
             v = self.vis["haut"]
             self.haut_titre = min(np.interp(q * 2, range(len(v)), v) for q in np.arange(0, z + .25, .25))
         y = max(120, self.haut_titre - 50 - h)
-        s = 1 + .07 * max(0., 1 - t / .3) - .25 * borne((t - z + .14) / .14)
+        s = 1 + .16 * pose(t + .02) - .25 * borne((t - z + .14) / .14)
         a = 1 - borne((t - z + .14) / .14)
         c.save()
         c.translate(540, y + h / 2)

@@ -132,14 +132,14 @@ class Legendes:
             u = t - (a if st else p["a"])
             if u <= 0:
                 continue
-            v = ressort(u / (.34 if st else .24))
-            s = 1.45 - .45 * v if st == "*" else .78 + .22 * v
-            b = max(0., 1 - u / .12) * (16 if st == "*" else 7)
+            r_ = pose(u)
+            s = 1 + (.22 if st == "*" else .05) * r_
             c.save()
-            c.translate(x, Y + y + (0 if st else (1 - v) * 22))
+            c.translate(x, Y + y + (0 if st == "#" else 34 * r_))
             c.scale(s, s)
+            b = (file(u, 3), file(u, 20 if st == "*" else 11))
             if st == "#":
                 ecrire(c, q, 0, 0, px, nom, NOIR, borne(u * 12), ombre=0)
             else:
-                net(c, q, 0, 0, px, nom, BLANC, borne(u * 11), flou=(b, b))
+                net(c, q, 0, 0, px, nom, BLANC, borne(.35 + u * 14), flou=b)
             c.restore()
