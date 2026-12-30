@@ -24,7 +24,7 @@ Rouvre les vidéos. À quel endroit la leur est plus forte ? C'est là que tu tr
 
 `ajouter_script` ou `modifier_script`, 1 script à la fois, 220 à 440 mots. Les vérifications viennent après l'écriture : `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` (source, longueur, copie), `npx tsx scripts/dit.mts "tournure"` sur ce que tu as ajouté, `verificateur-de-faits` pour un chiffre ou une histoire.
 
-- Titre : proche d'un vrai titre qui a marché (`titre_origine`).
+- Titre : proche d'un vrai titre qui a marché (`titre_origine`). Il dit où on est tombé, la première phrase dit avec qui : lis « Le titre dit où on est tombé, la voix dit avec qui ».
 - Source : la fiche lue, ce qu'elle t'a appris, et 4 passages au moins.
 - Un guide répond vraiment au sujet : « Commente [son numéro] et je t'envoie… », à 10 €, un numéro qu'aucun autre reel à tourner n'utilise. Sinon le reel s'arrête sur sa dernière phrase.
 
