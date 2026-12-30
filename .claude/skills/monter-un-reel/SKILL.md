@@ -96,7 +96,7 @@ Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bru
 Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
 - **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 1 à 3 mots blancs, Inter, même place sous le menton. `*mot` : même police, plus gros, sur la ligne d'en dessous. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
-- **L'accroche, sur chaque reel** : `titre: Comment *prendre ou *perdre / du poids, en 60 secondes` (2 lignes au plus, tiré de ce qu'il dit), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@photo`, `@plateaux` ou `@cartes`.
+- **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@photo`, `@plateaux` ou `@cartes`.
 - **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
 - Ce qui varie d'un reel à l'autre : l'accroche, les dessins, la musique. Rien d'autre.
 
