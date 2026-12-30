@@ -6,6 +6,7 @@
     @maillons plan=plan | action=appliques | réglage=ajuster    les étapes reliées par un fil, chacune s'allume au mot dit ; à remettre quand il change d'étape
     @verdict logbook:tout refaire=changer | reglages:1 réglage=réglage   2 tuiles : l'ancienne se grise et prend une croix, l'autre s'allume et prend une coche (la bonne est la 2e, sinon « + » devant son nom)
     @paliers la marche=marche | la salle=salle | le repos=dormir          des blocs de plus en plus hauts, le dernier est entouré au feutre
+    @allure regulier=régulier | yoyo=yo-yo | monte=montant | descend=descendant   une ligne tracée en direct sous une cible : régulière, elle l'atteint ; en yo-yo, jamais
 """
 import math
 
@@ -49,7 +50,7 @@ def compose(s, acc, g):
             if u <= 0:
                 continue
             v = pose(u)
-            X = 540 + max(-(980 - large(x, "capit", px)) / 2, min(dx, (980 - large(x, "capit", px)) / 2))
+            X = 540 + max(-(930 - large(x, "capit", px)) / 2, min(dx, (930 - large(x, "capit", px)) / 2))
             # Il monte d'un coup dans un flou de vitesse, puis continue de se poser tout doucement.
             k = 1 + (.16 if fort else .07) * v
             c.save()
@@ -251,4 +252,45 @@ def paliers(s, acc, g):
     return {**scene(dessin, [(max(0, x), "pose", 1.) for x in q] + [(q[-1] + .45, "feutre", 1.)]), "h": 440}
 
 
-FORMATS = {f.__name__: f for f in (compose, chapitre, maillons, verdict, paliers)}
+def allure(s, acc, g):
+    """Elle se dessine pendant qu'il parle, la dernière position au bout : on voit la conséquence, pas un schéma."""
+    l = [(x.partition("=")[0].strip(), (x.partition("=")[2] or x).strip()) for x in items(s["arg"])]
+    q = instants(s, [m for _, m in l])
+    HAUT, PAS = -165, 1 / 60
+    # La position se calcule une fois pour toutes : 0 au milieu, HAUT = la cible.
+    n0, ys, y, v = -int(3 / PAS), [], 120., 0.
+    for i in range(n0, int((s["z"] - s["a"] + .5) / PAS)):
+        t = s["a"] + i * PAS
+        k = next((j for j in reversed(range(len(l))) if t > q[j]), None)
+        nom, u = (l[k][0], t - q[k]) if k is not None else ("", 0)
+        but = {"yoyo": 55 + 105 * math.sin(u * 8.2), "monte": -75, "descend": 170, "regulier": max(HAUT, 120 - 118 * u + 9 * math.sin(u * 12))}.get(nom, 120 + 10 * math.sin(t * 3))
+        v += ((but - y) * 170 - v * 24) * PAS
+        y += v * PAS
+        ys.append(max(HAUT, y))
+
+    def dessin(c, t):
+        f, Y, e = fuite(s, t, .2), g(t)[0] - 270, vite(depuis(s, t) / .3) if s["a"] > .3 else 1.
+        i1 = min(len(ys) - 1, int((t - s["a"]) / PAS) - n0)
+        X1, A = 760, 1 - f
+        p = pinceau("#FFFFFE", A * e, 9)
+        p.setPathEffect(skia.DashPathEffect.Make([22, 16], 0))
+        c.drawLine(90, Y + HAUT, 90 + 760 * e, Y + HAUT, p)
+        z = 1 + .16 * max(0., 1 - abs(ys[i1] - HAUT) / 14)
+        coller(c, "cible", 930, Y + HAUT, 170 * z, 170 * z, A * e)
+        d = skia.Path()
+        for j in range(max(0, i1 - 190), i1 + 1):
+            pt = X1 - (i1 - j) * 3.4, Y + ys[j]
+            d.lineTo(*pt) if not d.isEmpty() else d.moveTo(*pt)
+        k = next((l[j][0] for j in reversed(range(len(l))) if t > q[j]), "")
+        coul = acc if k == "regulier" else "#FFFFFE"
+        p = pinceau(coul, A * e, 20)
+        p.setStrokeCap(skia.Paint.kRound_Cap)
+        p.setStrokeJoin(skia.Paint.kRound_Join)
+        c.drawPath(d, p)
+        c.drawCircle(X1, Y + ys[i1], 34, pinceau("#FFFFFE", A * e))
+        c.drawCircle(X1, Y + ys[i1], 21, pinceau(acc, A * e))
+    son = {"yoyo": "bascule", "monte": "monte", "descend": "souffle", "regulier": "glisse"}
+    return {**scene(dessin, [(max(0, a), son.get(n, "clic"), 1.) for (n, _), a in zip(l, q)] + [(a + 2.5, "tinte", .8) for (n, _), a in zip(l, q) if n == "regulier" and a + 2.6 < s["z"]]), "h": 440}
+
+
+FORMATS = {f.__name__: f for f in (compose, chapitre, maillons, verdict, paliers, allure)}

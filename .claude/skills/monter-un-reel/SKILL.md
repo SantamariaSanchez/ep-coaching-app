@@ -113,8 +113,9 @@ Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie
 | plusieurs étapes, où on en est | `@maillons applique=applique \| les bases=bases \| l'optimisation=ensuite` |
 | ne fais pas ça, fais ça | `@verdict machine:+le remplacer=remplacer \| logbook:tout changer=changer` (`+` : la bonne) |
 | de plus en plus | `@paliers la marche=marche \| la salle=salle` |
+| la régularité, le yo-yo, avancer vers un objectif | `@allure regulier=régulier \| yoyo=yo-yo \| monte=montant \| descend=descendant` (une ligne tracée en direct sous une cible : régulière, elle l'atteint) |
 | des choses qui se remplacent, l'accroche | `@photo logbook:ton programme=programme \| dejeuner:ta diète=diète` (1 carte blanche) |
-| l'un contre l'autre, plus que | `@plateaux bol:tu manges=apportes,manges \| flamme:tu dépenses=dépense,dépense` (balance) |
+| l'un contre l'autre, plus que | `@plateaux bol:tu manges=apportes,manges \| flamme:tu dépenses=dépense,dépense` (balance : vérifier que le côté lourd est le bon ; `=-` : ce côté ne descend jamais ; `\| egal=mot` : elle revient droite) |
 
 `objet:étiquette=mot dit`. Filmé de près (menton sous 1000), le moteur place tout seul au-dessus de la tête ou sous les mots.
 
@@ -160,7 +161,7 @@ Avant de choisir, `antialgorithm` garde le carnet des idées déjà prises. Apr�
 
 Mesuré image par image : chez Leila Hormozi, le visage bouge de 1 à 3 % de la hauteur de l'écran. Chez nous il sautait de 12 à 16 %, parce que la caméra plongeait pour faire de la place au dessin. En `style: epure`, le moteur fait maintenant :
 - **aucune caméra** : l'image reste exactement celle qu'il a envoyée (30/12/2026). Le mouvement vient des sous-titres et des motions.
-- **le dessin se pose sur le buste**, sous les mots, ou au-dessus de sa tête quand il est filmé de près. Il porte sa propre ombre, rien ne s'assombrit.
+- **le dessin se pose sur le buste**, sous les mots, ou au-dessus de sa tête quand il est filmé de près. Il porte sa propre ombre, rien ne s'assombrit. Assis et filmé de plus loin, le moteur met les mots sous le menton et le dessin juste dessous, rien à régler.
 - **aucun détourage** tant que rien ne passe derrière lui.
 
 Scènes fines faites pour ça (`scenes_fins.py`) : `@mots petite ligne / #GRAND / petite ligne | page suivante` (l'accroche, la question à retenir), `@balance baisser`, `@semaines 68 | alimentation : assiette`, `@reprise arrêté | repris | tiers : 2/3`, `@ordonnance prescrit`, `@trio chrono=horaire | haltere=exercice | lune=fatigue`.

@@ -10,6 +10,7 @@
 
 La voix, la durée et les coupes ne changent pas. Détourage, dessin et encodage se font d'un seul passage, sur tous les cœurs.
 """
+import re
 import difflib
 import json
 import math
@@ -246,11 +247,20 @@ class Reel:
 
     def dessous(self, s):
         """Pendant l'accroche, la boîte blanche tient le haut : le dessin se pose sous les mots."""
-        return bool(self.leg_ou and self.titre and s["a"] < self.fin_titre - .1 and self.menton >= 1000 and not self.ciel)
+        if self.menton < 1000:
+            return bool(self.leg_ou and not self.ciel and not s.get("devant") and s.get("derriere"))
+        return bool(self.leg_ou and self.titre and s["a"] < self.fin_titre - .1 and not self.ciel)
 
     def perche(self, s):
-        if self.ciel or s.get("sans") or s.get("devant") or self.menton < 1000 or not self.leg:
+        if self.ciel or s.get("sans") or s.get("devant") or not self.leg:
             return None
+        if self.menton < 1000:
+            # Assis, filmé de plus loin : les mots sous le menton, le dessin juste en dessous, sur le pull. Jamais l'un sur l'autre.
+            if "perche" not in s:
+                v = self.vis["menton"]
+                bas = max(np.interp(q * 2, range(len(v)), v) for q in np.arange(max(0, s["a"]), min(self.d, s["z"]) + .25, .25))
+                s["perche"] = (min(max(bas, self.menton) + (120 if s.get("muet") else 215), 1200) + s.get("h", 420) * .45, .88)
+            return s["perche"]
         if self.dessous(s):
             # La boîte de l'accroche tient le haut : le dessin se pose sous les mots, comme la voiture sous « Lamborghini ».
             return 1600, .8
@@ -644,7 +654,8 @@ class Reel:
         boite(c, -w / 2, -h / 2, w, h, 16, BLANC, a, .35)
         # Le mot fort prend un coup de surligneur dans la 1re demi-seconde : l'accroche bouge toute seule.
         z = vite((t - .22) / .32)
-        fort = next(((i, q, m[1:].upper()) for i, (q, o) in enumerate(zip(l, self.titre.split(" / "))) for m in o.split() if m[0] == "*"), None)
+        # Plusieurs mots forts qui se suivent (« *prise *de *tête ») prennent le même trait.
+        fort = next(((i, q, " ".join(k[1:] for k in g.group().split()).upper()) for i, (q, o) in enumerate(zip(l, self.titre.split(" / "))) for g in [re.search(r"\*\S+(?: \*\S+)*", o)] if g), None)
         if fort and z > 0:
             i, q, m = fort
             x0 = large(q[: q.index(m)], "titre", px) - large(q, "titre", px) / 2

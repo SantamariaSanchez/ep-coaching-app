@@ -19,7 +19,7 @@
     @page ce qui marche | 1/3 | construis ton / *plan | logbook   page sombre plein écran : les numéros, un grand titre, 1 illustration ; 1,5 à 4 s, les pages d'une même série se suivent
     @etapes 2/3 : tu appliques                                  où on en est : les numéros, celui en cours allumé, son nom dessous
     @photo riz=prendre | huile=manger                           1 carte blanche, son objet dedans, elle change au mot dit
-    @plateaux bol:tu manges=mangés,apportes | haltere:tu dépenses=dépense   une balance : le côté dont il parle descend, 2 étiquettes
+    @plateaux bol:tu manges=mangés,apportes | haltere:tu dépenses=dépense   une balance : le côté dont il parle descend, 2 étiquettes ; « =- » : ce côté ne descend jamais ; « | egal=mot » : elle revient droite
 """
 import math
 
@@ -411,14 +411,16 @@ def photo(s, acc, g):
 
 def plateaux(s, acc, g):
     """Une balance : elle penche du côté dont il parle, et reste droite avant."""
-    l = nommes(s)[:2]
-    bascules = sorted((x, i) for i, (_, _, m) in enumerate(l) for x in instants(s, m))
+    l = nommes(s)
+    droit = [v for o, _, m in l[2:] if o == "egal" for v in instants(s, m)]
+    l = l[:2]
+    bascules = sorted([(x, i) for i, (_, _, m) in enumerate(l) if m != ["-"] for x in instants(s, m)] + [(x, None) for x in droit])
     def angle(t):
         a = 0.
         for x, i in bascules:
             if t > x:
                 u = t - x
-                a += ((13 if i else -13) - a) * (1 - math.exp(-u * 7) * math.cos(u * 11))
+                a += ((0 if i is None else 13 if i else -13) - a) * (1 - math.exp(-u * 7) * math.cos(u * 11))
         return a
 
     def dessin(c, t):
