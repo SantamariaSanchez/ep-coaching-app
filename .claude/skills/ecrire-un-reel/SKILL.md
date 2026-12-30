@@ -7,14 +7,14 @@ Ce qu'il faut savoir pour bien écrire n'est pas ici : c'est dans Notion. « CER
 
 ## Comprendre
 
-1. Lis « CERVEAU CLAUDE », « La voix d'Emmanuel » et « Ce que vit quelqu'un qui essaie de changer ». Puis, dans le tableau « Ma tâche, mes pages », la page qui sert à ce reel.
+1. Lis « CERVEAU CLAUDE », « La voix d'Emmanuel », « Ce que vit quelqu'un qui essaie de changer » et « Quand on parle, la phrase se fabrique devant quelqu'un ». Puis, dans le tableau « Ma tâche, mes pages », la page qui sert à ce reel.
 2. Choisis une situation exacte. Cherche-la dans le Dépôt rapide avec les mots que dirait la personne qui la vit.
 3. Lis 2 ou 3 vraies vidéos en entier. Une vidéo sur un tout autre sujet vaut le coup quand elle est forte. Demande-toi à chaque fois ce qui t'a fait rester.
 4. Ferme-les. Dis en 1 phrase ce qu'Emmanuel en pense. La phrase ne vient pas : change de sujet.
 
 ## Écrire
 
-D'un trait, comme il parle, à 1 personne. L'idée, la situation, la façon d'avancer et les mots viennent des vidéos. Les phrases sont à toi. La vie du créateur reste chez lui, et Emmanuel n'a aucun vécu inventé. Ce qui touche à l'entraînement, à la nourriture ou à la santé vient du Mastermind (`lib/coaching-knowledge.ts`).
+D'un trait, comme il parle, à 1 personne. Regarde la scène et la personne en face, pas ta phrase. L'idée, la situation, la façon d'avancer et les mots viennent des vidéos. Les phrases sont à toi. La vie du créateur reste chez lui, et Emmanuel n'a aucun vécu inventé. Ce qui touche à l'entraînement, à la nourriture ou à la santé vient du Mastermind (`lib/coaching-knowledge.ts`).
 
 ## Comparer
 
