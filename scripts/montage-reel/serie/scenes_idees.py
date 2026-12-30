@@ -126,7 +126,7 @@ def corrige(s, acc, g):
         av = av.strip()
         q = instants(s, [mot.strip()])[0]
         px = tenir(f"{av} {trop} {ap}", "chicit", 132, 880)
-        esp = px * .22
+        esp = px * .24
         la, lt, lp = (large(x, "chicit", px) for x in (av, trop, ap))
 
         def dessous(c, t):
@@ -137,7 +137,7 @@ def corrige(s, acc, g):
             x = 540 - tot / 2
             sortir_du_flou(c, av, x, Y, px, "chicit", u, f)
             if r < 1:
-                ecrire(c, trop, x + la + esp, Y + 26 * r, px, "chicit", BLANC, borne(u * 5) * (1 - f) * (1 - r) * (1 - .35 * k))
+                ecrire(c, trop, x + la + esp, Y + 26 * r, px, "chicit", BLANC, borne(u * 5) * (1 - f) * (1 - r) * (1 - .35 * k), pos="g")
             sortir_du_flou(c, ap, x + tot - lp, Y, px, "chicit", u - .1, f)
             trait_stylo(c, x + la + esp, x + la + esp + lt, Y - px * .27, k, (1 - f) * (1 - r), acc, 3)
         return {"zone": "ecran", "derriere": dessous, "sons": [(q, "mine", 1.), (q + .55, "glisse", .6)], "sans": True}
