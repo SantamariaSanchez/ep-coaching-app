@@ -58,8 +58,8 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
   const total = [...part.matchAll(/(six|quatre|trois|deux|un) (?=où|racontées)/g)].reduce((a, m) => a + n[m[1]], 0);
   assert.equal(total, 10);
   assert.match(REEL_MIX_RULE, /encyclopédie/);
-  // 29/12/2026 : tout le monde à la salle, le Mastermind pour les infos, jamais la vie d'un inconnu.
-  assert.match(REEL_MIX_RULE, /toute personne qui va à la salle/);
+  // 30/12/2026 : la personne de sa bio (débute, doute de son corps, veut changer), le Mastermind pour les infos, jamais la vie d'un inconnu.
+  assert.match(REEL_MIX_RULE, /18 ans ou plus, femme ou homme, qui débute ou recommence, qui doute de son corps/);
   assert.match(REEL_MIX_RULE, /vient du Mastermind/);
   assert.match(REEL_MIX_RULE, /ne raconte pas la vie d'un inconnu/);
   assert.match(REEL_OPENING_RULE, /5 à 18 mots/);
@@ -67,6 +67,7 @@ test("la répartition des reels totalise dix et refuse l'anecdote sans enjeu", (
   // La phrase du compte est donnée mot pour mot, une seule fois.
   assert.equal(REEL_VALUES_RULE.split(ACCOUNT_PHRASE).length, 2);
   assert.match(REEL_VOICE_RULE, /mesurés sur 704 transcriptions/);
+  assert.match(REEL_VOICE_RULE, /Regarde une scène et la personne en face/);
   assert.match(REEL_STAKES_RULE, /peut le perdre/);
   assert.match(REEL_STAKES_RULE, /dernier quart/);
 });
