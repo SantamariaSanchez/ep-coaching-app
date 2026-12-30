@@ -114,3 +114,14 @@ test("un prix déjà écrit dans la description ne se répète pas", () => {
   assert.equal(posted.split("10 €").length - 1, 1);
   assert.ok(posted.includes(DM_REQUEST_LINE));
 });
+
+test("une description sans phrase d'abonnement la reçoit, une seule fois et avant la présentation", () => {
+  const caption = "Sur quel exercice tes mains lâchent en premier ?\n\nÀ quoi servent les sangles de tirage à la salle.";
+  const script = { platform: "reel", instagram_caption: caption, pillar: "On fait le point" };
+  const posted = postedReelCaption(script, REEL_CAPTION_INTRO);
+  assert.equal(posted, `${caption}\n\n${REEL_CAPTION_FOLLOW}\n\n${REEL_CAPTION_INTRO}`);
+  assert.equal(postedReelCaption({ ...script, instagram_caption: posted }, REEL_CAPTION_INTRO), posted);
+  // Un autre coach garde sa description telle quelle.
+  assert.equal(postedReelCaption(script, null), caption);
+  assert.equal(postedReelCaption({ ...script, instagram_caption: `${caption}\n\n${REEL_CAPTION_INTRO}` }, REEL_CAPTION_INTRO), posted);
+});

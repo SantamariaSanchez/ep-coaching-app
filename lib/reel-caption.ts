@@ -68,7 +68,7 @@ const OLD_FOLLOW: [string, string][] = [
   ["Abonne-toi si tu t'es reconnue, on parle de tout ça ici", "Abonne-toi si ça t'est déjà arrivé, on parle de tout ça ici"],
 ];
 
-export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null }, intro: string | null | undefined): string {
+export function postedReelCaption(script: { platform?: string | null; instagram_caption?: string | null; title?: string | null; content?: string | null; pillar?: string | null }, intro: string | null | undefined): string {
   let caption = (script.instagram_caption ?? "").trim();
   if (!caption || script.platform !== "reel") return caption;
   for (const [before, now] of OLD_FOLLOW) caption = caption.replace(before, now);
@@ -80,7 +80,13 @@ export function postedReelCaption(script: { platform?: string | null; instagram_
     const price = asks.some((a) => /^\d+$/.test(a)) && !caption.includes(GUIDE_PRICE_LABEL) ? `${GUIDE_PRICE_LINE} ` : "";
     caption = [ask, `${price}${DM_REQUEST_LINE}`, ...rest].join("\n\n");
   }
-  if (!intro || caption.includes(intro)) return caption;
+  if (!intro) return caption;
+  // Une description écrite à la main oublie souvent l'abonnement (44 reels sur 146 le 30/12/2026).
+  if (!/\b(?:follow|abonne-toi)\b/i.test(caption)) {
+    const [before, after] = caption.includes(intro) ? caption.split(intro) : [caption, ""];
+    caption = [before.trim(), reelFollowLine(script), caption.includes(intro) ? `${intro}${after}` : ""].filter(Boolean).join("\n\n");
+  }
+  if (caption.includes(intro)) return caption;
   return `${caption}\n\n${intro}`;
 }
 
