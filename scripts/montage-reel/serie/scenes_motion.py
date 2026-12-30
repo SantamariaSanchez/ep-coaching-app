@@ -493,7 +493,7 @@ def plaque(s, acc, g):
                 ecrire(c, " ".join(m.upper() if q else m for m, q in x), 540, y + i * px * 1.12 + (1 - e) * 90, min(px, tenir(" ".join(m.upper() if q else m for m, q in x), "capit", px, 940)), "capit", "#1B0D04", borne((u - .1) * 10), ombre=0)
         c.restore()
         grain(c, .22 * v)
-    return {"zone": "ecran", "plein": True, "devant": dessus, "sans": True, "sons": [(max(0, s["a"] - .06), "souffle", 1.), (s["a"] + .14, "choc", .9)]}
+    return {"zone": "ecran", "plein": True, "devant": dessus, "sans": True, "sons": [(s["a"] - 1.02, "tension", .9)] * (s["a"] > 2) + [(max(0, s["a"] - .06), "souffle", 1.), (s["a"] + .14, "choc", .9)]}
 
 
 def page(s, acc, g):

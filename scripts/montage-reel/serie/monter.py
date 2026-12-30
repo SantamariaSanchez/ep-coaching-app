@@ -39,9 +39,10 @@ from scenes_trait import FORMATS as TRAITS  # noqa: E402
 from scenes_fins import FORMATS as FINES  # noqa: E402
 from scenes_idees import FORMATS as IDEES  # noqa: E402
 from scenes_motion import FORMATS as MOTION  # noqa: E402
+from scenes_reference import FORMATS as REFERENCE  # noqa: E402
 from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -431,7 +432,7 @@ class Reel:
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
-        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4}
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4, "feutre": 1, "tension": 0}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
             if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.42 if self.leg else .8 if self.epure else 1.6) for x in g):
@@ -641,6 +642,14 @@ class Reel:
         c.translate(540, y + h / 2)
         c.scale(s, s)
         boite(c, -w / 2, -h / 2, w, h, 16, BLANC, a, .35)
+        # Le mot fort prend un coup de surligneur dans la 1re demi-seconde : l'accroche bouge toute seule.
+        z = vite((t - .22) / .32)
+        fort = next(((i, q, m[1:].upper()) for i, (q, o) in enumerate(zip(l, self.titre.split(" / "))) for m in o.split() if m[0] == "*"), None)
+        if fort and z > 0:
+            i, q, m = fort
+            x0 = large(q[: q.index(m)], "titre", px) - large(q, "titre", px) / 2
+            yb = -h / 2 + 20 + px * (.9 + i * 1.2)
+            boite(c, x0 - 8, yb - px * .34, (large(m, "titre", px) + 16) * z, px * .44, 6, self.acc, a)
         for i, q in enumerate(l):
             ecrire(c, q, 0, -h / 2 + 20 + px * (.9 + i * 1.2), px, "titre", NOIR, a, ombre=0)
         c.restore()

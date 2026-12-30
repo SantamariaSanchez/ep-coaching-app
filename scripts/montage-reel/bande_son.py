@@ -47,6 +47,8 @@ SONS = {
     "etincelle": (["shimmer-short-sparkle", "shimmer-short-soft"], -4),
     "monnaie": (["money-coin-drop", "money-coin-stack"], -3),
     "tic": (["data-tick", "writing-marker-tick"], 0),
+    "feutre": (["writing-marker-underline", "writing-marker-draw"], 2),
+    "tension": (["riser-1s-soft"], -4),  # monte 1 s et s'arrête pile sur la rupture plein écran
     "craie": (["writing-chalk-draw", "writing-chalk-write"], 1),
 }
 

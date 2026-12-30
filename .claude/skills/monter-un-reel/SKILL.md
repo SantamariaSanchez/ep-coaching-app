@@ -108,6 +108,11 @@ Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie
 | une liste, puis son avis dessus | `@cartes … : bullshit` (croix rouge au mot dit) · `@cartes … : +réel` (coche verte). Garder 1 s de texte après le mot, sinon les croix partent aussitôt |
 | 1 phrase forte, un avis tranché | `@plaque × : C'est / complètement / *faux` (signe ou chiffre géant ton sur ton) |
 | une étape, une méthode | `@page ce qui marche \| 1/3 \| construis / *ton plan \| logbook` · `@etapes 2/3 : tu appliques` (petit, au-dessus de la tête) |
+| 1 phrase courte à faire tomber fort (1 ou 2 par reel) | `@compose s'il y a un / *problème` (3 tailles décalées, remplace le sous-titre) |
+| un mot clé qu'il explique ensuite | `@chapitre tu dois le / *maximiser \| curseur=vraiment,maximiser` · outils : `curseur`, `cadran`, `choix trop,juste=…`, `feutre=…` |
+| plusieurs étapes, où on en est | `@maillons applique=applique \| les bases=bases \| l'optimisation=ensuite` |
+| ne fais pas ça, fais ça | `@verdict machine:+le remplacer=remplacer \| logbook:tout changer=changer` (`+` : la bonne) |
+| de plus en plus | `@paliers la marche=marche \| la salle=salle` |
 | des choses qui se remplacent, l'accroche | `@photo logbook:ton programme=programme \| dejeuner:ta diète=diète` (1 carte blanche) |
 | l'un contre l'autre, plus que | `@plateaux bol:tu manges=apportes,manges \| flamme:tu dépenses=dépense,dépense` (balance) |
 
@@ -137,6 +142,14 @@ Autres motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
 | beaucoup de volume, peu de calories, puis l'inverse | `@volume volume \| calories` · `@volume > simples \| hauts` |
 | 1 chose rare parmi les autres | `@rare rare` |
 | les tâches qui se font seules, celle qui reste | `@taches tâches \| valeur` |
+
+**Relevé sur les 6 références du 30/12/2026** (Marvin Ndiaye en pub, artzenmedia, realskytan, alexgodlewsky, longevitypenguin, angelique.ecomads) :
+
+- **Le dessin explique, il ne décore pas.** Leur objet fait ce que dit la phrase : la réglette monte quand il dit « augmenter », le bouton bascule quand il dit « plutôt ». Si on coupe le son, on comprend encore. Sinon, pas de dessin.
+- **2 ou 3 effets forts par reel, pas tous.** Chaque créateur a 1 système (un titre et son outil, des tuiles, une chaîne) et le répète. On choisit le système d'après la structure du texte : méthode → `@maillons` ou `@page` ; erreur puis correction → `@cartes : …` ou `@verdict` ; notion → `@chapitre` ; opposition → `@plateaux`.
+- **Le son suit l'objet** : clic ou pop pour un texte qui surgit, souffle pour un mouvement, clavier pour des mots tapés, feutre pour un trait à la main, déclencheur pour une photo, montée de 1 s qui s'arrête pile sur une rupture. Déjà branché dans chaque format.
+- **Les 4 premières secondes portent le plus de travail**, ensuite ça se calme : chez Marvin Ndiaye, tout le reste n'est que des sous-titres. L'accroche est surlignée toute seule à 0,2 s.
+- **Pas repris, exprès** : l'image réduite dans un cadre, le noir et blanc, le mot derrière la tête (détourage déjà refusé), les faux articles et faux messages, les néons, le jaune à la place de notre orange.
 
 Au trait fin (`@peau`, `@volume`, `@taches`, `@rare`) : seulement sur un buste sombre, jamais au-dessus de sa tête, on ne les voit pas.
 

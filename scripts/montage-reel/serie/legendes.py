@@ -27,7 +27,7 @@ class Legendes:
         self.pages, self.sons = [], []
         for i, b in enumerate(r.blocs):
             s = b["scene"]
-            if s and (s.get("sans") or s.get("legende")):
+            if s and (s.get("sans") or s.get("legende") or s.get("muet")):
                 continue
             w = []
             for g in (g for p in b["parts"] for g in p):
@@ -44,6 +44,8 @@ class Legendes:
                 p["a"] = -1.
                 for m in p["mots"]:
                     m[1] = -1. if m[1] < .5 else m[1]
+            for m in (l := [m for m in p["mots"] if m[3]]):
+                m[1] = l[0][1]  # « du poids » arrive d'un bloc, pas « du » puis « poids »
             self.poser(p)
             fort = next((m for m in p["mots"] if m[3]), None)
             if fort and fort[1] > .1:
