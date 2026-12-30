@@ -13,6 +13,9 @@
     @foule plupart                                              une foule de points, la plupart s'allument
     @series combien                                             les séries d'une machine, cochées une par une (« combien *» : toutes se cochent)
     @monte valeur                                               une courbe pleine qui grimpe et dépasse le cadre
+    @cartes machine:métabolisme=métabolisme | haltere:séance=salle   des cartes « ? » au-dessus de lui, chacune se retourne au mot dit, avec son nom dessous
+    @photo riz=prendre | huile=manger                           1 carte blanche, son objet dedans, elle change au mot dit
+    @plateaux bol:tu manges=mangés,apportes | haltere:tu dépenses=dépense   une balance : le côté dont il parle descend, 2 étiquettes
 """
 import math
 
@@ -313,4 +316,114 @@ def monte(s, acc, g):
     return scene(dessin, [(q, "monte", .9), (q + .5, "etincelle", 1.)])
 
 
-FORMATS = {f.__name__: f for f in (lancer, tourne, refus, duel, pluie, bat, pages, minuteur, bascule, reseau, foule, series, monte)}
+def nommes(s):
+    """« objet:étiquette=mot,mot » : l'étiquette et les mots qui déclenchent."""
+    l = []
+    for x in items(s["arg"]):
+        g, _, m = x.partition("=")
+        o, _, e = g.partition(":")
+        l.append((o.strip(), e.strip(), [q.strip() for q in (m or o).split(",")]))
+    return l
+
+
+def cartes(s, acc, g):
+    l = nommes(s)
+    n = len(l)
+    q = instants(s, [m[0] for *_, m in l])
+    if s["a"] < .3:
+        q = [-9. if x < .5 else x for x in q]
+    w = min(300, (1010 - 24 * (n - 1)) / n)
+    h = min(w * .92, 270)
+    px = min([tenir(e, "sous", 46, w + 16) for _, e, _ in l if e] or [42])
+
+    def dessin(c, t):
+        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, depuis(s, t) if s["a"] > .3 else 9.
+        ici = max([i for i in range(n) if t > q[i]], key=lambda i: q[i], default=None)
+        for i, (o, e, _) in enumerate(l):
+            x = 540 + (i - (n - 1) / 2) * (w + 24)
+            a = ressort((u - i * .06) / .4)
+            r = (t - q[i]) / .36  # elle se retourne
+            k = abs(math.cos(math.pi * borne(r))) if 0 < r < 1 else 1.
+            z = 1 + (.09 * ressort((t - q[i]) / .4) if i == ici else 0)
+            c.save()
+            c.translate(x, Y - 30 + (1 - a) * -260 + f * -200)
+            c.scale(max(.02, k) * z, z)
+            if r > .5:
+                boite(c, -w / 2, -h / 2, w, h, 26, "#FFFFFE", 1 - f, .4)
+                coller(c, o, 0, 0, w * .98, h * .98, 1 - f)
+            else:
+                boite(c, -w / 2, -h / 2, w, h, 26, "#17181D", (1 - f) * .94, .4, 4, "#FFFFFE")
+                ecrire(c, "?", 0, h * .16, h * .5, "titre", "#FFFFFE", 1 - f, ombre=0)
+            c.restore()
+            if e and r > .5:
+                v = ressort((r - .5) * .36 / .3)
+                porter(c, e, x, Y - 30 + h / 2 + 56 + (1 - v) * 24, px, "sous", (1 - f) * borne(v * 2))
+                ecrire(c, e, x, Y - 30 + h / 2 + 56 + (1 - v) * 24, px, "sous", BLANC, (1 - f) * borne(v * 2), ombre=0)
+    return {**scene(dessin, [(x, "papier" if i % 2 else "pop", 1.) for i, x in enumerate(q) if x > 0]), "h": h + 100}
+
+
+def photo(s, acc, g):
+    l = nommes(s)
+    q = instants(s, [m[0] for *_, m in l])
+    if s["a"] < .3:
+        q[0] = -9.
+
+    def dessin(c, t):
+        f, Y = fuite(s, t, .2), g(t)[0] - 270
+        ici = max([i for i in range(len(l)) if t > q[i]], key=lambda i: q[i], default=None)
+        if ici is None:
+            return
+        o, e, _ = l[ici]
+        v = ressort((t - q[ici]) / .42)
+        c.save()
+        c.translate(540, Y + (1 - v) * 240 + f * 300)
+        c.rotate((-3 if ici % 2 else 3) + (1 - v) * 14)
+        c.scale(.75 + .25 * v, .75 + .25 * v)
+        boite(c, -270, -205, 540, 410, 34, "#FFFFFE", 1 - f, .4)
+        coller(c, o, 0, -40 if e else 0, 500, 340 if e else 390, 1 - f)
+        if e:
+            ecrire(c, e, 0, 172, tenir(e, "sous", 58, 480), "sous", "#111015", 1 - f, ombre=0)
+        c.restore()
+    return scene(dessin, [(x, "pop", 1.) for x in q if x > 0])
+
+
+def plateaux(s, acc, g):
+    """Une balance : elle penche du côté dont il parle, et reste droite avant."""
+    l = nommes(s)[:2]
+    bascules = sorted((x, i) for i, (_, _, m) in enumerate(l) for x in instants(s, m))
+    def angle(t):
+        a = 0.
+        for x, i in bascules:
+            if t > x:
+                u = t - x
+                a += ((13 if i else -13) - a) * (1 - math.exp(-u * 7) * math.cos(u * 11))
+        return a
+
+    def dessin(c, t):
+        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, depuis(s, t) if s["a"] > .3 else 9.
+        e = ressort(u / .5)
+        r = math.radians(angle(t))
+        ici = next((i for x, i in reversed(bascules) if t > x), None)
+        c.saveLayerAlpha(None, int(255 * (1 - f)))
+        c.translate(540, Y + (1 - e) * -300)
+        for coul, tr, dy in (("#05070C", 26, 6), ("#FFFFFE", 14, 0)):
+            p = pinceau(coul, .35 if dy else 1, tr)
+            p.setStrokeCap(skia.Paint.kRound_Cap)
+            c.drawLine(0, -170 + dy, 0, 205 + dy, p)
+            c.drawLine(-95, 205 + dy, 95, 205 + dy, p)
+            c.drawLine(-300 * math.cos(r), -170 - 300 * math.sin(r) + dy, 300 * math.cos(r), -170 + 300 * math.sin(r) + dy, p)
+        c.drawCircle(0, -170, 24, pinceau(acc))
+        for i, (o, nom, _) in enumerate(l):
+            k = 1 if i else -1
+            x, y = k * 300 * math.cos(r), -170 + k * 300 * math.sin(r)
+            for d in (-120, 120):
+                c.drawLine(x, y, x + d, y + 190, pinceau("#FFFFFE", 1, 6))
+            z = 1.12 if i == ici else .92
+            coller(c, o, x, y + 118, 250 * z, 200 * z)
+            boite(c, x - 195, y + 200, 390, 98, 20, "#FFFFFE" if i != ici else acc, 1, .35)
+            ecrire(c, nom, x, y + 268, tenir(nom, "sous", 66, 350), "sous", "#111015", 1, ombre=0)
+        c.restore()
+    return scene(dessin, [(x, "bascule", 1.) for x, _ in bascules])
+
+
+FORMATS = {f.__name__: f for f in (lancer, tourne, refus, duel, pluie, bat, pages, minuteur, bascule, reseau, foule, series, monte, cartes, photo, plateaux)}

@@ -24,6 +24,7 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parent)]
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
+from fiche import nu  # noqa: E402
 import skia  # noqa: E402
 
 import fiche as F  # noqa: E402
@@ -242,14 +243,22 @@ class Reel:
         bas = menton + 85 * self.encre  # à l'encre : sous le col, souvent noir
         return (min(bas + 580, 1500 if menton < 1000 else 1650), bas) if self.sur_buste(s) else (haut, menton)
 
+    def dessous(self, s):
+        """Pendant l'accroche, la boîte blanche tient le haut : le dessin se pose sous les mots."""
+        return bool(self.leg_ou and self.titre and s["a"] < self.fin_titre - .1 and self.menton >= 1000 and not self.ciel)
+
     def perche(self, s):
         if self.ciel or s.get("sans") or s.get("devant") or self.menton < 1000 or not self.leg:
             return None
+        if self.dessous(s):
+            # La boîte de l'accroche tient le haut : le dessin se pose sous les mots, comme la voiture sous « Lamborghini ».
+            return 1600, .8
         if "perche" not in s:
             v = self.vis["haut"]
             place = min(np.interp(q * 2, range(len(v)), v) for q in np.arange(max(0, s["a"]), min(self.d, s["z"]) + .25, .25)) - 70
-            k = borne(place / 420, .72, 1.1)
-            s["perche"] = (max(75 + place / 2, 80 + 200 * k), k)
+            h = s.get("h", 420)
+            k = borne(place / h, .72, 1.1 if h == 420 else 1.)
+            s["perche"] = (max(75 + place / 2, 80 + h * .48 * k), k)
         return s["perche"]
 
     def toit(self, t):
@@ -343,6 +352,12 @@ class Reel:
     def poser(self):
         """Les sous-titres : le bloc empilé derrière la tête, ou une petite ligne sur la poitrine quand un format parle."""
         self.sons = []
+        self.leg_ou = self.regl["legende"] in LEGENDES
+        self.fin_titre = 0.
+        if self.titre:
+            m = [v for b in self.blocs for p in b["parts"] for g in p for v in zip(g["mots"], g["t"])]
+            fin = nu(self.regl["jusque"])
+            self.fin_titre = next((v[1] for x, v in m if fin and nu(x) == fin), 5.)
         self.leg = Legendes(self, self.regl["legende"]) if self.regl["legende"] in LEGENDES else None
         _mode["vif"] = bool(self.leg)
         self.sons += self.leg.sons if self.leg else []
@@ -586,6 +601,8 @@ class Reel:
     def titre_haut(self, c, t):
         """L'étiquette du sujet, tant que le premier passage dure."""
         z = min([s["a"] for s in self.scenes] + [4.2])
+        if self.leg:
+            return self.boite_accroche(c, t)
         if not self.titre or t > z or z < 1:
             return
         f = borne((t - z + .15) / .15)
@@ -605,6 +622,28 @@ class Reel:
             w, y = large(x, "gras", 58) + 48, min(self.geo(t)[1] + 330, 1540 - 80 * len(l)) + i * 78
             boite(c, 540 - w / 2, y - 58 + f * 60, w, 84, 14, BLANC, 1 - f)
             ecrire(c, x, 540, y + f * 60, 58, "gras", NOIR, 1 - f, ombre=0)
+
+    def boite_accroche(self, c, t):
+        """La boîte blanche de Marvin Ndiaye : au-dessus de sa tête, là dès la 1re image, le temps de l'accroche."""
+        z = self.fin_titre
+        if not self.titre or t > z:
+            return
+        l = [" ".join(m[1:].upper() if m[0] == "*" else m for m in q.split()) for q in self.titre.split(" / ")]
+        px = min(tenir(q, "titre", 62, 820) for q in l)
+        w, h = max(large(q, "titre", px) for q in l) + 60, len(l) * px * 1.2 + 40
+        if "haut_titre" not in self.__dict__:
+            v = self.vis["haut"]
+            self.haut_titre = min(np.interp(q * 2, range(len(v)), v) for q in np.arange(0, z + .25, .25))
+        y = max(120, self.haut_titre - 50 - h)
+        s = 1 + .07 * max(0., 1 - t / .3) - .25 * borne((t - z + .14) / .14)
+        a = 1 - borne((t - z + .14) / .14)
+        c.save()
+        c.translate(540, y + h / 2)
+        c.scale(s, s)
+        boite(c, -w / 2, -h / 2, w, h, 16, BLANC, a, .35)
+        for i, q in enumerate(l):
+            ecrire(c, q, 0, -h / 2 + 20 + px * (.9 + i * 1.2), px, "titre", NOIR, a, ombre=0)
+        c.restore()
 
     def derriere_lui(self, s):
         """Le détourage ne sert que si quelque chose passe vraiment derrière lui."""

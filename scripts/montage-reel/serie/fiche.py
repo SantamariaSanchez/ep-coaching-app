@@ -56,14 +56,14 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "rose", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"accent": "#FFA02E", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "blanc", "jusque": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):
             continue
         if not l:
             ouverte = None
-        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende|camps|chapitres|lettres|arrivee|encre|place) ?:", l):
+        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende|jusque|camps|chapitres|lettres|arrivee|encre|place) ?:", l):
             k, v = l.split(":", 1)
             regl[k.strip()] = v.split(" //")[0].strip()
         elif l.startswith("@"):

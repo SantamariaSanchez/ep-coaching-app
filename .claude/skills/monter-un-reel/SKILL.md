@@ -91,22 +91,24 @@ et t'y es / *quand même
 
 Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bruitages et les motion design en plusieurs styles, pas l'image de base (un reel rendu en noir et blanc avait perdu en qualité). En `style: epure`, son image passe donc au pixel près : ni noir et blanc, ni correction de couleur, ni netteté, ni assombrissement, ni recadrage, ni zoom. Un texte ou un dessin porte sa propre ombre. Ne jamais remettre un de ces effets sans sa demande.
 
-### Un style différent par reel (30/12/2026)
+### 1 seule écriture, 1 accroche travaillée (30/12/2026, remplace « un style différent par reel »)
 
-Dans un lot, 2 reels ne se ressemblent jamais : la famille de sous-titres, la couleur, la musique et les motions changent. 1 mouvement toutes les 3 à 5 secondes, 1 bruitage toutes les 1,2 à 2 secondes.
+Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
-| `legende:` | Ce que ça donne |
+- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 1 à 3 mots blancs, Inter, même place sous le menton. `*mot` : même police, plus gros, sur la ligne d'en dessous. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
+- **L'accroche, sur chaque reel** : `titre: Comment *prendre ou *perdre / du poids, en 60 secondes` (2 lignes au plus, tiré de ce qu'il dit), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@photo`, `@plateaux` ou `@cartes`.
+- **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
+- Ce qui varie d'un reel à l'autre : l'accroche, les dessins, la musique. Rien d'autre.
+
+| Il dit | Format |
 |---|---|
-| `pastille` | une ligne, une pastille de couleur saute de mot en mot |
-| `rafale` | 1 ou 2 mots énormes à la fois (avec `lettres: affiche`) |
-| `empile` | des lignes de tailles très différentes, qui arrivent de chaque côté |
-| `tape` | machine à écrire, curseur, le mot fort dans un bloc (avec `lettres: machine`) |
-| `vague` | chaque lettre saute à son tour |
-| `duo` | petites capitales, puis LE mot en grande italique de couleur (le style qu'il a choisi avec 6200) |
+| une liste de 2 à 4 choses | `@cartes flamme:métabolisme=métabolisme \| haltere:la salle=salle` (cartes « ? » qui se retournent au mot dit) |
+| des choses qui se remplacent, l'accroche | `@photo logbook:ton programme=programme \| dejeuner:ta diète=diète` (1 carte blanche) |
+| l'un contre l'autre, plus que | `@plateaux bol:tu manges=apportes,manges \| flamme:tu dépenses=dépense,dépense` (balance) |
 
-`*mot` marque le mot fort, même au milieu d'une ligne : plus grand, en couleur, avec son bruitage. Autres réglages : `lettres: main` (écriture à la main), `encre: noire` (tout s'écrit en noir), `place: ciel` (filmé d'en bas, ciel vide : tout se pose au-dessus de sa tête). Filmé de près (menton sous 1000), les dessins montent seuls au-dessus de sa tête et le buste reste aux mots.
+`objet:étiquette=mot dit`. Filmé de près (menton sous 1000), le moteur place tout seul au-dessus de la tête ou sous les mots.
 
-Motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
+Autres motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
 
 | Il dit | Format |
 |---|---|
@@ -260,7 +262,6 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 
 **Le reel « textures »** : quand il demande du riche, ou pour une liste. 1 matière par idée, un plein écran de 1 à 4 secondes, puis lui, puis une autre matière : clair, lui, noir, lui, couleur pleine. Ce qui tient l'ensemble : 1 seul `accent` vif (`#A6F75B` ou la couleur du reel), 2 écritures (grande italique à empattements, grasse droite), tout sort du flou. Ici, le plein écran peut prendre la moitié du reel ; ailleurs, garder 1 à 3 formats forts.
 
-`legende: boite` dans les réglages : sous-titres noirs sur petites étiquettes blanches, 1 à 3 mots. Pour une histoire vécue, quand le fond est chargé. Sinon garder les petits sous-titres blancs.
 
 **Formats directs** (15 références du 29/12/2026, dont 2 de Marvin Ndiaye), avec tous les styles :
 
@@ -280,7 +281,6 @@ Un élément apparaît quand un de ses mots est dit : reprendre le mot exact de 
 - `camps: je garde = les œufs, le riz | je jette = le jus` : 2 étiquettes, celle dont il parle grandit aux mots donnés, l'autre rapetisse. Avec `@cas` pour chaque situation, c'est la formule « j'embauche, j'embauche pas » de Marvin : facile à répéter d'un reel à l'autre.
 - `chapitres: le squat = le premier | le tirage = le deuxième` : le numéro et le nom du point en cours, en haut à gauche.
 - `titre: Tu perds *5 semaines par an` (avec un `*mot`) : 1 grande boîte blanche sous les sous-titres pendant l'accroche, rien d'autre. Marche aussi en épuré.
-- `legende: duo` : petite ligne en capitales, puis LE mot en grande italique colorée. Marquer `*le mot` dans la fiche.
 
 **Ses b-rolls.** Ce qu'il a filmé et envoyé est permis (29/12/2026), et rien d'autre : jamais de banque d'images. Ils sont gardés dans Notion, page « B-ROLLS d'Emmanuel ». La machine est neuve : les télécharger de là, puis `$P $M broll nom fichier.mp4 [début fin]` (convertit aussi les couleurs du téléphone). Il en envoie un nouveau : le couper plan par plan, le ranger, l'ajouter à la page. Un b-roll seulement quand il parle de ce qu'on y voit. Les gens filmés à un événement ne sont jamais présentés comme ses clientes. Jamais dans le dépôt, il est public.
 
