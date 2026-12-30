@@ -35,10 +35,10 @@ D'abord `mangeur-famille`, seul : il lit une famille une fois et relève tout. U
 
 | Besoin | Agents |
 | --- | --- |
-| Trouver le sujet | `mangeur-douleurs`, `mangeur-objections`, `mangeur-titres` |
-| Un reel d'aide | `mangeur-gestes`, `mangeur-comparaisons`, `mangeur-objections` |
+| Trouver le sujet | `mangeur-douleurs`, `mangeur-titres` |
+| Un reel d'aide | `mangeur-structures`, `mangeur-gestes`, `mangeur-comparaisons` |
 | Une histoire | `mangeur-scenes`, `mangeur-dialogues`, `mangeur-contre-pieds` |
-| Un avis | `mangeur-coups-de-gueule`, `mangeur-contre-pieds`, `mangeur-objections` |
+| Un avis | `mangeur-coups-de-gueule`, `mangeur-contre-pieds`, `mangeur-structures` |
 | Le plan | `mangeur-structures`, `mangeur-relances`, `mangeur-conseils` |
 | Le début et la fin | `mangeur-titres`, `mangeur-premieres-phrases`, `mangeur-fins` |
 | La voix | `mangeur-mots`, `mangeur-rythme` |

@@ -101,10 +101,10 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
       "Écris-moi le script d'un format \"j'ai testé [PRATIQUE/MÉTHODE] pendant [X] jours\" sur : [SUJET]. Structure : hook qui annonce le test et le enjeu (pas encore le résultat), le protocole exact suivi (2-3 phrases factuelles, pas de blabla), ce qui a réellement changé (mesurable si possible, honnête si le résultat est mitigé), la conclusion pratique pour quelqu'un qui voudrait tester pareil. Ne jamais inventer un résultat chiffré que je ne t'ai pas donné, demande-le-moi si je ne l'ai pas précisé.",
   },
   {
-    title: "Script réponse à une objection",
+    title: "Script qui fait tomber une excuse",
     category: "Script",
     prompt:
-      "Voici une objection fréquente que j'entends : [OBJECTION, ex. 'je n'ai pas le temps', 'c'est trop cher', 'j'ai déjà essayé et ça n'a pas marché']. Écris-moi un script court (30-45s) qui la déconstruit sans être sur la défensive : reformule l'objection pour montrer que je la comprends vraiment, explique la croyance ou le raisonnement caché derrière, apporte un contre-argument concret et vérifiable (pas juste rassurant), termine sur une ouverture (pas une vente forcée).",
+      "Voici une raison qu'on me donne souvent pour ne pas s'y mettre : [EXCUSE, ex. 'je n'ai pas le temps', 'j'ai déjà essayé']. Écris-moi un script de 1 à 2 minutes qui donne directement l'argument, sans citer l'excuse ni écrire « oui mais » : la situation exacte de la personne, la vraie cause, un exemple qui vient d'une transcription, ce qu'elle peut faire. Suis l'ordre d'une vraie vidéo et finis sur sa dernière idée.",
   },
   {
     title: "Script duo/débat (2 points de vue)",

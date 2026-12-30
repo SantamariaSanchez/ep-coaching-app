@@ -156,11 +156,11 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     icon: Users,
     color: "var(--ep-violet)",
     description: "Tu joues 2 rôles qui se répondent (toi le coach et ton client sceptique, par exemple), filmés séparément puis montés en dialogue.",
-    structure: ["Présentation des rôles (A et B)", "B pose l'objection ou l'idée reçue", "A répond, B relance", "Chute et appel à l'action"],
+    structure: ["Présentation des rôles (A et B)", "B pose sa vraie question", "A répond, B relance", "Chute et appel à l'action"],
     tips: ["Filme toutes les répliques de A d'un coup, puis toutes celles de B (mode tournage : filtre A ou B).", "Change un détail entre les 2 rôles (casquette, t-shirt, côté du cadre).", "Garde le même cadrage et la même lumière pour les 2."],
     shape: "dialogue",
     shapeHint: "Les rôles en tête (« A = moi, le coach » / « B = mon client sceptique »), puis une réplique par ligne : « A : ... » ou « B : ... ».",
-    template: "A = [moi, le coach]\nB = [mon client sceptique]\n\nB : [l'objection ou l'idée reçue]\nA : [ta réponse]\nB : [relance]\nA : [réponse + appel à l'action]",
+    template: "A = [moi, le coach]\nB = [mon client sceptique]\n\nB : [sa vraie question]\nA : [ta réponse]\nB : [relance]\nA : [réponse + appel à l'action]",
     filmed: true,
   },
   {
