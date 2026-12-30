@@ -7,7 +7,7 @@ Ce qu'il faut savoir pour bien écrire n'est pas ici : c'est dans Notion. « CER
 
 ## Comprendre
 
-1. Lis « CERVEAU CLAUDE », « La voix d'Emmanuel » et « Ce que vit quelqu'un qui va à la salle ». Puis la page qui sert à ce reel : pourquoi on s'arrête, pourquoi on reste, comment on raconte, comment on donne un avis franc.
+1. Lis « CERVEAU CLAUDE », « La voix d'Emmanuel » et « Ce que vit quelqu'un qui essaie de changer ». Puis, dans le tableau « Ma tâche, mes pages », la page qui sert à ce reel.
 2. Choisis une situation exacte. Cherche-la dans le Dépôt rapide avec les mots que dirait la personne qui la vit.
 3. Lis 2 ou 3 vraies vidéos en entier. Une vidéo sur un tout autre sujet vaut le coup quand elle est forte. Demande-toi à chaque fois ce qui t'a fait rester.
 4. Ferme-les. Dis en 1 phrase ce qu'Emmanuel en pense. La phrase ne vient pas : change de sujet.

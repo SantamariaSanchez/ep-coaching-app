@@ -3,7 +3,7 @@ name: repondre-et-convertir
 description: Répondre à un commentaire ou à une conversation, envoyer un guide, proposer l'audit. À utiliser pour préparer une réponse, jamais pour écrire à quelqu'un qui n'a rien demandé.
 ---
 
-Un message à une personne part seulement avec l'accord d'Emmanuel : ce skill prépare le texte.
+Un message à une personne part seulement avec l'accord d'Emmanuel : ce skill prépare le texte. Avant d'écrire, lis « Quelqu'un qui doute finit par dire la vraie raison » dans la mémoire de Notion.
 
 1. **Elle a commenté ou écrit en premier.** Sinon, rien. Jamais de message à froid, jamais de relance après un silence ou un non.
 2. **D'abord donner ce qui est promis** : le lien du guide de CE reel (`guideDmLink`), ou la réponse à sa question. Pour un guide : le prix (10 €) est dit avant le lien, l'email d'abord, le paiement ensuite. Jamais « gratuit ».

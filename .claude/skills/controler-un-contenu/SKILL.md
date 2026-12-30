@@ -5,7 +5,7 @@ description: Relire un reel, un post ou une vidéo avant de l'enregistrer, et ap
 
 ## Avant
 
-Relis « Ce que vit quelqu'un qui va à la salle » dans la mémoire de Notion, puis lis ton texte comme cette personne, le doigt sur la vidéo d'après.
+Relis « Ce que vit quelqu'un qui essaie de changer » dans la mémoire de Notion, puis lis ton texte comme cette personne, le doigt sur la vidéo d'après.
 
 - À quel mot est-ce que tu pars ?
 - Est-ce que tu te dis « c'est moi », ou est-ce que ça parle à tout le monde ?

@@ -3,7 +3,7 @@ name: ecrire-une-video-youtube
 description: "Écrire une vidéo YouTube d'Emmanuel : lire la mémoire de Notion, trouver le titre et la miniature d'abord, comprendre une vraie vidéo longue, écrire, comparer, enregistrer. À utiliser pour tout script long et pour refaire un plan qui perd les gens au milieu."
 ---
 
-Quelqu'un va passer 10 ou 20 minutes avec Emmanuel. Ce qui fait qu'il reste, et qu'il revient, est écrit dans Notion : « YouTube : passer 20 minutes avec quelqu'un » et « Pourquoi on reste jusqu'au bout », dans « Mémoire ». Lis-les en entier avec « CERVEAU CLAUDE », « La voix d'Emmanuel » et « Ce que vit quelqu'un qui va à la salle ».
+Quelqu'un va passer 10 ou 20 minutes avec Emmanuel. Ce qui fait qu'il reste, et qu'il revient, est écrit dans Notion, dans « Mémoire » : « YouTube : passer 20 minutes avec quelqu'un », « Le titre parle en premier : la première minute lui répond » et « Pourquoi on reste jusqu'au bout ». Lis-les en entier avec « CERVEAU CLAUDE », « La voix d'Emmanuel » et « Ce que vit quelqu'un qui essaie de changer ».
 
 1. **La question** : une question que quelqu'un se pose vraiment (`questions_clientes`) et qu'aucune vidéo ne traite.
 2. **Le titre et la miniature d'abord**, à partir de vrais titres qui ont marché. Si tu ne cliquerais pas, change avant d'écrire.
