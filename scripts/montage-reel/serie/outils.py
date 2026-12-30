@@ -26,13 +26,13 @@ _mode = {}
 ENCRE = {"#FFFFFF": ("#14161C", 1.), "#05070C": ("#FFFFFE", .5), "#14040A": ("#FFFFFE", 1.6), "#000000": ("#FFFFFE", .4), "#0A0C11": ("#F4F5F7", 1.), "#C9CBD1": ("#6B6F78", 1.)}
 
 
-def habiller(nom, encre=False):
+def habiller(nom, encre=False, veste=False):
     if nom not in LETTRES:
         raise SystemExit(f"lettres : au choix {', '.join(LETTRES)}")
     if _mode.get("nom", "fine") != nom:
         for k in [k for k in _i if len(k) == 3 and isinstance(k, tuple)]:
             del _i[k]
-    _mode.update(nom=nom, a=LETTRES[nom], encre=encre)
+    _mode.update(nom=nom, a=LETTRES[nom], encre=encre, veste=veste)
 
 
 def preparer_polices():

@@ -152,7 +152,7 @@ class Reel:
         self.v, self.mots = str(v), json.loads(c["mots"].read_text())
         regl, self.blocs, scenes, self.oublis, self.corriges = F.lire(c["fiche"].read_text(), self.mots)
         self.encre, self.ciel = regl["encre"] == "noire", regl["place"] == "ciel"
-        habiller(regl["lettres"], self.encre)
+        habiller(regl["lettres"], self.encre, self.encre and not self.ciel)
         self.allume = regl["arrivee"] == "allume"
         self.acc, self.titre, self.mur, self.d = regl["accent"], regl["titre"], regl["mur"], duree(self.v)
         self.vis, self.epure = visage(v), regl["style"] == "epure"

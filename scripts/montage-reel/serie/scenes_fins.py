@@ -12,6 +12,7 @@ import math
 import skia
 
 from outils import *  # noqa: F403
+from outils import _mode
 from scenes import fuite, instants, items
 from scenes_epure import DESSINS, FIN, ligne, trace_de, verre
 from scenes_trait import depuis, fond
@@ -44,7 +45,7 @@ def mots(s, acc, g):
     for l in pages:
         r, y = [], 0.
         for x, gros in l:
-            nom = "chicit" if gros else "leger"
+            nom = ("serif" if _mode.get("veste") else "chicit") if gros else "titre" if _mode.get("veste") else "leger"
             px = tenir(x, nom, 300 if len(x) < 5 else 172, 900) if gros else 62
             y += px * (.8 if gros else 1.12) + (18 if gros and r else 0)
             r.append((x, nom, px, y))
@@ -59,9 +60,9 @@ def mots(s, acc, g):
             if t < q[i] or k >= 1:
                 continue
             Y = min(menton + 330 - h / 2, 1500 - h)
-            Y = max(Y, menton + 70)
+            Y = max(Y, menton + (125 if _mode.get("veste") else 70))  # à l'encre sur la veste : sous le col noir
             for j, (x, nom, px, y) in enumerate(l):
-                sortir_du_flou(c, x, 540, Y + y, px, nom, t - q[i] - j * .09, k, pos="c")
+                sortir_du_flou(c, x, 540, Y + y, px, nom, t - q[i] - j * .09, k, pos="c", coul=acc if nom == "serif" else BLANC)
     return {"zone": "haut", "derriere": dessous, "sans": True, "sons": [(max(.05, a), "volet", .6) for a in q]}
 
 
