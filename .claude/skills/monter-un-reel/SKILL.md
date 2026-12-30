@@ -139,8 +139,7 @@ Avant de choisir, `antialgorithm` garde le carnet des idées déjà prises. Apr�
 
 Mesuré image par image : chez Leila Hormozi, le visage bouge de 1 à 3 % de la hauteur de l'écran. Chez nous il sautait de 12 à 16 %, parce que la caméra plongeait pour faire de la place au dessin. En `style: epure`, le moteur fait maintenant :
 - **aucune caméra** : l'image reste exactement celle qu'il a envoyée (30/12/2026). Le mouvement vient des sous-titres et des motions.
-- **`!+` en tête de ligne** : plan serré (13 %) sur une phrase forte. 2 ou 3 par reel, sans dessin.
-- **le dessin se pose sur le buste**, sous les mots, et le buste s'assombrit doucement. Jamais au-dessus de la tête, jamais de faux mur.
+- **le dessin se pose sur le buste**, sous les mots, ou au-dessus de sa tête quand il est filmé de près. Il porte sa propre ombre, rien ne s'assombrit.
 - **aucun détourage** tant que rien ne passe derrière lui.
 
 Scènes fines faites pour ça (`scenes_fins.py`) : `@mots petite ligne / #GRAND / petite ligne | page suivante` (l'accroche, la question à retenir), `@balance baisser`, `@semaines 68 | alimentation : assiette`, `@reprise arrêté | repris | tiers : 2/3`, `@ordonnance prescrit`, `@trio chrono=horaire | haltere=exercice | lune=fatigue`.
