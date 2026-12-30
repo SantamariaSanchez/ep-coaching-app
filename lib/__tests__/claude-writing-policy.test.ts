@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ACCOUNT_PHRASE } from "../account-phrase";
-import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_RESULTS_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
+import { claudeFormatRefusal, REAL_SOURCE_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_RESULTS_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, WRITE_FROM_MEMORY_RULE, parseTrialHooks, staleTrialHooksRefusal } from "../claude-writing-policy";
 import { readFileSync } from "node:fs";
 
 test("reel et YouTube : face caméra seulement", () => {
@@ -31,16 +31,15 @@ test("un script part d'un autre créateur, jamais des reels d'Emmanuel", () => {
   assert.match(REAL_SOURCE_RULE, /reels d'Emmanuel ne servent pas de modèle/);
 });
 
-test("les outils d'écriture portent la même règle de source et de répartition", () => {
+// 30/12/2026 : un Claude qui peut ouvrir Notion y lit sa mémoire, il ne reçoit plus 8 blocs de règles.
+test("les outils d'écriture envoient à la mémoire de Notion, sans mur de règles", () => {
+  for (const re of [/CERVEAU CLAUDE/, /Mémoire/, /en entier/, /les phrases sont à toi/, /Aucun client, vécu ni chiffre inventé/, /vient du Mastermind/]) assert.match(WRITE_FROM_MEMORY_RULE, re);
   for (const [file, name] of [["mcp-tools.ts", "ajouter_script"], ["mcp-tools-daily.ts", "modifier_script"]]) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
     const line = src.split(`name: "${name}"`)[1]?.split("inputSchema")[0] ?? "";
-    assert.match(line, /REAL_SOURCE_RULE/, name);
-    assert.match(line, /REEL_MIX_RULE/, name);
-    assert.match(line, /REEL_VOICE_RULE/, name);
-    assert.match(line, /REEL_STAKES_RULE/, name);
-    assert.match(line, /REEL_RESULTS_RULE \+ " " \+ REAL_SOURCE_RULE/, name);
-    assert.doesNotMatch(line, /reels (spontanés )?d'Emmanuel sont bons/);
+    assert.match(line, /WRITE_FROM_MEMORY_RULE \+ " " \+ SCRIPT_SOURCE_RULE/, name);
+    assert.match(line, /REEL_MIN_WORDS/, name);
+    assert.doesNotMatch(line, /REEL_(RESULTS|MIX|VOICE|STAKES|OPENING|VALUES|SERIES)_RULE/, name);
   }
 });
 

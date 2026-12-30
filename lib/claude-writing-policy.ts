@@ -18,6 +18,13 @@ import { CREATOR_WORDS_MEASURE } from "./creator-words";
 export const REEL_RESULTS_RULE =
   "Un reel sert à 5 choses, dans cet ordre : qu'on reconnaisse Emmanuel tout de suite, qu'on commente, qu'on demande le guide (puis l'appli, puis l'audit), que ça aide pour de vrai, que ça raconte quelque chose. Avant d'écrire, choisis le résultat visé et 2 ou 3 mécanismes de ce résultat dans la base Notion « Mécanismes qui donnent des résultats » : ils sortent des transcriptions qui enseignent (marque, stratégie de contenu, conférences, podcasts), rien ne s'invente. Un bon créateur se répète, c'est à ça qu'on le reconnaît : la demande de guide est toujours la même phrase (« Commente », le numéro de CE guide, « et je t'envoie… », ce qu'il y a dedans) et chaque reel a son guide, un sujet, un début ou une formule qui a marché revient tel quel, et l'avis peut être redit à la fin avec les mêmes mots (1 vrai reel sur 5 le fait). On ne change pas de sujet, d'angle ou de mots pour changer. Finis sur ta phrase la plus forte et arrête-toi là : 7 vrais reels sur 10 finissent comme ça. Seule une demande de guide ou COACHING se dit ; une question pour faire commenter va dans le champ cta, elle ouvre la légende et n'est pas dite.";
 
+// Ce que lit un Claude qui écrit depuis Notion (30/12/2026, Emmanuel : « tu me crées des
+// scripts avec des règles », « de la mémoire, comme dans un vrai cerveau »). Les 8 blocs
+// de règles collés à chaque enregistrement faisaient écrire contre une liste. Celui qui
+// peut ouvrir Notion y lit sa mémoire ; l'IA de l'appli, qui ne peut pas, garde les blocs.
+export const WRITE_FROM_MEMORY_RULE =
+  "Avant d'écrire, lis dans Notion « CERVEAU CLAUDE », puis les pages de « Mémoire » qu'il donne pour ta tâche : pour qui on écrit, comment Emmanuel parle, ce qu'il a refusé, ce qui arrête et garde quelqu'un. Lis ensuite 2 ou 3 vraies vidéos en entier sur ton sujet, ferme-les, écris ce que tu en as compris à 1 seule personne, puis rouvre-les et reprends l'endroit où ton texte est plus plat. Les idées, les situations et la structure viennent des vidéos, les phrases sont à toi, la vie du créateur reste chez lui. Aucun client, vécu ni chiffre inventé. Une info d'entraînement, de nutrition ou de santé vient du Mastermind.";
+
 // D'où vient un script (22/12) : un passage réel d'un autre créateur, qui a déjà
 // fait des vues. Les reels d'Emmanuel ne servent pas de modèle (peu de vues), et
 // un script sorti de nulle part (calcul de calories du resto) a été rejeté.

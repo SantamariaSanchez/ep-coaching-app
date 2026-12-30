@@ -12,10 +12,10 @@ import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
-import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { REEL_SERIES, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
-import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, currentHook, parseTrialHooks, REEL_MAX_WORDS, REEL_MIN_WORDS, WRITE_FROM_MEMORY_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
 import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
@@ -110,7 +110,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REEL_RESULTS_RULE + " " + REAL_SOURCE_RULE + " " + SCRIPT_SOURCE_RULE + " À redonner quand le texte change, sauf petite correction. " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
+    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + WRITE_FROM_MEMORY_RULE + " " + SCRIPT_SOURCE_RULE + ` À redonner quand le texte change, sauf petite correction. Un reel fait ${REEL_MIN_WORDS} à ${REEL_MAX_WORDS} mots.` + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {

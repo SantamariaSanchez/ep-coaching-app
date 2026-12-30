@@ -23,11 +23,11 @@ Le dépôt GitHub est public : aucune citation ni aucun nom de créateur ne va d
 
 ## Où vont les trouvailles
 
-Celle qui a lancé les agents range les meilleures dans Notion, après avoir retrouvé chaque citation dans sa fiche : un passage qui apprend quelque chose va dans la « Banque de passages (mot pour mot) », une façon de faire qui donne un résultat va dans la base « Mécanismes qui donnent des résultats », ce qu'un créateur répète va dans sa page ADN. Un rapport qui reste dans une conversation est perdu. Jamais plus de 4 agents à la fois : à 16, Notion bloque les lectures.
+Dans « Mémoire » (Notion). Celle qui a lancé les agents retrouve chaque citation dans sa fiche, puis réécrit le paragraphe concerné de la page : la vidéo racontée, la citation, ce que ça fait à celui qui regarde et pourquoi. Des phrases, pas une liste de règles. La page garde sa taille. Un rapport qui reste dans une conversation est perdu. Jamais plus de 4 agents à la fois : à 16, Notion bloque les lectures.
 
 ## Le Dépôt est trop grand pour tout lire d'un coup
 
-Plus de 16 000 fiches. On le mange par famille : un créateur, un sujet. On compte d'abord (les titres suffisent), on lit en entier quelques fiches de la famille, on range ce qu'on a trouvé, et on note la famille comme lue dans « PROCESS TRANSCRIPTION ». Une fiche n'est marquée lue que si elle a été ouverte en entier.
+Plus de 16 000 fiches. On part d'une question ouverte d'une page Mémoire, on cherche les vidéos qui peuvent y répondre, on les lit en entier. Une fiche n'est marquée lue que si elle a été ouverte en entier.
 
 ## Qui appeler
 

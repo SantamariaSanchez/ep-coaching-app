@@ -35,7 +35,7 @@ Avant toute modification de nutrition, entraînement, santé, personnalisation, 
 
 # Cible
 
-Toute personne qui va à la salle et n'arrive pas à son objectif, femme ou homme, quel que soit l'objectif (Emmanuel, 29/12/2026, page « Nouvelle direction » de Notion). On parle d'abord à un débutant adulte : un corps harmonieux et la confiance qui revient (sa bio). La marque, c'est Emmanuel Santamaria Sanchéz ; EP Coaching est le nom de l'entreprise et de l'appli. Le repère est dans `lib/icp.ts`.
+Un débutant adulte, femme ou homme, qui se sent mal dans son corps et veut vraiment changer : un corps harmonieux et la confiance qui revient (sa bio, et sa décision du 30/12/2026). Une personne qui s'entraîne déjà est la bienvenue. On ne dit jamais que son corps est un problème. La marque, c'est Emmanuel Santamaria Sanchéz ; EP Coaching est le nom de l'entreprise et de l'appli. Le repère est dans `lib/icp.ts`.
 
 # Adaptation à la vraie vie
 
@@ -49,20 +49,14 @@ Créer un programme : sur mesure, de 0 ou un modèle, puis on touche un exercice
 
 Avant de toucher à un exercice ou à un programme : lire `.claude/rules/exercices.md`. Un exercice est un schéma de mouvement (« Tirage vertical »), pas une machine.
 
-# Reels et vidéos YouTube d'Emmanuel
+# Contenu d'Emmanuel
 
-Écrire ou reprendre un reel : suivre `.claude/skills/ecrire-un-reel/SKILL.md`, un seul script à la fois, preuve avant d'enregistrer. Les règles sont dans `lib/claude-writing-policy.ts` et `lib/reel-series.ts`, jamais recopiées ailleurs.
-Une info d'entraînement, de nutrition ou de santé vient du Mastermind, sinon on ne la dit pas. Jamais l'anecdote d'un inconnu ou d'un créateur : on parle à « tu », on donne un avis, ou on raconte une histoire connue de tous (`REEL_TRUTH_RULE`, 29/12/2026).
-Ce qu'Emmanuel dépose dans Notion est ce qu'il pense : un avis ou une valeur de ces transcriptions est le sien (« moi je pense »), jamais une scène vécue inventée. Jamais ses propres reels comme modèle.
-Sur dix reels : quatre avis (« Ce que je pense »), quatre d'aide, un raconté, un « Argent et travail » vu par un coach sportif (`MONEY_RULE`, jamais une promesse de gain). Le client d'un autre créateur, même changé en « tu », ne s'écrit pas. Il parle brut, avec les mots que disent les créateurs (`lib/creator-words.ts`).
-Un mot ou une tournure que personne ne dit dans les transcriptions ne s'écrit nulle part (« pas de jus », 29/12/2026) : `npx tsx scripts/dit.mts "tournure"` ou l'outil `verifier_tournures` (`lib/spoken-index.ts`).
-La matière vient des transcriptions, les phrases sont à Emmanuel (30/12/2026) : chaque situation, argument, exemple ou comparaison a un vrai passage derrière (`matiere` dans `lib/script-source.ts`), rien d'inventé pour décorer (« il pleut le mardi » a été refusé). Aucune phrase reprise, même avec 3 mots changés : `lib/copy-check.ts` refuse un texte recopié.
-La structure vient aussi des transcriptions : on suit l'ordre d'une vraie vidéo, jamais un squelette à nous. « Oui mais » et toute objection inventée suivie de sa réponse sont refusés partout (Emmanuel, 30/12/2026, `lib/invented-objection.ts`).
-Un reel vise un résultat (être reconnu, faire commenter, convertir, aider, raconter) avec des mécanismes sortis des transcriptions qui enseignent (base Notion « Mécanismes qui donnent des résultats »). Un bon créateur se répète : pas de liste d'interdits, le style ne bloque plus un script (`lib/script-notes.ts`).
-Il filme tous les matins : ne jamais lui demander ni lui rappeler de filmer. Objectif : 20 à 50 reels, 20 posts LinkedIn et 1 vidéo YouTube par jour. Objectifs, jours avant de corriger, jours avant la corbeille et maximum se règlent dans le Studio, « … » puis « Réglages » (`lib/studio-rules.ts`, `lib/content-targets.ts`) : les lire avec `mes_objectifs_contenu`, jamais les recopier. Posts et stories : uniquement les textes.
-Une vidéo YouTube : skill `ecrire-une-video-youtube`. Avant d'enregistrer et après avoir posté : `controler-un-contenu`. D'une plateforme à l'autre : `decliner-un-contenu`. Une réponse à quelqu'un : `repondre-et-convertir`.
+Tout ce qui fait écrire bien est dans Notion, pas ici : « CERVEAU CLAUDE » (pour qui, pourquoi, par où commencer), « Mémoire » (ce qu'on a compris de milliers de vraies vidéos) et « La chaîne de travail » (comment faire chaque tâche). Les lire avant d'écrire, à chaque fois. Emmanuel, 30/12/2026 : « analyser, comprendre et apprendre des transcriptions », pas « des scripts avec des règles ». Ne pas ajouter de liste de mots refusés ni de règle de style dans le code : ce qu'on apprend va dans la Mémoire, raconté.
+Les skills disent seulement l'ordre des gestes : `ecrire-un-reel`, `ecrire-une-video-youtube`, `controler-un-contenu`, `decliner-un-contenu`, `repondre-et-convertir`, `monter-un-reel`.
+Ce qui reste vrai partout : l'idée, la situation et la structure viennent des transcriptions, les phrases sont à Emmanuel (`lib/copy-check.ts` refuse une copie), aucun vécu ni client inventé, jamais la vie d'un inconnu ou d'un créateur, une info d'entraînement, de nutrition ou de santé vient du Mastermind.
+Ne jamais lui demander ni lui rappeler de filmer. Les objectifs, les durées et le maximum se règlent dans le Studio (« … » puis « Réglages », `lib/studio-rules.ts`, `lib/content-targets.ts`) : les lire avec `mes_objectifs_contenu`, jamais les recopier. Posts et stories : uniquement les textes.
+Montage : seulement quand il envoie un reel. On ne touche ni au son ni aux coupes.
 Un choix business difficile à annuler passe par l'agent `jury-business`.
-Montage : seulement quand il envoie un reel, skill `monter-un-reel`. On pose des motion designs, on ne touche ni au son ni aux coupes.
 
 # Guides (lead magnets)
 

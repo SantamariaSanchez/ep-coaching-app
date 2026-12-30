@@ -4,10 +4,10 @@
 // (et, pour un coach, sur ses propres clients).
 import { takenReelTitles } from "@/lib/script-publish";
 import { splitInternalNote } from "@/lib/internal-note";
-import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { REEL_SERIES, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
 import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
 import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
-import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, studioFullRefusal } from "@/lib/claude-writing-policy";
+import { claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REEL_MAX_WORDS, REEL_MIN_WORDS, WRITE_FROM_MEMORY_RULE, reelLengthRefusal, studioFullRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
 import { inventedObjectionRefusal } from "@/lib/invented-objection";
@@ -144,7 +144,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
   {
     name: "ajouter_script",
     roles: ["coach"],
-    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + REEL_RESULTS_RULE + " " + REAL_SOURCE_RULE + " " + SCRIPT_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_VOICE_RULE + " " + REEL_VALUES_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Écris comme les vraies références : ouverture sur une question qui revient ou un faux problème (jamais une scène inventée), parties annoncées à l'oral, exemple chiffré refaisable, nuance, règle courte ; jamais de chapitre ni de timecode, ni de tiret cadratin ; dis adhésion (pas adhérence) et Road map.",
+    description: "Ajoute un script dans le Studio du coach, statut « à tourner ». Claude n'écrit que du face caméra (face_cam) pour les reels et YouTube ; LinkedIn en post_texte ; plus aucun carrousel ni post ou story Instagram. " + WRITE_FROM_MEMORY_RULE + " " + SCRIPT_SOURCE_RULE + ` Un reel fait ${REEL_MIN_WORDS} à ${REEL_MAX_WORDS} mots.` + " Un reel a aussi sa version Points clés (points_cles). Le contenu est le texte lu mot pour mot, en paragraphes courts. Un post écrit arrive dans l'onglet « Posts à publier », jamais dans la file du tournage. Règles des posts écrits : " + (writtenPromptRules("linkedin") ?? "") + " Cas client et storytelling : jamais de client ni d'histoire inventés, un vrai cas (avec accord) ou le parcours du coach ; pour une histoire du quotidien, lis d'abord notes_vecues et n'utilise que ce qu'il y a dedans. Ni chapitre ni timecode dans le texte, ni tiret cadratin.",
     inputSchema: {
       type: "object",
       properties: {

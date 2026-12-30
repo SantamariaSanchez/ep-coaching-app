@@ -24,8 +24,8 @@ test("un reel sans format du compte est refusé, YouTube et LinkedIn restent lib
   assert.equal(reelSeriesRefusal("linkedin", "expertise"), null);
 });
 
-test("la règle est donnée aux deux outils d'écriture et n'invente pas de cliente", () => {
-  for (const f of ["lib/mcp-tools.ts", "lib/mcp-tools-daily.ts"]) assert.match(readFileSync(f, "utf8"), /REEL_MIX_RULE \+ " " \+ REEL_SERIES_RULE/);
+test("la règle est donnée à l'IA de l'appli et n'invente pas de cliente", () => {
+  assert.match(readFileSync("lib/ai-agents.ts", "utf8"), /REEL_MIX_RULE, REEL_SERIES_RULE/);
   assert.match(REEL_SERIES_RULE, /Jamais présentée comme un vrai client/);
   assert.match(REEL_SERIES_RULE, /Pas de lien naturel, pas de guide/);
   assert.doesNotMatch(REEL_SERIES_RULE, /—/);
