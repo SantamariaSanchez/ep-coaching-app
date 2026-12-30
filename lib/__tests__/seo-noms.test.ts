@@ -57,10 +57,10 @@ test("IndexNow : la clé est en ligne, et seules les pages changées depuis moin
   assert.deepEqual(appPayload("2026-12-27", pages)?.urlList, [SITE_URL]);
   assert.equal(appPayload("2027-02-01", pages), null);
   assert.equal(appPayload("2026-12-25", pages), null, "pas encore en ligne");
-  const xml = `<urlset><url><loc>https://santamariasanchez.github.io/EPCoaching/a-propos/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://santamariasanchez.github.io/EPCoaching/faq/</loc><lastmod>2026-10-01</lastmod></url>
+  const xml = `<urlset><url><loc>https://coachingep.com/a-propos/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://coachingep.com/faq/</loc><lastmod>2026-10-01</lastmod></url>
   <url><loc>https://exemple.com/</loc><lastmod>2026-12-26</lastmod></url></urlset>`;
-  assert.deepEqual(showcasePayload(xml, "2026-12-27")?.urlList, ["https://santamariasanchez.github.io/EPCoaching/a-propos/"]);
+  assert.deepEqual(showcasePayload(xml, "2026-12-27")?.urlList, ["https://coachingep.com/a-propos/"]);
 });
 
 // Checklist des transcriptions qui enseignent le référencement (25/12/2026) : un titre
@@ -87,4 +87,13 @@ test("aucune date sous un titre : elle n'aide personne", () => {
     assert.doesNotMatch(read(p), /mis à jour le|relu le|publié le/i, p);
   }
   assert.doesNotMatch(read("components/legal/LegalPage.tsx"), /line=\{/);
+});
+
+test("l'adresse du site est la même partout, et l'ancienne n'est plus nulle part", async () => {
+  const { SHOWCASE_URL } = await import("@/lib/seo-entity");
+  const { SITE_VITRINE_URL } = await import("@/lib/nav-trail");
+  const { YT_LINKS } = await import("@/lib/youtube-studio");
+  assert.equal(SITE_VITRINE_URL, SHOWCASE_URL);
+  assert.equal(YT_LINKS.site, SHOWCASE_URL);
+  for (const f of ["public/llms.txt", "lib/seo-entity.ts", "lib/nav-trail.ts", "lib/youtube-studio.ts", "app/api/newsletter/subscribe/route.ts"]) assert.ok(!/santamariasanchez\.github\.io/.test(read(f)), f);
 });

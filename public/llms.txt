@@ -63,7 +63,7 @@
 - Les coachs : https://ep-coaching.vercel.app/coachs
 - Calculateurs (calories, macros, charge maximale) : https://ep-coaching.vercel.app/outils
 - Diagnostic : https://ep-coaching.vercel.app/diagnostic
-- Site : https://santamariasanchez.github.io/EPCoaching/
+- Site : https://coachingep.com/
 - Assistance : https://ep-coaching.vercel.app/support
 
 ## Contact

@@ -20,7 +20,7 @@ test("les nombres passent en chiffres, « un » reste « un »", () => {
 });
 
 test("ce qui n'est pas un nombre ne bouge pas", () => {
-  for (const s of ["Un sac neuf", "un Coca Zéro", "la troisième fois", "Sixtine", "il y en a un", "une centaine", "le deuxième", "quelqu'un d'autre"]) assert.equal(toDigits(s), s);
+  for (const s of ["Un sac neuf", "un Coca Zéro", "un soda zéro", "la troisième fois", "Sixtine", "il y en a un", "une centaine", "le deuxième", "quelqu'un d'autre"]) assert.equal(toDigits(s), s);
   assert.equal(toDigits("neuf mois plus tard"), "9 mois plus tard");
   assert.equal(hasSpelledNumber("2 jours, un an"), false);
   assert.equal(hasSpelledNumber("deux jours"), true);

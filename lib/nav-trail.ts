@@ -14,8 +14,10 @@
 // est bien celle que le bouton annonce (ex. « Tous les clients » ne revient
 // en arrière que si l'on vient de la liste, sinon il ouvre la liste).
 
-export const SITE_VITRINE_URL = "https://santamariasanchez.github.io/EPCoaching/";
-const SITE_VITRINE_ORIGIN = "https://santamariasanchez.github.io";
+// Fichier chargé dans le navigateur : l'adresse est écrite ici, un test vérifie
+// qu'elle est la même que SHOWCASE_URL (lib/seo-entity.ts).
+export const SITE_VITRINE_URL = "https://coachingep.com/";
+const SITE_VITRINE_ORIGIN = "https://coachingep.com";
 
 const KEY = "ep-nav-trail";
 const MAX = 30;
@@ -74,7 +76,7 @@ export function externalReferrer(): string | null {
     if (!ref) return null;
     const url = new URL(ref);
     if (url.origin === window.location.origin) return null;
-    // Le navigateur ne transmet souvent que l'origine (« https://santamariasanchez.github.io/ ») :
+    // Le navigateur ne transmet souvent que l'origine (« https://coachingep.com/ ») :
     // on renvoie vers la page d'accueil du site vitrine plutôt que vers la racine du domaine.
     if (url.origin === SITE_VITRINE_ORIGIN && (url.pathname === "/" || url.pathname === "")) return SITE_VITRINE_URL;
     return ref;

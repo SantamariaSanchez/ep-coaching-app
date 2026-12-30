@@ -9,7 +9,8 @@ import { COMPANY_PAGES, SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 // (mentions légales, page À propos du site).
 
 export const SITE_URL = APP_URL;
-export const SHOWCASE_URL = "https://santamariasanchez.github.io/EPCoaching/";
+// Domaine branché le 30/12/2026.
+export const SHOWCASE_URL = "https://coachingep.com/";
 
 // Nom public : « Emmanuel Santamaria Sanchéz » (avec l'accent). Il est
 // écrit 1 fois par page, comme une signature. L'entreprise est au nom d'Emmanuel

@@ -10,7 +10,7 @@ const NUMBER = new RegExp(`(?<![\\p{L}\\p{N}'’-])${WORD}(?:(?:-et-|-| et (?=un
 /** « neuf » veut aussi dire nouveau : seul, il ne compte que devant ce qui se compte. */
 const COUNTED = /^\s+(?:ans?|mois|semaines?|jours?|heures?|minutes?|secondes?|fois|euros?|€|kilos?|kg|grammes?|sur|personnes?|filles?|femmes?|sur|pour cent|%|séries?|répétitions?|séances?|mille|cents?)(?!\p{L})/iu;
 /** Un nom, pas un nombre. */
-const NAME_BEFORE = /(?:coca|cola|pepsi|sprite)\s+$/i;
+const NAME_BEFORE = /(?:coca|cola|pepsi|sprite|fanta|soda)\s+$/i;
 
 /** Valeur d'une suite de mots, ou null si ce n'est pas un seul nombre (« deux trois jours »). */
 function valueOf(words: string[]): number | null {
