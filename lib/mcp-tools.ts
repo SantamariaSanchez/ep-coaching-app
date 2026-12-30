@@ -10,6 +10,7 @@ import { cleanSource, hasRealSource, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceRe
 import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REFUSAL, REAL_SOURCE_RULE, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, REEL_VALUES_RULE, REEL_VOICE_RULE, reelLengthRefusal, studioFullRefusal } from "@/lib/claude-writing-policy";
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
+import { inventedObjectionRefusal } from "@/lib/invented-objection";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
@@ -551,6 +552,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       notes.push(...creatorWordNotes(content), await unsaidWordsNote(content));
       const stranger = strangerRefusal(platform, content);
       if (stranger) return text(stranger);
+      const objection = inventedObjectionRefusal(title, content, args.accroche as string, args.cta as string);
+      if (objection) return text(objection);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
       notes.push(bodyRefusal(platform, content), reportedSourceRefusal(platform, content), rhythmRefusal(platform, content), connectorRefusal(platform, content), officialToneRefusal(platform, [content, args.cta].filter((x) => typeof x === "string").join("\n")));

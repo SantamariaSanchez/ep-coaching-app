@@ -8,10 +8,10 @@ Lis `.claude/skills/ecrire-un-reel/SKILL.md`, puis pour chaque script : le texte
 **Ce qui change.** Emmanuel, coach en ligne, parle face caméra à quelqu'un qui va à la salle et n'arrive pas à son objectif, femme ou homme. Il ne raconte plus la vie d'un inconnu : « vu que c'est pas moi ». Choisis ce qui sert le mieux l'idée :
 
 1. La scène arrive à « tu ». « Y'a une fille, au travail, tous les jours, elle a droit à… » devient « Au travail, tous les jours, t'as droit à… ». Ce qui ne peut pas arriver à tout le monde s'enlève.
-2. L'avis d'abord. Le créateur défendait une idée avec son histoire : Emmanuel dit l'idée (« moi je pense »), et l'exemple devient « imagine, t'es coiffeur, tu montes ton prix ».
+2. L'avis d'abord. Le créateur défendait une idée avec son histoire : Emmanuel dit l'idée comme un avis, et l'exemple devient « imagine, t'es coiffeur, tu montes ton prix ».
 3. Un dialogue reste un dialogue, mais avec « on te dit… », « tu réponds… ».
 
-**Ce qui reste.** Le sujet, l'idée, le titre s'il va encore. La matière vient des fiches (situation, argument, exemple, réponse au « oui mais »), les phrases sont nouvelles : aucune phrase recopiée, même avec 3 mots changés, et aucune scène ni comparaison que personne ne dit dans les fiches. Aucun vécu inventé pour Emmanuel, aucun chiffre ajouté, aucun créateur nommé, aucune promesse. « Tu » sans féminin ni masculin quand la phrase le permet.
+**Ce qui reste.** Le sujet, l'idée, le titre s'il va encore. La matière et l'ordre viennent des fiches (une fiche forte donne la structure, les autres complètent), les phrases sont nouvelles : aucune phrase recopiée, même avec 3 mots changés, et aucune scène ni comparaison que personne ne dit dans les fiches. Aucun vécu inventé pour Emmanuel, aucun chiffre ajouté, aucun créateur nommé, aucune promesse, jamais « oui mais » ni d'objection inventée suivie de sa réponse. « Tu » sans féminin ni masculin quand la phrase le permet.
 
 **Les infos.** Entraînement, nutrition, santé : `lib/coaching-knowledge.ts`, sinon la phrase part.
 

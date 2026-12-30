@@ -10,7 +10,8 @@ Chaque réponse se montre du doigt dans le texte. 1 seul non : on corrige avant 
 - Le problème : lequel des 6 (je sais pas quoi faire, rien ne change, je tiens pas, je mange mal, je stagne, on m'a tout dit) ? 1 seul.
 - La première phrase nomme la situation exacte. Enlève-la : si le texte marche encore pour n'importe qui, il est générique.
 - Chaque paragraphe a son passage dans une transcription, ou son info dans le Mastermind. Aucune scène ni comparaison inventée.
-- Une relance entre 40 et 60 % : une objection avec les mots de la personne, puis 1 phrase de réponse. Elle ne redit pas le début.
+- L'ordre est celui d'une vraie vidéo, et ce plan n'est pas celui des 2 derniers textes. Ni « oui mais », ni objection inventée suivie de sa réponse, ni fin en « Donc cette semaine… ».
+- Quelque chose rouvre entre 40 et 60 % (un nouvel exemple, une question, la vraie cause), sans redire le début.
 - L'avis d'Emmanuel est dit, et quelqu'un pourrait ne pas être d'accord.
 - 1 seule demande : le numéro de CE guide, COACHING, ou une question en légende. Ou aucune.
 - Rien après la phrase la plus forte.

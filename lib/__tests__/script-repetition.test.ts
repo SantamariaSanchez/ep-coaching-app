@@ -81,7 +81,7 @@ test("une vidéo dit l'avis d'Emmanuel, elle ne résume pas le podcast d'un autr
   const filler = "Tu fais ta séance, tu notes ton poids et tu rentres manger un vrai repas avec du riz et du poulet. ";
   const resume = ("Elle dit que le midi compte. Il répond que oui. Elle explique pourquoi. " + filler).repeat(4);
   assert.match(reportedSourceRefusal("youtube", resume)!, /12 fois/);
-  assert.match(reportedSourceRefusal("reel", "Le coach du podcast est d'accord. " + filler + "La coach de la vidéo aussi.")!, /première personne/);
+  assert.match(reportedSourceRefusal("reel", "Le coach du podcast est d'accord. " + filler + "La coach de la vidéo aussi.")!, /ton avis/);
   // Une histoire vraie garde quelques « elle raconte », et un dialogue reste un dialogue.
   assert.equal(reportedSourceRefusal("youtube", "Elle raconte ça dans une vidéo. " + filler.repeat(12) + "Elle dit que ça a pris 2 ans."), null);
   assert.equal(reportedSourceRefusal("reel", "Il me dit : « tu viens ? ». Je lui dis non. Il lui dit que c'est dommage. " + filler), null);

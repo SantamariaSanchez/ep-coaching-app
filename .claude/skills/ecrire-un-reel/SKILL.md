@@ -11,6 +11,7 @@ Décidé par Emmanuel le 29/12/2026, et ça passe avant le reste de cette page :
 - **Les infos** : entraînement, nutrition, santé viennent du Mastermind (Notion « Base de connaissances Mastermind », `lib/coaching-knowledge.ts`). Un créateur donne la forme, jamais la preuve. Pas dedans : on ne le dit pas.
 - **Les histoires** : jamais la vie d'un inconnu ou d'un créateur (« Y'a une fille, elle… »), Emmanuel ne l'a pas vécue et ne la connaît pas. La scène arrive à « tu », ou c'est un avis, ou une histoire connue de tous (marque, sportif, invention, actualité) vérifiée.
 - **La matière vient des transcriptions, les phrases sont à Emmanuel** (30/12/2026). Il a refusé « il pleut le mardi, tu refais pas ta valise » : « y'a pas ça dans les transcriptions, donc non ». Chaque situation, argument, exemple ou comparaison a un vrai passage derrière. Et rien n'est recopié : le Studio compare chaque texte à toutes les transcriptions.
+- **La structure vient des transcriptions aussi** (30/12/2026 : « arrête avec tes oui, ça c'est des mots interdits, c'est dans les transcriptions qu'il y a toutes les structures, les hooks, le storytelling, le format »). « Oui mais », « tu vas me dire » et toute objection inventée suivie de sa réponse sont refusés par le Studio (`lib/invented-objection.ts`). Mesuré : « moi je pense » était dans 87 de nos 146 reels, et dans 3 vrais reels sur 407. Un squelette qui revient, c'est ça qui sonne IA.
 
 Rien ne sort de nulle part : le savoir-faire est dans les transcriptions qu'Emmanuel dépose dans Notion. Celles qui enseignent (marque, stratégie de contenu, conférences, podcasts) donnent les mécanismes, les autres montrent ce que ça donne en vrai. Toutes ont déjà marché : on ne cherche pas leurs vues, on ne les note pas.
 
@@ -22,11 +23,11 @@ La capture Instagram du jour (« Résultats des reels ») passe avant tout : un 
 
 ## 2. Ramasser, ordonner, redire
 
-1. **Ramasser.** Lis 2 à 4 fiches en entier sur ton sujet, de créateurs différents quand c'est possible. Note les passages : la situation, l'argument, l'exemple, le « oui mais » et sa réponse, ce qu'il faut faire, la fin. Cherche aussi dans les vidéos longues, c'est là qu'est l'explication.
+1. **Choisir une fiche forte** sur ton sujet et la lire en entier. C'est elle qui donne la structure. Note ses temps en quelques mots (5 à 9) : comment elle ouvre, ce qui vient après, comment elle relance, son exemple, sa dernière phrase. Une 2e fiche (3 au plus) complète ce qui manque. Cherche aussi dans les vidéos longues, c'est là qu'est l'explication.
 2. **Choisir l'idée.** En 1 phrase, ce qu'Emmanuel pense, et qui ne serait pas d'accord. Un avis de ces transcriptions est aussi le sien (il les a déposées parce qu'il est d'accord), une scène vécue inventée jamais.
 3. **Vérifier les infos** dans le Mastermind. Un argument faux part, même s'il porte la vidéo d'origine.
-4. **Mettre dans l'ordre** : la situation exacte, son avis, pourquoi, ce que font ceux qui y arrivent, le « oui mais », quoi faire. L'ordre de la meilleure fiche est souvent le bon.
-5. **Redire d'un trait**, comme si on répondait à un pote. On dit la chose directement. Une comparaison n'est jamais obligatoire, et si un créateur n'en a pas fait, on n'en fait pas. Pas de métaphore filée, pas de clin d'œil final.
+4. **Garder l'ordre de la fiche.** Aucun plan tout fait. Les plans relevés sont dans Notion, « Plans de reels » (l'avis entier dès la 1re phrase, l'idée reçue cassée par un chiffre, la liste annoncée, les 2 options, l'ordre des étapes, l'erreur et sa correction, le verdict entre 2 choix, l'origine d'un chiffre, la même chute 8 fois, vrai ou faux…). Jamais le même que les 2 derniers textes.
+5. **Redire d'un trait**, comme si on répondait à un pote. Phrases longues qui tiennent d'un souffle (16 mots en moyenne dans les vrais, 12 dans les nôtres), collées avec « parce que », « en fait », « du coup ». Pas de suite de « Tu fais ça. Et t'as ça. ». Un avis se dit comme un avis, « moi je pense que » reste rare. On dit la chose directement. Une comparaison n'est jamais obligatoire, et si un créateur n'en a pas fait, on n'en fait pas. Pas de métaphore filée, pas de clin d'œil final.
 6. **La preuve, paragraphe par paragraphe** : quel passage est derrière ? Aucun : le paragraphe part, ou tu lis une fiche de plus. Ces passages vont dans `source.matiere` (4 au moins). Seules exceptions : une info du Mastermind et la demande du guide.
 7. **Se relire contre soi** : est-ce qu'un vrai créateur de la niche dirait ça face caméra ? Est-ce que chaque nombre tombe juste ? Est-ce que ce plan est différent des 3 derniers ?
 
@@ -36,7 +37,7 @@ La base « Banque de passages » donne des passages déjà choisis. Lis « Atten
 
 La première image compte avant la première phrase (`ouverture` des points clés) : un objet ou un geste de l'histoire, qu'on voit dès la première seconde, jamais « face caméra » tout seul. Test : sans le son, on devine le sujet. Une histoire commence par ce qui arrive et pourquoi ça la touche, le lieu et la date viennent après. Entre 2 idées, « mais » ou « donc » doit tenir (dans le plan, pas écrit partout) : si seul « et puis » tient, l'idée est à couper.
 
-Le milieu se relance avant de filmer, entre 40 et 60 % du texte : c'est là qu'on part. Une phrase qui rouvre (« Et le pire, c'est… », « Mais c'est pas ça le problème », une question, son doute dit avec ses mots : tu lui donnes raison sur ce qui est vrai, puis 1 phrase de réponse). Elle ne redit jamais le début. Le Studio le signale tout seul (`lib/script-middle.ts`).
+Le milieu se relance avant de filmer, entre 40 et 60 % du texte : c'est là qu'on part. Une phrase qui rouvre (« Et le pire, c'est… », « Mais c'est pas ça le problème », une question, ou ce que fait la fiche à cet endroit). Elle ne redit jamais le début. Le Studio le signale tout seul (`lib/script-middle.ts`).
 
 2 vérifications avant d'écrire la suite. Change le sujet : si ta première phrase marche encore pour la cuisine ou les voitures, elle est trop générale. Garde le même mot pour ce qui bloque, du début à la fin : « pression » ne devient pas « stress », puis « motivation ».
 
@@ -70,6 +71,7 @@ Une seule demande par reel : commenter, ou prendre le guide, ou s'abonner à voi
 Un bon créateur se répète : c'est à ça qu'on le reconnaît. On ne change pas de sujet, d'angle ou de mots pour changer.
 
 - La phrase qui porte l'avis est dite au début. Elle peut être redite à la fin avec les mêmes mots (1 vrai reel sur 5), jamais par obligation.
+- Pas de fin toute faite : « Donc cette semaine… » finissait 38 de nos 146 reels.
 - Le reel s'arrête sur sa phrase la plus forte : 7 vrais reels sur 10 finissent sur leur dernière phrase, sans rien demander (mesuré sur 308 reels). Reel d'aide avec un guide : la demande est toujours la même phrase, dite à voix haute, « Commente [le numéro de ce guide] et je t'envoie », puis ce qu'il y a vraiment dedans. Chaque reel a son guide : jamais le même numéro partout. Sans guide qui colle, la question pour faire commenter va dans le champ `cta` : elle ouvre la légende, le Studio ne la colle pas au texte dit.
 - Les rendez-vous du compte gardent leur première phrase, et finissent en ouvrant le suivant (`REEL_RITUALS`, `lib/reel-series.ts`).
 - Un sujet, un début ou une formule qui a marché revient tel quel quelques semaines après.

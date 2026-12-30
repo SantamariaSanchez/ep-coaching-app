@@ -189,15 +189,15 @@ export function strangerRefusal(platform: string | null | undefined, content: st
   if (!content || !platform) return null;
   const found = content.replace(/’/g, "'").match(STRANGER);
   if (!found) return null;
-  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Garde l'idée, jette son histoire : dis-la en avis (« moi je pense que ») ou avec une scène de salle ou de cuisine que tout le monde a vécue, à « tu ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
+  return `Refusé : « ${found[0].trim()} » présente un inconnu, et ce n'est pas la vie d'Emmanuel. Garde l'idée, jette son histoire : dis-la comme un avis ou avec une scène de salle ou de cuisine que tout le monde a vécue, à « tu ». Une histoire connue de tous (une marque, un sportif) se raconte en donnant son nom. Rien n'a été enregistré.`;
 }
 
 export function reportedSourceRefusal(platform: string | null | undefined, content: string | null | undefined): string | null {
   if (!content || (platform !== "youtube" && platform !== "reel")) return null;
   const text = content.replace(/’/g, "'");
   const named = text.match(NAMED_SOURCE) ?? [];
-  if (named.length > 1) return `Refusé : « ${named[0]} » revient ${named.length} fois. Personne ne vient écouter le résumé du podcast d'un autre. Un avis de la transcription est aussi celui d'Emmanuel : dis-le à la première personne (« moi je pense que »), sans parler de la source. Rien n'a été enregistré.`;
+  if (named.length > 1) return `Refusé : « ${named[0]} » revient ${named.length} fois. Personne ne vient écouter le résumé du podcast d'un autre. Un avis de la transcription est aussi celui d'Emmanuel : dis-le comme ton avis, sans parler de la source. Rien n'a été enregistré.`;
   const said = (text.match(REPORTED) ?? []).length;
   if (platform !== "youtube" || said < REPORTED_MIN || (said * 1000) / Math.max(1, words(text).length) < REPORTED_PER_1000) return null;
-  return `Refusé : ${said} fois « elle dit », « il explique », « elle raconte ». La vidéo raconte quelqu'un d'autre au lieu de parler à celle qui regarde. Dis l'idée directement (« moi je pense que », « tu »). Seule une histoire vraie se raconte à la troisième personne, une fois, et pas toute la vidéo. Rien n'a été enregistré.`;
+  return `Refusé : ${said} fois « elle dit », « il explique », « elle raconte ». La vidéo raconte quelqu'un d'autre au lieu de parler à celle qui regarde. Dis l'idée directement, à « tu ». Seule une histoire vraie se raconte à la troisième personne, une fois, et pas toute la vidéo. Rien n'a été enregistré.`;
 }

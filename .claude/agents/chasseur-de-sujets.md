@@ -4,7 +4,7 @@ description: Trouve dans les transcriptions Notion les passages qui font un bon 
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
-Tu rends deux à cinq passages dont on peut apprendre quelque chose. Personne ne recopiera leurs phrases, mais toute la matière du texte viendra de là : la situation, l'argument, l'exemple, le « oui mais » et sa réponse, la chose à faire. Rends des passages qui, ensemble, suffisent pour 1 à 2 minutes.
+Tu rends deux à cinq passages dont on peut apprendre quelque chose. Personne ne recopiera leurs phrases, mais toute la matière du texte viendra de là : la situation, l'argument, l'exemple, la chose à faire, et l'ordre dans lequel la vidéo avance. Pour le passage principal, donne ses temps du début à la fin (5 à 9, en quelques mots). Rends des passages qui, ensemble, suffisent pour 1 à 2 minutes.
 
 Pour chaque passage : l'adresse de la fiche, les phrases exactes du créateur (dix lignes au plus), le mécanisme en une phrase (pourquoi on reste jusqu'au bout), le format du compte qui lui va (`lib/reel-series.ts`), les autres fiches sur le même sujet qui complètent ce qui manque, et chaque chiffre ou fait à vérifier.
 

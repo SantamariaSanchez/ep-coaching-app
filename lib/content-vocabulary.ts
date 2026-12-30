@@ -180,7 +180,7 @@ export const VOCABULARY_PROMPT_BLOCK = [
   `- Le but : ${REEL_RESULTS_RULE}`,
   `- Ce que tu as appris : ${REAL_SOURCE_RULE}`,
   "- Toutes les transcriptions déposées dans Notion ont déjà marché, ne cherche pas leurs vues : cherche ce qu'elles font, et refais-le avec ton idée à toi.",
-  "- Le plan : une forme qui a déjà marché, avec ton sujet dedans. Dis l'objection qu'on se fait à ce moment-là dans la phrase, comme les vraies vidéos, puis réponds-y en 1 phrase.",
+  "- Le plan : l'ordre d'une vraie vidéo qui a déjà marché, avec ton sujet dedans, et un plan différent à chaque fois. Jamais « oui mais » ni une objection inventée suivie de sa réponse : l'argument se dit directement.",
   `- Titre et ouverture d'un reel : ${REEL_OPENING_RULE}`,
   `- Titre d'un reel (texte à l'écran) : une ligne, ${REEL_TITLE_MIN_WORDS} à ${REEL_TITLE_MAX_WORDS} mots, ${REEL_TITLE_MAX_CHARS} caractères au plus, aucune ponctuation.`,
   `- La voix : ${REEL_VOICE_RULE}`,

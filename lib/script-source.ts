@@ -14,13 +14,13 @@ export type ScriptSource = { url: string; url2?: string; url3?: string; creator:
 /** Moins, c'est « bonne idée », pas une leçon. */
 export const LESSON_MIN_WORDS = 12;
 
-/** Morceaux du texte (situation, argument, exemple, objection, chose à faire) qui ont leur passage. */
+/** Morceaux du texte (situation, argument, exemple, chose à faire) qui ont leur passage. */
 export const MATTER_MIN: Record<string, number> = { reel: 4, youtube: 6, linkedin: 2 };
 /** Moins, on ne reconnaît pas le passage. */
 const MATTER_MIN_WORDS = 6;
 
 export const SCRIPT_SOURCE_RULE =
-  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier (lien_2 et lien_3 pour les autres, de créateurs différents quand c'est possible), createur, et lecon : ${LESSON_MIN_WORDS} mots au moins pour dire ce que ces fiches t'ont appris et ce que tu en fais ici (« il casse la solution miracle avant qu'on la lui reproche : je fais pareil avec les compléments »). Et matiere : la liste des passages dont vient le texte, 1 par morceau (la situation, l'argument, l'exemple, la réponse au « oui mais », la chose à faire), ${MATTER_MIN.reel} au moins pour un reel, ${MATTER_MIN.youtube} pour une vidéo, ${MATTER_MIN.linkedin} pour un post. Une scène, un exemple ou une comparaison que personne ne dit dans les fiches ne s'écrit pas : il manque un morceau, tu lis une fiche de plus. Les phrases, elles, sont à toi : le Studio compare chaque phrase à toutes les transcriptions et refuse un texte recopié, même en passant de « je » à « tu » ou en changeant 3 mots. Un contenu « Argent et travail » suit la même règle, et on n'y met ni ses montants, ni ses clients, ni son histoire.`;
+  `Champ source obligatoire (reel, YouTube et LinkedIn) : lien de la fiche Notion lue en entier (lien_2 et lien_3 pour les autres, de créateurs différents quand c'est possible), createur, et lecon : ${LESSON_MIN_WORDS} mots au moins pour dire ce que ces fiches t'ont appris et ce que tu en fais ici (« il casse la solution miracle avant qu'on la lui reproche : je fais pareil avec les compléments »). Et matiere : la liste des passages dont vient le texte, 1 par morceau (la situation, l'argument, l'exemple, la chose à faire), ${MATTER_MIN.reel} au moins pour un reel, ${MATTER_MIN.youtube} pour une vidéo, ${MATTER_MIN.linkedin} pour un post. Une scène, un exemple ou une comparaison que personne ne dit dans les fiches ne s'écrit pas : il manque un morceau, tu lis une fiche de plus. Les phrases, elles, sont à toi : le Studio compare chaque phrase à toutes les transcriptions et refuse un texte recopié, même en passant de « je » à « tu » ou en changeant 3 mots. Un contenu « Argent et travail » suit la même règle, et on n'y met ni ses montants, ni ses clients, ni son histoire.`;
 
 const PLATFORMS = ["reel", "youtube", "linkedin"];
 const words = (t: string): string[] => t.toLowerCase().normalize("NFC").replace(/[’']/g, " ").match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -67,7 +67,7 @@ export function sourceRefusal(platform: string | null | undefined, source: Scrip
   if (words(source.lesson).length < LESSON_MIN_WORDS) return no(`source.lecon est vide ou trop courte : en ${LESSON_MIN_WORDS} mots au moins, dis ce que ces fiches t'ont appris et ce que tu en fais dans ce script.`);
   const need = MATTER_MIN[platform ?? ""];
   const found = new Set((source.matter ?? []).filter((m) => words(m).length >= MATTER_MIN_WORDS).map(flatWords)).size;
-  if (found < need) return no(`source.matiere a ${found} passage${found > 1 ? "s" : ""} sur ${need} : pour chaque morceau du texte (situation, argument, exemple, objection, chose à faire), recopie ici ce que dit la fiche, en ${MATTER_MIN_WORDS} mots au moins. Un morceau sans passage est inventé : enlève-le, ou lis une fiche de plus sur le même sujet.`);
+  if (found < need) return no(`source.matiere a ${found} passage${found > 1 ? "s" : ""} sur ${need} : pour chaque morceau du texte (situation, argument, exemple, chose à faire), recopie ici ce que dit la fiche, en ${MATTER_MIN_WORDS} mots au moins. Un morceau sans passage est inventé : enlève-le, ou lis une fiche de plus sur le même sujet.`);
   return null;
 }
 

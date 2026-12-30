@@ -14,6 +14,7 @@ import { copyRefusal, copyReport, unpackCopyIndex } from "../lib/copy-check";
 import { cleanTitleOrigin, titleOriginRefusal } from "../lib/title-origin";
 import { bodyRefusal, connectorRefusal, connectorStartShare, officialToneRefusal, reportedSourceRefusal, rhythmRefusal } from "../lib/script-repetition";
 import { middleNote } from "../lib/script-middle";
+import { inventedObjectionRefusal } from "../lib/invented-objection";
 import { asNote } from "../lib/script-notes";
 import { creatorWordNotes } from "../lib/creator-words";
 import { unsaidWordsNote } from "../lib/spoken-index-server";
@@ -39,6 +40,7 @@ for (const r of reels) {
   const problems = [
     sourceRefusal(platform, cleanSource(r.source), r.content),
     copyRefusal(copy),
+    inventedObjectionRefusal(r.title, spoken(r)),
     duplicateTitleRefusal(r.title, [...stock.values()].filter((o) => o.id !== r.id).map((o) => o.title)),
     reelLengthRefusal(platform, r.content),
     platform === "reel" ? bulletsDriftRefusal(sanitizeBullets(stock.get(r.id)?.bullets), r.content) : null,
