@@ -21,6 +21,7 @@ import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets }
 import { middleNote } from "@/lib/script-middle";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { inventedObjectionRefusal } from "@/lib/invented-objection";
+import { refusedWordRefusal } from "@/lib/refused-words";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
 import { notesBlock } from "@/lib/script-notes";
 import { creatorWordNotes } from "@/lib/creator-words";
@@ -525,7 +526,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
         if (mismatch) return text(mismatch);
       }
-      const objection = inventedObjectionRefusal(...[patch.title, patch.hook, patch.content, patch.cta, ...trialHooks].map((x) => (typeof x === "string" ? x : null)));
+      const said = [patch.title, patch.hook, patch.content, patch.cta, ...trialHooks].map((x) => (typeof x === "string" ? x : null));
+      const objection = inventedObjectionRefusal(...said) ?? refusedWordRefusal(...said, typeof args.description === "string" ? args.description : null);
       if (objection) return text(objection);
       // Tournures, accroches, rythme : des remarques. Une phrase qui revient d'un
       // reel à l'autre n'est plus signalée : une marque se reconnaît à ce qu'elle répète.

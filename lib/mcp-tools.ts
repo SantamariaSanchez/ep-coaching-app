@@ -11,6 +11,7 @@ import { REEL_RESULTS_RULE, claudeFormatRefusal, currentHook, MISSING_POINTS_REF
 import { bulletsDriftRefusal, openingNote, sanitizeBullets } from "@/lib/script-bullets";
 import { middleNote } from "@/lib/script-middle";
 import { inventedObjectionRefusal } from "@/lib/invented-objection";
+import { refusedWordRefusal } from "@/lib/refused-words";
 import { withSpokenEnding } from "@/lib/reel-ending";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
 import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
@@ -552,7 +553,8 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       notes.push(...creatorWordNotes(content), await unsaidWordsNote(content));
       const stranger = strangerRefusal(platform, content);
       if (stranger) return text(stranger);
-      const objection = inventedObjectionRefusal(title, content, args.accroche as string, args.cta as string);
+      const objection = inventedObjectionRefusal(title, content, args.accroche as string, args.cta as string)
+        ?? refusedWordRefusal(...[title, content, args.accroche, args.cta, args.description].map((x) => (typeof x === "string" ? x : null)));
       if (objection) return text(objection);
       const tooLong = reelLengthRefusal(platform, content);
       if (tooLong) return text(tooLong);
