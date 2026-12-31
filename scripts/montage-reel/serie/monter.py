@@ -44,7 +44,9 @@ from scenes_motion import FORMATS as MOTION  # noqa: E402
 from scenes_reference import FORMATS as REFERENCE  # noqa: E402
 from scenes_identite import FORMATS as IDENTITE  # noqa: E402
 from scenes_compo import FORMATS as COMPO  # noqa: E402
-from scenes_marque import FORMATS as MARQUE, REMPLACE  # noqa: E402
+from scenes_marque import FORMATS as MARQUE_, REMPLACE  # noqa: E402
+from scenes_tableau import FORMATS as TABLEAUX  # noqa: E402
+MARQUE = {**MARQUE_, **TABLEAUX}
 from marque import UNIVERS  # noqa: E402
 from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
@@ -198,6 +200,8 @@ class Reel:
             s["assis"] = float(np.median(self.vis["menton"])) < 1000
             if regl["univers"] and s["a"] < .3:
                 s["titre"] = self.titre
+                fin = nu(regl["jusque"])
+                s["jusque_"] = next((v[1] for b in self.blocs for p in b["parts"] for g in p for m, v in zip(g["mots"], g["t"]) if fin and nu(m) == fin), None)
             s.update(formats[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
             if s.get("titre_dedans"):
                 self.titre = ""  # le titre est dans la page de l'univers, pas dans une boîte
@@ -1039,7 +1043,7 @@ def rythme(r):
     if r.d - t > 3:
         fait.append(f"  {t:.1f} à {r.d:.1f} s : la fin est nue")
     for a, b in zip(r.scenes, r.scenes[1:]):
-        if a["nom"] == b["nom"]:
+        if a["nom"] == b["nom"] and a.get("quoi") == b.get("quoi"):
             fait.append(f"  {b['a']:.1f} s : 2 @{a['nom']} de suite")
     if r.regl["univers"]:
         fait += marque_tenue(r)
@@ -1051,7 +1055,11 @@ def marque_tenue(r):
     n, fait = r.regl["univers"], []
     fmt = UNIVERS[n]["format"]
     fois = [s for s in r.scenes if s["nom"] == fmt]
-    if len(fois) < max(2, r.d / 30):
+    tab = [s for s in r.scenes if s["nom"] == "tableau"]
+    ecrits = [s for s in r.scenes if s["nom"] not in ("tableau", "broll", "ia")]
+    if len(ecrits) > max(2, len(tab)):
+        fait.append(f"  {len(ecrits)} scènes avec du texte pour {len(tab)} tableaux : les mots sont déjà dans les sous-titres, remplace par @tableau")
+    if not tab and len(fois) < max(2, r.d / 30):
         fait.append(f"  univers {n} : @{fmt} n'est là que {len(fois)} fois, il doit porter le reel (1 fois toutes les 30 s au moins)")
     autres = {u["format"] for k, u in UNIVERS.items() if k != n} - {"relief"}
     fait += [f"  {s['a']:.1f} s : @{s['nom']} vient d'un autre univers" for s in r.scenes if s["nom"] in autres]
@@ -1065,10 +1073,10 @@ def marque_tenue(r):
             a = b
     nu_ = max(0., 1 - sum(s["z"] - s["a"] for s in r.scenes) / r.d)
     # Un grand changement : la page descend ou repart, le mur prend tout l'écran, une page s'arrache.
-    g = sum(2 - (s["a"] < .3) + (max(0, s["arg"].count("|")) if s["nom"] in ("carnet", "loupe") else 0) for s in r.scenes if s.get("coupe2") or s.get("plein")) * 10 / r.d
+    g = sum(2 - (s["a"] < .3) + (max(0, s["arg"].count("|")) if s["nom"] in ("carnet", "loupe") else len(s.get("quoi", "").split()) - 1 if s.get("quoi") else 0) for s in r.scenes if s.get("coupe2") or s.get("plein")) * 10 / r.d
     print(f"Marque : univers {n} ({UNIVERS[n]['pour']}), à nu {nu_ * 100:.0f} % du temps (vise 20 à 35), {g:.1f} grands changements par 10 s (vise 1,5 à 2,5)".replace(".", ","))
     if g < 1.2:
-        fait.append(f"  {g:.1f} grands changements par 10 s : remplace une carte par @{fmt}, @paroi ou @duplex")
+        fait.append(f"  {g:.1f} grands changements par 10 s : remplace une carte par @paroi, @duplex{", @" + fmt if fmt in ("carnet", "ticket", "loupe") else ""}")
     # Les 2 derniers reels du dossier dans le même univers : on change.
     l = sorted((p for p in pathlib.Path(r.v).resolve().parent.glob("*.fiche.txt") if not p.name.startswith(pathlib.Path(r.v).stem)), key=lambda p: -p.stat().st_mtime)[:2]
     if len(l) == 2 and all(re.search(rf"^univers ?: *{n}\b", p.read_text(), re.M) for p in l):

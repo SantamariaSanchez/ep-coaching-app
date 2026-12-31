@@ -24,6 +24,52 @@ $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la sui
 3. `planche`, 1 seule fois, la regarder. Corriger ce qui est faux ou illisible. Lire « À relire » et « Pas écrit » : ils signalent un mot différent de la voix.
 4. `rendre` tout le lot pendant qu'on écrit les fiches suivantes. Envoyer chaque reel dès qu'il est prêt, 1 phrase. Pas d'autre vérification : le moteur contrôle déjà la durée et le nombre d'images.
 
+## Les mots en bas, les images en haut (31/12/2026 au soir, passe avant tout le reste)
+
+Emmanuel : « dissocie les sous-titres dynamiques et bien construits des motion design, des visuels et des transitions. Tu dois pas être trop verbeux dans les motion design, sinon ça fait des répétitions nulles. Arrête de faire simple avec des cards blanches, fais du vrai travail. »
+
+- **Les sous-titres portent les mots.** Eux seuls. Même écriture, même place, sur tout le reel.
+- **Le visuel montre, sans un mot.** Son coupé, sans lire, on comprend l'idée. Texte permis à l'écran en dehors des sous-titres : le titre de l'accroche, et le mot à commenter. Rien d'autre, sauf 1 seul `@relief` ou `@paroi` par reel, sur LA phrase.
+- **Le passage d'une image à l'autre est un geste** : le disque de la barre devient l'assiette, elle pousse la scène d'avant hors de l'écran, les carreaux de verre tombent. Pas un fondu, pas une carte qui surgit.
+
+C'est `@tableau` (`serie/scenes_tableau.py`) : de vraies scènes dessinées, dans les teintes de la marque, avec la fille qui s'entraîne (`serie/perso.py`, articulée, le vrai mouvement).
+
+```
+@tableau jours > assiette > friction : regarder=, _, _, calories, beaucoup=    les scènes s'enchaînent ; « mot= » : passer à la suivante à ce mot ; « _ » : cet état ne vient pas
+@tableau elle~flou : regard        une vitre dépolie se pose carreau par carreau au dernier mot ; `~net` : elle tombe
+@tableau plein bandes : data, peser, séance      tout l'écran, le sous-titre continue en bas
+@tableau buste cible : résultats, hasard         posé sur son image, sans page
+```
+
+| Il dit | Scène | Ses mots, dans l'ordre |
+|---|---|---|
+| le temps passe, rien ne change (accroche, titre dedans) | `jours` | |
+| manger, les aliments, les protéines, les calories | `assiette` | les aliments, les protéines, les calories |
+| c'est dur, ça bloque, un frein | `friction` (après une autre scène, qu'elle pousse dehors) | |
+| noter, peser, s'entraîner : 3 corvées | `plein bandes` | 1 par bande |
+| un programme, des exercices précis, des séries | `seance` | l'arrivée, les séries |
+| tout est prévu avant, puis ça s'enchaîne | `dominos` | poser, pousser |
+| avancer, construire un chemin, un plan | `route` | construire, le programme, la diète |
+| des données, un suivi, du désordre à l'ordre | `buste donnees` | le mot où tout s'aligne |
+| ce n'est pas un hasard, viser juste | `buste cible` | 1 fléchette par mot, 5 au plus |
+| je te réponds, je t'aide | `buste reponses` | 1 médaillon par mot, 3 au plus |
+| commente tel mot | `buste commentaire : mot` | |
+| flou, pas clair, puis net | `elle~flou`, `elle~net` | |
+| maison ou salle, 2 façons de faire (accroche) | `maisonsalle`, et la réponse à la fin : `maisonsalle2` | la barre se charge, 1 cran par mot |
+| la charge, la tension, le muscle qui répond | `tension`, puis la suite `tension2` | 1 disque par mot · le muscle grossit, puis les disques |
+| une machine, plus lourd, progresser | `pile` | la goupille descend, 1 fois par mot |
+| aller à l'échec, les dernières répétitions | `echec` | celle qui ne passe pas |
+| ça n'en finit plus, ça brûle, elle s'arrête | `plein pompes` | ça brûle, elle s'écroule |
+| passer de la maison à la salle | `traverse` | elle est à la porte |
+| hésiter, ne pas oser, puis y aller | `porte`, puis `porte2` | elle recule · la porte s'ouvre |
+| ceci pèse plus que cela | `buste bascule` | le disque tombe |
+
+**Il manque une scène ? La dessiner** (30 à 60 lignes dans `scenes_tableau.py`), c'est ça le travail. Partir de ce que la phrase fait voir (une vraie action de la vie ou de la salle), jamais d'un mot. Un fond plein de la palette, jamais une carte blanche. Des formes pleines avec leur ombre, la tranche rose sur 1 objet, un mouvement qui raconte. L'essayer seule avec un petit script qui la dessine à 4 instants, puis sur la vidéo. Elle resservira.
+
+Mouvements de la fille (`perso.py`) : `squat`, `pont` (hip thrust), `tirage`, `pompe`, `marche`, `pousse`, `debout`. Un nouveau mouvement = 1 fonction qui place ses articulations, avec la bonne technique.
+
+Jamais 2 reels de suite avec les mêmes scènes : regarder la fiche d'avant, prendre ou dessiner autre chose pour l'accroche et pour au moins la moitié du reel.
+
 ## La marque : ce qui compte sort du mur (31/12/2026, à lire avant tout le reste)
 
 Emmanuel : « pas rester statique dans un style, vraiment développer une vraie marque et une vraie identité visuelle ». Tout nouveau reel a `style: epure` et `univers: …`. Sans `univers`, le moteur refait un ancien reel à l'identique, rien d'autre.
@@ -54,7 +100,7 @@ jusque: vendu
 ! On t'a vendu 5 séances / par semaine
 ```
 
-**L'accroche** : le reel ouvre à 0 s sur le format de son univers, avec le titre dedans. C'est ce qui fait que 2 reels ne commencent jamais pareil. `@relief` sans rien écrire à 0 s : le titre tout seul, énorme.
+**L'accroche** : le reel ouvre à 0 s sur un `@tableau` (ou, plus rare, le format de son univers), avec le titre dedans. C'est ce qui fait que 2 reels ne commencent jamais pareil. `@relief` sans rien écrire à 0 s : le titre tout seul, énorme.
 
 **Le rythme**, mesuré sur 15 de ses références contre nos 4 derniers reels :
 
