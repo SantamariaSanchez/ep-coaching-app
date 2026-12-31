@@ -24,7 +24,63 @@ $P $M rendre a.mp4 b.mp4 …       # les vidéos finies (a.monte.mp4), à la sui
 3. `planche`, 1 seule fois, la regarder. Corriger ce qui est faux ou illisible. Lire « À relire » et « Pas écrit » : ils signalent un mot différent de la voix.
 4. `rendre` tout le lot pendant qu'on écrit les fiches suivantes. Envoyer chaque reel dès qu'il est prêt, 1 phrase. Pas d'autre vérification : le moteur contrôle déjà la durée et le nombre d'images.
 
-## Style épuré : celui par défaut depuis le 25/12/2026
+## La marque : ce qui compte sort du mur (31/12/2026, à lire avant tout le reste)
+
+Emmanuel : « pas rester statique dans un style, vraiment développer une vraie marque et une vraie identité visuelle ». Tout nouveau reel a `style: epure` et `univers: …`. Sans `univers`, le moteur refait un ancien reel à l'identique, rien d'autre.
+
+**L'idée.** Son logo, ce sont des lettres blanc rosé, noires et italiques, qui sortent d'un mur de plâtre. Donc à l'écran tout est à plat, et **1 seule chose à la fois est en relief** : celle qu'il faut retenir. Le mot arrive à plat, puis il sort du mur avec un « toc ». C'est ce geste qu'on reconnaît, sans voir son visage ni son nom.
+
+**Ne change jamais** : la lettre du logo pour LE mot, le gras serré pour le reste, les sous-titres, les teintes (blanc rosé, rose, rouge rosé, noir chaud, plâtre), le relief vers le bas à droite, le « toc » (fabriqué ici, `toc()` dans `bande_son.py`).
+
+**Change à chaque reel** : l'univers. 1 par format du compte (`lib/reel-series.ts`), jamais 3 reels de suite dans le même.
+
+| Format du compte | `univers:` | Ce qu'on voit | Son format, qui porte le reel |
+|---|---|---|---|
+| Histoire vraie | `mur` | que des mots, énormes, qui sortent du mur. Aucune carte | `@relief haut // *mot / bas` |
+| On fait le point | `carnet` | sa page de notes, 1 idée dessinée par page, la page s'arrache | `@carnet geste:nom *fort=mot \| …` |
+| Ce qu'on te vend | `ticket` | un ticket de caisse sort ligne par ligne, le vrai total tombe en relief | `@ticket ligne=mot \| -rayée=mot \| *total=mot` |
+| Ça t'est arrivé | `bulles` | ce qu'elle se dit, puis ce qu'il lui répond | `@bulles - elle=mot \| > lui=mot` |
+| Sous tes yeux | `loupe` | 1 grande loupe sur le détail que personne ne regarde | `@loupe geste:nom *fort=mot \| …` |
+
+Dans tous les univers : `@relief` (LE mot en grand), `@paroi l1 / l2 / *mot` (la phrase du reel, seule sur le mur, 1 ou 2 fois), et `@geste`, `@fiche`, `@pastilles`, `@programme`, `@duplex`, `@autour`, qui prennent la matière de l'univers. Les gestes sont la liste plus bas. Les autres formats de ce fichier datent d'avant : le moteur les refuse dans un univers.
+
+```
+style: epure
+univers: ticket
+titre: 5 séances, plus de *muscle ?     il s'écrit dans la 1re scène, plus dans une boîte blanche
+jusque: vendu
+
+@ticket 5 séances=5 | -2 fois plus de muscle=muscle | *faux=faux
+! On t'a vendu 5 séances / par semaine
+```
+
+**L'accroche** : le reel ouvre à 0 s sur le format de son univers, avec le titre dedans. C'est ce qui fait que 2 reels ne commencent jamais pareil. `@relief` sans rien écrire à 0 s : le titre tout seul, énorme.
+
+**Le rythme**, mesuré sur 15 de ses références contre nos 4 derniers reels :
+
+| | Références | Nous avant |
+|---|---|---|
+| grands changements (toute l'image bouge), par 10 s | 2,5 | 0,8 |
+| moments à nu, lui et ses sous-titres | 23 % du temps | 17 % |
+| couleur vive à l'écran, en pointe | 4 % | 14 % |
+
+Donc : moins de petites cartes, plus de grands gestes, et entre 2 grands gestes on le laisse parler 1,5 à 3 s. Un grand changement toutes les 5 s environ. `planche` écrit « Marque » (univers, part à nu) puis « Rythme » : corriger la fiche jusqu'à « rien à redire ».
+
+**Ce que disent les vidéos sur le montage rangées dans Notion** :
+- C'est la répétition qui crée la signature : 2 ou 3 couleurs, 2 ou 3 lettres, toujours les mêmes (marion.bertorello). 2 lettres très différentes, 1 épaisse et 1 fine (kalylsfilms, coachtijoux).
+- Les étages d'une marque en vidéo, du plus fort au plus faible : lui, son décor, les images choisies, les mises en page et leur alternance, les lettres et couleurs, le mouvement (Kallaway). On ne mise pas tout sur le dernier.
+- Chaque dessin colle exactement au mot dit, du plus large au plus précis (Kallaway).
+- Agrandir ou déplacer ce qui est là plutôt que le remplacer. 1 seul endroit où regarder (matteocourquin). Jamais 2 mots qui se croisent en transparence.
+- Une entrée va vite puis freine, une sortie part doucement puis s'échappe (ugoki.ai) : `sort()`, `part()` dans `marque.py`.
+- 1 temps fort, puis on respire juste après la phrase à retenir (Montage visuel avancé 02).
+- Ce qui trahit une IA : toujours le dernier mot en italique, des dégradés en fond, des filtres, le visage suivi, pas 1 seconde sans effet (melvynxdev), des bruitages partout (0xloucash). Le mot en relief est donc parfois au début ou au milieu de la phrase.
+- 1 phrase = 1 plan, et des séries qu'on reconnaît (videobyjo).
+
+**Ajouter un univers** : quand un même univers revient trop ou qu'un sujet n'entre dans aucun. Partir d'un objet que la personne touche dans sa vraie vie (un ticket, un carnet), le construire avec `bloc()`, `platre()`, `relief()` de `marque.py`, garder tout ce qui ne change jamais, l'essayer sur une vidéo assise et une filmée de près. Jamais un effet pris au hasard, jamais une nouvelle lettre.
+
+## Style épuré : la base de tous les reels
+
+(À partir d'ici, ce fichier raconte aussi d'où l'on vient. Quand un passage contredit « La marque », c'est « La marque » qui gagne : plus de boîte blanche, plus de `@mur` de cartes, plus de rose fluo ni de jaune partout.)
 
 `style: epure`. Sa vraie image, nette, entière (29/12/2026 : ni flou, ni mur retiré, ni contour détouré ; `lumiere` dans `monter.py` baisse seulement la lumière en haut quand un dessin s'y pose). Un titre se pose au-dessus de ses cheveux, il ne passe pas derrière. 1 seul objet au trait fin joue ce qu'il dit au-dessus de sa tête, petits sous-titres blancs, 1 mot en italique de temps en temps. Pas de carte, pas de gros mot, pas d'étiquette de titre.
 
@@ -95,8 +151,8 @@ Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bru
 
 Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
-- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 5 mots blancs en gras serré, même place sous le menton, chaque mot apparaît quand il est dit. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : italique fine à empattements, sur la même ligne. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police. 2 couleurs vives par défaut : rose `#FF2D87` et jaune `#FFC53D` (`accent2`), plus noir et blanc.
-- **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@geste`.
+- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 5 mots blancs en gras serré, même place sous le menton, chaque mot apparaît quand il est dit. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : italique fine à empattements, sur la même ligne. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police. Les couleurs viennent de l'univers.
+- **L'accroche, sur chaque reel sans univers** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@geste`.
 - **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
 - **1 fil par reel, qui revient et se conclut** (relevé du début à la fin sur 19 références) : une série numérotée 1, 2, 3 (`@page`), des cartes que l'on juge à la fin (`@cartes … : mot`), une balance qui revient. Pas 10 dessins sans lien.
 - **1 ou 2 ruptures plein écran** (`@rupture`), sur LA phrase du reel. Les mots sont les siens, raccourcis.
@@ -189,11 +245,11 @@ Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunn
 
 Comparés aux références, nos reels avaient toujours la même petite carte blanche au même endroit, des trous de 5 s et des cartes vides. Ce qui fait la différence, et que le moteur contrôle :
 
-- **Jamais 2 fois de suite la même mise en page.** 7 à 10 formats différents par reel.
+- **Jamais 2 fois de suite la même mise en page.** Dans un univers : son format revient, coupé par `@relief`, `@geste`, `@paroi` et des moments à nu.
 - **Quelque chose de neuf toutes les 1 à 2 s**, jamais plus de 3 s de vide. `planche` écrit « Rythme » : corriger la fiche jusqu'à « rien à redire » (l'accroche `@mur` de moins de 5 s peut rester signalée).
 - **Jamais un mot sans sous-titre** : `planche` écrit « Sans sous-titre » avec les mots qu'il dit et que personne ne voit. Corriger la fiche jusqu'à ce que la ligne disparaisse : le format qui remplace le sous-titre commence à ses premiers mots à lui, le reste va dans un paragraphe à part.
 - **Jamais une carte vide** : elle entre avec son dessin déjà lancé.
-- **L'accroche est chargée dès l'image 0** : titre + `@mur`.
+- **L'accroche est chargée dès l'image 0** : le format de l'univers, titre dedans.
 
 | Il dit | Format |
 |---|---|

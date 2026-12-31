@@ -44,9 +44,13 @@ from scenes_motion import FORMATS as MOTION  # noqa: E402
 from scenes_reference import FORMATS as REFERENCE  # noqa: E402
 from scenes_identite import FORMATS as IDENTITE  # noqa: E402
 from scenes_compo import FORMATS as COMPO  # noqa: E402
+from scenes_marque import FORMATS as MARQUE, REMPLACE  # noqa: E402
+from marque import UNIVERS  # noqa: E402
 from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
 FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE, **IDENTITE, **COMPO}
+# Dans un univers de la marque : ses 6 formats, et ceux qui vont avec tous. Les autres datent d'avant, ils restent pour refaire un ancien reel.
+PARTAGES = ("geste", "programme", "fiche", "pastilles", "duplex", "autour", "mur", "feuillet", "maillons", "paliers", "allure", "etapes", "broll", "ia")
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -168,15 +172,21 @@ class Reel:
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.duo = regl["legende"] == "duo"
         self.regl = regl
-        _mode["sans_icones"] = self.epure
+        _mode["sans_icones"], _mode["univers"] = self.epure, regl["univers"]
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
         self.haut_clair = float(np.median(cv2.cvtColor(im[m + 60: m + 260, 150:390], cv2.COLOR_BGR2GRAY))) > 105
         noms = []
         for s in scenes:
-            if s["nom"] not in FORMATS:
-                raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
+            if regl["univers"]:
+                s["nom"] = REMPLACE.get(s["nom"], s["nom"])
+                s["univers"] = regl["univers"]
+            formats = {**{k: FORMATS[k] for k in PARTAGES}, **MARQUE} if regl["univers"] else FORMATS
+            if s["nom"] not in formats:
+                raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(formats)}")
+            if regl["univers"] and s["a"] < .3 and s["nom"] not in MARQUE:
+                raise SystemExit(f"Ligne {s['ligne']} : un reel ouvre sur le format de son univers, @{UNIVERS[regl['univers']]['format']}, sinon ils commencent tous pareil")
             s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
             s["fin"] = self.d
             s["no"] = noms.count(s["nom"])  # combien de fois ce format est déjà passé : la carte change de couleur
@@ -186,7 +196,11 @@ class Reel:
             noms.append(s["nom"])
             s["glisse"] = lambda t, s=s: (1. if s["a"] < .3 else doux((t - s["a"]) / .42)) * (1 - doux((t - s["z"] + .34) / .34) if s["z"] < self.d - .1 else 1.)
             s["assis"] = float(np.median(self.vis["menton"])) < 1000
-            s.update(FORMATS[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
+            if regl["univers"] and s["a"] < .3:
+                s["titre"] = self.titre
+            s.update(formats[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
+            if s.get("titre_dedans"):
+                self.titre = ""  # le titre est dans la page de l'univers, pas dans une boîte
         self.scenes = scenes
         self.reperes()
         self.plans()
@@ -458,7 +472,7 @@ class Reel:
         for s in self.scenes:
             self.sons += s["sons"]
         # Peu de bruitages : les plus marquants d'abord, 1 toutes les 1,6 s au plus.
-        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4, "feutre": 1, "tension": 0}
+        rang = {"choc": 0, "tinte": 0, "bouton": 1, "papier": 1, "punaise": 1, "casse": 0, "souffle": 2, "volet": 3, "touche": 2, "clic": 4, "pose": 5, "bascule": 0, "imprime": 1, "remplit": 1, "glisse": 1, "clavier": 1, "envoi": 1, "verre": 3, "mine": 3, "photo": 2, "monte": 1, "inverse": 1, "pop": 2, "etincelle": 0, "monnaie": 1, "tic": 4, "feutre": 1, "tension": 0, "relief": 0}
         g = []
         for q in sorted(self.sons, key=lambda q: (rang[q[1]], q[0])):
             if 0 <= q[0] < self.d - .1 and all(abs(q[0] - x[0]) > (.42 if self.leg else .8 if self.epure else 1.6) for x in g):
@@ -681,6 +695,32 @@ class Reel:
             ecrire(c, q, 0, -h / 2 + 20 + px * (.9 + i * 1.2), px, "titre", NOIR, a, ombre=0)
         c.restore()
 
+    def ombrer(self, c, dessine, zone, coul):
+        """Le dessin et son ombre, une large et une serrée. L'ombre se calcule au quart de la taille : 20 ms au lieu de 600 avec le filtre de Skia, et l'œil n'y voit rien (31/12/2026)."""
+        if "calque" not in self.__dict__:
+            self.calque, self.petit_ = skia.Surface(W, H), skia.Surface(W // 4, H // 4)
+        k = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
+        with self.calque as q:
+            q.save()
+            q.clear(0)
+            q.setMatrix(c.getTotalMatrix())
+            q.clipRect(zone)
+            dessine(q)
+            q.restore()
+        im = self.calque.makeImageSnapshot()
+        with self.petit_ as q:
+            q.clear(0)
+            q.drawImageRect(im, skia.Rect.MakeWH(W // 4, H // 4), k)
+        a = self.petit_.makeImageSnapshot().toarray()[..., 3]
+        q = teinte(coul)
+        a = cv2.max(cv2.convertScaleAbs(cv2.GaussianBlur(a, (0, 0), 3.5), alpha=190 / 255), cv2.convertScaleAbs(cv2.GaussianBlur(a, (0, 0), .8), alpha=200 / 255))
+        o = np.dstack([cv2.convertScaleAbs(a, alpha=v / 255) for v in (q & 255, q >> 8 & 255, q >> 16 & 255)] + [a])
+        c.save()
+        c.resetMatrix()
+        c.drawImageRect(skia.Image.fromarray(np.ascontiguousarray(o), skia.kBGRA_8888_ColorType), skia.Rect.MakeXYWH(0, 3, W, H), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kNone))
+        c.drawImage(im, 0, 0)
+        c.restore()
+
     def derriere_lui(self, s):
         """Le détourage ne sert que si quelque chose passe vraiment derrière lui."""
         return bool(s and s.get("derriere") and not self.sur_buste(s) and not s.get("plein"))
@@ -709,7 +749,13 @@ class Reel:
         a = cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR) if al is not None else None
         M = np.float32([[z, 0, 540 * (1 - z)], [0, z, dy]])
         # Emmanuel, 30/12/2026 : « ton job c'est pas l'image de base ». En épuré, son image passe telle quelle, au pixel près.
-        f = im if z == 1 and dy == 0 else cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC if self.epure else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if z == 1 and round(dy) >= 0:  # il glisse seulement vers le bas : on déplace ses pixels tels quels, sans les recalculer (et 40 ms de gagnées par image)
+            f, n = im, round(dy)
+            if n:
+                f = np.empty_like(im)
+                f[n:], f[:n] = im[: H - n], im[0]
+        else:
+            f = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC if self.epure else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if a is not None:
             a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)
         if dy > 1:
@@ -789,10 +835,7 @@ class Reel:
                     c.translate(-540, -(self.appui(t, s)[0] - 270))
                 c.clipRect(skia.Rect.MakeLTRB(0, haut, W, bas))
                 if s.get("ombre", 1):
-                    n = "#FFFFFF" if self.encre else "#05070C"
-                    c.saveLayer(skia.Rect.MakeLTRB(0, haut, W, bas), skia.Paint(ImageFilter=skia.ImageFilters.DropShadow(0, 3, 14, 14, skia.Color(*[int(n[i:i + 2], 16) for i in (1, 3, 5)], 190), skia.ImageFilters.DropShadow(0, 1, 3, 3, skia.Color(*[int(n[i:i + 2], 16) for i in (1, 3, 5)], 200)))))
-                    s["derriere"](c, t)
-                    c.restore()
+                    self.ombrer(c, lambda q: s["derriere"](q, t), skia.Rect.MakeLTRB(0, haut, W, bas), "#FFFFFF" if self.encre else "#05070C")
                 else:
                     s["derriere"](c, t)
                 c.restore()
@@ -883,6 +926,7 @@ def morceau(arg):
 
 
 def rendre(v):
+    cv2.setNumThreads(1)  # OpenCV ouvre des fils dans le parent, et les processus lancés ensuite restaient bloqués au 2e ou 3e reel (31/12/2026)
     t0, c = time.time(), chemins(v)
     r = Reel(v)
     N = round(r.d * FPS)
@@ -939,6 +983,7 @@ def muets(r):
 
 def refaire(v, *t):
     """Refait 1 ou plusieurs passages (a b a b …, en secondes) d'un reel déjà monté. Le reste est recollé tel quel, sans être réencodé."""
+    cv2.setNumThreads(1)
     t0, c = time.time(), chemins(v)
     r, m = Reel(v), str(c["monte"])
     N = round(r.d * FPS)
@@ -996,7 +1041,39 @@ def rythme(r):
     for a, b in zip(r.scenes, r.scenes[1:]):
         if a["nom"] == b["nom"]:
             fait.append(f"  {b['a']:.1f} s : 2 @{a['nom']} de suite")
+    if r.regl["univers"]:
+        fait += marque_tenue(r)
     print("Rythme : " + ("rien à redire" if not fait else f"{len(fait)} creux\n" + "\n".join(fait)))
+
+
+def marque_tenue(r):
+    """Ce qui fait la marque (marque.py) : l'univers tient tout le reel, 1 seule chose en relief à la fois, et des moments à nu entre 2 temps forts (23 % du temps chez les références, mesuré le 31/12/2026)."""
+    n, fait = r.regl["univers"], []
+    fmt = UNIVERS[n]["format"]
+    fois = [s for s in r.scenes if s["nom"] == fmt]
+    if len(fois) < max(2, r.d / 30):
+        fait.append(f"  univers {n} : @{fmt} n'est là que {len(fois)} fois, il doit porter le reel (1 fois toutes les 30 s au moins)")
+    autres = {u["format"] for k, u in UNIVERS.items() if k != n} - {"relief"}
+    fait += [f"  {s['a']:.1f} s : @{s['nom']} vient d'un autre univers" for s in r.scenes if s["nom"] in autres]
+    a = 0.
+    for s, suite in zip(r.scenes, r.scenes[1:] + [None]):
+        b = suite["a"] if suite else r.d
+        if b - s["z"] >= .9:
+            a = b
+        elif b - a > 20 and suite:
+            fait.append(f"  {a:.1f} à {b:.1f} s : pas 1 seconde à nu, laisse-le parler")
+            a = b
+    nu_ = max(0., 1 - sum(s["z"] - s["a"] for s in r.scenes) / r.d)
+    # Un grand changement : la page descend ou repart, le mur prend tout l'écran, une page s'arrache.
+    g = sum(2 - (s["a"] < .3) + (max(0, s["arg"].count("|")) if s["nom"] in ("carnet", "loupe") else 0) for s in r.scenes if s.get("coupe2") or s.get("plein")) * 10 / r.d
+    print(f"Marque : univers {n} ({UNIVERS[n]['pour']}), à nu {nu_ * 100:.0f} % du temps (vise 20 à 35), {g:.1f} grands changements par 10 s (vise 1,5 à 2,5)".replace(".", ","))
+    if g < 1.2:
+        fait.append(f"  {g:.1f} grands changements par 10 s : remplace une carte par @{fmt}, @paroi ou @duplex")
+    # Les 2 derniers reels du dossier dans le même univers : on change.
+    l = sorted((p for p in pathlib.Path(r.v).resolve().parent.glob("*.fiche.txt") if not p.name.startswith(pathlib.Path(r.v).stem)), key=lambda p: -p.stat().st_mtime)[:2]
+    if len(l) == 2 and all(re.search(rf"^univers ?: *{n}\b", p.read_text(), re.M) for p in l):
+        fait.append(f"  univers {n} : déjà celui des 2 derniers reels, prends-en un autre si le sujet le permet")
+    return fait
 
 
 def son(v):
@@ -1022,6 +1099,7 @@ def une(arg):
 
 
 def planche(v, ts=None):
+    cv2.setNumThreads(1)
     t0, r = time.time(), Reel(v)
     if not ts:
         # La fin de chaque bloc ou scène, là où tout est écrit.

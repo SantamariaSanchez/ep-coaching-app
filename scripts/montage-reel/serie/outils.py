@@ -12,8 +12,8 @@ CACHE = pathlib.Path.home() / ".cache/ep-montage/polices"
 W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
-POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "roman": ("source-serif", 500), "machine": ("space-mono", 400), "titre": ("inter-tight", 800), "cap": ("inter-tight", 900), "capfin": ("inter-tight", 700), "sous": ("inter-tight", 700), "capit": ("inter-tight-italic", 800)}
-SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "roman": -.02, "machine": -.05, "titre": -.042, "cap": .012, "capfin": .015, "sous": -.012, "capit": -.018}
+POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "roman": ("source-serif", 500), "machine": ("space-mono", 400), "titre": ("inter-tight", 800), "cap": ("inter-tight", 900), "capfin": ("inter-tight", 700), "sous": ("inter-tight", 700), "capit": ("inter-tight-italic", 800), "logo": ("playfair-italic", 900)}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "roman": -.02, "machine": -.05, "titre": -.042, "cap": .012, "capfin": .015, "sous": -.012, "capit": -.018, "logo": -.022}
 _f, _i = {}, {}
 
 # `lettres:` dans la fiche : tout le reel change d'écriture, sous-titres et dessins ensemble. (police prise à la place, taille, en capitales ?)
@@ -45,6 +45,10 @@ def preparer_polices():
         if not p.exists():
             f = TTFont(ICI / "fonts" / f"{src}.woff2")
             f = instantiateVariableFont(f, {"wght": w}) if "fvar" in f else f
+            if nom == "logo":  # des chiffres à hauteur de capitale : « 120 g » en relief se lit d'un coup
+                noms = "zero one two three four five six seven eight nine".split()
+                for t in f["cmap"].tables:
+                    t.cmap.update({k: v + ".lf" for k, v in t.cmap.items() if v in noms})
             f.flavor = None
             f.save(str(p) + f".{os.getpid()}")
             os.replace(str(p) + f".{os.getpid()}", p)

@@ -147,7 +147,7 @@ class Legendes:
         if not p:
             return
         r = self.r
-        Y = r.toit(t) - (112 if len(p["l"]) > 1 and any(q[2] for q in p["l"]) else 26) if r.ciel else min(r.geo(t)[1] + 165, 1530 if p["b"]["scene"] and p["b"]["scene"].get("coupe2") else 1420)
+        Y = r.toit(t) - (112 if len(p["l"]) > 1 and any(q[2] for q in p["l"]) else 26) if r.ciel else min(r.geo(t)[1] + 165, (1530 if p["b"]["scene"].get("assis", True) or not r.regl["univers"] else 1580) if p["b"]["scene"] and p["b"]["scene"].get("coupe2") else 1420)
         if p["boite"]:
             x, y, w, h, a = p["boite"]
             v = ressort((t - a) / .28)

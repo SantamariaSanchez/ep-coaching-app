@@ -83,7 +83,11 @@ def ligne_mixte(c, txt, x, y, px, base, fort, coul, cf, a=1., pos="g", kf=1., po
 
 
 def carton(c, x, y, l, h, r, coul="#FFFFFE", a=1., ombre=.34):
-    """Une carte qui a du poids : une ombre serrée et une large."""
+    """Une carte qui a du poids : une ombre serrée et une large. Dans un univers, une carte blanche prend sa matière."""
+    import outils
+    if outils._mode.get("univers") and coul in ("#FFFFFE", "#FFFFFF"):
+        from scenes_marque import matiere
+        return matiere(c, outils._mode["univers"], x, y, l, h, r, a, ombre)
     q = skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y, l, h), r, r)
     for dy, s, k in ((26, 34, ombre), (5, 7, ombre * .6)):
         o = pinceau("#05070C", a * k)
@@ -173,7 +177,13 @@ def pastilles(s, acc, g):
             c.rotate((-3.2, 2.4, -1.4, 2.8)[i % 4] * (1.8 - .8 * min(1, k)))
             c.scale(k, k)
             a = 1 - f
-            carton(c, -w / 2, -H_ / 2, w, H_, H_ / 2, fond, a, .3)
+            if signe == "+" and s.get("univers"):  # ce qu'il faut retenir sort du mur, comme le mot fort
+                from marque import CREUX, ROSE_BAS, bloc, melanger, sort
+                p_ = skia.Path()
+                p_.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-w / 2, -H_ / 2, w, H_), H_ / 2, H_ / 2))
+                bloc(c, p_, 15, sort(u - .2), a, fond, ROSE_BAS, melanger(ROSE_BAS, CREUX, .5))
+            else:
+                carton(c, -w / 2, -H_ / 2, w, H_, H_ / 2, fond, a, .3)
             barre = signe == "-"
             ecrire(c, nom, -w / 2 + 42, p * .35, p, ecr, encre, a * (1 - .55 * jug * barre), "g", ombre=0)
             if signe and jug > 0:

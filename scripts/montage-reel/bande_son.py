@@ -53,6 +53,23 @@ SONS = {
 }
 
 
+def toc(k):
+    """Le son de la marque : une lettre qui sort du mur. Un coup de bois sourd, le plâtre qui frotte, rien d'aigu. Fabriqué ici, il n'est à personne d'autre (31/12/2026). 3 hauteurs très proches, pour ne jamais entendre 2 fois le même."""
+    t = np.arange(int(.42 * SR)) / SR
+    h = (1., 1.06, .95)[k % 3]
+    corps = np.sin(2 * np.pi * (78 * h * t + 34 / 38 * (1 - np.exp(-38 * t)))) * np.exp(-t * 17)
+    bois = sum(a * np.sin(2 * np.pi * f * h * t + i) * np.exp(-t * d) for i, (f, a, d) in enumerate(((238, .45, 42), (431, .62, 55), (702, .5, 70), (1180, .26, 95))))
+    r = np.random.default_rng(5 + k % 3).standard_normal(len(t))
+    f = np.fft.rfftfreq(len(t), 1 / SR)
+    frotte = np.fft.irfft(np.fft.rfft(r) * np.exp(-((500 / np.maximum(f, 1)) ** 4)) * np.exp(-((f / 2600) ** 2)), len(t))
+    frotte = frotte / np.abs(frotte).max() * (.16 * np.exp(-t * 26) + .05 * np.exp(-((t - .11) / .05) ** 2))
+    x = corps * .5 + bois + frotte * 1.4  # un téléphone ne rend rien sous 300 Hz : c'est le bois qu'on y entend
+    x *= np.minimum(1, t / .0015) * np.minimum(1, (t[-1] - t) / .03)
+    # Rangé à la force d'un « choc » du kit : -15 dB de crête pour une voix à -16 LUFS.
+    x = x / np.abs(x).max() * db(-15)
+    return np.stack([x, np.roll(x, 9) * .96], 1)
+
+
 def lire(p, filtre=None):
     r = ["ffmpeg", "-v", "error", "-i", str(p), "-vn"] + (["-af", filtre] if filtre else []) + ["-f", "f32le", "-ac", "2", "-ar", str(SR), "-"]
     return np.frombuffer(subprocess.run(r, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(np.float64)
@@ -163,6 +180,12 @@ def bruitages(l, n):
     J = {pathlib.Path(s["file"]).stem: s for s in json.loads((KIT / "sounds.json").read_text())["sounds"]}
     out, vus = np.zeros((n, 2)), {}
     for t, nom, vol in l:
+        if nom == "relief":
+            k = vus[nom] = vus.get(nom, -1) + 1
+            x, p = toc(k), max(0, int(t * SR))
+            x = x[: max(0, n - p)]
+            out[p:p + len(x)] += x * db(16 - 1) * vol
+            continue
         choix, ecart = SONS[nom]
         choix = [c for c in choix if c in J]
         k = vus[nom] = vus.get(nom, -1) + 1

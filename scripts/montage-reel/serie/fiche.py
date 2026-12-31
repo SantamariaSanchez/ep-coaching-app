@@ -4,6 +4,7 @@ La fiche dit tout ce qui est dit, une ligne par bloc :
     mot normal   _petit italique   #énorme   *mot fort coloré     « / » empile, « > » passe sur la poitrine, « ! » en tête : changement de plan ; « !+ » : plan serré sur cette phrase (épuré, 2 ou 3 par reel)
     « ~ » colle 2 morceaux qui ne se séparent jamais (200~000~$)
     @format …    ouvre une scène (voir scenes.py), elle dure jusqu'à la ligne vide ou au prochain @
+    univers: ticket       la marque (marque.py) : mur, carnet, ticket, bulles, loupe. 1 par reel, choisi d'après le format du compte. Il donne l'accroche, la matière, les couleurs et la musique
     cle: valeur  réglages, avant le premier bloc : titre (étiquette du début ; avec un « *mot » : 1 grande boîte blanche, mots forts en capitales), accent (rose, orange, vert, bleu, jaune, violet, rouge ou #code), style (rien ; chic : tout en blanc sur la poitrine ; epure : pareil en plus petit, mur à peine flou, plus sombre), legende (pastille, rafale, empile, tape, vague, duo : voir legendes.py ; boite : sous-titres en petites étiquettes blanches ; duo : petite ligne en capitales puis LE mot en grande italique colorée), mur (couleur du fond, rien = le vrai mur)
     camps: je garde = les œufs, le riz | je jette = le jus       2 étiquettes tout le reel ; celle dont il parle grandit aux mots donnés
     chapitres: le squat = le premier | le tirage = le deuxième    le numéro et le nom du point en cours, en haut à gauche
@@ -56,14 +57,14 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "#FF2D87", "accent2": "#FFC53D", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "blanc", "jusque": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"univers": "", "accent": "", "accent2": "", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "blanc", "jusque": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):
             continue
         if not l:
             ouverte = None
-        elif not blocs and not l.startswith("@") and re.match(r"^(titre|accent|mur|style|musique|silence|etouffe|ouvre|legende|jusque|camps|chapitres|lettres|arrivee|encre|place) ?:", l):
+        elif not blocs and not l.startswith("@") and re.match(r"^(univers|titre|accent2?|mur|style|musique|silence|etouffe|ouvre|legende|jusque|camps|chapitres|lettres|arrivee|encre|place) ?:", l):
             k, v = l.split(":", 1)
             regl[k.strip()] = v.split(" //")[0].strip()
         elif l.startswith("@"):
@@ -91,6 +92,9 @@ def lire(texte, mots):
             blocs.append(b)
             if ouverte:
                 ouverte["blocs"].append(b)
+    from marque import univers
+    if not univers(regl):  # un reel d'avant la marque se refait à l'identique
+        regl["accent"], regl["accent2"] = regl["accent"] or "#FF2D87", regl["accent2"] or "#FFC53D"
     tous = [(g, i) for b in blocs for p in b["parts"] for g in p for i in range(len(g["mots"]))]
     t, oublis, corriges = caler([g["mots"][i] for g, i in tous], mots)
     for g, _ in tous:
