@@ -1,0 +1,87 @@
+// Le plateau : sa vidéo, la page, et ce qu'on pose dessus. Tout se dessine à l'instant demandé, sans horloge ni hasard.
+// Ordre des couches : page, vidéo, #derriere (entre le mur et lui), #tete (lui, découpé), #devant, #sous (les mots dits).
+import { borne, part, pose, doux, mel, passe } from "./bouge.js";
+
+const VUES = {
+  // plein : lui, tout l'écran. carte : lui dans une carte en bas, la tête dépasse, la page au-dessus.
+  // ecran : lui en haut, la page se fond dessous. absent : la page seule, 1 à 3 secondes, sur la phrase la plus forte.
+  plein: () => ({ x: 0, y: 0, w: 1080, h: 1920, r: 0, s: 1, ox: 0, oy: 0 }),
+  carte: (v, o) => { const w = o.w || 900, y = o.y || 1090, h = 1920 - y + 60, x = (1080 - w) / 2, s = Math.max(w / 1080, (o.tete || 430) / (v.menton - v.cheveux)); return { x, y, w, h, r: 46, s, ox: borne(540 - v.x * s, x + w - 1080 * s, x), oy: y - (o.depasse ?? 84) - v.cheveux * s }; },
+  // bas : une vraie photo en haut, son visage dans la moitié du bas. haut : son visage en haut, le bas devient noir.
+  bas: (v, o) => { const y = o.y || 800, s = o.s || 1; return { x: 0, y, w: 1080, h: 1920 - y, r: 0, s, ox: borne(540 - v.x * s, 1080 - 1080 * s, 0), oy: y + 60 - v.cheveux * s }; },
+  haut: (v, o) => { const s = o.s || 1; return { x: 0, y: 0, w: 1080, h: 1920, r: 0, s, ox: borne(540 - v.x * s, 1080 - 1080 * s, 0), oy: (o.y ?? 150) - v.cheveux * s }; },
+  absent: (v, o) => { const c = VUES.carte(v, o); return { ...c, y: 1960, oy: c.oy + 1960 - c.y }; },
+};
+
+export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }], visage = { x: 540, cheveux: 300, menton: 850 }, camera, cles = {}, muets = [], style = "simple", accent, nuit = false, monter, images = "/f/", masques = "/m/", nombre }) {
+  const scene = document.getElementById("scene");
+  if (accent) scene.style.setProperty("--accent", accent);
+  if (nuit) scene.classList.add("nuit");
+  scene.innerHTML = `<div id="page"></div><div id="video"><canvas width="1080" height="1920"></canvas></div><div id="derriere"></div><div id="tete"><canvas width="1080" height="1920"></canvas></div><div id="devant"></div><div id="sous"></div>`;
+  const q = (s) => scene.querySelector(s), [video, tete] = [q("#video"), q("#tete")], [cv, ct] = [video.firstChild, tete.firstChild], xv = cv.getContext("2d"), xt = ct.getContext("2d");
+  await Promise.all(["600 40px InterTight", "italic 600 40px InterTight", "italic 40px Instrument", "40px Instrument", "600 40px Main"].map((f) => document.fonts.load(f)));
+  const pieces = [], ctx = { scene, derriere: q("#derriere"), devant: q("#devant"), accent: accent || "#e0243f", ajoute: (p) => (pieces.push(p), p) };
+  await monter(ctx);
+  const sous = sousTitres(q("#sous"), mots, cles, style), geo = (o) => VUES[o.vue](visage, o);
+
+  // Le passage d'une vue à l'autre est 1 seul mouvement : sa vidéo se range, elle n'est jamais coupée.
+  function place(t) { let g = geo(vues[0]), c = vues[0], k = 1, av = c; for (const v of vues.slice(1)) if (t >= v.a) { k = doux(part(t, v.a, v.d || 0.55)); const n = geo(v), m = {}; for (const z in n) m[z] = mel(g[z], n[z], k); g = m; av = c; c = v; } return { g, vue: c, avant: av, k }; }
+  // En plein écran, la caméra avance à peine : 4,5 % par plan, sur son visage.
+  function avance(t) { if (camera) return camera(t); const i = vues.findLastIndex((v) => t >= v.a), v = vues[i], fin = vues[i + 1]?.a ?? duree; return v.vue === "plein" ? 1 + 0.045 * borne((t - v.a) / Math.max(4, fin - v.a)) : 1; }
+
+  const cache = new Map();
+  const charge = (u) => { if (!cache.has(u)) { const i = new Image(); i.src = u; cache.set(u, i.decode().then(() => i, () => null)); if (cache.size > 40) cache.delete(cache.keys().next().value); } return cache.get(u); };
+  const nom = (i) => String(borne(i + 1, 1, nombre || 1e9)).padStart(5, "0");
+
+  return async function dessine(t, i) {
+    const [f, m] = await Promise.all([charge(images + nom(i) + ".jpg"), charge(masques + nom(i) + ".webp")]);
+    const { g, vue, avant, k } = place(t), z = avance(t);
+    if (f) { xv.drawImage(f, 0, 0, 1080, 1920); xt.clearRect(0, 0, 1080, 1920); if (m) { xt.globalCompositeOperation = "copy"; xt.drawImage(m, 0, 0, 1080, 1920); xt.globalCompositeOperation = "source-in"; xt.drawImage(f, 0, 0, 1080, 1920); xt.globalCompositeOperation = "source-over"; } }
+    Object.assign(video.style, { left: g.x + "px", top: g.y + "px", width: g.w + "px", height: g.h + "px", borderRadius: g.r + "px" });
+    const px = visage.x, py = (visage.cheveux + visage.menton) / 2, s = g.s * z, ox = g.ox - px * g.s * (z - 1), oy = g.oy - py * g.s * (z - 1);
+    cv.style.transformOrigin = ct.style.transformOrigin = "0 0";
+    cv.style.transform = `translate(${ox - g.x}px,${oy - g.y}px) scale(${s})`; ct.style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
+    // Au-dessus de la carte, seule sa tête dépasse : jamais une épaule ou une main coupée net.
+    const cg = Math.max(0, g.x), l = 250 * (g.r / 46), tx = visage.x * s + ox;
+    tete.style.cssText = `width:1080px;height:1920px;clip-path:${g.r > 1 ? `polygon(${mel(0, tx - l - 40, g.r / 46)}px 0,${mel(1080, tx + l + 40, g.r / 46)}px 0,${mel(1080, tx + l + 40, g.r / 46)}px ${g.y + 60}px,${g.x + g.w}px ${g.y + 60}px,${g.x + g.w}px 1920px,${cg}px 1920px,${cg}px ${g.y + 60}px,${mel(0, tx - l - 40, g.r / 46)}px ${g.y + 60}px)` : "none"}`;
+    video.style.boxShadow = g.r > 1 ? "0 0 0 1.5px #00000012,0 40px 90px -30px #0000004d" : "none";
+    for (const p of pieces) p.dessine(t);
+    // Pendant un passage, les mots s'effacent là où ils sont et reviennent à leur nouvelle place : ils ne traversent jamais son visage.
+    const o = k < 0.5 ? avant : vue, hautMots = o.mots ?? { plein: 1235, absent: 1210, carte: geo(o).y - 172, bas: (o.y || 800) - 46, haut: 800 }[o.vue];
+    sous(t, { surPage: o.vue === "carte" || o.vue === "absent", y: hautMots, voile: borne(Math.abs(k - 0.5) * 5 - 1.5), cache: muets.some(([a, b]) => t >= a && t < b) });
+  };
+}
+
+// Les styles de sous-titres, relevés sur de vrais reels. Un seul par vidéo, du début à la fin.
+// max : mots par écran. long : lettres par écran. lignes : 2 = la 2e ligne porte le poids.
+export const STYLES = {
+  simple: { t: 60, p: 650, max: 4, long: 19 },                                                             // blanc, posé, rien d'autre
+  italique: { t: 60, p: 520, max: 4, long: 22, cle: "italique" },                                           // le mot fort passe en italique de couleur, sur la même ligne
+  fin: { t: 52, p: 380, max: 5, long: 26, op: 0.94 },                                                       // très fin, presque une pensée
+  bloc: { t: 148, p: 800, max: 3, long: 13, lignes: 2, serre: 0.8, espace: -0.075 },                         // 2 lignes énormes qui se touchent
+  melange: { t: 66, p: 640, max: 5, long: 26, lignes: 2, cle: "italique", petit: 0.84 },                     // une ligne légère, une ligne forte
+  capitales: { t: 76, p: 850, max: 4, long: 18, lignes: 2, serre: 1.02, haut: 1, cle: "couleur", contour: 1 }, // grasses, 1 mot en couleur
+  ruban: { t: 60, p: 400, max: 4, long: 20, serif: 1, boite: "accent" },                                     // à empattements, sur un aplat de couleur
+};
+// Le mot qui compte : cles = { "charge": 1 } ou { 42: 1 } (numéro du mot).
+export function sousTitres(el, mots, cles, nomStyle) {
+  const S = { ...STYLES[nomStyle] }, nu = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9%]/g, ""), blocs = [];
+  let b = null;
+  mots.forEach((m, i) => { const trop = b && (b.mots.length >= S.max || (b.long + m.texte.length > S.long && b.mots.length > 1)), pause = b && m.debut - b.fin > 0.32, point = b && /[.?!,:;…]$/.test(b.mots.at(-1).texte); if (!b || trop || pause || point) { b = { de: m.debut, mots: [], long: 0 }; blocs.push(b); } b.mots.push({ ...m, cle: cles[i] || cles[nu(m.texte)] }); b.long += m.texte.length + 1; b.fin = m.fin; });
+  for (let i = blocs.length - 1; i > 0; i--) if (blocs[i].mots.length === 1 && blocs[i].long < 5 && blocs[i].de - blocs[i - 1].fin < 0.3 && blocs[i - 1].long < S.long + 2 && !/[.?!]$/.test(blocs[i - 1].mots.at(-1).texte)) { blocs[i - 1].mots.push(...blocs[i].mots); blocs[i - 1].fin = blocs[i].fin; blocs.splice(i, 1); }
+  blocs.forEach((x, i) => { x.a = Math.min(blocs[i + 1]?.de ?? 1e9, x.fin + 0.5); if (S.lignes === 2 && x.mots.length > 1) { let q = 0, m = 0, best = 1e9; x.mots.slice(0, -1).forEach((w, j) => { q += w.texte.length + 1; const e = Math.abs(q - (x.long - q)); if (e < best) { best = e; m = j + 1; } }); x.coupe = m; } });
+  const l = document.createElement("div"); l.className = "abs centre"; el.append(l); let cur = null;
+  const italique = "font-family:Instrument;font-style:italic;font-weight:400;font-size:1.2em;letter-spacing:-.025em;line-height:.8";
+  return (t, { surPage, y, voile = 1, cache }) => {
+    const x = blocs.find((c) => t >= c.de - 0.05 && t < c.a - 0.05);
+    if (!x || cache) { l.style.visibility = "hidden"; cur = null; return; }
+    if (x !== cur) { cur = x; const mot = (m) => `<span class="w" style="display:inline-block;margin:0 .115em;${m.cle && S.cle === "italique" ? italique : ""}">${m.texte.replace(/[.,;]$/, "")}</span>`;
+      const L = x.coupe ? [x.mots.slice(0, x.coupe), x.mots.slice(x.coupe)] : [x.mots];
+      l.innerHTML = L.map((q, i) => `<div style="${S.petit && L.length > 1 && !i ? `font-size:${S.petit}em;font-weight:450;` : ""}"><span style="display:inline-block;${S.boite ? "background:var(--accent);padding:.05em .22em .12em;" : ""}">${q.map(mot).join("")}</span></div>`).join(""); }
+    const ombre = surPage || S.boite ? "none" : S.contour ? "0 0 3px #000,0 3px 0 #000,0 5px 22px #000a" : "0 2px 4px #0007,0 6px 30px #0006";
+    l.style.cssText = `visibility:visible;position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap;top:${y}px;opacity:${voile * (S.op || 1)};font-family:${S.serif ? "Instrument" : "InterTight"};font-size:${S.t}px;line-height:${S.serre || 1.16};letter-spacing:${S.espace ?? -0.035}em;font-weight:${S.p};text-transform:${S.haut ? "uppercase" : "none"};color:${surPage ? "var(--encre)" : "#fff"};text-shadow:${ombre}`;
+    [...l.querySelectorAll(".w")].forEach((s, i) => { const m = x.mots[i], p = pose(part(t, m.debut - 0.05, 0.2)); s.style.opacity = mel(surPage ? 0.13 : 0.24, 1, p); s.style.filter = p < 0.98 ? `blur(${(1 - p) * 5}px)` : "none"; if (m.cle) s.style.color = "var(--accent)"; });
+    const d = l.scrollWidth > 1000 ? 1000 / l.scrollWidth : 1; l.style.transform = `scale(${d})`;
+  };
+}
+export { passe };

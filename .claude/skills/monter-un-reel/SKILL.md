@@ -1,18 +1,17 @@
 ---
 name: monter-un-reel
-description: Préparer le montage d'un reel qu'Emmanuel a filmé et envoyé : première image, rythme, texte à l'écran, sous-titres, légende. À utiliser seulement quand il envoie une vidéo.
+description: Monter un reel qu'Emmanuel a filmé et envoyé, dans le style des vrais reels de son fil Instagram : titre, sous-titres, vrais visuels. À utiliser seulement quand il envoie une vidéo.
 ---
 
-Lis d'abord « Filmer, monter, et ce qu'on voit » dans la mémoire de Notion : elle dit pourquoi on monte. Puis `scripts/montage-reel/README.md` pour l'outil. On pose des motion designs et du texte, on ne touche ni au son ni aux coupes. Le montage n'invente pas une phrase ni une preuve qui manque : il le dit.
+Lis d'abord dans Notion « MONTAGE : ce que Claude fait d'une vidéo envoyée » : elle raconte ce qu'on voit dans ses références, et ce qu'il a refusé. Puis « Filmer, monter, et ce qu'on voit », pour savoir quand ne rien ajouter. L'outil est dans `scripts/montage-reel/README.md`.
 
-- **Première image** : ce qui fait comprendre le sujet le plus vite, son visage et le titre, un geste ou un objet. Essaie sans le son.
-- **Titre à l'écran** dès la première image : le vrai titre du script, lu d'un coup d'œil, hors des boutons d'Instagram.
-- **Zone libre** (en 1080 x 1920) : rien d'important dans les 220 pixels du haut, les 420 du bas et les 180 de droite. Instagram pose ses boutons et sa légende dessus.
-- **Lisible** : 2 blocs de texte au plus en même temps. Un texte arrive sur le mot qu'il montre et reste environ 0,4 seconde, plus 0,4 seconde par mot. Le contraste se vérifie sur l'image la plus claire du passage.
-- **On montre quand ça aide à comprendre**, et on laisse son visage quand c'est lui qu'on écoute. Aucun rythme imposé. Ce qu'on montre reste assez longtemps pour être lu. Rien ne cache un geste, un réglage ou un écran.
-- **Liste** : 5 points au plus, avec le compte visible.
-- **Sous-titres** : les mots dits, pas un résumé. Noms d'exercices, nombres et numéro du guide vérifiés.
-- **La fin** : rien après la dernière phrase.
-- **La légende** dit la même chose que la voix. Le prix du guide y est.
+1. **Regarde sa vidéo en entier**, avec le son. Où est la phrase qui compte ? Quelles vraies choses nomme-t-il ?
+2. **Choisis 1 mise en page** parmi les 9 de `plateau/exemple.js`, celle qui va au sujet. Elle tient du début à la fin. Le reel d'après en prend une autre.
+3. **Le titre** est là dès la 1re image : le vrai titre du script, lu d'un coup d'œil. C'est là que va le plus de travail.
+4. **Les sous-titres** : ses mots exacts, 1 seul style, toujours à la même place.
+5. **Les visuels** : 1 à 3 dans tout le reel, au mot où il nomme la chose. Une vraie photo, une capture, une page de l'appli, un document. Rien de vrai à montrer : son visage suffit.
+6. **Regarde tes images à côté d'une image de référence** avant de rendre. Si on ne trouve ce que tu as fait dans aucune référence, enlève-le.
 
-3 passages sur la vidéo exportée, pas sur l'aperçu : sans le son, avec le son, puis à la taille d'un téléphone.
+Ce qui ne bouge pas : sa voix, ses coupes, la durée. Aucun mot, chiffre, message ou client inventé. En 1080 x 1920, rien d'important dans les 220 pixels du haut, les 420 du bas et les 180 de droite. La légende du post dit la même chose que la voix, avec le prix du guide.
+
+3 passages sur la vidéo exportée : sans le son, avec le son, puis à la taille d'un téléphone.
