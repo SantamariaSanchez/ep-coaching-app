@@ -18,6 +18,14 @@ test("prepLines suit l'ordre des questions et saute le vide", () => {
   assert.deepEqual(prepLines(null), []);
 });
 
+test("la première question se répond d'un doigt, et le coach lit le jour choisi", () => {
+  const first = PREP_QUESTIONS[0];
+  assert.equal(first.key, "jour");
+  assert.ok(first.choices!.length >= 8);
+  for (const c of first.choices!) assert.deepEqual(cleanPrepAnswers({ jour: c }), { jour: c });
+  assert.deepEqual(prepLines({ jour: "Jeudi" }), [{ label: first.label, value: "Jeudi" }]);
+});
+
 test("isPrepToken n'accepte qu'un uuid", () => {
   assert.ok(isPrepToken("3f2b8c1e-0a4d-4b6e-9c2f-1a2b3c4d5e6f"));
   assert.ok(!isPrepToken("abc"));

@@ -8,9 +8,14 @@ export interface PrepQuestion {
   label: string;
   placeholder: string;
   max: number;
+  /** Réponse d'un doigt : on touche, c'est gardé, on passe à la suite. */
+  choices?: string[];
 }
 
 export const PREP_QUESTIONS: PrepQuestion[] = [
+  // Une demande minuscule d'abord : une fois qu'on a répondu à une chose
+  // facile, on répond à la suivante, et on vient à l'appel.
+  { key: "jour", label: "Ton jour préféré pour t'entraîner ?", placeholder: "", max: 40, choices: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Ça change tout le temps"] },
   { key: "objectif", label: "Tu voudrais quoi ?", placeholder: "Ex. : perdre du gras, prendre du muscle, tenir plus de 3 semaines", max: 300 },
   // Le déclencheur (Audit Live 100k→300k : « on peut demander dans le
   // formulaire c'est quoi votre déclencheur ») : sans raison d'agir
