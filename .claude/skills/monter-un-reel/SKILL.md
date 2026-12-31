@@ -9,6 +9,7 @@ Lis d'abord dans Notion « MONTAGE : ce que Claude fait d'une vidéo envoyée »
 2. **Rouvre 1 référence** qui parle de la même façon (image par image, 5 par seconde sur le passage utile) avant d'écrire quoi que ce soit.
 3. **Le système du reel** : 1 chose qui tient de la 1re à la dernière image et qui bouge quand il parle d'elle. Les 2 réponses au-dessus de sa tête (`choix`), une liste qui se coche, 1 titre. Pas 2.
 4. **Les 3 premières secondes** : ses premiers mots en 2 fois plus gros (`annonce`), là dès l'image 0.
+   S'il dit un numéro à commenter, et seulement dans ce cas : `commente: "577"`, qui arrive à 3 s et reste jusqu'à la fin.
 5. **Les dessins à la craie** (`craie`), aux moments où il explique. Entre 2 dessins, il parle seul, avec ses sous-titres.
 6. **Le son**, puis **1 image à côté d'1 image de référence**. Si on devine laquelle vient de toi, recommence.
 

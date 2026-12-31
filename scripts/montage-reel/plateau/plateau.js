@@ -13,7 +13,7 @@ const VUES = {
   absent: (v, o) => { const c = VUES.carte(v, o); return { ...c, y: 1960, oy: c.oy + 1960 - c.y }; },
 };
 
-export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }], visage = { x: 540, cheveux: 300, menton: 850 }, camera, cles = {}, muets = [], style = "simple", accent, nuit = false, monter, titres = [], titre = 0, images = "/f/", masques = "/m/", nombre }) {
+export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }], visage = { x: 540, cheveux: 300, menton: 850 }, camera, cles = {}, muets = [], style = "simple", accent, nuit = false, monter, titres = [], titre = 0, images = "/f/", masques = "/m/", nombre, commente }) {
   const scene = document.getElementById("scene");
   if (accent) scene.style.setProperty("--accent", accent);
   if (nuit) scene.classList.add("nuit");
@@ -22,6 +22,9 @@ export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }
   await Promise.all(["600 40px InterTight", "italic 600 40px InterTight", "italic 40px Instrument", "40px Instrument", "600 40px Main", "40px Craie"].map((f) => document.fonts.load(f)));
   const pieces = [], ctx = { scene, derriere: q("#derriere"), devant: q("#devant"), accent: accent || "#e0243f", titre: titres[titre] ?? titres[0], ajoute: (p) => (pieces.push(p), p) };
   await monter(ctx);
+  // Le mot à commenter : il arrive après l'accroche et reste jusqu'au bout, sous les mots dits. commente = "577" ou { mot: "577", de: 3, y: 1420 }.
+  const rappel = commente && { de: 3, y: 1420, ...(typeof commente === "object" ? commente : { mot: commente }) };
+  if (rappel) { rappel.el = document.createElement("div"); rappel.el.className = "centre"; rappel.el.innerHTML = `Commente <b style="font-weight:760">${rappel.mot}</b>`; scene.append(rappel.el); }
   const sous = sousTitres(q("#sous"), mots, cles, style), geo = (o) => VUES[o.vue](visage, o);
 
   // Le passage d'une vue à l'autre est 1 seul mouvement : sa vidéo se range, elle n'est jamais coupée.
@@ -49,6 +52,7 @@ export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }
     // Pendant un passage, les mots s'effacent là où ils sont et reviennent à leur nouvelle place : ils ne traversent jamais son visage.
     const o = k < 0.5 ? avant : vue, hautMots = o.mots ?? { plein: 1235, absent: 1210, carte: geo(o).y - 172, bas: (o.y || 800) - 46, haut: 800 }[o.vue];
     sous(t, { surPage: o.vue === "carte" || o.vue === "absent", y: hautMots, voile: borne(Math.abs(k - 0.5) * 5 - 1.5), cache: muets.some(([a, b]) => t >= a && t < b) });
+    if (rappel) { const page = o.vue === "absent"; rappel.el.style.cssText = `top:${rappel.y}px;font-size:40px;font-weight:480;opacity:${pose(part(t, rappel.de, 0.4))};color:${page ? "var(--encre)" : "#fff"};${page ? "" : "text-shadow:0 2px 18px #000a"}`; }
   };
 }
 

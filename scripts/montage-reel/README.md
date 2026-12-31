@@ -15,6 +15,8 @@ Le dessin à la craie, les 2 réponses au-dessus de la tête et les gros mots du
 
 Les 9 mises en page sont dans `exemple.js`, chacune à sa seconde. `STYLES` (`plateau.js`) donne les sous-titres, `pieces.js` ce qu'on peut poser.
 
+Le reel demande un numéro : `commente: "577"` dans `film.js`. « Commente 577 » arrive après l'accroche (3 secondes) et reste jusqu'à la fin, sous les sous-titres.
+
 ## L'ancien moteur
 
 Il sert encore aux vidéos YouTube couchées, à la miniature et à la bande son. Un reel se monte avec le plateau.

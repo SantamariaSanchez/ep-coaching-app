@@ -11,6 +11,7 @@ Ce qu'il faut savoir pour bien écrire n'est pas ici : c'est dans Notion. « CER
 2. Choisis une situation exacte. Cherche-la dans le Dépôt rapide avec les mots que dirait la personne qui la vit.
 3. Lis 2 ou 3 vraies vidéos en entier. Une vidéo sur un tout autre sujet vaut le coup quand elle est forte. Demande-toi à chaque fois ce qui t'a fait rester.
 4. Ferme-les. Dis en 1 phrase ce qu'Emmanuel en pense. La phrase ne vient pas : change de sujet.
+5. Ouvre « Ce qu'on m'a appris et que je n'ai pas encore essayé ». Prends 1 seul conseil, celui que ce sujet appelle, et construis autour. Une fois le reel enregistré, passe-le « En test » dans la base des conseils, avec le titre du reel.
 
 ## Écrire
 
