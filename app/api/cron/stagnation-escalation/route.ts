@@ -11,17 +11,11 @@ import { cronBearer } from "@/lib/cron-auth";
 // Lutte active contre la stagnation : contrairement aux rappels existants
 // (nutrition-reminder, missed-session-check, nag-tasks...) qui relancent le
 // jour même sur un oubli ponctuel, celui-ci regarde l'accumulation sur
-// plusieurs jours et, si ça ne bouge toujours pas, propose un appel avec le
-// coach au lieu de continuer à notifier dans le vide — ET prévient le coach
+// plusieurs jours et, si ça ne bouge toujours pas, demande ce qui coince
+// (réponse en 1 ligne au coach) au lieu de continuer à notifier dans le vide — ET prévient le coach
 // pour qu'il aille vers le client plutôt que d'attendre que ce dernier se
 // manifeste. Tourne une fois par jour, mais chaque client n'est escaladé
 // qu'une fois par semaine maximum (last_stagnation_escalation_at).
-//
-// Un appel se réserve déjà en libre-service dans les disponibilités du
-// coach (bookAvailabilitySlot, app/dashboard/client/live/actions.ts) et
-// crée directement le live_event : l'agenda du coach se met donc à jour
-// tout seul dès que le client réserve, sans action de sa part — c'est
-// exactement ce qu'on veut, pas besoin de réinventer un mécanisme séparé.
 
 const LOGBOOK_STALE_DAYS = 7;
 const NUTRITION_STALE_DAYS = 3;
@@ -152,16 +146,18 @@ export async function GET(req: Request) {
 
     await notifyUser(client.id, {
       type: "stagnation_escalation",
-      title: "On fait le point ?",
-      body: "Ta semaine a peut-être été chargée. Réserve un appel, et on adapte ton plan à ce que t'arrives à faire.",
-      url: "/dashboard/client/live/reserver",
+      title: "C'est quoi, le petit truc qui coince ?",
+      body: "Un exercice que t'aimes pas, un repas, un horaire. Même si ça te paraît bête, écris-le, on le change.",
+      // Une ligne à écrire, pas un appel à réserver : quelqu'un qui décroche
+      // répond à une petite demande, rarement à une grande.
+      url: "/dashboard/client/messages",
     });
 
     if (client.coach_id) {
       await notifyUser(client.coach_id, {
         type: "stagnation_escalation_coach",
-        title: `⚠️ ${client.full_name ?? "Un client"} décroche`,
-        body: `Signal(aux) : ${reasonText}. Une relance directe a été envoyée, mais un contact de ta part vaut mieux qu'une notif de plus.`,
+        title: `${client.full_name ?? "Un client"} suit moins son plan`,
+        body: `À regarder : ${reasonText}. L'appli lui a demandé ce qui coince. Un mot de toi compte plus : demande-lui le petit détail, même ridicule.`,
         url: `/dashboard/coach/clients/${client.id}`,
       });
     }
