@@ -1,5 +1,6 @@
 // Rend un reel : node scripts/montage-reel/plateau/rendu.cjs film.js dossier sortie.mp4 [--images 2.5 4 7] [--de 0 --a 12]
 // film.js exporte { mots, vues, cles, accent, nuit, monter(ctx) }. dossier vient de preparer.py.
+// --titre 2 : la même vidéo avec le 2e titre de film.js (titres: [["Note", "tes séances"], …], lu dans monter par ctx.titre).
 // --images : une planche fixe, à regarder avant tout rendu.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), { spawn, execFileSync } = require("child_process");
 const A = process.argv.slice(2), film = path.resolve(A[0]), dos = path.resolve(A[1]), sortie = path.resolve(A[2]);
@@ -8,7 +9,7 @@ const TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/cs
 const RACINES = { "/pl/fonts/": [path.join(__dirname, "../fonts")], "/pl/": [__dirname], "/f/": [path.join(dos, "f")], "/m/": [path.join(dos, "m")], "/film/": [path.dirname(film)] };
 const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/pl/plateau.css"><script type="importmap">{"imports":{"plateau":"/pl/plateau.js","pieces":"/pl/pieces.js"}}</script><div id="scene"></div><script type="module">
 import { plateau } from "plateau"; const f = (await import("/film/${path.basename(film)}")).default, r = await (await fetch("/rush.json")).json();
-window.dessine = await plateau({ duree: r.duree, visage: r.visage, nombre: r.images, ...f }); window.pret = 1;</script>`;
+window.dessine = await plateau({ duree: r.duree, visage: r.visage, nombre: r.images, titre: ${(opt("titre")?.[0] ?? 1) - 1}, ...f }); window.pret = 1;</script>`;
 const serveur = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]); if (u === "/" ) return r.writeHead(200, { "content-type": "text/html" }), r.end(page); if (u === "/rush.json") return r.writeHead(200, { "content-type": "application/json" }), r.end(fs.readFileSync(path.join(dos, "rush.json"))); for (const k in RACINES) if (u.startsWith(k)) { const f = path.join(RACINES[k][0], path.normalize("/" + u.slice(k.length))); return fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream", "cache-control": "max-age=600" }); r.end(e ? "" : b); }); } r.writeHead(404); r.end(); });
 
 (async () => {

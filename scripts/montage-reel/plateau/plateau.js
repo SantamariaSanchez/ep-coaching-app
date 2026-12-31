@@ -13,14 +13,14 @@ const VUES = {
   absent: (v, o) => { const c = VUES.carte(v, o); return { ...c, y: 1960, oy: c.oy + 1960 - c.y }; },
 };
 
-export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }], visage = { x: 540, cheveux: 300, menton: 850 }, camera, cles = {}, muets = [], style = "simple", accent, nuit = false, monter, images = "/f/", masques = "/m/", nombre }) {
+export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }], visage = { x: 540, cheveux: 300, menton: 850 }, camera, cles = {}, muets = [], style = "simple", accent, nuit = false, monter, titres = [], titre = 0, images = "/f/", masques = "/m/", nombre }) {
   const scene = document.getElementById("scene");
   if (accent) scene.style.setProperty("--accent", accent);
   if (nuit) scene.classList.add("nuit");
   scene.innerHTML = `<div id="page"></div><div id="video"><canvas width="1080" height="1920"></canvas></div><div id="derriere"></div><div id="tete"><canvas width="1080" height="1920"></canvas></div><div id="devant"></div><div id="sous"></div>`;
   const q = (s) => scene.querySelector(s), [video, tete] = [q("#video"), q("#tete")], [cv, ct] = [video.firstChild, tete.firstChild], xv = cv.getContext("2d"), xt = ct.getContext("2d");
   await Promise.all(["600 40px InterTight", "italic 600 40px InterTight", "italic 40px Instrument", "40px Instrument", "600 40px Main"].map((f) => document.fonts.load(f)));
-  const pieces = [], ctx = { scene, derriere: q("#derriere"), devant: q("#devant"), accent: accent || "#e0243f", ajoute: (p) => (pieces.push(p), p) };
+  const pieces = [], ctx = { scene, derriere: q("#derriere"), devant: q("#devant"), accent: accent || "#e0243f", titre: titres[titre] ?? titres[0], ajoute: (p) => (pieces.push(p), p) };
   await monter(ctx);
   const sous = sousTitres(q("#sous"), mots, cles, style), geo = (o) => VUES[o.vue](visage, o);
 
