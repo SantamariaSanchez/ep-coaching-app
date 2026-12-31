@@ -28,6 +28,18 @@ function savePlace(place: SwapPlace) {
   }
 }
 
+// Au début, le plus dur c'est de parler à la personne sur la machine. La phrase
+// à dire s'affiche les 3 premières fois, puis on ne la revoit plus.
+const ASK_KEY = "ep-machine-prise-vue";
+const ASK_TIMES = 3;
+function askSeen(): number {
+  try {
+    return Number(window.localStorage.getItem(ASK_KEY)) || 0;
+  } catch {
+    return ASK_TIMES;
+  }
+}
+
 // « Machine prise » / « Changer d'exercice » (retour direct du fondateur
 // 2026-10-14 : « si j'ai une machine où il y a quelqu'un, le logbook
 // s'adapte », « si je veux switch les exos je peux et ça reste »). Deux
@@ -74,6 +86,16 @@ export default function SwapSheet({
   // le lieu du jour peut être lu tout de suite.
   const [place, setPlace] = useState<SwapPlace>(() => (typeof window === "undefined" ? "habituelle" : readSavedPlace()));
   const [gyms, setGyms] = useState<{ id: string; name: string }[]>([]);
+  const [seen] = useState(() => (typeof window === "undefined" || mode !== "busy" ? ASK_TIMES : askSeen()));
+
+  useEffect(() => {
+    if (seen >= ASK_TIMES) return;
+    try {
+      window.localStorage.setItem(ASK_KEY, String(seen + 1));
+    } catch {
+      // Stockage bloqué : la phrase reste cachée la prochaine fois.
+    }
+  }, [seen]);
 
   function choosePlace(next: SwapPlace) {
     if (next === place) return;
@@ -139,6 +161,9 @@ export default function SwapSheet({
         </div>
       </>}
     >
+      {seen < ASK_TIMES && !query && (
+        <p className="ep-tile-sub" style={{ margin: "8px 0 14px" }}>{t("Tu peux demander « Il te reste combien de séries ? » Ça se demande tout le temps.")}</p>
+      )}
       {mode === "busy" && canDefer && !query && (
         <button type="button" className="ep-said" style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", margin: "6px 0 10px", border: 0, textAlign: "left", font: "inherit", fontSize: 16, cursor: "pointer" }} onClick={onDefer}>
           <Clock3 size={21} aria-hidden /><span>{t("Je le fais plus tard")}</span>

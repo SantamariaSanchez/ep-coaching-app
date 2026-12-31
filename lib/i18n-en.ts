@@ -7886,6 +7886,7 @@ export const EN: Record<string, string> = {
   "La liste ne charge pas. Écris le nom de l'exercice.": "The list won't load. Type the exercise name.",
   "Tes habituels": "Your usuals",
   "Où tu t'entraînes aujourd'hui": "Where you train today",
+  "Tu peux demander « Il te reste combien de séries ? » Ça se demande tout le temps.": "You can ask “How many sets do you have left?”. People ask that all the time.",
   "Je le fais plus tard": "I'll do it later",
   "Tes séries déjà faites restent.": "Sets you already did are kept.",
   "Maison ou hôtel": "Home or hotel",
