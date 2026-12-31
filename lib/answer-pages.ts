@@ -360,7 +360,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
         h: "Les 3 premières semaines",
         p: [
           "Si tes cuisses te paraissent plus grosses, c'est sûrement en grande partie du gonflement. Ton muscle a pas l'habitude et il se répare. Ça s'en va, et le vrai muscle vient après.",
-          "Une seule jambe qui gonfle et qui fait mal, c'est autre chose : appelle un médecin le jour même, et le 15 si t'es essoufflée en plus.",
+          "Une seule jambe qui gonfle et qui fait mal, c'est autre chose : appelle un médecin le jour même, et le 15 si tu manques de souffle en plus.",
         ],
       },
       {

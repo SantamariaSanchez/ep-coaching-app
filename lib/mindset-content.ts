@@ -53,7 +53,7 @@ export const JOURNAL_PROMPTS: JournalPrompt[] = [
   { key: "victoire", label: "Petite victoire", prompt: "C'est quoi le truc que t'as réussi cette semaine et que t'as dit à personne ?" },
   { key: "apres_seance", label: "Après la séance", prompt: "Comment tu te sentais en sortant de ta dernière séance ?" },
   { key: "obstacle", label: "Ce qui bloque", prompt: "Qu'est-ce qui te freine en ce moment ? Si quelqu'un que tu aimes vivait la même chose, tu lui dirais quoi ?" },
-  { key: "avant_seance", label: "Avant la séance", prompt: "Qu'est-ce qui te rendrait fière en sortant de ta prochaine séance ?" },
+  { key: "avant_seance", label: "Avant la séance", prompt: "T'aimerais te dire quoi en sortant de ta prochaine séance ?" },
   { key: "image_corporelle", label: "Mon corps", prompt: "Qu'est-ce que ton corps t'a permis de faire aujourd'hui ?" },
   { key: "gratitude", label: "Merci", prompt: "Il s'est passé quoi de bien aujourd'hui, même un petit truc ?" },
   { key: "libre", label: "Libre", prompt: "T'as quoi en tête, là ?" },

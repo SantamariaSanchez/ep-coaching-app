@@ -110,7 +110,7 @@ export function auditFollowUp(firstName: string | null | undefined, startsAt: st
   if (now >= new Date(startsAt).getTime() + 15 * 60_000) {
     return {
       kind: "absente",
-      label: "Pas venue : reprogrammer",
+      label: "Absence : reprogrammer",
       message: `${hi} On devait se voir pour ton audit, on s'est mal compris, ça arrive. Je te propose deux créneaux cette semaine : lequel te va le mieux ?`,
     };
   }

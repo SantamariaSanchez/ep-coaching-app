@@ -91,7 +91,7 @@ export async function SleepUnderstand() {
   const items = [
     ["Pourquoi dormir fait du muscle", "La nuit, ton corps répare ce que ta séance a fatigué. Si tu dors mal, tu perds une partie du travail de la salle."],
     ["Une nuit courte donne faim", "Le lendemain, tu as plus faim et tu penses plus au sucré. Ça ne vient pas de ta volonté."],
-    ["Garde la même heure, même le week-end", "Tu t'endors plus vite et tu te réveilles moins fatiguée."],
+    ["Garde la même heure, même le week-end", "Tu t'endors plus vite et tu te réveilles avec plus d'énergie."],
     ["Ce qui t'empêche de dormir le soir", "Le café après 14 h, l'écran dans le lit et un gros repas juste avant de te coucher. Laisse 2 à 3 heures après ton dernier repas."],
     ["Ta chambre", "Noire, silencieuse et fraîche, autour de 18 °C. S'il y a du bruit dehors, lance un son au-dessus."],
   ];

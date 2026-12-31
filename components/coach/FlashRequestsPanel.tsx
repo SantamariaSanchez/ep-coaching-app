@@ -45,7 +45,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
     title: r.client_name ?? t("Client"),
     actions: [
       { label: "Caler 15 minutes", icon: Check, run: () => show(r) },
-      { label: "Refuser", icon: X, danger: true, run: () => void act(() => declineFlashCall(r.id), "Elle est prévenue") },
+      { label: "Refuser", icon: X, danger: true, run: () => void act(() => declineFlashCall(r.id), "La personne est prévenue") },
     ],
   }));
   if (requests.length === 0) return null;
@@ -74,7 +74,7 @@ export default function FlashRequestsPanel({ requests }: { requests: FlashReques
             <DateField value={date} onChange={setDate} label={t("Date")} min={todayInParis()} />
             <TimeField value={time} onChange={setTime} label={t("Heure de Paris")} />
           </div>
-          <div className="ep-live-end"><button type="button" className="ep-link-danger" disabled={busy} onClick={() => void act(() => declineFlashCall(open.id), "Elle est prévenue")}><X size={18} aria-hidden />{t("Refuser")}</button></div>
+          <div className="ep-live-end"><button type="button" className="ep-link-danger" disabled={busy} onClick={() => void act(() => declineFlashCall(open.id), "La personne est prévenue")}><X size={18} aria-hidden />{t("Refuser")}</button></div>
         </Sheet>
       )}
     </section>

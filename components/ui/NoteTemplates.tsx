@@ -11,7 +11,7 @@ const buildTemplates = (first: string) => [
 
 C'est le bilan de la semaine. Envoie-moi :
 - ton poids moyen de la semaine
-- comment t'étais, fatiguée ou en forme
+- comment t'étais, en forme ou sans énergie
 - comment se passent tes séances
 - comment t'as mangé, honnêtement
 - ce qui a coincé (sommeil, stress, une douleur, un resto)
