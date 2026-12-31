@@ -66,6 +66,8 @@ C'est `@tableau` (`serie/scenes_tableau.py`) : de vraies scènes dessinées, dan
 
 **Il manque une scène ? La dessiner** (30 à 60 lignes dans `scenes_tableau.py`), c'est ça le travail. Partir de ce que la phrase fait voir (une vraie action de la vie ou de la salle), jamais d'un mot. Un fond plein de la palette, jamais une carte blanche. Des formes pleines avec leur ombre, la tranche rose sur 1 objet, un mouvement qui raconte. L'essayer seule avec un petit script qui la dessine à 4 instants, puis sur la vidéo. Elle resservira.
 
+2 tableaux collés s'enchaînent tout seuls : la page reste, une scène pousse l'autre. La page et son image suivent le même trajet : sa tête n'est jamais coupée. Un objet ne passe jamais devant son visage. Le vérifier avec `planche` sur l'entrée, la sortie et le milieu de chaque passage (3 instants à 0,1 s d'écart).
+
 Mouvements de la fille (`perso.py`) : `squat`, `pont` (hip thrust), `tirage`, `pompe`, `marche`, `pousse`, `debout`. Un nouveau mouvement = 1 fonction qui place ses articulations, avec la bonne technique.
 
 Jamais 2 reels de suite avec les mêmes scènes : regarder la fiche d'avant, prendre ou dessiner autre chose pour l'accroche et pour au moins la moitié du reel.

@@ -179,7 +179,7 @@ class Reel:
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
         self.haut_clair = float(np.median(cv2.cvtColor(im[m + 60: m + 260, 150:390], cv2.COLOR_BGR2GRAY))) > 105
-        noms = []
+        noms, v0 = [], None
         for s in scenes:
             if regl["univers"]:
                 s["nom"] = REMPLACE.get(s["nom"], s["nom"])
@@ -196,13 +196,18 @@ class Reel:
             hx = self.vis["haut"]  # le plus haut de ses cheveux pendant ce passage : un mot court ne se cache jamais derrière
             s["sommet"] = min(np.interp(q * 2, range(len(hx)), hx) for q in np.arange(max(0, s["a"]), s["z"] + .25, .25))
             noms.append(s["nom"])
-            s["glisse"] = lambda t, s=s: (1. if s["a"] < .3 else doux((t - s["a"]) / .42)) * (1 - doux((t - s["z"] + .34) / .34) if s["z"] < self.d - .1 else 1.)
+            s["glisse"] = lambda t, s=s: (1. if s["a"] < .3 or s.get("avant") else doux((t - s["a"]) / .42)) * (1 - doux((t - s["z"] + .34) / .34) if s["z"] < self.d - .1 and not s.get("lie") else 1.)
             s["assis"] = float(np.median(self.vis["menton"])) < 1000
             if regl["univers"] and s["a"] < .3:
                 s["titre"] = self.titre
                 fin = nu(regl["jusque"])
                 s["jusque_"] = next((v[1] for b in self.blocs for p in b["parts"] for g in p for m, v in zip(g["mots"], g["t"]) if fin and nu(m) == fin), None)
             s.update(formats[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
+            # 2 tableaux de suite : la page reste, la scène suivante pousse l'autre. Elle ne remonte pas pour redescendre aussitôt.
+            if s.get("tableau") and v0 and v0.get("tableau") and s["a"] - v0["z"] < .3:
+                s["avant"], v0["lie"], v0["z"] = v0, True, s["a"]
+                s["sons"] = [(q[0], "souffle", .9) if q[1] == "volet" and q[0] < s["a"] else q for q in s["sons"]]
+            v0 = s
             if s.get("titre_dedans"):
                 self.titre = ""  # le titre est dans la page de l'univers, pas dans une boîte
         self.scenes = scenes
@@ -1073,7 +1078,7 @@ def marque_tenue(r):
             a = b
     nu_ = max(0., 1 - sum(s["z"] - s["a"] for s in r.scenes) / r.d)
     # Un grand changement : la page descend ou repart, le mur prend tout l'écran, une page s'arrache.
-    g = sum(2 - (s["a"] < .3) + (max(0, s["arg"].count("|")) if s["nom"] in ("carnet", "loupe") else len(s.get("quoi", "").split()) - 1 if s.get("quoi") else 0) for s in r.scenes if s.get("coupe2") or s.get("plein")) * 10 / r.d
+    g = sum(2 - (s["a"] < .3) - bool(s.get("avant")) + (max(0, s["arg"].count("|")) if s["nom"] in ("carnet", "loupe") else len(s.get("quoi", "").split()) - 1 if s.get("quoi") else 0) for s in r.scenes if s.get("coupe2") or s.get("plein")) * 10 / r.d
     print(f"Marque : univers {n} ({UNIVERS[n]['pour']}), à nu {nu_ * 100:.0f} % du temps (vise 20 à 35), {g:.1f} grands changements par 10 s (vise 1,5 à 2,5)".replace(".", ","))
     if g < 1.2:
         fait.append(f"  {g:.1f} grands changements par 10 s : remplace une carte par @paroi, @duplex{", @" + fmt if fmt in ("carnet", "ticket", "loupe") else ""}")

@@ -734,7 +734,7 @@ def maisonsalle(c, u, E, A):
     if not A.get("fin"):
         ovale(c, 290, y + 6, 190 + 40 * m, 8, "#000000", .2)
     if not A.get("fin"):
-        fille(c, 296 - 14 * m, y + 8, 400 + 150 * m, k, pompe)
+        fille(c, 296 - 36 * m, y + 8, 400 + 115 * m, k, pompe)
     ovale(c, 760, y + 6, 100, 8, "#000000", .3)
 
     def lourd(q):
@@ -1030,7 +1030,7 @@ def bascule(c, u, E, A):
     if w > -.2:
         disque(c, -300, -34 - 118 - (1 - k) * 760, 118, 1.)
     v = max(0., w)
-    c.translate(300 + 60 * v, -34 - 78 - 1500 * v * v * .9 - 420 * v)
+    c.translate(300 + 680 * v, -34 - 78 - 900 * v * v - 320 * v)
     c.rotate(50 * v)
     if v < 1.2:
         for x, y, r in ((-78, 18, 50), (-28, -24, 66), (44, -14, 58), (88, 22, 44)):
@@ -1124,6 +1124,14 @@ def passage(c, u, avant, apres, comment):
         c.restore()
     elif comment == "net":
         apres(c)
+    elif comment == "leve":      # la charge monte, et sort par le haut
+        k = doux(u)
+        for y, f in ((-HP * k, avant), (HP * (1 - k), apres)):
+            c.save()
+            c.translate(0, y)
+            c.clipRect(skia.Rect.MakeXYWH(0, 0, W, HP))
+            f(c)
+            c.restore()
     else:                       # la scène suivante pousse l'autre, comme un panneau qui coulisse
         k = doux(u)
         c.save()
@@ -1138,7 +1146,7 @@ def passage(c, u, avant, apres, comment):
 
 
 SCENES = {f.__name__: f for f in (jours, assiette, friction, bandes, seance, dominos, route, donnees, commentaire, elle, cible, reponses, maisonsalle, maisonsalle2, tension, tension2, pile, echec, pompes, traverse, porte, porte2, bascule)}
-ENCHAINE = {("jours", "assiette"): ("disque", .5), ("assiette", "friction"): ("net", .01)}
+ENCHAINE = {("jours", "assiette"): ("disque", .5), ("pile", "tension2"): ("leve", .42), ("assiette", "friction"): ("net", .01)}
 
 
 def tableau(s, acc, g):
@@ -1224,8 +1232,7 @@ def tableau(s, acc, g):
     def page(c, t):
         u, f = t - s["a"], fuite(s, t, .3)
         A["part"] = f
-        k = 1. if s["a"] < .3 else vite(u / .36)
-        k *= 1 - part(f)
+        k = s["glisse"](t)      # le même trajet que son image : sa tête ne passe jamais sous la page
         if k <= 0:
             return
         c.save()
@@ -1236,7 +1243,12 @@ def tableau(s, acc, g):
         c.drawRect(skia.Rect.MakeLTRB(0, HP, W, HP + 34), o)
         c.drawRect(skia.Rect.MakeLTRB(0, HP - 2, W, HP + 20), pinceau(ROSE_BAS))
         c.drawRect(skia.Rect.MakeLTRB(0, HP - 2, W, HP + 9), pinceau(ROSE))
-        scene(c, t)
+        v = s.get("avant")
+        if v and u < .42:
+            c.clipRect(skia.Rect.MakeLTRB(0, -60, W, HP))
+            passage(c, borne(u / .42), lambda c: v["tableau"](c, t), lambda c: scene(c, t), ENCHAINE.get((v["quoi"].split()[-1], noms[0]), ("panneau", 0))[0])
+        else:
+            scene(c, t)
         c.restore()
 
     def ecran(c, t):
@@ -1266,7 +1278,7 @@ def tableau(s, acc, g):
         return {**base, "zone": "torse", "devant": buste, "sous_haut": True}
     if s["a"] > .3:
         sons.append((s["a"] - .04, "volet", 1.))
-    return {**base, "zone": "coupe", "cible": 880 if s.get("assis") else 815, "devant": page, "coupe2": True}
+    return {**base, "zone": "coupe", "cible": 880 if s.get("assis") else 815, "devant": page, "coupe2": True, "tableau": scene}
 
 
 def _pas(d, z, p, nom, vol):
