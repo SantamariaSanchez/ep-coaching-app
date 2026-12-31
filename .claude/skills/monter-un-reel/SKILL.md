@@ -95,8 +95,8 @@ Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bru
 
 Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
-- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 4 mots blancs qui arrivent ensemble, Inter, même place sous le menton. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : même police, plus gros, sur la ligne d'en dessous. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
-- **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@photo`, `@plateaux` ou `@cartes`.
+- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 5 mots blancs en gras serré, même place sous le menton, chaque mot apparaît quand il est dit. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : italique fine à empattements, sur la même ligne. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
+- **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@geste`.
 - **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
 - **1 fil par reel, qui revient et se conclut** (relevé du début à la fin sur 19 références) : une série numérotée 1, 2, 3 (`@page`), des cartes que l'on juge à la fin (`@cartes … : mot`), une balance qui revient. Pas 10 dessins sans lien.
 - **2 à 4 ruptures plein écran de 1 à 4 s**, sur les idées fortes seulement : `@plaque` (orange, 1 phrase) ou `@page` (sombre, 1 étape). Entre elles, on revient toujours à son visage. Les mots de la rupture sont les siens, raccourcis.
@@ -155,24 +155,54 @@ Autres motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
 
 ### L'identité EP Coaching (31/12/2026, 9 références mesurées image par image)
 
-Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunner, Kallaway, Marvin Ndiaye, Charlie Cuning, et un créateur en voiture sur 10 principes de motion design. Leur point commun est devenu notre signature : **un gras très serré + 1 mot en italique à empattements** dans les titres, les cartes et les pages. Les sous-titres, eux, ne changent pas. Tout est dans `serie/scenes_identite.py`.
+Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunner, Kallaway, Marvin Ndiaye, Charlie Cuning, et un créateur en voiture sur 10 principes de motion design. Leur point commun est devenu notre signature : **un gras très serré + 1 mot en italique à empattements** dans les titres, les cartes et les pages. Dans les sous-titres aussi, `*mot` passe en italique fine sur la même ligne et chaque mot apparaît quand il est dit (`serie/legendes.py`, même style pour tous les reels). Tout est dans `serie/scenes_identite.py`.
+
+**Zéro icône, zéro objet 3D, zéro emoji** (31/12/2026 : « arrête avec tes emoji et icônes, dans tes références y a pas ça »). Le moteur refuse maintenant tout nom d'`objets/` dans un reel. Dans les références, une carte rejoue la phrase avec une petite interface dessinée : une barre qui dépasse, une option qui s'allume, un mot qui se tape. Ces gestes sont dans `serie/gestes.py` :
+
+| La phrase dit | Geste |
+|---|---|
+| plus que, moins que | `barres tu manges > tu dépenses` (`<` : reste en dessous) |
+| trop de choses, prise de tête, puis c'est simple | `trop mot, mot, mot` (2e mot déclencheur : ça déborde ; 3e : il ne reste que 1, 2, 3) |
+| l'un plutôt que l'autre | `choix fixe, flexible > flexible` |
+| des étapes, une liste faite | `coches a, b, c` |
+| des jours, des séances | `semaine 4` |
+| ce qu'on cherche, ce qu'on croit | `recherche une diète fixe` (2e déclencheur : rayé) |
+| changer d'état | `inter figé > flexible` |
+| ajuster, adapter | `reglage a, b, c` |
+| d'un extrême à l'autre | `cote chaud < froid` |
+| des textures, des sortes | `matieres` |
+| composer un repas | `assiette a, b, c` · `repas 4` |
+| un nombre qui change | `compte 5 > 1` |
+| progresser, faire le yo-yo | `courbe regulier` · `courbe yoyo` |
+| la charge, les haltères | `disques` |
+| un peu plus à chaque fois, la surcharge progressive | `escalier` |
+| l'amplitude, la technique | `amplitude` |
+| une machine, un mouvement guidé | `trajet` |
+| ça stagne, puis ce qui débloque | `plafond la maison > la salle` (2e déclencheur : la ligne casse le plafond) |
+| l'appli | `app repas` (vrais écrans : accueil, seance, repas, semaine) |
+
+Un geste manque : l'ajouter dans `gestes.py` (15 lignes, dessiné dans une boîte 500 × 300), jamais une image toute faite. Les mots écrits dedans sont les siens.
 
 | Il dit | Format |
 |---|---|
-| « 3 choses », « 5 erreurs » : le fil de tout le reel | `@programme 3 *idées \| flamme:manger et dépenser=déjà \| courses:tes aliments=- \| agenda:un plan=-` : la liste s'allume à gauche, la carte montre le point à droite. On la remet à chaque point : `=ok` déjà vu, `=-` pas encore dit. Elle garde la même place tout le reel. À la place d'un objet : `compte 5>1`, `coches 3`, `jauge 80`, `courbe` |
-| on passe au point suivant, on nomme une chose | `@fiche 3e chose / Plan alimentaire / mais *adapté \| agenda` : carte blanche penchée, posée vide puis remplie |
-| oui, non, à garder, à jeter | `@pastilles -frustré=frustré \| +bon=bon` (`-` barrée, `+` validée, rien : simple étiquette) |
-| 3 ou 4 exemples à la suite | `@creme à *découvrir \| pain:tes textures=textures \| …` : page crème plein écran, autocollants et étiquettes. 3 à 5 s, 1 par reel, 2 au plus. Il lui faut 1 s après le dernier mot |
+| 1 idée à faire comprendre, et l'accroche | `@geste barres tu manges > tu dépenses=manges,plus \| tu vas prendre du *poids` : 1 grande carte, 1 geste, sa légende. Après `=`, les mots qui font avancer le geste |
+| « 3 choses », « 5 erreurs » : le fil de tout le reel | `@programme 3 *idées \| barres tu manges > tu dépenses:manger=déjà \| semaine 4:bouger=-` : la liste s'allume à gauche, la carte rejoue le point à droite. On la remet à chaque point : `=ok` déjà vu, `=-` pas encore dit |
+| on passe au point suivant, on nomme une chose | `@fiche 3e chose / Plan alimentaire / mais *adapté` : carte blanche penchée, posée vide puis remplie |
+| oui, non, à garder, à jeter | `@pastilles -frustré=frustré \| +bon=bon` (`-` barrée, `+` validée) |
+| 2 à 4 exemples à la suite | `@creme à *découvrir \| matieres:tes textures=textures \| cote chaud < froid:le chaud=chaud` : page crème plein écran, chaque carte joue son geste. 3 à 6 s, 2 par reel au plus |
 | les étapes d'une routine | `@feuillet sur la *journée \| tu manges=manges \| …` : papier déchiré, la ligne en cours surlignée |
-| la phrase à retenir, l'appel de fin | `@vogue ne pas te figer / sur une diète / *fixe` : gras blanc et italique crème qui se chevauchent |
+| la phrase à retenir, l'appel de fin | `@vogue ne pas te figer / sur une diète / *fixe` |
+| LA phrase du reel | `@rupture alors là, / tu dois passer / *en salle` : plein écran orange, le mot fort en très grand. 1 ou 2 par reel |
 | 3 mots forts qui se suivent | `@empile classe=classe \| cultivée=cultivée` |
 
-`@creme`, `@feuillet`, `@vogue` et `@empile` remplacent le sous-titre pendant qu'ils sont là : y mettre ses mots à lui. 1 mot en italique par titre, pas 2.
+`@creme`, `@feuillet`, `@vogue` et `@empile` remplacent le sous-titre pendant qu'ils sont là : y mettre ses mots à lui. 1 mot en italique par titre, pas 2. La légende d'une carte ne répète jamais le sous-titre : autre mot, ou rien. Un geste a sa raison : rien ne flotte ni ne tremble pour remplir.
+
+Les formats plus haut qui demandent un objet (`@cartes`, `@photo`, `@plateaux`, `@verdict`, `@lancer`, `@refus`…) et `@plaque` ne servent plus dans un reel.
 
 **Derrière la tête** (`@fiche`, `@vogue`, filmé de près seulement) : le dessin touche à peine la pointe des cheveux. Regarder ce bord sur une vraie image avant d'envoyer : si le détourage se voit, prendre `@chapitre` ou `@compose`. Assis, le moteur pose tout seul le dessin sur le buste.
 
 **Les 10 principes, et où ils sont dans le moteur** :
-1. Étirer puis écraser : `saute()`, tiré de la vitesse réelle de l'objet. 2. Anticiper : un petit recul avant de partir (`jauge`). 3. Jamais de vitesse constante : `pose()`, `souple()`. 4. Inertie : l'étiquette arrive 0,13 s après l'objet, monte trop haut, retombe. 5. Décaler : 1 seul élément à la fois. 6. Répondre vite : le dessin est là moins de 0,4 s après le mot. 7. Gros et proche de son visage. 8. Peu de choix : 4 éléments au plus. 9. 1 seul élément en couleur, celui dont il parle. 10. Soigner le moment fort et la fin : on revoit surtout ces 2 là.
+1. Étirer puis écraser : `souple()`, tiré de la vitesse réelle. 2. Anticiper : un petit recul avant de partir (`inter`). 3. Jamais de vitesse constante : `pose()`, `souple()`. 4. Inertie : l'étiquette arrive 0,13 s après la carte, monte trop haut, retombe. 5. Décaler : 1 seul élément à la fois. 6. Répondre vite : le dessin est là moins de 0,4 s après le mot. 7. Gros et proche de son visage. 8. Peu de choix : 4 éléments au plus. 9. 1 seul élément en couleur, celui dont il parle. 10. Soigner le moment fort et la fin : on revoit surtout ces 2 là.
 
 Chaque mouvement a son bruit, calé sur le contact. Le dernier élément reste au moins 1 s à l'écran (`tenue()`).
 

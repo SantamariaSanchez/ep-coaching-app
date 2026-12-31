@@ -276,7 +276,8 @@ def allure(s, acc, g):
         p.setPathEffect(skia.DashPathEffect.Make([22, 16], 0))
         c.drawLine(90, Y + HAUT, 90 + 760 * e, Y + HAUT, p)
         z = 1 + .16 * max(0., 1 - abs(ys[i1] - HAUT) / 14)
-        coller(c, "cible", 930, Y + HAUT, 170 * z, 170 * z, A * e)
+        for r_, k_ in ((80, "#FFFFFE"), (56, acc), (32, "#FFFFFE"), (12, "#131217")):
+            c.drawCircle(930, Y + HAUT, r_ * z, pinceau(k_, A * e))
         d = skia.Path()
         for j in range(max(0, i1 - 190), i1 + 1):
             pt = X1 - (i1 - j) * 3.4, Y + ys[j]

@@ -166,6 +166,7 @@ class Reel:
         self.chic, self.boite = self.epure or regl["style"] == "chic", regl["legende"] == "boite"
         self.duo = regl["legende"] == "duo"
         self.regl = regl
+        _mode["sans_icones"] = self.epure
         # Un haut clair (maillot rose et blanc) mange le texte blanc : on assombrit sous le menton, comme en chic.
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
@@ -174,6 +175,7 @@ class Reel:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
             s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
+            s["fin"] = self.d
             s["assis"] = float(np.median(self.vis["menton"])) < 1000
             s.update(FORMATS[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
         self.scenes = scenes

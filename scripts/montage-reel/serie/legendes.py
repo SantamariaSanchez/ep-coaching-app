@@ -1,10 +1,10 @@
 """Les sous-titres du compte : toujours les mêmes (30/12/2026, Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, laisse les polices qui fonctionnent, copie les références »).
 
-Relevé sur 14 reels de Marvin Ndiaye : 1 à 3 mots blancs, police droite et serrée, une ombre douce, toujours à la même place sous le menton.
-    mot normal    blanc, 74 px, le groupe entier d'un coup
-    *mot fort     la même police, en gras, plus gros, sur la ligne d'en dessous (« version / restauration. »)
+31/12/2026, « dans les références les sous-titres sont bien faits, tu dois copier » : le gras serré de Marvin Ndiaye, et le mot clé en italique fine dans la même ligne, mot par mot, comme ariane.gif. Toujours blanc, toujours à la même place sous le menton.
+    mot normal    blanc, gras serré, 78 px, chaque mot apparaît quand il est dit
+    *mot fort     italique à empattements, un peu plus grand, sur la même ligne (« takes out the pauses »)
     #mot clé      noir dans une boîte blanche (« PARTIE 1 »), 3 par reel au plus
-Rien d'autre : ni couleur, ni autre police, ni bas ou haut de l'écran. Ce qui change d'un reel à l'autre, c'est l'accroche et les dessins.
+Rien d'autre : ni couleur, ni 3e police, ni bas ou haut de l'écran. Ce qui change d'un reel à l'autre, c'est l'accroche et les dessins.
 """
 from outils import *  # noqa: F403
 from fiche import VIDES, nu
@@ -84,6 +84,18 @@ class Legendes:
 
     def poser(self, p):
         """Chaque mot : texte, x du milieu, y, taille, police, instant, style."""
+        def mixte(l, px, y, maxi=880):
+            """1 ligne où le mot fort passe en italique fine, un peu plus grand, comme « takes out the pauses » (ariane.gif)."""
+            st = [("chicit", px * 1.3) if m[3] == "*" else ("titre", px) for m in l]
+            L = [large(m[0], n, p_) for m, (n, p_) in zip(l, st)]
+            tot = sum(L) + px * .23 * (len(l) - 1)
+            k = min(1, maxi / tot)
+            X, o = 540 - tot * k / 2, []
+            for m, (n, p_), w in zip(l, st, L):
+                o.append((m[0], X + w * k / 2, y, p_ * k, n, m[1], m[3]))
+                X += (w + px * .23) * k
+            return tot, o
+
         def ligne(l, nom, px, y):
             tout = " ".join(m[0] for m in l)
             px = tenir(tout, nom, px, 880)
@@ -95,13 +107,19 @@ class Legendes:
         s = p["b"]["scene"]
         if s and self.r.dessous(s):
             # Une carte est posée juste sous les mots : tout tient sur 1 ligne.
-            p["l"], p["boite"] = ligne(p["mots"], "sous", 80, 0)[1], None
-            p["l"] = [q[:6] + ("",) for q in p["l"]]
+            p["l"], p["boite"] = mixte(p["mots"], 80, 0)[1], None
             return
         calme, fort = [m for m in p["mots"] if not m[3]], [m for m in p["mots"] if m[3]]
         p["l"], p["boite"] = [], None
+        if not any(m[3] == "#" for m in fort):
+            tot, o = mixte(p["mots"], 78, 0)
+            if tot <= 880 or not fort or not calme:
+                p["l"] = o
+            else:  # trop long : le mot fort descend, collé sous la ligne
+                p["l"] = mixte(calme, 78, 0)[1] + mixte(fort, 100, 100)[1]
+            return
         if calme:
-            p["l"] += ligne(calme, "sous", 74, 0)[1]
+            p["l"] += ligne(calme, "titre", 78, 0)[1]
         if fort and fort[0][3] == "#":
             for m in fort:
                 m[0] = m[0].upper()
@@ -109,8 +127,6 @@ class Legendes:
             p["l"] += o
             w = large(" ".join(m[0] for m in fort), "titre", px)
             p["boite"] = (540 - w / 2 - 28, o[0][2] - px * .72 - 18, w + 56, px * .72 + 36, fort[0][1])
-        elif fort:
-            p["l"] += ligne(fort, "cap", 128, 112 if calme else 26)[1]
 
     def dessiner(self, c, t):
         p = next((p for p in self.pages if p["a"] <= t < p["z"]), None)
@@ -128,16 +144,16 @@ class Legendes:
                 boite(c, -w / 2, -h / 2, w, h, 14, BLANC, borne((t - a) * 14), .35)
                 c.restore()
         for q, x, y, px, nom, a, st in p["l"]:
-            # Le groupe arrive d'un coup, comme dans les références ; seul le mot fort attend d'être dit.
-            u = t - (a if st else p["a"])
+            # Chaque mot apparaît quand il est dit, à sa place définitive : la ligne ne bouge pas.
+            u = t - max(p["a"], a)
             if u <= 0:
                 continue
             r_ = pose(u)
-            s = 1 + (.22 if st == "*" else .05) * r_
+            s = 1 + (.08 if st == "*" else .02) * r_
             c.save()
-            c.translate(x, Y + y + (0 if st == "#" else 34 * r_))
+            c.translate(x, Y + y + (0 if st == "#" else (20 if st == "*" else 12) * r_))
             c.scale(s, s)
-            b = (file(u, 3), file(u, 20 if st == "*" else 11))
+            b = (file(u, 3), file(u, 9 if st == "*" else 5))
             if st == "#":
                 ecrire(c, q, 0, 0, px, nom, NOIR, borne(u * 12), ombre=0)
             else:

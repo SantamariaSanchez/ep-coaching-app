@@ -13,7 +13,7 @@ W, H = 1080, 1920
 BLANC, NOIR = "#FFFFFF", "#111014"
 COULEURS = {"rose": "#FF2E78", "vert": "#22C55E", "bleu": "#2F6BFF", "orange": "#FF7A1A", "jaune": "#FFC91F", "violet": "#8B5CF6", "rouge": "#F0323C"}
 POLICES = {"fin": ("inter-tight", 620), "italique": ("inter-tight-italic", 520), "gras": ("inter-tight", 800), "noir": ("inter-tight", 900), "serif": ("playfair-italic", 640), "main": ("caveat", 700), "leger": ("inter-tight", 500), "heure": ("inter-tight", 360), "chic": ("instrument-serif", 400), "chicit": ("instrument-serif-italic", 400), "affiche": ("anton", 400), "mono": ("space-mono", 700), "pinceau": ("amatic", 700), "livre": ("source-serif", 700), "roman": ("source-serif", 500), "machine": ("space-mono", 400), "titre": ("inter-tight", 800), "cap": ("inter-tight", 900), "capfin": ("inter-tight", 700), "sous": ("inter-tight", 700), "capit": ("inter-tight-italic", 800)}
-SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "roman": -.02, "machine": -.05, "titre": -.035, "cap": .012, "capfin": .015, "sous": -.012, "capit": -.018}
+SERRE = {"fin": -.045, "italique": -.045, "gras": -.06, "noir": -.065, "serif": -.04, "main": 0, "leger": -.035, "heure": -.045, "chic": -.03, "chicit": -.03, "affiche": -.005, "mono": -.02, "pinceau": -.01, "livre": -.035, "roman": -.02, "machine": -.05, "titre": -.042, "cap": .012, "capfin": .015, "sous": -.012, "capit": -.018}
 _f, _i = {}, {}
 
 # `lettres:` dans la fiche : tout le reel change d'écriture, sous-titres et dessins ensemble. (police prise à la place, taille, en capitales ?)
@@ -213,6 +213,8 @@ def image(nom):
     """Un nom de objets/, un écran de l'appli (ecran-accueil, ecran-seance, ecran-repas, ecran-semaine) ou un fichier."""
     if nom not in _i:
         p = ICI / "objets" / f"{nom}.webp"
+        if _mode.get("sans_icones") and p.exists():
+            raise SystemExit(f"« {nom} » est une icône : plus aucune dans un reel (31/12/2026, « dans tes références y a pas ça »). Prends @geste, @programme ou @creme avec un geste de gestes.py")
         if nom.startswith("ecran-"):
             p = ICI.parent.parent / "public/landing" / f"v5-{nom[6:]}.webp"
         if not p.exists():

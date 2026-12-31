@@ -2,23 +2,25 @@
 
 Leur point commun, et maintenant le nôtre : un gras très serré + 1 mot en italique à empattements. 1 seul élément arrive à la fois, sur le mot dit, avec son bruit.
 
-    @fiche numéro 1 / Plan alimentaire / il doit être *adapté | agenda       une carte blanche penchée derrière sa tête : elle se pose vide, puis ses lignes montent une à une
-    @pastilles repas fixes=fixes | -diète figée=figée | +plus flexible=flexible     des pastilles qui éclosent ; `-` barrée avec une croix, `+` validée dans la couleur du reel
-    @programme les 3 idées | flamme:manger et dépenser=manges | courses:tes aliments=aliments | agenda:un plan=plan      à gauche la liste s'allume point par point, à droite 1 carte montre le point en cours
+    @geste barres tu manges > tu dépenses=manges,dépenses | tu prends du *poids      1 grande carte blanche qui rejoue la phrase, sa légende dessous (les gestes : voir gestes.py ; après `=`, les mots qui font avancer le geste)
+    @programme 3 *idées | barres tu manges > tu dépenses:manger=manges | semaine 4:bouger=-      la liste s'allume point par point à gauche, à droite la carte rejoue le point en cours
             `=ok` : déjà vu, resté allumé   `=-` : pas encore dit, reste une barre grise. On remet la même liste à chaque point : c'est elle qui tient le reel
-            au lieu d'un objet, la carte peut montrer un geste : compte 5>1   coches 3   jauge 80   courbe
-    @empile classe=classe | cultivée=cultivée | visible=visible     ses mots forts empilés en grand, italique et romain alternés. Remplace le sous-titre
+    @fiche numéro 1 / Plan alimentaire / il doit être *adapté      une carte blanche penchée derrière sa tête : elle se pose vide, puis ses lignes montent une à une
+    @pastilles repas fixes=fixes | -diète figée=figée | +plus flexible=flexible     des pastilles qui éclosent ; `-` barrée avec une croix, `+` validée dans la couleur du reel
+    @creme à *découvrir | matieres:tes textures=textures | cote chaud > froid:le froid=froid      page crème plein écran : 1 à 4 cartes qui jouent chacune leur geste, étiquettes en ruban qui arrivent en retard
+    @feuillet les *5 bases | dormir=dormir | marcher=marcher | …       papier déchiré, la ligne dont il parle se surligne
+    @rupture alors là, tu dois / passer / *en salle     la phrase du reel plein écran, orange, le mot fort en très grand. 1 ou 2 par reel, 1 à 3 s
     @vogue arrête de / *chercher / la diète / *parfaite              gras blanc serré et italique crème qui se chevauchent, derrière sa tête. Remplace le sous-titre
-    @creme 3 choses à *regarder | flamme:calories=calories | …       page crème plein écran : objets découpés comme des autocollants, étiquettes en ruban qui arrivent en retard
-    @feuillet les *5 bases | dormir=dormir | marcher=marcher | …       papier déchiré posé en bas, la ligne dont il parle se surligne
+    @empile classe=classe | cultivée=cultivée | visible=visible     ses mots forts empilés en grand, italique et romain alternés. Remplace le sous-titre
 """
 import math
 
 import skia
 
 from outils import *  # noqa: F403
+from gestes import BRUITS, geste
 from scenes import fuite, instants, items
-from scenes_motion import nommes, scene
+from scenes_motion import grain, nommes, scene
 from scenes_reference import NUIT, TRAIT, premier
 from scenes_trait import depuis
 
@@ -44,30 +46,6 @@ def souple(u, f=2.1, z=.6):
 def eclot(u):
     """Une pastille naît à 40 % de sa taille, dépasse de 6 % et se pose en 0,3 s (mesuré sur ariane.gif)."""
     return 0. if u <= 0 else .4 + .6 * souple(u, 2.6, .66)[0]
-
-
-def saute(c, nom, x, y, l, h, u, rot=0., a=1., d=260, blanc=0):
-    """Un objet arrive du dessous : il s'étire tant qu'il va vite, s'écrase un peu en se posant, puis reste vivant."""
-    if u <= 0:
-        return
-    e, v = souple(u)
-    s = borne(v * .16, -.07, .16)
-    c.save()
-    c.translate(x, y + (1 - e) * d)
-    c.rotate(rot * min(e, 1.1) + (1 - e) * 9 + math.sin(u * 1.7) * .8)
-    c.scale(1 - s * .7, 1 + s)
-    if blanc:  # le liseré d'un autocollant
-        im = image(nom)
-        k = min(l / im.width(), h / im.height())
-        w, q = im.width() * k, im.height() * k
-        r = skia.Rect.MakeXYWH(-w / 2, -q / 2, w, q)
-        so = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
-        f = skia.ImageFilters.Dilate(blanc, blanc)
-        f = skia.ImageFilters.ColorFilter(skia.ColorFilters.Blend(teinte("#FFFFFF"), skia.BlendMode.kSrcIn), f)
-        f = skia.ImageFilters.DropShadow(0, 9, 9, 9, skia.Color(40, 28, 10, 80), f)
-        c.drawImageRect(im, r, so, skia.Paint(AntiAlias=True, ImageFilter=f, Alphaf=a))
-    coller(c, nom, 0, 0, l, h, a)
-    c.restore()
 
 
 def monter_ligne(c, txt, x, y, px, nom, coul, u, a=1., pos="g", d=.24):
@@ -133,7 +111,7 @@ def fiche(s, acc, g):
     texte, _, obj = s["arg"].partition("|")
     l, obj = [x.strip() for x in texte.split("/")], obj.strip()
     petit, grand, bas = l[0], l[1], l[2] if len(l) > 2 else ""
-    lo = 250 if obj else 0
+    lo = 340 if obj else 0
     px = tenir(grand, "titre", 118, 800 - lo)
     L = max(large(grand, "titre", px), large(petit, "chicit", 74), ligne_mixte(None, bas, 0, 0, 56, "chicit", "titre", 0, 0, kf=.86) if bas else 0)
     k2 = min(1, (800 - lo) / L)
@@ -148,7 +126,7 @@ def fiche(s, acc, g):
         e, v = souple(u, 1.9, .62)
         c.save()
         c.translate(540, Y + (1 - e) * 210 - f * 60)
-        c.rotate(-1.8 + (1 - e) * 7 + math.sin(t * 1.1) * .35)
+        c.rotate(-1.8 + (1 - e) * 7)
         k = (.86 + .14 * e) * (1 - .05 * f)
         c.scale(k * (1 - borne(v * .05, -.03, .05)), k * (1 + borne(v * .07, -.03, .07)))
         a *= borne(u * 9)
@@ -160,9 +138,9 @@ def fiche(s, acc, g):
         if bas and w > 0:
             ligne_mixte(c, bas, X, -haut_ / 2 + 92 + px * .92 + 76 + (1 - w) * 26, 56 * k2, "chicit", "titre", "#4A4854", ENCRE_, a * borne((t - t2) * 8), kf=.86)
         if obj:
-            saute(c, obj, larg / 2 - 130, 0, 200, 210, t - t1 - .12 if s["a"] > .3 else 9., 6, a, 180)
+            geste(c, obj, larg / 2 - 190, 0, 330, 210, t - t1 - .12 if s["a"] > .3 else 9., acc, a)
         c.restore()
-    sons = [(s["a"], "pose", .9), (t1, "volet", .7)] + ([(t1 + .3, "pop", .8)] if obj else []) + ([(t2, "tic", .8)] if bas else [])
+    sons = [(s["a"], "pose", .9), (t1, "volet", .7)] + ([(t1 + .3, BRUITS.get(obj.split()[0], "pop"), .8)] if obj else []) + ([(t2, "tic", .8)] if bas else [])
     return derriere(s, dessin, sons, haut_ + 40)
 
 
@@ -219,56 +197,6 @@ def pastilles(s, acc, g):
     return {**scene(dessin, sons), "h": H0 + 60}
 
 
-def demo(c, quoi, x, y, l, h, u, acc, a):
-    """Ce que montre la carte de droite : un objet qui saute, ou un petit geste qui fait ce que dit la phrase."""
-    nom, _, r = quoi.partition(" ")
-    if nom == "compte" and ">" in r:
-        de, a_ = [float(v.replace(",", ".")) for v in r.split(">")]
-        z = doux((u - .15) / .8)
-        v = de + (a_ - de) * z
-        k = 1 + .1 * max(0, 1 - abs(u - 1.0) / .12)
-        c.save()
-        c.translate(x, y)
-        c.scale(k, k)
-        ecrire(c, f"{v:.0f}", 0, 80, 230, "titre", acc if u > .95 else ENCRE_, a * borne(u * 8), ombre=0)
-        c.restore()
-    elif nom == "coches":
-        n = int(r or 3)
-        for i in range(n):
-            y0, v = y - (n - 1) * 45 + i * 90, u - .12 - i * .22
-            boite(c, x - l * .36 + 90, y0 - 13, l * .72 - 90, 26, 13, "#E6E4EA", a * borne((u - i * .06) * 8))
-            boite(c, x - l * .36, y0 - 31, 62, 62, 18, acc if v > 0 else "#E6E4EA", a * borne((u - i * .06) * 8))
-            if v > 0:
-                k = eclot(v)
-                c.save()
-                c.translate(x - l * .36 + 31, y0)
-                c.scale(k, k)
-                p = pinceau("#FFFFFE", a, 10)
-                p.setStrokeCap(skia.Paint.kRound_Cap)
-                c.drawLine(-15, 1, -4, 13, p)
-                c.drawLine(-4, 13, 16, -12, p)
-                c.restore()
-    elif nom == "jauge":
-        # Elle recule un peu avant de partir : l'anticipation.
-        z = float(r or 80) / 100 * vite((u - .25) / .7) - .05 * math.sin(borne(u / .25) * math.pi)
-        boite(c, x - l * .38, y - 24, l * .76, 48, 24, "#E6E4EA", a)
-        boite(c, x - l * .38, y - 24, max(48, l * .76 * (z + .06)), 48, 24, acc, a)
-        c.drawCircle(x - l * .38 + max(24, l * .76 * (z + .06) - 24), y, 40, pinceau(ENCRE_, a))
-    elif nom == "courbe":
-        d, z = skia.Path(), doux(u / .9)
-        for i in range(61):
-            w = i / 60 * z
-            pt = x - l * .37 + l * .74 * w, y + h * .26 - h * .54 * w ** 1.6 + math.sin(w * 15) * 9 * (1 - w)
-            d.lineTo(*pt) if i else d.moveTo(*pt)
-        p = pinceau(acc, a, 18)
-        p.setStrokeCap(skia.Paint.kRound_Cap)
-        p.setStrokeJoin(skia.Paint.kRound_Join)
-        c.drawPath(d, p)
-        c.drawCircle(*pt, 26, pinceau(ENCRE_, a))
-    else:
-        saute(c, quoi, x, y, l * .72, h * .74, u, -4, a, h * .7)
-
-
 def programme(s, acc, g):
     tete, *_ = items(s["arg"])
     titre = "" if "=" in tete else tete
@@ -323,13 +251,12 @@ def programme(s, acc, g):
                     if ici and v2 < .16:  # l'ancien part vers le haut pendant que le nouveau monte
                         c.save()
                         c.translate(0, -HP * 1.1 * doux(v2 / .16))
-                        demo(c, l[ici - 1][0], x + L / 2, y0 + HP / 2, L, HP, 9., acc, b)
+                        geste(c, l[ici - 1][0], x + L / 2, y0 + HP / 2, L - 10, HP, 9., acc, b)
                         c.restore()
-                    demo(c, l[ici][0], x + L / 2, y0 + HP / 2, L, HP, v2 - (.08 if ici else 0), acc, b)
+                    geste(c, l[ici][0], x + L / 2, y0 + HP / 2, L - 10, HP, v2 - (.08 if ici else 0), acc, b)
                     c.restore()
             c.restore()
-    bruit = {"compte": "remplit", "coches": "clic", "jauge": "glisse", "courbe": "monte"}
-    return {**scene(dessin, [(s["a"], "volet", .7)] + [(max(0, x) + .04, bruit.get(o.split()[0], "pop"), 1.) for x, (o, *_) in zip(q, l) if -1 < x < 1e6]), "h": haut_ + 50, "stable": True}
+    return {**scene(dessin, [(s["a"], "volet", .7)] + [(max(0, x) + .04, BRUITS.get(o.split()[0], "pop"), 1.) for x, (o, *_) in zip(q, l) if -1 < x < 1e6]), "h": haut_ + 50, "stable": True}
 
 
 def empile(s, acc, g):
@@ -357,14 +284,14 @@ def empile(s, acc, g):
 
 def vogue(s, acc, g):
     l = [x.strip() for x in s["arg"].split("/")]
-    q = premier(s, instants(s, [x.replace("*", "") for x in l]))
+    q = premier(s, tenue(instants(s, [x.replace("*", "") for x in l]), min(s["z"], s["fin"]), .9))
     lignes, y = [], 0.
     for i, x in enumerate(l):
         it = x[0] == "*"
         x = x.replace("*", "")
         px = tenir(x, "serif" if it else "titre", 178 if it else 128, 960)
         # Les lignes se mordent : c'est ce chevauchement qui fait l'affiche.
-        y += px * (.74 if it else .7) if i else px * .8
+        y += px * (.74 if it else .7 if lignes[-1][1] else .88) if i else px * .8
         lignes.append((x, it, px, y))
     H0 = y + 40
     L = [large(x, "serif" if it else "titre", px) for x, it, px, _ in lignes]
@@ -407,25 +334,24 @@ def vogue(s, acc, g):
 def creme(s, acc, g):
     titre, _, reste = s["arg"].partition("|")
     l = nommes({**s, "arg": reste})
-    q = tenue(instants(s, [m[0] for *_, m in l]), s["z"], 1.1)
+    q = tenue(instants(s, [m[0] for *_, m in l]), s["z"], 1.2)
     n = len(l)
     pt = titre.strip()
-    px = min(104, 104 * 930 / ligne_mixte(None, pt, 0, 0, 104, "titre", "chicit", 0, 0, kf=1.16))
-    # 1 à 3 objets sur une ligne, au-delà 2 lignes.
-    rangs = [list(range(n))] if n < 4 else [list(range((n + 1) // 2)), list(range((n + 1) // 2, n))]
-    pos = {}
-    for r, R in enumerate(rangs):
-        for j, i in enumerate(R):
-            p = 1000 / max(2, len(R))
-            pos[i] = 540 + (j - (len(R) - 1) / 2) * p, 960 + (r - (len(rangs) - 1) / 2) * 470 + (34 if j % 2 else -20), min(330 if len(rangs) > 1 else 370, p - 24)
+    px = min(112, 112 * 940 / ligne_mixte(None, pt, 0, 0, 112, "titre", "chicit", 0, 0, kf=1.16))
+    # 1 à 3 cartes l'une sous l'autre, 4 en carré.
+    if n < 4:
+        L, HC = 760, (560, 430, 340)[n - 1]
+        pos = [(540 + ((-1, 1)[i % 2] * 24 if n > 1 else 0), 1000 + (i - (n - 1) / 2) * (HC + 62)) for i in range(n)]
+    else:
+        L, HC = 480, 372
+        pos = [(540 + (-1, 1)[i % 2] * 252, 1000 + (i // 2 - ((n - 1) // 2) / 2) * (HC + 90)) for i in range(n)]
 
     def page(c, t):
         u, f = t - s["a"], fuite(s, t, .24)
         if s["a"] < .3:
             u += 9
-        # Le papier monte comme une feuille qu'on tire, et repart par le haut.
-        e = vite(u / .34)
-        y = (1 - e) * H - vite(f) * H * 1.02
+        # Le papier monte comme une feuille qu'on tire, et repart par le haut : la même direction à l'aller et au retour.
+        y = (1 - vite(u / .34)) * H - vite(f) * H * 1.02
         c.save()
         c.translate(0, y)
         o = pinceau("#05070C", .35)
@@ -437,27 +363,99 @@ def creme(s, acc, g):
         for i in range(0, H + 1, 90):
             c.drawLine(0, i, W, i, pinceau("#1B1610", .045, 2))
         v = pose(u - .16)
+        haut = min(y_ for _, y_ in pos) - HC / 2 - 90
         if u > .16:
-            ligne_mixte(c, pt, 540, 520 + v * 50, px, "titre", "chicit", ENCRE_, acc, borne((u - .16) * 9), "c", 1.16)
+            ligne_mixte(c, pt, 540, haut + v * 50, px, "titre", "chicit", ENCRE_, acc, borne((u - .16) * 9), "c", 1.16)
         for i, (o_, nom, _) in enumerate(l):
-            w = t - q[i] - .02
-            x, y1, k = pos[i]
-            saute(c, o_, x, y1, k, k, w, (-5, 4, -3, 6)[i % 4], 1., 420, 9)
+            w, (x, y1) = t - q[i], pos[i]
+            if w <= 0:
+                continue
+            e, vit = souple(w, 2., .66)
+            c.save()
+            c.translate(x, y1 + (1 - e) * 420)
+            c.rotate((-1.6, 1.4, 1.1, -1.3)[i % 4] * e + (1 - e) * 7)
+            k = borne(vit * .06, -.03, .06)
+            c.scale(1 - k * .7, 1 + k)
+            carton(c, -L / 2, -HC / 2, L, HC, 36, ombre=.16)
+            geste(c, o_, 0, 0, L - 20, HC - 24, w - .14, acc)
+            c.restore()
             # L'étiquette part plus tard, monte trop haut, puis retombe : l'inertie.
             w -= .13
             if nom and w > 0:
                 e, _ = souple(w, 1.8, .5)
-                p = tenir(nom, "sous", 46, 410 if len(rangs) > 1 or n < 3 else 300)
-                L_ = large(nom, "sous", p) + 44
+                p = tenir(nom, "sous", 46, L - 60)
+                l_ = large(nom, "sous", p) + 44
                 c.save()
-                c.translate(x, y1 + k * .5 + 44 + (1 - e) * 230)
-                c.rotate((-4, 3, -2, 4)[i % 4] + (1 - e) * 10)
-                boite(c, -L_ / 2, -36, L_, 72, 6, ENCRE_, borne(w * 12))
+                c.translate(x, y1 + HC / 2 + 8 + (1 - e) * 230)
+                c.rotate((-2.5, 2, 2, -2)[i % 4] + (1 - e) * 10)
+                boite(c, -l_ / 2, -36, l_, 72, 6, ENCRE_, borne(w * 12))
                 ecrire(c, nom, 0, p * .35, p, "sous", CREME, borne(w * 12), ombre=0)
                 c.restore()
         c.restore()
-    sons = [(s["a"], "papier", 1.), (s["a"] + .18, "pose", .6)] + [(x + .05, "pop", 1.) for x in q] + [(s["z"] - .24, "souffle", .7)]
+    sons = [(s["a"], "papier", 1.), (s["a"] + .18, "pose", .6)] + [(x + .14, BRUITS.get(o.split()[0], "pop"), 1.) for x, (o, *_) in zip(q, l)] + [(s["z"] - .24, "souffle", .7)]
     return {"zone": "torse", "plein": True, "devant": page, "sons": sons, "muet": True}
+
+
+def scene_geste(s, acc, g):
+    """1 grande carte blanche, 1 geste, et sa légende dessous : la phrase se comprend sans le son."""
+    corps, _, leg = s["arg"].partition("|")
+    quoi, _, m = corps.strip().rpartition("=") if "=" in corps else (corps, "", "")
+    quoi, leg = quoi.strip(), leg.strip()
+    q = premier(s, instants(s, [x.strip() for x in m.split(",")])) if m else [s["a"]]
+    if s["a"] < .3:
+        q[0] = -1.
+    E = tuple(x - q[0] for x in q)
+    L, HC = 720, 400
+    H0 = HC + (112 if leg else 0)
+
+    def dessin(c, t):
+        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, depuis(s, t)
+        a, (e, v) = 1 - f, souple(u, 2., .66)
+        c.save()
+        c.translate(540, Y - H0 / 2 + HC / 2 + (1 - e) * 190 - f * 50)
+        c.rotate((1 - e) * 5 - .8)
+        k = borne(v * .06, -.03, .06)
+        c.scale((.88 + .12 * e) * (1 - k * .7), (.88 + .12 * e) * (1 + k))
+        b = a * borne(u * 9)
+        carton(c, -L / 2, -HC / 2, L, HC, 42, a=b)
+        geste(c, quoi, 0, 0, L, HC, t - q[0], acc, b, E)
+        c.restore()
+        if leg and u > .2:
+            w = pose(u - .2)
+            ligne_mixte(c, leg, 540, Y + H0 / 2 - 14 + w * 26, 74, "titre", "chicit", TRAIT, TRAIT, a * borne((u - .2) * 8), "c", 1.16, True)
+    br = BRUITS.get(quoi.split()[0], "pop")
+    return {**scene(dessin, [(s["a"], "pose", .9)] + [(max(0, x) + .1, br, 1.) for x in q]), "h": H0 + 40}
+
+
+def rupture(s, acc, g):
+    """La phrase du reel, seule, plein écran : chaque ligne monte quand il la dit, le mot fort en très grand."""
+    l = [x.strip() for x in s["arg"].split("/")]
+    q = tenue(instants(s, [x.replace("*", "") for x in l]), min(s["z"], s["fin"]), .8)
+    lignes, y = [], 0.
+    for i, x in enumerate(l):
+        it, x = x[0] == "*", x.replace("*", "")
+        px = tenir(x, "chicit" if it else "titre", 330 if it else 138, 940)
+        y += px * (.82 if it else 1.02) if i else px * .8
+        lignes.append((x, it, px, y))
+
+    def page_(c, t):
+        u, f = t - s["a"], fuite(s, t, .22)
+        c.save()
+        c.translate(0, (1 - vite(u / .26)) * H - vite(f) * H * 1.02)  # elle monte et repart par le haut, comme la page crème
+        c.drawRect(skia.Rect.MakeXYWH(0, 0, W, H), pinceau(acc))
+        for (x, it, px, y0), t0 in zip(lignes, q):
+            v = t - max(t0, s["a"] + .12)
+            if v > 0:
+                nom = "chicit" if it else "titre"
+                e, _ = souple(v, 2.2, .74)
+                Y, L = 900 - y / 2 + y0, large(x, nom, px) + 60
+                c.save()
+                c.clipRect(skia.Rect.MakeXYWH(540 - L / 2, Y - px * 1.02, L, px * 1.36), True)
+                ecrire(c, x, 540, Y + (1 - e) * px * 1.2, px, nom, CREME if it else ENCRE_, ombre=0)
+                c.restore()
+        grain(c, .16)
+        c.restore()
+    return {"zone": "ecran", "plein": True, "devant": page_, "sans": True, "sons": [(s["a"] - 1.02, "tension", .9)] * (s["a"] > 2) + [(max(0, s["a"] - .04), "souffle", 1.)] + [(x, "choc" if it else "pose", .9) for (_, it, _, _), x in zip(lignes, q)]}
 
 
 def feuillet(s, acc, g):
@@ -512,4 +510,5 @@ def feuillet(s, acc, g):
     return {**scene(dessin, [(s["a"], "papier", 1.)] + [(x, "feutre" if not i else "tic", .9) for i, x in enumerate(q)]), "h": HP + 40, "muet": True}
 
 
-FORMATS = {f.__name__: f for f in (fiche, pastilles, programme, empile, vogue, creme, feuillet)}
+FORMATS = {f.__name__: f for f in (fiche, pastilles, programme, empile, vogue, creme, feuillet, rupture)}
+FORMATS["geste"] = scene_geste
