@@ -169,7 +169,15 @@ def affiche(s, acc, g):
     if len(blocs) == 1:
         blocs.insert(0, [])
     hauts, bas = blocs
-    q = premier(s, tenue(instants(s, [x.replace("*", "") for x in hauts + bas]), min(s["z"], s["fin"]), .9))
+    textes = [x.replace("*", "") for x in hauts + bas]
+    dit = instants(s, textes)
+    # L'affiche ne prend la place des sous-titres que pendant ses propres mots : ce qu'il dit avant et après reste écrit (31/12/2026, 3 secondes sans un mot à l'écran).
+    k = next((j for j, (_, t) in enumerate(s["dits"]) if t >= dit[-1] + .07), len(s["dits"]) - 1)
+    k = min(len(s["dits"]) - 1, k + len(textes[-1].split()) - 1)
+    bout = max(dit[-1] + .9, s["dits"][k][1] + .5) if s["dits"] else s["z"]
+    if s["z"] - bout > .45:
+        s["z"] = bout
+    q = premier(s, tenue(dit, min(s["z"], s["fin"]), .9))
 
     def monter(l, serif, gras):
         out, y = [], 0.
@@ -205,7 +213,8 @@ def affiche(s, acc, g):
     def devant(c, t):
         pile(c, t, B, q[len(A):], g(t)[1] + 150, fuite(s, t, .18), True)
     sons = [(max(0, a), "choc" if x[0] == "*" else "souffle", .9 if x[0] == "*" else .7) for x, a in zip(hauts + bas, q) if a > .3]
-    return {"zone": "fond", "derriere": derriere if A else None, "devant": devant, "legende": None, "muet": True, "sons": sons}
+    return {"zone": "fond", "derriere": derriere if A else None, "devant": devant, "legende": None, "muet": True, "sons": sons,
+            "ecrit": ([x.replace("*", "") for x in hauts], q[0], [x.replace("*", "") for x in bas], q[len(A)])}
 
 
 FORMATS = {f.__name__: f for f in (duplex, autour, mur, affiche)}

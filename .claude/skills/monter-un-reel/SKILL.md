@@ -191,6 +191,7 @@ Comparés aux références, nos reels avaient toujours la même petite carte bla
 
 - **Jamais 2 fois de suite la même mise en page.** 7 à 10 formats différents par reel.
 - **Quelque chose de neuf toutes les 1 à 2 s**, jamais plus de 3 s de vide. `planche` écrit « Rythme » : corriger la fiche jusqu'à « rien à redire » (l'accroche `@mur` de moins de 5 s peut rester signalée).
+- **Jamais un mot sans sous-titre** : `planche` écrit « Sans sous-titre » avec les mots qu'il dit et que personne ne voit. Corriger la fiche jusqu'à ce que la ligne disparaisse : le format qui remplace le sous-titre commence à ses premiers mots à lui, le reste va dans un paragraphe à part.
 - **Jamais une carte vide** : elle entre avec son dessin déjà lancé.
 - **L'accroche est chargée dès l'image 0** : titre + `@mur`.
 
@@ -199,9 +200,9 @@ Comparés aux références, nos reels avaient toujours la même petite carte bla
 | l'accroche, tout le reel en 1 coup d'œil | `@mur semaine 2:2 séances=séances \| disques:le volume=semaine \| …` : 3 à 6 tuiles de couleur qui jouent toutes, dès 0 s. 5 s au plus |
 | 1 à 4 choses expliquées à la suite, une comparaison | `@duplex disques:ton *volume=volume \| semaine 5:la *fréquence=fréquence` : écran coupé, la page descend en haut, son visage glisse dessous, les cartes se remplacent au mot dit |
 | 2 à 4 choses qu'il nomme vite | `@autour courbe yoyo:la fatigue=fatigue \| escalier:l'intensité=intensité` : tuiles numérotées qui sortent de derrière lui, de chaque côté de la tête |
-| une phrase courte à retenir | `@affiche même volume // *mêmes / résultats` : le haut derrière ses cheveux, le bas en très grand sur le buste. Remplace le sous-titre : 1 à 3 s. Jamais d'apostrophe en tête d'un mot `*` |
+| une phrase courte à retenir | `@affiche même volume // *mêmes / résultats` : le haut derrière ses cheveux, le bas en très grand sur le buste. Remplace le sous-titre pendant ses mots seulement, puis il revient. Jamais d'apostrophe en tête d'un mot `*` |
 
-**1 seul passage à corriger dans un reel déjà rendu** : changer la fiche à cet endroit, puis `monter.py refaire video.mp4 122 136` (secondes). Seul ce passage est rendu, le reste est recollé tel quel, la bande son est refaite. Garder le même nombre de scènes.
+**1 seul passage à corriger dans un reel déjà rendu** : changer la fiche à cet endroit, puis `monter.py refaire video.mp4 122 136` (secondes, autant de paires que de passages). Seuls ces passages sont rendus, le reste est recollé tel quel, la bande son est refaite. Garder le même nombre de scènes.
 
 Couleur des cartes : elle tourne toute seule (blanc, noir, couleur du reel). En écran coupé, son image est seulement déplacée vers le bas, jamais retouchée ni zoomée.
 

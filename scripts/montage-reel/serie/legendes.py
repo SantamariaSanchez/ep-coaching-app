@@ -27,13 +27,27 @@ class Legendes:
         self.pages, self.sons = [], []
         for i, b in enumerate(r.blocs):
             s = b["scene"]
-            if s and (s.get("sans") or s.get("legende") or s.get("muet")):
+            ecrit = s.get("ecrit") if s else None
+            if s and (s.get("sans") or s.get("legende") or s.get("muet") and not ecrit):
                 continue
             w = []
             for g in (g for p in b["parts"] for g in p):
                 marques = g.get("marques") or [g["st"]] * len(g["mots"])
                 w += [[m.strip(".,;:«»\""), v[0] - .04, v[1], st if st in "#*" else "", k == len(g["mots"]) - 1] for k, (m, v, st) in enumerate(zip(g["mots"], g["t"], marques))]
             w = [q for q in w if q[0]]
+            if ecrit:
+                # Une affiche dit une partie de la phrase : ses mots à elle ne se répètent pas, tout le reste garde son sous-titre.
+                hauts, a, bas, z = ecrit
+                hauts, bas = ({nu(m) for x in l for m in x.split()} for l in (hauts, bas))
+                avant = [m for m in w if m[1] < z - .1 and not (m[1] > a - .2 and nu(m[0]) in hauts)]
+                k = max([j for j, m in enumerate(w) if z - .1 <= m[1] < s["z"] and nu(m[0]) in bas], default=-1)
+                apres = [m for m in w[k + 1:] if m[1] >= z - .1]
+                for m in apres:
+                    m[1] = max(m[1], s["z"] + .02)
+                for l, fin in ((avant, z - .05), (apres, b["z"])):
+                    if l:
+                        self.couper(l, {**b, "z": min(fin, b["z"])}, b["coupe"] and i > 0 and l is avant)
+                continue
             if w:
                 self.couper(w, b, b["coupe"] and i > 0)
         for p, q in zip(self.pages, self.pages[1:] + [None]):

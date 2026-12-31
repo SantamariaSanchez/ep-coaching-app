@@ -5,7 +5,7 @@
     $P monter.py planche video.mp4                        24 images du reel fini sur une seule planche : video.planche.jpg
     $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
     $P monter.py son video.mp4 [...]                      refait seulement la bande son d'un reel monté (5 secondes)
-    $P monter.py refaire video.mp4 122 136                refait seulement ce passage (secondes) d'un reel monté, le reste est recollé tel quel
+    $P monter.py refaire video.mp4 122 136 [150 160 ...]  refait seulement ces passages (secondes) d'un reel monté, le reste est recollé tel quel
     $P monter.py clip nom fichier.mp4|adresse "consigne"   range un clip IA dans la réserve, prêt pour « @ia nom » (voir IA.md)
     $P monter.py broll nom fichier.mp4 [debut fin]        range une vraie image filmée, prête pour « @broll nom »
 
@@ -912,23 +912,61 @@ def rendre(v):
     print(f"{c['monte']}  {r.d:.1f} s de vidéo, {len(r.sons)} bruitages, monté en {time.time() - t0:.0f} s")
 
 
-def refaire(v, a, b):
-    """Refait de a à b secondes dans un reel déjà monté : la fiche a changé à cet endroit seulement. Le reste est recollé tel quel, sans être réencodé."""
+def muets(r):
+    """Les mots qu'il dit et que personne ne voit : ni dans un sous-titre, ni dans le dessin à l'écran."""
+    if not r.leg:
+        return
+    vus = [(nu(m[0]), m[2]) for p in r.leg.pages for m in p["mots"]]
+    trous = []
+    for b in r.blocs:
+        s = b["scene"]
+        texte = {nu(m) for m in re.split(r"[^\w'’%-]+", s["arg"])} if s else set()
+        for p in b["parts"]:
+            for g in p:
+                for m, t in zip(g["mots"], g["t"]):
+                    x = nu(m)
+                    if not x or x in texte or any(x == y and abs(z - t[1]) < .02 for y, z in vus):
+                        continue
+                    if trous and t[0] - trous[-1][1] < .8:
+                        trous[-1][1] = t[1]
+                        trous[-1][2].append(m)
+                    else:
+                        trous.append([t[0], t[1], [m]])
+    for a, z, l in trous:
+        if len(l) > 1:
+            print(f"Sans sous-titre : {a:.1f} à {z:.1f} s « {' '.join(l)} »")
+
+
+def refaire(v, *t):
+    """Refait 1 ou plusieurs passages (a b a b …, en secondes) d'un reel déjà monté. Le reste est recollé tel quel, sans être réencodé."""
     t0, c = time.time(), chemins(v)
     r, m = Reel(v), str(c["monte"])
     N = round(r.d * FPS)
     q = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", m], capture_output=True, text=True, check=True).stdout.split()
-    cles = [round(float(x.strip(",")) * FPS) for x in q]
-    de, fin = max(x for x in cles if x <= a * FPS), min([x for x in cles if x >= b * FPS] + [N])
+    cles = [round(float(x.strip(",")) * FPS) for x in q] + [N]
+    # On ne peut recoller que sur une image clé : chaque passage s'élargit jusqu'à la sienne, et ceux qui se touchent n'en font qu'un.
+    zones = []
+    for a, b in sorted(zip(t[::2], t[1::2])):
+        de, fin = max(x for x in cles if x <= a * FPS), min([x for x in cles if x >= b * FPS] or [N])
+        if zones and de <= zones[-1][1]:
+            zones[-1][1] = max(fin, zones[-1][1])
+        else:
+            zones.append([de, fin])
     c["tmp"].mkdir(exist_ok=True)
     k = os.cpu_count() or 4
-    pas = [de + round((fin - de) * i / k) for i in range(k + 1)]
+    bouts = []  # des bouts de même longueur, pour occuper tous les cœurs jusqu'à la fin
+    pas_ = max(150, sum(f - d for d, f in zones) // (k * 2))
+    for z, (de, fin) in enumerate(zones):
+        n = max(1, round((fin - de) / pas_))
+        bouts += [(z, de + (fin - de) * i // n, de + (fin - de) * (i + 1) // n) for i in range(n)]
     with ProcessPoolExecutor(k) as e:
-        l = list(e.map(morceau, [(v, i, pas[i], pas[i + 1] - pas[i]) for i in range(k)]))
-    bornes = [x for x in (de, fin) if 0 < x < N]
+        neufs = list(e.map(morceau, [(v, i, a, b - a) for i, (_, a, b) in enumerate(bouts)]))
+    bornes = sorted({x for z in zones for x in z if 0 < x < N})
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", m, "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{(x - .5) / FPS:.4f}" for x in bornes), "-reset_timestamps", "1", str(c["tmp"] / "g%d.mp4")], check=True)
-    g = [str(c["tmp"] / f"g{i}.mp4") for i in range(len(bornes) + 1)]
-    suite = ([g[0]] if de else []) + l + ([g[-1]] if fin < N else [])
+    suite = []
+    for i, a in enumerate([0] + bornes):
+        z = next((z for z, (de, _) in enumerate(zones) if de == a), None)
+        suite += [str(c["tmp"] / f"g{i}.mp4")] if z is None else [x for x, y in zip(neufs, bouts) if y[0] == z]
     (c["tmp"] / "l.txt").write_text("".join(f"file '{pathlib.Path(x).resolve()}'\n" for x in suite))
     img, neuf = c["tmp"] / "image.mp4", c["monte"].with_suffix(".neuf.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(c["tmp"] / "l.txt"), "-i", str(v), "-map", "0:v", "-map", "1:a", "-c", "copy", str(img)], check=True)
@@ -940,7 +978,7 @@ def refaire(v, a, b):
     for x in c["tmp"].iterdir():
         x.unlink()
     c["tmp"].rmdir()
-    print(f"{c['monte']}  refait de {de / FPS:.1f} à {fin / FPS:.1f} s en {time.time() - t0:.0f} s")
+    print(f"{c['monte']}  refait {', '.join(f'{a / FPS:.1f} à {b / FPS:.1f} s' for a, b in zones)} en {time.time() - t0:.0f} s")
 
 
 def rythme(r):
@@ -1000,6 +1038,7 @@ def planche(v, ts=None):
         print("À relire :", x)
     for x in r.oublis:
         print("Pas écrit :", x)
+    muets(r)
     if r.epure:
         rythme(r)
     print(chemins(v)["planche"], f"{time.time() - t0:.0f} s")
@@ -1081,8 +1120,8 @@ if __name__ == "__main__":
     elif quoi == "son" and l:
         for v in l:
             son(v)
-    elif quoi == "refaire" and len(l) == 3:
-        refaire(l[0], float(l[1]), float(l[2]))
+    elif quoi == "refaire" and len(l) > 2 and len(l) % 2:
+        refaire(l[0], *map(float, l[1:]))
     elif quoi == "rendre" and l:
         rates = 0
         for v in l:
