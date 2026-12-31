@@ -35,6 +35,7 @@ export const SETTING_STEPS: SettingStep[] = [
       "T'as déjà essayé quoi jusqu'ici ?",
       "C'est super fréquent, et c'est presque jamais une question de volonté. Tu dirais que tu reprends après combien de temps en général ?",
       "Et pourquoi maintenant, il s'est passé un truc ?",
+      "Si un pote te racontait la même semaine que la tienne, tu lui dirais de faire quoi ?",
       "T'as combien de temps dans ta semaine, en vrai ?",
       "T'as une blessure ou un truc de santé que je dois savoir ?",
       "De quoi t'aurais le plus besoin, là, tout de suite ?",
@@ -55,8 +56,9 @@ export const SETTING_STEPS: SettingStep[] = [
     // rien : si c'est non, c'est non.
     id: "demande",
     label: "On te demande",
-    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour"],
+    says: ["Je sais pas par où commencer", "C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour"],
     messages: [
+      "On fait simple. Cette semaine, tu choisis 1 jour, tu y vas, et tu fais 3 machines : une pour les jambes, une où tu tires, une où tu pousses. 2 séries de chaque, tranquille. Raconte-moi après comment c'était.",
       `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
       "30 minutes en visio avec moi. Tu me racontes où t'en es, je te dis ce que je ferais à ta place, et tu repars avec, même si tu continues de ton côté.",
       `Avec ${TRAINING_RULES.frequencyPerMuscle.start} séances par semaine, tu avances déjà. T'as quels jours où t'es à peu près tranquille ?`,
