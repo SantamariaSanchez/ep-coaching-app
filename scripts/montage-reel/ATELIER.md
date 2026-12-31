@@ -13,7 +13,7 @@
 | **Blender 5.3** (GPL) | de vrais objets 3D éclairés comme une photo, sans écran : 5 s par image en 540 x 400 | `~/.cache/ep-montage/blender/venv/bin/python scene.py` (`import bpy`) |
 | **MCP for Blender** (GPL) | parle à un Blender ouvert sur un ordinateur. Ici Blender se commande directement, il ne sert pas | même dossier |
 | **Whisper** d'OpenAI (MIT) | une 2e écoute quand un mot est douteux. Notre transcription (`transcrire.py`) reste meilleure en français que son petit modèle | `~/.cache/ep-montage/outils/venv/bin/python` |
-| **Rembg** (MIT) | détoure une photo d'objet | même dossier |
+| **Rembg** (MIT) | détoure une photo d'objet | `outils/venv/bin/python`, `from rembg import remove` (sa commande `rembg` n'est pas posée) |
 | **Auto-Editor** (domaine public) | repère les blancs. Il ne coupe rien sans qu'Emmanuel le demande | `outils/venv/bin/auto-editor x.mp4 --preview` |
 | **PySceneDetect** (BSD) | compte les plans d'une référence | `outils/venv/bin/scenedetect -i x.mp4 detect-content list-scenes` |
 | **FFmpeg** | tout le reste | déjà là |
