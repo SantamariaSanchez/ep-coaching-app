@@ -14,7 +14,7 @@ Relevé sur le créateur aux 10 principes et ariane.gif : chaque carte rejoue ce
     matieres a, b, c                    3 pastilles de matière : grains, vagues, fils
     assiette a, b, c                    une assiette vue du dessus qui se partage en parts
     repas 4                             les assiettes de la journée arrivent une à une sur une ligne
-    compte 5 > 1                        un nombre qui défile (`0 > 100 %` : avec sa barre ; 2e déclencheur : il part)
+    compte 5 > 1                        un nombre qui défile (`0 > 100 %` : avec sa barre ; `60 > 120 g` ; 2e déclencheur : il part)
     disques                             les disques glissent sur la barre un par un
     escalier                            un peu plus à chaque fois, la charge qui monte
     amplitude                           la petite course, puis la course entière
@@ -343,20 +343,23 @@ def repas(c, arg, u, acc, a, E):
 
 
 def compte(c, arg, u, acc, a, E):
-    pc = "%" in arg
-    de, fin = [float(x.replace(",", ".").replace("%", "")) for x in arg.split(">")]
+    arg, _, unite = arg.strip().rpartition(" ") if arg.strip()[-1] in "%gk" else (arg, "", "")
+    pc = unite == "%"
+    suite = " " + unite if unite else ""
+    de, fin = [float(x.replace(",", ".")) for x in arg.split(">")]
     n, t0 = int(abs(fin - de)) or 1, E[1] if len(E) > 1 else .15
     if n > 12:  # un grand nombre défile d'un trait, une barre le suit
         z = vite((u - t0) / .9)
         v = de + (fin - de) * z
-        t = f"{v:.0f}" + (" %" if pc else "")
+        t = f"{v:.0f}" + suite
         k = 1 + .06 * math.sin(borne((u - t0 - .55) / .3) * math.pi)
         c.save()
         c.translate(0, 30)
         c.scale(k, k)
-        ecrire(c, t, 0, 24, tenir(f"{fin:.0f}" + (" %" if pc else ""), "titre", 190, 400), "titre", NOIR_, a, ombre=0)
+        ecrire(c, t, 0, 2 if unite in "gk" and unite else 24, tenir(f"{fin:.0f}" + suite, "titre", 190, 400), "titre", NOIR_, a, ombre=0)
         c.restore()
         boite(c, -205, 86, 410, 26, 13, PALE, a)
+        z = v / max(de, fin)
         if z > .01:
             boite(c, -205, 86, max(26, 410 * z), 26, 13, acc, a)
         return
