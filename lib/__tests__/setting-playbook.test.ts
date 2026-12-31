@@ -25,3 +25,8 @@ test("une douleur envoie d'abord vers un médecin ou un kiné, sans rien vendre"
   assert.match(m, /médecin ou un kiné/);
   assert.doesNotMatch(m, /calendly|appli|€/i);
 });
+
+test("quelqu'un qui revient après un silence est accueilli sans reproche", () => {
+  const asks = SETTING_STEPS.find((s) => s.id === "demande")!;
+  assert.match(asks.messages[asks.says!.indexOf("Désolé, j'avais pas répondu")], /rien à expliquer/);
+});

@@ -73,3 +73,9 @@ test("AUDIT_FAQ : aucune réponse ne parle de prix ni ne met la pression", () =>
     assert.doesNotMatch(f.a, /€|prix|tarif|promo|places? limitée|dernière chance|aujourd'hui seulement/i);
   }
 });
+
+test("AUDIT_FAQ : on peut garder sa caméra éteinte et dire non sans se justifier", () => {
+  const camera = AUDIT_FAQ.find((f) => f.q.includes("caméra"))!;
+  assert.match(camera.a, /éteinte/);
+  assert.match(AUDIT_FAQ.find((f) => f.q.includes("hésite"))!.a, /non.*justifier/);
+});
