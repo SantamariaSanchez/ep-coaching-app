@@ -17,6 +17,14 @@
 | **Auto-Editor** (domaine public) | repère les blancs. Il ne coupe rien sans qu'Emmanuel le demande | `outils/venv/bin/auto-editor x.mp4 --preview` |
 | **PySceneDetect** (BSD) | compte les plans d'une référence | `outils/venv/bin/scenedetect -i x.mp4 detect-content list-scenes` |
 | **FFmpeg** | tout le reste | déjà là |
+| **FFmpeg Skill** (MIT) | contrôle le fichier avant de l'envoyer : format, son, image. Il ne monte rien | `~/.cache/ep-montage/ffmpeg-skill/node_modules/.bin/ffmpeg-skill check x.mp4 --platform reels` |
+| **Analyzer**, **Clipper** (corbinsylk, sans licence écrite : pour nous, rien à recopier) | démonter une vidéo de référence, sortir des extraits d'une longue | skills `analyzer`, `clipper` |
+| **Video Shotcraft** (Apache 2.0) | 124 mouvements chiffrés, recherche de bruitages. Ne pas prendre `bgm-tech-house.mp3`, son origine n'est pas prouvée | skill `video-shotcraft` |
+| **Graphify** (MIT) | la carte d'un projet, pour ne pas relire tout le code | `/graphify` |
+| **RTK** (gratuit) | raccourcit ce que Claude lit dans le terminal | `rtk` |
+| **Ponytail** (MIT) | écrire moins de code | skills `ponytail*`, posés par `install-skills.py` |
+
+Pas installés : **Anything2Explainer** (usage commercial interdit), **Seedance** (guide pour un générateur payant). **Relight**, **Viral Radar** et **Creator OS** n'ont pas de dépôt public. **OpenMontage** (AGPL), **Stickman Director** (MIT) et **Animated Shorts** (MIT) sont posés dans la conversation « Monteur vidéo », le script ne les remet pas : le 1er coupe et retouche la voix, les 2 autres pèsent lourd et font du dessin animé.
 
 ## Reels Edit avec les règles d'Emmanuel
 

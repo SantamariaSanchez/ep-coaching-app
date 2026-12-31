@@ -216,7 +216,7 @@ def poser(video, sons, mots, regl, sortie, image=None, mus=None):
     sfx = bruitages(sons, n) * db(force)
     fond = sfx + (mus[:n] * db(force) if mus is not None else 0)
     # Place restante au-dessus de la voix, image par image de 1 ms : c'est le fond qui cède, jamais elle.
-    haut = max(.985, np.abs(voix).max())
+    haut = .985
     P = 48
     q = n // P
     libre = haut - np.abs(voix[: q * P]).reshape(q, -1).max(1)
@@ -226,8 +226,10 @@ def poser(video, sons, mots, regl, sortie, image=None, mus=None):
     g = np.convolve(np.pad(g, 6, "edge"), np.hanning(15)[1:-1] / np.hanning(15).sum(), "valid")
     fond *= np.interp(np.arange(n), np.arange(q) * P + P / 2, g)[:, None]
     mix = np.clip(voix + fond, -haut, haut)
-    # Tout descend ensemble quand sa voix arrive trop fort : -13 LUFS au plus, et 1 dB de marge pour que rien ne sature. Le timbre et l'équilibre ne bougent pas.
-    mix *= min(db(min(0, -13 - force)), .89 / max(.89, np.abs(mix).max()))
+    # Tout descend ensemble quand sa voix arrive trop fort : -13 LUFS au plus, et 1 dB de marge. Le timbre et l'équilibre ne bougent pas.
+    # Le sommet se lit sans les 5 ms les plus fortes de la vidéo : 17 points isolés, inaudibles, baissaient tout le reel de 3,5 dB (31/12/2026).
+    sommet = np.partition(np.abs(mix).max(1), -240)[-240]
+    mix = np.clip(mix * min(db(min(0, -13 - force)), .89 / max(.89, sommet)), -.89, .89)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-i", image or video, "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", sortie], input=mix.astype(np.float32).tobytes(), check=True)
     e = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
     print(f"voix {force:.1f} LUFS, {dit or 'sans musique'}" + (f" ({e(mus[:n]) + force:.1f} dB en moyenne)" if mus is not None else "") + f", {len(sons)} bruitages, fond baissé au plus de {-20 * np.log10(g.min() + 1e-9):.1f} dB")
