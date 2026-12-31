@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstProgramDays, sampleSessions, sessionLines } from "@/lib/first-session";
+import { WEEK_COUNTS, WEEK_PLACES, firstProgramDays, sampleSessions, sampleWeeks, sessionLines } from "@/lib/first-session";
 import { withCatalogue } from "@/utils/exercise-library";
 
 const library = withCatalogue([], new Set(["catalogue"]));
@@ -18,4 +18,13 @@ test("la séance montrée à la fin des questions est celle du programme enregis
   assert.equal(days.length, 3);
   assert.deepEqual(sessionLines(days[0]).map((l) => l.name), days[0].exercises.map((e) => e.name));
   assert.deepEqual(sessionLines(undefined), []);
+});
+
+test("sur l'accueil, chaque choix donne une vraie semaine", () => {
+  const weeks = sampleWeeks();
+  for (const place of WEEK_PLACES) for (const n of WEEK_COUNTS) {
+    const w = weeks[`${place}-${n}`];
+    assert.equal(w.length, Number(n), `${place} ${n}`);
+    for (const d of w) { assert.ok(d.day); assert.ok(d.lines.length >= 3); for (const [name, dose] of d.lines) assert.match(dose, /^\d+ × \d+(-\d+)?$/, name); }
+  }
 });

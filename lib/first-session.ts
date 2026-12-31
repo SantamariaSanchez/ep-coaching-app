@@ -30,3 +30,19 @@ export function sampleSessions(): { salle: SessionLine[]; maison: SessionLine[] 
   const of = (lieu: TrainingAccess) => sessionLines(firstProgramDays({ annees: "jamais", seances: "3", duree: "45", lieu }, library)[0]);
   return { salle: of("salle"), maison: of("domicile_minimal") };
 }
+
+/** Une semaine montrée sur l'accueil : le nom de chaque séance et ses exercices, « 2 × 8-12 ». */
+export type SampleWeek = { day: string; lines: [name: string, dose: string][] }[];
+export const WEEK_COUNTS = ["2", "3", "4"] as const;
+export const WEEK_PLACES = ["salle", "domicile_minimal"] as const;
+
+/** Toutes les semaines qu'une personne qui débute peut voir avant son compte. */
+export function sampleWeeks(): Record<string, SampleWeek> {
+  const library = withCatalogue([], new Set(["catalogue"]));
+  return Object.fromEntries(WEEK_PLACES.flatMap((lieu) => WEEK_COUNTS.map((seances) => [
+    `${lieu}-${seances}`,
+    firstProgramDays({ annees: "jamais", seances, duree: "45", lieu }, library).map((d) => ({
+      day: d.dayLabel, lines: d.exercises.map((e): [string, string] => [e.name, `${e.sets} × ${e.reps}`]),
+    })),
+  ])));
+}

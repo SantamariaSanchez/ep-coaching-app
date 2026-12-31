@@ -10,6 +10,7 @@
 import Film from "@/components/landing/Film";
 import Satin from "@/components/landing/Satin";
 import StandaloneRedirect from "@/components/landing/StandaloneRedirect";
+import TryProgram from "@/components/landing/TryProgram";
 import type { Metadata } from "next";
 import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
 import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
+import { sampleWeeks } from "@/lib/first-session";
 import "./landing.css";
 
 const TITLE = "EP Coaching : ton programme de musculation sur mesure";
@@ -93,12 +95,6 @@ const SCREENS = [
   { img: "v6-semaine", h: 1688, top: "#fdf5f7", scene: "nuit", alt: "Écran Ma semaine : séances faites et habitudes tenues", t: "Tu vois ce que le miroir ne montre pas encore", d: "Quand ton poids ne bouge pas, tes charges et tes photos côte à côte te disent si tu avances." },
 ] as const;
 
-const STEPS = [
-  { img: "compte", t: "Crée ton compte", d: "Un prénom, un email, un mot de passe." },
-  { img: "question", t: "Réponds aux questions", d: "Ton objectif, tes jours, ton matériel et ce que tu aimes manger." },
-  { img: "haltere", t: "Ouvre ta première séance", d: "Elle t'attend dans l'appli, échauffement compris." },
-] as const;
-
 function Phone({ img, alt, h = 1688, top, priority = false }: { img: string; alt: string; h?: number; top?: string; priority?: boolean }) {
   return (
     <div className="lp-phone">
@@ -145,6 +141,12 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <section id="essai" className="lp-wrap lp-try" aria-labelledby="lp-essai">
+          <h2 id="lp-essai" className="lp-h2">Combien de fois par semaine ?</h2>
+          <p className="lp-sub">Touche, et regarde ta semaine se faire. Même 2 fois, ça compte.</p>
+          <TryProgram weeks={sampleWeeks()} note={`Tu réponds à quelques questions, et il se règle sur toi. ${FREE_TIER_DAYS} jours gratuits, sans carte bancaire.`} />
+        </section>
+
         <section id="video" className="lp-wrap lp-film" aria-labelledby="lp-video">
           <h2 id="lp-video" className="lp-h2">Avec un plan, tu sais quoi faire</h2>
           <p className="lp-sub">L&apos;appli en 1 minute 20.</p>
@@ -160,22 +162,6 @@ export default async function HomePage() {
               <Phone img={s.img} alt={s.alt} h={s.h} top={s.top} />
             </article>
           ))}
-        </section>
-
-        <section id="etapes" className="lp-wrap lp-steps" aria-labelledby="lp-etapes">
-          <h2 id="lp-etapes" className="lp-h2">Ton programme en 3 étapes</h2>
-          <ol>
-            {STEPS.map((s) => (
-              <li key={s.img}>
-                <Image src={`/landing/${s.img}.webp`} alt="" width={112} height={112} />
-                <div>
-                  <h3>{s.t}</h3>
-                  <p>{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <Start />
         </section>
 
         <section id="faq" className="lp-wrap lp-section" aria-labelledby="lp-faq">

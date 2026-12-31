@@ -8869,6 +8869,8 @@ export const EN: Record<string, string> = {
   "Aucune série validée": "No set logged",
   "Mieux que la dernière fois": "Better than last time",
   "Tes poids sont notés. La prochaine fois, tu verras ici ce qui a monté.": "Your weights are saved. Next time, you'll see what went up here.",
+  "Ton programme est gardé.": "Your program is saved.",
+  "{n} séances par semaine. Crée ton compte, et il t'attend dedans. 60 jours gratuits, sans carte bancaire.": "{n} workouts a week. Create your account and it's waiting inside. 60 days free, no card.",
   "Regarde d'où tu pars": "Look where you started",
   "Ce que t'as gagné": "What you've gained",
   "en {n} semaines": "in {n} weeks",

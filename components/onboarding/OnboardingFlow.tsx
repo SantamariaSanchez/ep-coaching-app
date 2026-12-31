@@ -12,13 +12,11 @@ import { deficitAllowed, eatingSafetyLevel } from "@/lib/eating-safety";
 import { FIRST_DIET_MEALS } from "@/lib/first-plans";
 import { APP_QUESTIONS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
 import { targetsFrom } from "@/lib/onboarding-map";
-import { clearDraft, loadDraft, saveDraft } from "@/lib/onboarding-draft";
+import { ARRIVAL_DRAFT as DRAFT, clearDraft, loadDraft, saveDraft } from "@/lib/onboarding-draft";
 import { mealPic, type PicName } from "@/lib/pics";
 import { frNumber } from "@/lib/fr-number";
 
 type Phase = "app" | "pret" | "priorite";
-const DRAFT = "ep-arrivee-v2";
-
 // Coachée : le corps, le rythme et l'assiette sont dans le questionnaire de
 // coaching juste après. Ici, seulement ce qu'il ne demande pas.
 const ASKED_LATER = new Set(["seances", "duree", "lieu", "nourriture", "sexe", "age", "taille", "poids", "relation", "douleurs", "souci"]);
