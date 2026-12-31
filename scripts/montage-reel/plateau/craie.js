@@ -3,13 +3,17 @@
 // Tant que le dessin est là, les sous-titres se taisent (muets) : ses mots sont dans le dessin, jamais écrits 2 fois.
 import { part, pose, doux, mel, suivre } from "./bouge.js";
 import { piece } from "./pieces.js";
+import { AVANCE } from "./plateau.js";
 
 const NS = "http://www.w3.org/2000/svg";
 let n = 0;
+const avant = (l, d) => l.map((z) => (z.dit == null ? z : { ...z, a: z.dit - (z.d || d) - AVANCE }));
 // traits : [{ a, d, p: "M…", fort, plein, l, fin }]   p : le tracé, dans l'image 1080 x 1920. fort : en couleur. plein : l'intérieur se remplit, léger. sur : il passe par-dessus les mots (une rature).
+// dit : à la place de a, l'instant où il dit le mot. Le trait ou le mot est alors fini juste avant, comme chez Marvin (« vitesse », « se loger », « de l'intimité »).
 // encre : blanc, ou presque noir (#17171a) si son habit est clair.
 // mots : [{ a, texte, x, y, taille, r, fort, fin }]     fin : l'instant où l'élément s'efface (un nombre remplacé par le suivant).
 export function craie(c, { de, a, traits = [], mots = [], epais = 12, encre = "#fff" }) {
+  traits = avant(traits, 0.35); mots = avant(mots, 0.22);
   const id = "craie" + n++;
   const T = (haut) => traits.map((z, i) => { if (!z.sur === !!haut) return ""; const k = z.fort ? "var(--craie)" : encre; return `<g data-i="${i}">${z.plein ? `<path class="plein" d="${z.p}" fill="${k}"/>` : ""}<path class="t" d="${z.p}" pathLength="1" fill="none" stroke="${k}" stroke-width="${z.l || epais}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1.1"/></g>`; }).join("");
   const M = mots.map((m) => `<text x="${m.x}" y="${m.y}" transform="rotate(${m.r ?? -2} ${m.x} ${m.y})" font-family="Craie" font-size="${m.taille || 120}" fill="${m.fort ? "var(--craie)" : encre}">${[...m.texte].map((l) => `<tspan>${l}</tspan>`).join("")}</text>`).join("");
@@ -31,4 +35,4 @@ export function choix(c, { de = 0, a, items, etats, y = 330, taille = 46 }) {
 
 // Les tout premiers mots, 2 fois plus gros que les sous-titres, puis ils laissent la place (réf 6242 : « Six business, »).
 // blocs : [{ a, mots: [{ debut, texte }], coupe }]   coupe : le numéro du mot qui passe à la ligne.
-export const annonce = (c, { a, blocs, y = 1050, taille = 138 }) => blocs.map((b, k) => piece(c, "devant", b.mots.map((m, i) => (i === b.coupe ? "<br>" : "") + `<span style="display:inline-block;margin:0 .1em">${m.texte}</span>`).join(""), `top:${y}px;font-size:${taille}px;font-weight:700;letter-spacing:-.062em;line-height:.93;color:#fff`, "centre", b.a - 0.01, blocs[k + 1] ? blocs[k + 1].a - 0.01 : a, { d: 0.01, dy: 0, flou: 0, taille: 1, sortie: 0.01, sy: 0 }, (t, e) => e.querySelectorAll("span").forEach((s, i) => { const m = b.mots[i], p = pose(part(t, m.debut - 0.05, 0.22)), l = 1 - part(t, m.debut + 0.12, 0.3); s.style.opacity = p; s.style.filter = p < 0.98 ? `blur(${(1 - p) * 8}px)` : "none"; s.style.transform = `translateY(${(1 - p) * 16}px)`; s.style.textShadow = `0 4px 26px #0007${i === b.mots.length - 1 ? `,0 0 ${34 * l}px rgba(255,255,255,${0.75 * l})` : ""}`; })));
+export const annonce = (c, { a, blocs, y = 1050, taille = 138 }) => blocs.map((b, k) => piece(c, "devant", b.mots.map((m, i) => (i === b.coupe ? "<br>" : "") + `<span style="display:inline-block;margin:0 .1em">${m.texte}</span>`).join(""), `top:${y}px;font-size:${taille}px;font-weight:700;letter-spacing:-.062em;line-height:.93;color:#fff`, "centre", b.a - 0.01, blocs[k + 1] ? blocs[k + 1].a - 0.01 : a, { d: 0.01, dy: 0, flou: 0, taille: 1, sortie: 0.01, sy: 0 }, (t, e) => e.querySelectorAll("span").forEach((s, i) => { const m = b.mots[i], p = pose(part(t, m.debut - AVANCE, 0.18)), l = 1 - part(t, m.debut + 0.12, 0.3); s.style.opacity = p; s.style.filter = p < 0.98 ? `blur(${(1 - p) * 8}px)` : "none"; s.style.transform = `translateY(${(1 - p) * 16}px)`; s.style.textShadow = `0 4px 26px #0007${i === b.mots.length - 1 ? `,0 0 ${34 * l}px rgba(255,255,255,${0.75 * l})` : ""}`; })));

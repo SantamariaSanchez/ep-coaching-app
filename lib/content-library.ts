@@ -158,7 +158,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description YouTube au modèle d'Emmanuel",
     category: "Description",
     prompt:
-      "Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : ligne 1, le lien de l'appli (https://ep-coaching.vercel.app) ; ligne 2, la question à laquelle la vidéo répond, avec les mots qu'un débutant tape ; ligne 3, la réponse en une phrase, comme elle est dite dans la vidéo ; puis une ligne vide et mes réseaux, un par ligne : Instagram https://www.instagram.com/santamariasanchezep_/ , TikTok https://www.tiktok.com/@santamariasanchez_ , Threads https://www.threads.com/@santamariasanchezep_ . Aucun autre lien : ni guide, ni appel, ni site. Jamais de chapitres, de timecodes, de hashtags ni de tiret long. Rien que la vidéo ne dit pas.",
+      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : ligne 1, le lien de l'appli (${APP_URL}) ; ligne 2, la question à laquelle la vidéo répond, avec les mots qu'un débutant tape ; ligne 3, la réponse en une phrase, comme elle est dite dans la vidéo ; puis une ligne vide et mes réseaux, un par ligne : Instagram https://www.instagram.com/santamariasanchezep_/ , TikTok https://www.tiktok.com/@santamariasanchez_ , Threads https://www.threads.com/@santamariasanchezep_ . Aucun autre lien : ni guide, ni appel, ni site. Jamais de chapitres, de timecodes, de hashtags ni de tiret long. Rien que la vidéo ne dit pas.`,
   },
   {
     title: "Script vidéo YouTube \"vlog/dans les coulisses\"",

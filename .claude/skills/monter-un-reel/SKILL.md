@@ -19,7 +19,7 @@ Trouvé le 31/12/2026 dans les reels de Marvin Ndiaye (réfs 6242, 6243, 6244), 
 Ce qui fait vrai, mesuré image par image :
 - le dessin est posé **sur lui** : son pull sert de tableau. Jamais une page, jamais une carte. Habit clair : le trait passe en noir ;
 - trait blanc épais (12 px), bouts ronds, bord un peu irrégulier, qui ne tremble pas ;
-- chaque forme se trace en 0,3 à 0,5 s, le mot s'écrit en 0,2 s, au moment où il le dit ;
+- chaque forme se trace en 0,3 à 0,5 s, le mot s'écrit en 0,2 s et il est fini **juste avant** sa voix : `dit: 8.2` à la place de `a` (l'instant où il dit le mot, lu dans `mots.json`), le moteur calcule le départ ;
 - **1 seule chose en couleur**, au mot qui compte. Elle arrive en dernier ;
 - il reste 2 à 4 s, puis part d'un coup ;
 - 1 dessin déjà vu qui revient changé vaut mieux que 2 dessins différents : la courbe qui bute sur le plafond, puis la même qui le dépasse.
@@ -31,9 +31,22 @@ import { craie, choix, annonce, batons } from "craie";
 muets: [[7.1, 9.7]],                       // les sous-titres se taisent
 monter(c) {
   choix(c, { a: 71, items: [{ texte: "À LA MAISON", x: 188 }, { texte: "EN SALLE", x: 884 }], etats: [[1.2, 0], [2.3, 1], [3.4, -1]] });
-  craie(c, { de: 7, a: 9.7, traits: [{ a: 7.3, d: 0.5, p: "M262,1396 C372,1372 520,1132 838,1090" }, { a: 7.9, d: 0.28, fort: 1, p: "M278,1040 L850,1034" }], mots: [{ a: 7.94, texte: "limité", x: 420, y: 970, taille: 150, fort: 1 }] });
+  craie(c, { de: 7, a: 9.7, traits: [{ a: 7.3, d: 0.5, p: "M262,1396 C372,1372 520,1132 838,1090" }, { a: 7.9, d: 0.28, fort: 1, p: "M278,1040 L850,1034" }], mots: [{ dit: 7.94, texte: "limité", x: 420, y: 970, taille: 150, fort: 1 }] });
 }
 ```
+
+## Le bon moment vient de lui, pas de l'horloge
+
+Vu le 31/12/2026 en regardant 11 références avec le mot prononcé écrit sous chaque image. L'histoire est dans Notion, « Filmer, monter, et ce qu'on voit » : la relire avant de monter.
+
+- **L'œil avant l'oreille** : sur 34 mots importants, aucun n'arrive en retard, 0,23 s d'avance en médiane. Les sous-titres et `annonce` le font tout seuls (`AVANCE`).
+- **Une phrase forte** : le bloc entier dès le 1er mot, puis le dernier mot, celui qu'on attend, à part (réf 6200, « le style de sous-titre que je veux »).
+- **Un choix** : l'image attend au milieu tant qu'il n'a pas tranché. Quand il choisit, l'autre s'en va. Il hésite, elles restent (6238, 6242).
+- **Il explique pourquoi** : tout s'efface, il reste seul (6238, 6811).
+- **La même phrase qui revient** : la réponse change de forme à chaque fois, et elle arrive au milieu de la phrase, quand on passe du problème à la réponse (6244).
+- **Un vrai blanc** reste vide. Seule une question peut rester écrite pendant qu'on y répond (6243). On n'allonge jamais ses blancs.
+
+Pour étudier une référence : `montage-reel/etude/mot_image.py` écrit le mot dit sous chaque image. Une mesure automatique qui ne fait pas mieux que le hasard ne devient pas une règle.
 
 ## Ce qui ne bouge pas
 
@@ -47,7 +60,7 @@ monter(c) {
 
 ## La bande son
 
-Sa voix n'est jamais touchée. Dessous : 1 musique et de vrais bruitages (kit Wyzowl, libre de droits) calés sur le geste. Le moteur dose tout seul : `bande_son.poser(rush, sons, mots, {"musique": "elan"}, sortie, image)`, où `image` est la vidéo muette du plateau et `sons` une liste `(instant, nom, force)`.
+Sa voix n'est jamais touchée. D'abord : faut-il une musique ? 14 références sur 37 n'ont presque rien sous la voix, surtout quand quelqu'un explique, assis, le micro tout près. Elle sert dans les jeux, les listes, les histoires. Sinon `musique: non`, et les bruitages seuls. Dessous : 1 musique et de vrais bruitages (kit Wyzowl, libre de droits) calés sur le geste. Le moteur dose tout seul : `bande_son.poser(rush, sons, mots, {"musique": "elan"}, sortie, image)`, où `image` est la vidéo muette du plateau et `sons` une liste `(instant, nom, force)`.
 
 Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` (sourire, on se reconnaît), `tension` (quelque chose cloche, une histoire à révéler), `clarte` (on explique), `tranche` (avis net), `intime` (histoire personnelle), `tendre` (zéro reproche), `espoir` (solution), `elan` (on se lance), `noel`, `salle` (séance). Un sujet grave : `intime`. `musique: non` pour rien. Changer d'ambiance d'un reel à l'autre.
 1 `silence` par reel, juste avant LA phrase qu'on doit retenir (la chute, la révélation). `etouffe` et `ouvre` quand le reel va d'un problème à une solution.
