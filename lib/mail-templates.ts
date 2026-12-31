@@ -414,7 +414,7 @@ export const MAIL_TEMPLATES: MailTemplate[] = [
     category: "avis",
     name: "Demande de témoignage",
     subject: "Tu me racontes comment c'était avant ?",
-    body: "<p>Salut {{contact.PRENOM}},</p><p>C'était comment avant de commencer, et qu'est-ce que tu fais aujourd'hui que tu faisais pas ? Quelques lignes, avec tes mots, et dis-moi aussi ce qui t'a moins plu.</p><p>Si t'es d'accord pour que je le publie, je te le fais relire avant. Tu peux dire non, ça change rien à ton suivi.</p>",
+    body: "<p>Salut {{contact.PRENOM}},</p><p>C'était comment avant de commencer, qu'est-ce qui est plus facile aujourd'hui, et qu'est-ce qui est encore dur ? Quelques lignes, avec tes mots, et dis-moi aussi ce qui t'a moins plu.</p><p>Si t'es d'accord pour que je le publie, je te le fais relire avant. Tu peux dire non, ça change rien à ton suivi.</p>",
   },
   {
     key: "avis-03",

@@ -29,6 +29,18 @@ export function isTeamDevice(cookieHeader: string | null | undefined): boolean {
   return (cookieHeader ?? "").split(";").some((c) => c.trim() === `${TEAM_DEVICE_COOKIE}=1`);
 }
 
+/** Notre appli Android (native/twa). Un lien ouvert depuis LinkedIn ou Gmail arrive aussi en « android-app:// ». */
+const OUR_ANDROID_APP = "android-app://com.epcoaching.app";
+
+/**
+ * Vrai si la page s'ouvre depuis notre appli installée. Jusqu'au 31/12/2026,
+ * toute appli Android comptait : qui venait de LinkedIn sautait la page
+ * d'accueil et tombait sur le formulaire d'inscription.
+ */
+export function openedFromOurApp(referrer: string, standalone: boolean): boolean {
+  return standalone || referrer === OUR_ANDROID_APP || referrer.startsWith(`${OUR_ANDROID_APP}/`);
+}
+
 export function shouldTrack(path: string): boolean {
   if (!path.startsWith("/") || path.length > 200) return false;
   return !PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
