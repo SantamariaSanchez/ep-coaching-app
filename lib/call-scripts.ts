@@ -80,6 +80,7 @@ export const CALL_SCRIPTS: CallScript[] = [
       ] },
       { id: "plan", label: "Son plan", questions: [
         { text: "Si j'ai bien compris : [sa situation], [son envie], [ce qui bloque]. C'est bien ça ?", why: "Tu attends son oui avant de conseiller quoi que ce soit." },
+        { text: "Ce que tu fais déjà bien, c'est [une chose vraie]. On y touche pas.", why: "Avant ce qui bloque. On arrive à un audit en s'attendant à être jugé, et on repart avec l'envie quand on entend que tout n'était pas pour rien." },
         { text: "Ta priorité, c'est [une seule chose]. Le reste attend." },
         { text: "La première semaine, tu fais [action]. Ensuite [action]. Et seulement après, [action].", why: "Un vrai plan qu'elle peut suivre seule. On ne retient rien pour vendre." },
         { text: "On met ta première séance dans l'appli, là, ensemble. T'as envie de commencer par quoi ?", why: "Tu la construis devant elle, avec sa salle et ses jours. Elle la garde, qu'elle continue avec toi ou pas." },

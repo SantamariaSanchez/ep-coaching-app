@@ -65,7 +65,7 @@ export const AUDIT_FAQ: { q: string; a: string }[] = [
   { q: "Je devrais y arriver sans aide, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
   { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },
   { q: "C'est quoi la différence avec tes vidéos ?", a: "Mes vidéos parlent à tout le monde. En coaching, on part de ta semaine, de ta salle et de ce que tu manges déjà. Et ton plan change quand ta vie change." },
-  { q: "Tu as déjà suivi des gens ?", a: "Je démarre, tu serais dans les premières personnes que je suis. Regarde mes vidéos, teste l'appli, et prends ton temps." },
+  { q: "Tu as déjà suivi des gens ?", a: "Je démarre, tu serais dans les premières personnes que je suis. Donc j'ai pas de photos avant/après à te montrer. Juge sur l'appel : tu repars avec ton plan, et tu vois tout de suite si j'ai compris ta semaine." },
   { q: "Tu me garantis un résultat ?", a: "Non, ça dépend aussi de ta vie et de ton corps. Ce que je te dois, c'est de lire ton point, de te répondre, et de changer le plan quand il ne tient pas dans ta semaine." },
   { q: "Et si j'hésite encore à la fin de l'appel ?", a: "Tu repars avec ton plan, sans rien payer. Tu peux réfléchir et en parler à qui tu veux." },
   { q: "Et si ça ne me va pas ?", a: "Tu m'écris et on arrête. Les 14 premiers jours, je te rembourse tout. Après, le mois commencé reste dû, pas les suivants." },
