@@ -9344,4 +9344,8 @@ export const EN: Record<string, string> = {
   "Décaler une séance": "Move a session",
   "Dans ton agenda, juste ce jour-là": "In your calendar, just that day",
   "Aucun rappel jusqu'à ton retour": "No reminders until you're back",
+  "Envoyer à quelqu'un qui hésite": "Send to someone who's hesitating",
+  "Ton message est prêt": "Your message is ready",
+  "Message copié": "Message copied",
+  "{name} : {from} au début, {to} maintenant. Je note tout dans cette appli, essaie si tu veux.": "{name}: {from} when I started, {to} now. I log everything in this app, try it if you want.",
 };

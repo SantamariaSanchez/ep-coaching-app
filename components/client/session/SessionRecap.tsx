@@ -4,6 +4,7 @@ import { ChevronDown, ListChecks, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useT } from "@/components/i18n/I18nProvider";
 import { ENERGY_WORDS, FEELING_WORDS, spanOf, wordFor, type FirstLift, type RecapLift, type RecapSet } from "@/lib/session-recap";
+import TellSomeone from "@/components/client/session/TellSomeone";
 import BackLink from "@/components/ui/BackLink";
 import { SessionSetsBreakdown, type BreakdownSet } from "@/components/ui/SessionHistoryCard";
 import { frNumber } from "@/lib/fr-number";
@@ -116,6 +117,7 @@ export default function SessionRecap(p: SessionRecapProps) {
               </li>
             ))}
           </ul>
+          <TellSomeone name={p.sinceFirst[0].name} from={setText(p.sinceFirst[0].from)} to={setText(p.sinceFirst[0].to)} />
         </section>
       )}
       {!p.done && p.firstTime && p.setCount > 0 && (

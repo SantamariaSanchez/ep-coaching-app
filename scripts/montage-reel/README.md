@@ -13,6 +13,8 @@
 
 Les 9 mises en page sont dans `exemple.js`, chacune à sa seconde. `STYLES` (`plateau.js`) donne les sous-titres, `pieces.js` ce qu'on peut poser.
 
+Le reel demande un numéro : `commente: "577"` dans `film.js`. « Commente 577 » arrive après l'accroche (3 secondes) et reste jusqu'à la fin, sous les sous-titres.
+
 ## L'ancien outil
 
 Règle d'Emmanuel (22/12/2026) : il filme son reel face caméra et l'envoie. Claude pose **uniquement les motion designs**.
