@@ -177,6 +177,9 @@ Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunn
 | la charge, les haltères | `disques` |
 | un peu plus à chaque fois, la surcharge progressive | `escalier` |
 | l'amplitude, la technique | `amplitude` |
+| le dossier, la position des pieds, l'écartement | `dossier`, `pieds`, `pieds ecart` |
+| trop petite pour la machine | `cale une plaque` (2e déclencheur : la plaque arrive) |
+| un nombre dit à l'oral | `compte 60 > 120 g`, `compte 0 > 100 %` |
 | une machine, un mouvement guidé | `trajet` |
 | ça stagne, puis ce qui débloque | `plafond la maison > la salle` (2e déclencheur : la ligne casse le plafond) |
 | l'appli | `app repas` (vrais écrans : accueil, seance, repas, semaine) |

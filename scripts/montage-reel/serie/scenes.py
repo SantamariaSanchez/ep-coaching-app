@@ -60,6 +60,8 @@ def items(s, sep="|"):
 def instants(s, textes):
     """Quand chaque élément est dit."""
     d, z, out, i = s["dits"], s["z"], [], 0
+    # « d'écartement » s'écrit « decartement » une fois nettoyé : on l'accepte aussi quand la fiche dit « écartement »
+    d = [(x[len(p):] if (p := next((p for p in ("l", "d", "s", "t", "n", "qu") if x.startswith(p) and x[len(p):] in {nu(m) for y in textes for m in y.split()}), "")) else x, v) for x, v in d]
     for k, x in enumerate(textes):
         w = {q for q in map(nu, x.split()) if q and q not in VIDES} or {nu(x)}
         j = next((j for j in range(i, len(d)) if any(d[j][0] == q or len(q) > 4 and d[j][0][:5] == q[:5] for q in w)), None)

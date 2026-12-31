@@ -19,6 +19,9 @@ Relevé sur le créateur aux 10 principes et ariane.gif : chaque carte rejoue ce
     escalier                            un peu plus à chaque fois, la charge qui monte
     amplitude                           la petite course, puis la course entière
     trajet                              une machine : 1 seul chemin, puis son angle (2e déclencheur)
+    dossier                             le dossier d'une machine s'incline cran par cran
+    pieds | pieds ecart                 les pieds montent sur la plateforme, ou s'écartent
+    cale une plaque                     trop petite : une plaque se glisse derrière elle et la rapproche (2e déclencheur)
     plafond maison > salle              ça monte puis ça bute ; 2e déclencheur : la ligne casse le plafond
     courbe regulier | yoyo              une ligne qui se trace
     app repas                           un vrai écran de l'appli (accueil, seance, repas, semaine) qui défile
@@ -448,6 +451,63 @@ def trajet(c, arg, u, acc, a, E):
         c.drawArc(skia.Rect.MakeLTRB(A[0] - 108, A[1] - 108, A[0] + 108, A[1] + 108), 0, -35.8 * k, False, pinceau(NOIR_, a, 8))
 
 
+def dossier(c, arg, u, acc, a, E):
+    """Un siège vu de côté : le dossier s'incline cran par cran jusqu'au bon."""
+    X, Y, R = -30, 84, 196
+    z = (doux((u - .25) / .45) + doux((u - .95) / .45)) / 2
+    g = math.radians(-98 - 46 * z)
+    boite_ = skia.Rect.MakeLTRB(X - R, Y - R, X + R, Y + R)
+    c.drawArc(boite_, -144, 46, False, pinceau("#CFCDD4", a, 5))
+    for k in range(3):  # les crans
+        w = math.radians(-98 - 23 * k)
+        rond(c, X + R * math.cos(w), Y + R * math.sin(w), 9, acc if z * 2 >= k - .05 else "#CFCDD4", a)
+    c.drawLine(X, Y, X + 168, Y, pinceau(NOIR_, a, 30))
+    c.drawLine(X, Y, X + (R - 34) * math.cos(g), Y + (R - 34) * math.sin(g), pinceau(acc, a, 34))
+    rond(c, X, Y, 12, "#FFFFFE", a)
+
+
+def pieds(c, arg, u, acc, a, E):
+    """La plateforme vue de face : les 2 pieds montent, ou s'écartent (`pieds ecart`)."""
+    boite(c, -205, -116, 410, 232, 26, PALE, a)
+    for k in range(1, 4):
+        c.drawLine(-180, -116 + 58 * k, 180, -116 + 58 * k, pinceau("#D8D5DC", a, 3))
+    z = doux((u - .35) / .7)
+    ec, dy = (52 + 72 * z, 0) if "ecart" in arg else (72, 46 - 80 * z)
+    for sg in (-1, 1):
+        c.save()
+        c.translate(sg * ec, dy)
+        c.rotate(sg * (6 + 12 * z * ("ecart" in arg)))
+        boite(c, -23, -52, 46, 104, 23, NOIR_, a, .3)
+        c.restore()
+    if "ecart" in arg and z > .05:
+        c.drawLine(-ec + 40, 84, ec - 40, 84, pinceau(acc, a * z, 8))
+        for sg in (-1, 1):
+            for q in (-1, 1):
+                c.drawLine(sg * (ec - 40), 84, sg * (ec - 58), 84 + q * 14, pinceau(acc, a * z, 8))
+
+
+def cale(c, arg, u, acc, a, E):
+    """Assise sur une presse, trop petite : une plaque se glisse derrière elle (2e déclencheur) et la rapproche de la plateforme."""
+    t1 = E[1] if len(E) > 1 else 1.2
+    z = vite((u - t1) / .5)
+    dx, trait = 50 * vite((u - t1 - .22) / .4), lambda pts, coul, w, k=1.: c.drawPath(skia.Path().addPoly([skia.Point(*q) for q in pts], False), pinceau(coul, a * k, w))
+    trait([(-206, -92), (-150, 78), (-20, 78)], "#A9A7B0", 24)          # le siège
+    trait([(158, -104), (204, 66)], "#A9A7B0", 24)                      # la plateforme
+    if u > t1:
+        h = -190 * (1 - z)
+        trait([(-172, -88 + h), (-122, 62 + h)], acc, 30, borne((u - t1) * 9))
+        if arg.strip():
+            mot(c, arg.strip(), 0, 124, 40, a * z, maxi=420)
+    trait([(-134 + dx, -40), (-100 + dx, 44)], NOIR_, 46)               # le buste
+    rond(c, -154 + dx, -98, 29, NOIR_, a)
+    trait([(-100 + dx, 44), (4 + dx, -46), (108 + dx, -14)], NOIR_, 32)  # la cuisse, le genou, le mollet
+    trait([(108 + dx, -34), (118 + dx, 6)], NOIR_, 24)                  # le pied à plat
+    if dx < 40:
+        p = pinceau(acc, a, 7)
+        p.setPathEffect(skia.DashPathEffect.Make([7, 9], 0))
+        c.drawLine(134 + dx, -16, 166, -16, p)
+
+
 def plafond(c, arg, u, acc, a, E):
     """Ça monte, puis ça bute. Avec un 2e mot déclencheur, la ligne casse le plafond."""
     n1, _, n2 = [x.strip() for x in arg.partition(">")]
@@ -515,8 +575,8 @@ def app(c, arg, u, acc, a, E):
     c.restore()
 
 
-GESTES = {f.__name__: f for f in (barres, trop, choix, coches, semaine, recherche, inter, reglage, cote, matieres, assiette, repas, compte, disques, escalier, amplitude, trajet, plafond, courbe, app)}
-BRUITS = {"barres": "monte", "trop": "pop", "choix": "bouton", "coches": "clic", "semaine": "clic", "recherche": "clavier", "inter": "bascule", "reglage": "glisse", "cote": "glisse", "matieres": "pop", "assiette": "volet", "repas": "pose", "compte": "remplit", "disques": "pose", "escalier": "monte", "amplitude": "glisse", "trajet": "glisse", "plafond": "mine", "courbe": "mine", "app": "souffle"}
+GESTES = {f.__name__: f for f in (barres, trop, choix, coches, semaine, recherche, inter, reglage, cote, matieres, assiette, repas, compte, disques, escalier, amplitude, trajet, dossier, pieds, cale, plafond, courbe, app)}
+BRUITS = {"barres": "monte", "trop": "pop", "choix": "bouton", "coches": "clic", "semaine": "clic", "recherche": "clavier", "inter": "bascule", "reglage": "glisse", "cote": "glisse", "matieres": "pop", "assiette": "volet", "repas": "pose", "compte": "remplit", "disques": "pose", "escalier": "monte", "amplitude": "glisse", "trajet": "glisse", "dossier": "clic", "pieds": "glisse", "cale": "pose", "plafond": "mine", "courbe": "mine", "app": "souffle"}
 
 
 def geste(c, quoi, x, y, l, h, u, acc, a=1., E=()):
