@@ -40,3 +40,35 @@ export function liftsSinceLast(
     return heavier || (sameWeight && more) ? [{ name, from, to }] : [];
   });
 }
+
+/** Avant 3 semaines, « la 1re fois » est encore la dernière fois. */
+export const FIRST_TIME_MIN_DAYS = 21;
+const FIRST_TIME_SHOWN = 3;
+
+export interface FirstLift extends RecapLift { days: number }
+
+/**
+ * Le jour où rien n'a monté, on pense « je progresse pas » sans avoir regardé.
+ * On montre d'où elle part, sur les exercices de la séance, les plus gros
+ * écarts d'abord. Rien n'a bougé depuis le début : on ne montre rien.
+ */
+export function liftsSinceFirst(
+  exercises: { name: string; sets: RecapSet[] }[],
+  first: (name: string) => { days: number; sets: RecapSet[] } | null
+): FirstLift[] {
+  const gain = (l: FirstLift) => ((l.to.weight ?? 0) - (l.from.weight ?? 0)) / Math.max(1, l.from.weight ?? 0);
+  return exercises
+    .flatMap((ex) => {
+      const start = first(ex.name);
+      if (!start) return [];
+      return liftsSinceLast([ex], () => start.sets).map((l) => ({ ...l, days: start.days }));
+    })
+    .sort((a, b) => gain(b) - gain(a))
+    .slice(0, FIRST_TIME_SHOWN);
+}
+
+/** 5 semaines, puis 4 mois : le temps qu'il a fallu. Le mot se traduit à l'écran. */
+export function spanOf(days: number): { count: number; unit: "semaines" | "mois" } {
+  const weeks = Math.floor(days / 7);
+  return weeks < 9 ? { count: weeks, unit: "semaines" } : { count: Math.floor(days / 30), unit: "mois" };
+}

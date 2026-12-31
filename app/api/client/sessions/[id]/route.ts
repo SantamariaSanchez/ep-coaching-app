@@ -24,6 +24,7 @@ interface InitData {
   prevSets: Record<string, { weight: number | null; reps: string | null; rir: number | null }[]>;
   // Retour après une pause, par exercice : on propose plus léger (lib/comeback.ts).
   comebacks: PreviousForNames["comebacks"];
+  firsts: PreviousForNames["firsts"];
   existingSets: SessionSet[];
   // Note libre persistante par exercice, clé = nom exact (pas .lower, même
   // convention que accessoriesByName) — voir client_exercise_notes.
@@ -206,7 +207,7 @@ export async function GET(
   // prise, exercice ajouté), pour qu'ils aient eux aussi leur historique au
   // rechargement.
   const liveAddedNames = addedNamesFromLiveState(sess);
-  const { prevWeights, prevSets, comebacks } = await loadPreviousForNames(
+  const { prevWeights, prevSets, comebacks, firsts } = await loadPreviousForNames(
     supabase,
     guard.userId,
     sessionId,
@@ -303,6 +304,7 @@ export async function GET(
     prevWeights,
     prevSets,
     comebacks,
+    firsts,
     existingSets,
     libraryByName,
     accessoriesByName,

@@ -3,7 +3,7 @@
 import { ChevronDown, ListChecks, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useT } from "@/components/i18n/I18nProvider";
-import { ENERGY_WORDS, FEELING_WORDS, wordFor, type RecapLift, type RecapSet } from "@/lib/session-recap";
+import { ENERGY_WORDS, FEELING_WORDS, spanOf, wordFor, type FirstLift, type RecapLift, type RecapSet } from "@/lib/session-recap";
 import BackLink from "@/components/ui/BackLink";
 import { SessionSetsBreakdown, type BreakdownSet } from "@/components/ui/SessionHistoryCard";
 import { frNumber } from "@/lib/fr-number";
@@ -34,6 +34,8 @@ export interface SessionRecapProps {
   minutes: number | null;
   setCount: number;
   lifts: RecapLift[];
+  /** Rien n'a monté aujourd'hui : d'où elle part (liftsSinceFirst). */
+  sinceFirst: FirstLift[];
   /** Aucun exercice n'a encore d'historique : rien à comparer. */
   firstTime: boolean;
   shareHref: string | null;
@@ -59,6 +61,12 @@ export interface SessionRecapProps {
 
 export default function SessionRecap(p: SessionRecapProps) {
   const t = useT();
+  const span = (days: number) => {
+    const { count, unit } = spanOf(days);
+    return (unit === "mois" ? t("en {n} mois") : t("en {n} semaines")).replace("{n}", String(count));
+  };
+  // Le même temps partout se dit 1 seule fois, dans le titre.
+  const spans = new Set(p.sinceFirst.map((l) => span(l.days)));
   const words = [wordFor(FEELING_WORDS, p.feeling), wordFor(ENERGY_WORDS, p.energy)];
   const breakdown = (
     <>
@@ -97,10 +105,23 @@ export default function SessionRecap(p: SessionRecapProps) {
           {p.shareHref && <Link href={p.shareHref} className="ep-tile-link">{t("Partager")}</Link>}
         </section>
       )}
+      {p.sinceFirst.length > 0 && (
+        <section className="ep-tile">
+          <h2 className="ep-tile-title">{spans.size === 1 ? t("Ce que t'as gagné") + " " + [...spans][0] : t("Regarde d'où tu pars")}</h2>
+          <ul className="ep-lifts" style={{ marginTop: 8 }}>
+            {p.sinceFirst.map((l) => (
+              <li key={l.name}>
+                <span>{l.name}{spans.size > 1 && <small>{span(l.days)}</small>}</span>
+                <span style={{ whiteSpace: "nowrap" }}><s>{setText(l.from)}</s> <strong>{setText(l.to)}</strong></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!p.done && p.firstTime && p.setCount > 0 && (
         <p className="ep-tile ep-note">{t("Tes poids sont notés. La prochaine fois, tu verras ici ce qui a monté.")}</p>
       )}
-      {!p.done && !p.firstTime && p.lifts.length === 0 && p.setCount > 0 && (
+      {!p.done && !p.firstTime && p.lifts.length === 0 && p.sinceFirst.length === 0 && p.setCount > 0 && (
         <p className="ep-tile ep-note">{t("Ça monte pas à chaque fois, et c'est normal. T'étais là, ta séance compte.")}</p>
       )}
 

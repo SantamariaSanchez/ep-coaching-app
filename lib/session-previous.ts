@@ -1,6 +1,7 @@
-import { comebackFor, type Comeback, type PastSession } from "@/lib/comeback";
+import { comebackFor, daysBetween, type Comeback, type PastSession } from "@/lib/comeback";
 import { COMEBACK_RULES } from "@/lib/coaching-knowledge";
 import { todayInParis } from "@/lib/dates";
+import { FIRST_TIME_MIN_DAYS } from "@/lib/session-recap";
 import type { createServerSupabase } from "@/lib/supabase-server";
 
 // « Dernière fois » d'une liste d'exercices pour la séance en cours : la
@@ -27,6 +28,8 @@ export interface PreviousForNames {
   prevSets: Record<string, PrevSet[]>;
   /** Retour après une pause, exercice par exercice (lib/comeback.ts). */
   comebacks: Record<string, Comeback<PrevSet>>;
+  /** Toute 1re séance de l'exercice, si elle date assez pour qu'on compare. */
+  firsts: Record<string, { days: number; sets: PrevSet[] }>;
 }
 
 // Taille des paquets pour les filtres .in() : au-delà de quelques centaines
@@ -64,8 +67,9 @@ export async function loadPreviousForNames(
   const prevWeights: Record<string, PrevSet> = {};
   const prevSets: Record<string, PrevSet[]> = {};
   const comebacks: Record<string, Comeback<PrevSet>> = {};
+  const firsts: PreviousForNames["firsts"] = {};
   const uniqueNames = [...new Set(names.filter((n) => typeof n === "string" && n.trim()))];
-  if (uniqueNames.length === 0) return { prevWeights, prevSets, comebacks };
+  if (uniqueNames.length === 0) return { prevWeights, prevSets, comebacks, firsts };
 
   // Uniquement les séances du client lui-même, filtrées explicitement : la
   // RLS "Users see own session sets" laisse aussi un coach lire les séries de
@@ -133,6 +137,15 @@ export async function loadPreviousForNames(
     prevSets[key] = past[0].sets;
     const comeback = past.every((s) => s.date) ? comebackFor(past, today, key) : null;
     if (comeback) comebacks[key] = comeback;
+    const dated = [...bySession].flatMap(([id, rows]) => {
+      const date = dateBySession.get(id);
+      return date ? [{ date, rows }] : [];
+    });
+    const first = dated.reduce<(typeof dated)[number] | null>((a, b) => (!a || b.date < a.date ? b : a), null);
+    const days = first ? daysBetween(first.date, today) : 0;
+    if (first && days >= FIRST_TIME_MIN_DAYS) {
+      firsts[key] = { days, sets: first.rows.map(({ weight, reps, rir }) => ({ weight, reps, rir })) };
+    }
   }
-  return { prevWeights, prevSets, comebacks };
+  return { prevWeights, prevSets, comebacks, firsts };
 }

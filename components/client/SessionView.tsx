@@ -14,7 +14,7 @@ import { todayInParis } from "@/lib/dates";
 import { markFirstWin } from "@/lib/push-moment";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import SessionRecap from "@/components/client/session/SessionRecap";
-import { liftsSinceLast } from "@/lib/session-recap";
+import { liftsSinceFirst, liftsSinceLast } from "@/lib/session-recap";
 import { frNumber } from "@/lib/fr-number";
 import { formatIsoFr } from "@/lib/roadmap-weeks";
 import { getDeviceSettings } from "@/lib/device-settings";
@@ -79,6 +79,7 @@ interface InitData {
   prevSets: Record<string, PrevWeight[]>;
   /** Retour après une pause, clé = nom en minuscules (absent d'une réponse d'avant ce champ). */
   comebacks?: Record<string, Comeback<PrevWeight>>;
+  firsts?: Record<string, { days: number; sets: PrevWeight[] }>;
   existingSets: DbSet[];
   libraryByName: Record<string, LibraryTip>;
   accessoriesByName: Record<string, string[]>;
@@ -547,10 +548,11 @@ export default function SessionView({
   const [planReady, setPlanReady] = useState(false);
 
   // « Dernière fois » des exercices choisis en cours de séance.
-  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]>; comebacks: Record<string, Comeback<PrevWeight>> }>({
+  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]>; comebacks: Record<string, Comeback<PrevWeight>>; firsts: Record<string, { days: number; sets: PrevWeight[] }> }>({
     prevWeights: {},
     prevSets: {},
     comebacks: {},
+    firsts: {},
   });
 
   // Feuilles du bas, vidéos, messages courts.
@@ -634,7 +636,7 @@ export default function SessionView({
           fetch(`/api/client/sessions/${sessionId}/previous?${qs}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((prev) => {
-              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks } }));
+              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks }, firsts: { ...cur.firsts, ...prev.firsts } }));
             })
             .catch(() => {});
         }
@@ -1028,7 +1030,7 @@ export default function SessionView({
       fetch(`/api/client/sessions/${sessionId}/previous?name=${encodeURIComponent(name)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((prev) => {
-          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks } }));
+          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks }, firsts: { ...cur.firsts, ...prev.firsts } }));
         })
         .catch(() => {});
     },
@@ -1587,8 +1589,13 @@ export default function SessionView({
               };
             })
         );
-    const previous = (name: string) =>
-      prevSetsFor(name).map((p) => ({ weight: p.weight, reps: p.reps != null && Number.isFinite(parseInt(p.reps, 10)) ? parseInt(p.reps, 10) : null }));
+    const asRecap = (sets: PrevWeight[]) =>
+      sets.map((p) => ({ weight: p.weight, reps: p.reps != null && Number.isFinite(parseInt(p.reps, 10)) ? parseInt(p.reps, 10) : null }));
+    const previous = (name: string) => asRecap(prevSetsFor(name));
+    const first = (name: string) => {
+      const start = initData.firsts?.[name.toLowerCase()] ?? extraPrev.firsts[name.toLowerCase()];
+      return start ? { days: start.days, sets: asRecap(start.sets) } : null;
+    };
     const doneExercises = exercises
       .map((ex) => ({
         name: ex.exercise.name,
@@ -1612,6 +1619,7 @@ export default function SessionView({
         minutes={done ? session.duration_minutes : Math.round(sessionElapsed / 60)}
         setCount={recapSets.length}
         lifts={lifts}
+        sinceFirst={lifts.length === 0 ? liftsSinceFirst(doneExercises, first) : []}
         firstTime={doneExercises.every((ex) => previous(ex.name).length === 0)}
         shareHref={prs.length > 0 ? `${communityBasePath}/communaute/victoires?share=${encodeURIComponent(buildPRShareText(prs))}` : null}
         sets={recapSets}
