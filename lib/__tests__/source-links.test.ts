@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditRedirect, groupTrackedClicks, isAuditLink, sourceRedirect, trackedAuditUrl, trackedClickPath } from "../source-links";
+import { auditPrefilled, auditRedirect, groupTrackedClicks, isAuditLink, sourceRedirect, trackedAuditUrl, trackedClickPath } from "../source-links";
 import { shouldTrack } from "../visit-tracking";
 
 test("lien de bio : page publique + source", () => {
@@ -8,6 +8,13 @@ test("lien de bio : page publique + source", () => {
   assert.equal(sourceRedirect("IG", ["ressources"]), "/ressources?src=instagram");
   assert.equal(sourceRedirect("mail", ["auth", "client"]), "/auth/client?src=brevo");
   assert.equal(sourceRedirect("yt", ["ressources", "guide-macros"]), "/ressources/guide-macros?src=youtube");
+});
+
+test("celle qui découvre voit l'appli avant le formulaire, le clic reste compté au même endroit", () => {
+  for (const net of ["linkedin", "youtube", "instagram", "tiktok", "threads"]) assert.equal(sourceRedirect(net, ["auth", "client"]), `/?src=${net}`);
+  assert.equal(sourceRedirect("mail", ["auth", "client"]), "/auth/client?src=brevo");
+  assert.equal(sourceRedirect("ami", ["auth", "client"]), "/auth/client?src=ami");
+  assert.equal(trackedClickPath(["auth", "client"]), "/s/auth/client");
 });
 
 test("jamais vers un autre site ni l'espace connecté", () => {
@@ -61,4 +68,13 @@ test("clics groupés par réseau et page, les plus cliqués d'abord", () => {
   ]);
   assert.deepEqual(g[0], { source: "linkedin", path: "ressources/b", clicks: 2 });
   assert.equal(g.length, 3);
+});
+
+test("audit depuis l'inscription : Calendly reçoit le nom et l'email, plus l'ancien formulaire", () => {
+  const u = new URL(auditPrefilled("  Léa  Martin ", " lea@ex.fr "));
+  assert.equal(u.hostname, "calendly.com");
+  assert.equal(u.searchParams.get("name"), "Léa Martin");
+  assert.equal(u.searchParams.get("email"), "lea@ex.fr");
+  assert.equal(u.searchParams.get("utm_source"), "app");
+  assert.equal(new URL(auditPrefilled("", "")).searchParams.has("name"), false);
 });

@@ -3,11 +3,11 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { getStepsSyncStatus } from "@/utils/steps";
 import StepsSyncSetup from "@/components/steps/StepsSyncSetup";
 import { createStepsSyncToken, revokeStepsSyncToken } from "@/app/dashboard/client/steps/actions";
+import { APP_URL } from "@/lib/app-url";
 
 // Page d'installation de la synchro des pas, partagée par l'espace client et
 // l'espace coach (Moi > Steps). Le lien iCloud du raccourci prêt à installer
 // se règle avec NEXT_PUBLIC_STEPS_SHORTCUT_URL (vide = recette manuelle).
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 export async function StepsSyncPage({ userId, backHref, ouraHref }: { userId: string; backHref: string; ouraHref: string }) {
   const t = await getT();

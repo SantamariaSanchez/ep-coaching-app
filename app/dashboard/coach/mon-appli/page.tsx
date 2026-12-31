@@ -26,14 +26,14 @@ export default async function CoachAppSetupPage() {
     createAdminClient().from("profiles").select("brand_name, brand_color, brand_logo_url").eq("id", user.id).maybeSingle(),
   ]);
   const brand = (brandRow.data ?? {}) as { brand_name?: string | null; brand_color?: string | null; brand_logo_url?: string | null };
-  const initial = defaultAnswers(setup, { role: "coach", isWoman: intake?.gender === "Femme" });
+  const initial = defaultAnswers(setup, { role: "coach", gender: intake?.gender, trainingAccess: intake?.training_access });
   return (
     <div className="page-transition ep-page-medium ep-stack px-4 py-4">
       <h1 className="sr-only">{t("Mon appli")}</h1>
       {!profile.is_platform_owner && (
         <BrandingCard premium={tier === "premium"} initial={{ name: brand.brand_name ?? null, color: brand.brand_color ?? null, logoUrl: brand.brand_logo_url ?? null }} />
       )}
-      <AppSetupList role="coach" initialAnswers={initial} />
+      <AppSetupList role="coach" initialAnswers={initial} isMan={intake?.gender === "Homme"} />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { APP_URL } from "@/lib/app-url";
+import { ENERGY_WORDS, FEELING_WORDS, wordFor } from "@/lib/session-recap";
 import { todayInParis } from "@/lib/dates";
 import { NextResponse, after } from "next/server";
 import { getProfile } from "@/utils/auth";
@@ -11,9 +13,9 @@ import { getCoachForClient } from "@/utils/insert-notification";
 import { notifyUser } from "@/lib/notify";
 import { isFirstEverAction, celebrateFirstAction } from "@/lib/first-action-celebration";
 import { escapeHtml } from "@/lib/sanitize";
+import { beatsRecord } from "@/lib/real-records";
 import { cleanCompleteBody } from "@/lib/session-complete-input";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 interface PR {
   exerciseName: string;
@@ -110,6 +112,8 @@ export async function POST(
   }
 
   let prsToInsert: PR[] = [];
+  // Ceux qui battent une charge d'avant : les seuls qu'on annonce au coach.
+  let beaten: PR[] = [];
   if (bestByExercise.size > 0) {
     const { data: existingRecords, error: recordsError } = await supabase
       .from("personal_records")
@@ -128,6 +132,7 @@ export async function POST(
       prsToInsert = [...bestByExercise.entries()]
         .filter(([key, pr]) => !(key in bestExisting) || pr.weightKg > bestExisting[key])
         .map(([, pr]) => pr);
+      beaten = prsToInsert.filter((pr) => beatsRecord(pr.weightKg, bestExisting[pr.exerciseName.toLowerCase()]));
     }
   }
 
@@ -145,6 +150,7 @@ export async function POST(
     if (prError) {
       console.error("POST complete: insertion des PR impossible:", prError);
       prsToInsert = [];
+      beaten = [];
     }
   }
 
@@ -200,7 +206,7 @@ export async function POST(
     if (isFirstWorkout) {
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_workout_logged",
-        title: "🔥 Première séance loguée !",
+        title: "🔥 Première séance faite !",
         body: "C'est noté, et ça restera dans ton historique. Continue, chaque séance compte.",
         url: "/dashboard/client/logbook",
       }).catch(() => {}));
@@ -221,21 +227,25 @@ export async function POST(
   // le HTML du mail (sinon liens ou balises injectés dans un mail de l'appli).
   const safeName = escapeHtml(clientName);
   const safeDay = escapeHtml(dayLabel ?? "");
-  const fmt = (v: number | null, unit = "") => (v == null ? "?" : `${v}${unit}`);
   // Les PR réellement enregistrés, pas ceux envoyés par l'écran : le coach
   // ne doit pas lire un record qui n'en est pas un.
   const prLine =
-    prsToInsert.length > 0
-      ? `<p>🏆 <strong>${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR</strong> : ${prsToInsert.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
+    beaten.length > 0
+      ? `<p>🏆 <strong>${beaten.length} nouveau${beaten.length > 1 ? "x" : ""} record${beaten.length > 1 ? "s" : ""}</strong> : ${beaten.map((p) => `${escapeHtml(p.exerciseName)} ${p.weightKg}kg`).join(", ")}</p>`
       : "";
-  const prSummary = prsToInsert.length > 0 ? ` 🏆 ${prsToInsert.length} nouveau${prsToInsert.length > 1 ? "x" : ""} PR.` : "";
+  const recapLines = [
+    body.duration_minutes != null && `Durée : ${body.duration_minutes} min`,
+    body.general_feeling != null && `Ressenti : ${wordFor(FEELING_WORDS, body.general_feeling)}`,
+    body.energy_level != null && `Énergie : ${wordFor(ENERGY_WORDS, body.energy_level)}`,
+  ].filter(Boolean);
+  const prSummary = beaten.length > 0 ? ` 🏆 ${beaten.length} nouveau${beaten.length > 1 ? "x" : ""} record${beaten.length > 1 ? "s" : ""}.` : "";
 
   if (coach) {
     after(() => notifyUser(coach.id, {
       type: "session_complete",
       title: "💪 Séance terminée",
-      body: `${clientName} a terminé « ${dayLabel} » (${fmt(body.duration_minutes, " min")}).${prSummary}`,
-      url: `/dashboard/coach/clients/${guard.userId}/logbook`,
+      body: `${clientName} a terminé « ${dayLabel} »${body.duration_minutes != null ? ` (${body.duration_minutes} min)` : ""}.${prSummary}`,
+      url: `/dashboard/coach/clients/${guard.userId}?tab=logbook`,
       senderId: guard.userId,
     }).catch(() => {}));
 
@@ -251,18 +261,13 @@ export async function POST(
           // (logo, carte rouge sombre, pied de page) : celui-ci partait en
           // <div> brut, sans logo ni cadre.
           htmlContent: wrapBrandedEmail(`
-            <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">💪 Séance terminée</h2>
+            <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">💪 Séance terminée</h2>
             <p style="margin:0 0 12px;"><strong>${safeName}</strong> vient de terminer sa séance <em>${safeDay}</em>.</p>
-            <ul style="line-height:2;padding-left:16px;margin:0 0 12px;">
-              <li>Durée : ${fmt(body.duration_minutes, " min")}</li>
-              <li>Énergie : ${fmt(body.energy_level)}/5</li>
-              <li>Pump : ${fmt(body.pump)}/5</li>
-              <li>Feeling : ${fmt(body.general_feeling)}/5</li>
-            </ul>
+            <p style="margin:0 0 12px;line-height:1.7;">${recapLines.join("<br>")}</p>
             ${prLine}
-            <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}/logbook"
-               style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;
-                      text-decoration:none;display:inline-block;margin-top:8px;font-weight:bold;">
+            <a href="${APP_URL}/dashboard/coach/clients/${guard.userId}?tab=logbook"
+               style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;
+                      text-decoration:none;display:inline-block;margin-top:8px;font-weight:600;">
               Voir le logbook
             </a>
           `),

@@ -46,7 +46,7 @@ export interface LibraryExercise {
 
 // Quasi identique d'un chargement à l'autre (référence partagée, voir
 // commentaire ci-dessous). Mise en cache 1h ; createExercise/
-// updateExercise/deleteExercise/seedOfficialExercises
+// updateExercise/archiveExercise
 // (app/dashboard/client/exercises/actions.ts) purgent le tag
 // "exercise-library" dès qu'un exercice change.
 const ORDER = new Map(MOVEMENTS.map((m, i) => [m.name, i]));
@@ -73,9 +73,25 @@ export const getExerciseArchive = unstable_cache(
   { tags: ["exercise-library"], revalidate: 3600 }
 );
 
+/**
+ * Un mouvement ajouté au catalogue sert tout de suite, sans attendre sa ligne
+ * en base. Base illisible (liste vide) : rien, comme avant.
+ */
+export function withCatalogue(rows: LibraryExercise[], known: ReadonlySet<string>): LibraryExercise[] {
+  if (known.size === 0) return rows;
+  const missing = MOVEMENTS.filter((m) => !known.has(m.name)).map((m): LibraryExercise => ({
+    id: `mouvement:${m.name}`, name: m.name, muscle_group: m.group, muscle_subgroup: m.zone, equipment: m.equipment, brand: null,
+    category: m.category, difficulty: "debutant", instructions: m.how, video_url: null, image_url: null, created_by: null, is_official: true,
+    created_at: "", position: null, freedom_of_movement: null, is_unilateral: null, microloadable: null, easy_to_replicate: null,
+    learning_difficulty: null, stability_demand: null, accessibility: null, setup_notes: null, accessories: [], archived_at: null,
+  }));
+  return [...rows, ...missing];
+}
+
 /** Ce qui est proposé : le catalogue, dans son ordre, puis les exercices créés à la main. */
 export async function getExerciseLibrary(): Promise<LibraryExercise[]> {
-  const rows = (await getExerciseArchive()).filter((r) => !r.archived_at);
+  const all = await getExerciseArchive();
+  const rows = withCatalogue(all.filter((r) => !r.archived_at), new Set(all.map((r) => r.name)));
   return rows.sort((a, b) => (ORDER.get(a.name) ?? 999) - (ORDER.get(b.name) ?? 999));
 }
 
@@ -85,41 +101,6 @@ export async function getExerciseLibrary(): Promise<LibraryExercise[]> {
 // Logbook, séance en cours, aperçu du jour côté coach).
 export async function getAccessoriesByExerciseName(): Promise<Record<string, string[]>> {
   const library = await getExerciseArchive();
-  return Object.fromEntries(library.map((ex) => [ex.name, ex.accessories ?? []]));
-}
-
-export interface MissingVideoExercise {
-  name: string;
-  muscleGroup: string;
-  timesPrescribed: number;
-}
-
-// Seulement les exercices sans vidéo
-// réellement prescrits dans de vrais programmes clients, triés par
-// fréquence — une jointure par nom (pas de vraie clé étrangère entre
-// `exercises`, la table des séances clients, et `exercise_library`, texte
-// libre des deux côtés), faite en mémoire plutôt qu'en SQL : les deux
-// tables restent petites (centaines à quelques milliers de lignes).
-export async function getTopExercisesMissingVideo(limit = 20): Promise<MissingVideoExercise[]> {
-  try {
-    const supabase = createAdminClient();
-    const [{ data: withoutVideo }, { data: prescribed }] = await Promise.all([
-      supabase.from("exercise_library").select("name, muscle_group").is("archived_at", null).is("video_url", null).is("image_url", null),
-      supabase.from("exercises").select("name"),
-    ]);
-    if (!withoutVideo || !prescribed) return [];
-
-    const counts = new Map<string, number>();
-    for (const row of prescribed as { name: string }[]) {
-      counts.set(row.name, (counts.get(row.name) ?? 0) + 1);
-    }
-
-    return (withoutVideo as { name: string; muscle_group: string }[])
-      .map((ex) => ({ name: ex.name, muscleGroup: ex.muscle_group, timesPrescribed: counts.get(ex.name) ?? 0 }))
-      .filter((ex) => ex.timesPrescribed > 0)
-      .sort((a, b) => b.timesPrescribed - a.timesPrescribed)
-      .slice(0, limit);
-  } catch {
-    return [];
-  }
+  // Sans les vides : 740 anciens noms partaient pour rien vers le téléphone.
+  return Object.fromEntries(library.filter((ex) => ex.accessories?.length).map((ex) => [ex.name, ex.accessories]));
 }

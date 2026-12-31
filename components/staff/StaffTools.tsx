@@ -1,3 +1,4 @@
+import { addDaysToDateStr, isoWeekdayOfDateStr } from "@/lib/live-time";
 import { Wallet, AlertTriangle, ShieldCheck, Target, ListChecks } from "lucide-react";
 import { SUBSCRIPTION_PLANS } from "@/lib/subscription-plans";
 import { COACH_PLATFORM_PLANS, COACH_PLAN_DETAILS } from "@/lib/coach-platform-plan";
@@ -6,8 +7,8 @@ import { FORMATION_PAYMENT_URL } from "@/lib/stripe-products";
 import { parisDate, type StaffRecord } from "@/lib/staff-kpis";
 import { KINDS } from "@/lib/staff-roles";
 import CopyField from "@/components/staff/CopyField";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 interface Offer {
   name: string;
@@ -74,7 +75,7 @@ export function OffersPanel() {
                 {o.price}
               </p>
             </div>
-            <p style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "0 0 8px", lineHeight: 1.55 }}>{o.forWho}</p>
+            <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "0 0 8px", lineHeight: 1.55 }}>{o.forWho}</p>
             <ul style={{ margin: "0 0 10px", paddingLeft: 16 }}>
               {o.includes.map((i) => (
                 <li key={i} style={{ fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.7)", lineHeight: 1.55 }}>{i}</li>
@@ -90,10 +91,7 @@ export function OffersPanel() {
 }
 
 function weekStart(date: string): string {
-  const d = new Date(`${date}T12:00:00`);
-  const day = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - day);
-  return d.toISOString().slice(0, 10);
+  return addDaysToDateStr(date, 1 - isoWeekdayOfDateStr(date));
 }
 
 // Livrables rangés par semaine de deadline : en retard, cette semaine, les
@@ -106,11 +104,8 @@ export function EditorialCalendar({ records }: { records: StaffRecord[] }) {
   const late = items.filter((r) => r.occurred_on && r.occurred_on < today && r.status !== "livre" && r.status !== "publie");
   const weeks: { key: string; label: string; list: StaffRecord[] }[] = [];
   for (let i = 0; i < 6; i++) {
-    const d = new Date(`${thisWeek}T12:00:00`);
-    d.setDate(d.getDate() + i * 7);
-    const key = d.toISOString().slice(0, 10);
-    const end = new Date(d);
-    end.setDate(end.getDate() + 6);
+    const key = addDaysToDateStr(thisWeek, i * 7);
+    const d = new Date(`${key}T12:00:00`);
     weeks.push({
       key,
       label: i === 0 ? "Cette semaine" : `Semaine du ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`,

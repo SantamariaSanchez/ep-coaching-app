@@ -28,12 +28,6 @@ export interface TeamMessage {
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-export async function getOwnerId(): Promise<string | null> {
-  const admin = createAdminClient();
-  const { data } = await admin.from("profiles").select("id").eq("is_platform_owner", true).limit(1).maybeSingle();
-  return (data?.id as string) ?? null;
-}
-
 // Fondateur en tête, puis chaque membre actif de l'équipe.
 export async function getTeamDirectory(ownerId: string): Promise<TeamPerson[]> {
   const admin = createAdminClient();
@@ -42,7 +36,7 @@ export async function getTeamDirectory(ownerId: string): Promise<TeamPerson[]> {
     admin.from("staff_members").select("user_id, full_name, role_key").eq("owner_id", ownerId).eq("status", "actif").order("created_at"),
   ]);
   const people: TeamPerson[] = [];
-  if (owner) people.push({ id: owner.id as string, name: (owner.full_name as string) || "Fondateur", subtitle: "Fondateur", poleColor: "#E01E1E", isFounder: true });
+  if (owner) people.push({ id: owner.id as string, name: (owner.full_name as string) || "Fondateur", subtitle: "Fondateur", poleColor: "#D64F7F", isFounder: true });
   for (const m of (members as { user_id: string; full_name: string; role_key: string }[]) ?? []) {
     const card = getRoleCard(m.role_key);
     people.push({ id: m.user_id, name: m.full_name, subtitle: card?.role.title ?? m.role_key, poleColor: card?.pole.color ?? "#888", isFounder: false });

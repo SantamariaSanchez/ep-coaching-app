@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { useDiet, useQuietFood } from "@/components/nutrition/QuietFood";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Copy, Heart, Lock, Minus, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
@@ -8,7 +9,7 @@ import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import { foodPic, type PicName } from "@/lib/pics";
+import { foodPic, mealPic, recipePic, recipeTitle, type PicName } from "@/lib/pics";
 import { hasUnlocked, FEATURE_UNLOCK_POINTS } from "@/lib/gamification-types";
 import {
   RECIPES,
@@ -32,14 +33,17 @@ import { scaleIngredient, clampPortions, PORTIONS_MAX } from "@/lib/recipe-porti
 import type { CommunityRecipeInput } from "@/app/dashboard/client/recettes/actions";
 import type { Food } from "@/utils/nutrition";
 import { calculateNutrients } from "@/utils/nutrition-utils";
-import AddRecipeForm from "@/components/recipes/AddRecipeForm";
-import MealCreatorWizard from "@/components/recipes/MealCreatorWizard";
-import { MACRO_PROFILE_LABELS, type MacroProfile } from "@/lib/meal-creator";
+import MealComposer from "@/components/recipes/MealComposer";
+import RecipeForm from "@/components/recipes/RecipeForm";
 import { todayInParis } from "@/lib/dates";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
+import { useAllFoods } from "@/lib/use-all-foods";
+import { canEat, recipeProblem, recipeScore, tasteFrom, type RecipeMoment } from "@/lib/recipe-fit";
 import { nutritionSource, NUTRITION_SOURCE_LABEL, applySwaps, totalsOf, type FoodUse } from "@/lib/recipe-nutrition";
 import { FAVORITES, collectionNames, collectionsOf, toggleInCollection, type RecipeCollections } from "@/lib/recipe-collections";
 import { similarFoods } from "@/lib/nutrition-engine";
+import type { MenuTargets } from "@/lib/diet-menu";
+import type { ClientIntake } from "@/utils/client-intake";
 
 // Le créateur de repas connaît le créneau food_logs (breakfast/lunch/...)
 // alors que les recettes utilisent leur propre typage MealType
@@ -59,9 +63,16 @@ const MEAL_TO_SLOT: Record<MealType, string> = {
 // Retour direct 2026-09-10 ("ameliore encore plus l'onglet [recettes]") :
 // prepMinutes/price étaient déjà affichés sur chaque carte mais jamais
 // filtrables, alors que "j'ai 10 minutes" ou "petit budget" sont des
-// contraintes réelles aussi fréquentes que le régime ou la saison. Même
-// principe de bucket que PrepTime dans le générateur (lib/meal-creator.ts),
-// pour rester cohérent entre les deux écrans.
+// contraintes réelles aussi fréquentes que le régime ou la saison.
+type MacroProfile = "equilibre" | "riche_proteine" | "riche_glucide" | "faible_glucide" | "riche_lipide";
+const MACRO_PROFILE_LABELS: Record<MacroProfile, string> = {
+  equilibre: "Équilibré",
+  riche_proteine: "Riche en protéines",
+  riche_glucide: "Riche en glucides",
+  faible_glucide: "Faible en glucides",
+  riche_lipide: "Riche en lipides",
+};
+
 type PrepBucket = "rapide" | "moyen" | "long";
 const PREP_BUCKET_LABELS: Record<PrepBucket, string> = {
   rapide: "Rapide (≤ 15 min)",
@@ -81,15 +92,11 @@ const BUDGET_LABELS: Record<string, string> = {
   "3": PRICE_LABELS[3],
 };
 
+/** Ces repas suivent son régime : ni poulet ni saumon pour une vegan. */
+const PIC_BY_LABEL = new Set<MealType>(["petit-dej", "dejeuner", "diner", "collation"]);
 const MEAL_PIC: Record<MealType, PicName> = {
-  "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "haltere", "post-training": "gourde", dessert: "chocolat",
+  "petit-dej": "petitdej", dejeuner: "dejeuner", diner: "diner", collation: "collation", "pre-training": "fruit", "post-training": "collation", dessert: "chocolat",
 };
-/** L'aliment qu'on lit dans le nom, sinon l'image du moment de la journée. */
-function recipePic(name: string, meal: MealType): PicName {
-  const food = foodPic(name);
-  return food === "bol" ? MEAL_PIC[meal] : food;
-}
-
 // Classe une recette par profil macro à partir de ses totaux kcal/P/G/L —
 // calculé à la volée plutôt que d'exiger un tag manuel supplémentaire à la
 // création, donc toujours cohérent avec les vrais chiffres de la recette.
@@ -182,18 +189,19 @@ function FilterGroup<T extends string>({
 
 // ── Une recette dans la liste ─────────────────────────────────────────────
 
-function RecipeRow({ recipe, locked, recommended, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; recommended: boolean; onOpen: () => void }) {
+function RecipeRow({ recipe, locked, problem, onOpen, hold }: { hold: object; recipe: DisplayRecipe; locked: boolean; /** Ce qui cloche pour elle : allergie, régime, dégoût. */ problem: string | null; onOpen: () => void }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const sub = locked
     ? `${tr("Débloquée à")} ${FEATURE_UNLOCK_POINTS.exclusive_recipes} ${tr("points")}`
-    : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
+    : quiet ? `${recipe.prepMinutes} min` : `${recipe.prepMinutes} min, ${recipe.kcal} kcal, ${recipe.protein} g ${tr("de protéines")}`;
   return (
     <li>
       <button type="button" {...hold} onClick={onOpen} disabled={locked} className="ep-group-row" style={{ width: "100%", textAlign: "left" }}>
-        <Pic name={recipePic(recipe.name, recipe.meal)} size={64} />
+        <Pic name={recipePic(recipe.name, recipe.meal, recipe.diet)} size={64} />
         <span className="ep-group-text">
-          {recommended && <em>{tr("Pour toi")}</em>}
-          <strong>{recipe.name}</strong>
+          {problem && !locked && <em>{tr(problem)}</em>}
+          <strong>{recipeTitle(recipe.name)}</strong>
           <small>{sub}</small>
         </span>
         {locked ? <Lock size={17} className="ep-tile-chev" aria-hidden /> : <ChevronRight size={18} className="ep-tile-chev" aria-hidden />}
@@ -227,7 +235,7 @@ function RecipeSheet({
   onEdit?: () => void;
   /** Crée sa propre version à partir de cette recette (formulaire pré-rempli, nouvelle recette). */
   onCopy?: () => void;
-  /** Fourni + recipe.foodsUsed non vide = bouton « Noter ce repas » affiché. */
+  /** Fourni = bouton « Noter ce repas » affiché. */
   onLogToday?: (uses?: FoodUse[]) => Promise<{ error?: string }>;
   /** Base d'aliments : active les remplacements sur les recettes aux aliments réels. */
   foods?: Food[];
@@ -237,6 +245,7 @@ function RecipeSheet({
   onToggleCollection?: (name: string) => void;
 }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const [newCollection, setNewCollection] = useState("");
   const [swaps, setSwaps] = useState<Record<number, FoodUse>>({});
   const [swapOpen, setSwapOpen] = useState<number | null>(null);
@@ -249,7 +258,7 @@ function RecipeSheet({
   const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
   const [logError, setLogError] = useState<string | null>(null);
-  const canLog = !!onLogToday && baseUses.length > 0;
+  const canLog = !!onLogToday;
   const favorite = !!inCollections?.includes(FAVORITES);
   const total = swappedTotals ?? recipe;
 
@@ -269,7 +278,7 @@ function RecipeSheet({
 
   return (
     <Sheet
-      label={recipe.name}
+      label={recipeTitle(recipe.name)}
       onClose={onClose}
       footer={(canLog || onToggleCollection) && (
         <>
@@ -277,7 +286,7 @@ function RecipeSheet({
           <div className="flex gap-2">
             {canLog && (
               <button type="button" onClick={handleLogToday} disabled={logging || logged} className="ep-btn-primary flex-1">
-                {logged ? tr("Ajouté à ta journée") : logging ? tr("Ajout…") : tr("Noter ce repas")}
+                {logged ? tr("Ajouté à ta journée") : logging ? tr("Ajout…") : tr(portions > 1 ? "Noter une portion" : "Noter ce repas")}
               </button>
             )}
             {onToggleCollection && (
@@ -290,9 +299,9 @@ function RecipeSheet({
         </>
       )}
     >
-      <div className="ep-sheet-cover"><Pic name={recipePic(recipe.name, recipe.meal)} size={190} bare /></div>
+      <div className="ep-sheet-cover"><Pic name={recipePic(recipe.name, recipe.meal, recipe.diet)} size={190} bare /></div>
 
-      <h2 className="ep-sheet-title">{recipe.name}</h2>
+      <h2 className="ep-sheet-title">{recipeTitle(recipe.name)}</h2>
       <p className="ep-sheet-sub">
         {[tr(MEAL_LABELS[recipe.meal]), `${recipe.prepMinutes} min`, recipe.region !== "France entière" ? recipe.region : null, PRICE_LABELS[recipe.price]].filter(Boolean).join(", ")}
       </p>
@@ -308,13 +317,14 @@ function RecipeSheet({
         </Link>
       )}
 
-      <dl className="ep-facts">
-        <div><dd>{total.kcal * portions}</dd><dt>kcal</dt></div>
-        <div><dd>{total.protein * portions} g</dd><dt>{tr("Protéines")}</dt></div>
-        <div><dd>{total.carbs * portions} g</dd><dt>{tr("Glucides")}</dt></div>
-        <div><dd>{total.fat * portions} g</dd><dt>{tr("Lipides")}</dt></div>
-      </dl>
-      {recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
+      {!quiet && <dl className="ep-facts">
+        <div><dd>{total.kcal}</dd><dt>kcal</dt></div>
+        <div><dd>{total.protein} g</dd><dt>{tr("Protéines")}</dt></div>
+        <div><dd>{total.carbs} g</dd><dt>{tr("Glucides")}</dt></div>
+        <div><dd>{total.fat} g</dd><dt>{tr("Lipides")}</dt></div>
+      </dl>}
+      {!quiet && portions > 1 && <p className="text-[14px] text-(--ep-muted) mt-2">{tr("Pour une portion.")}</p>}
+      {!quiet && recipe.isCommunity && nutritionSource(recipe) === "auteur" && (
         <p className="text-[14px] text-(--ep-muted) mt-2">{tr(NUTRITION_SOURCE_LABEL[nutritionSource(recipe)])}, {tr("à vérifier")}.</p>
       )}
 
@@ -446,7 +456,6 @@ function recipeToInput(r: DisplayRecipe): CommunityRecipeInput {
 
 export default function RecipesClient({
   communityRecipes,
-  foods: initialFoods,
   currentUserId,
   isCoach,
   points,
@@ -456,16 +465,18 @@ export default function RecipesClient({
   deleteRecipe,
   createCustomFood,
   addFoodLog,
+  logPortion,
   presetDiet,
-  presetAllergens,
+  intake,
+  aim = null,
+  keepMeal,
   recommendedPhase,
-  checkGenerationQuota,
+  now,
   initialSearch,
   initialCollections = null,
   saveCollections,
 }: {
   communityRecipes: CommunityRecipe[];
-  foods: Food[];
   currentUserId: string;
   isCoach: boolean;
   points: number;
@@ -473,7 +484,6 @@ export default function RecipesClient({
   createRecipe: (input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number }>;
   updateRecipe?: (id: string, input: CommunityRecipeInput) => Promise<{ error?: string; id?: string; kcal?: number; foodsKept?: boolean }>;
   deleteRecipe: (id: string) => Promise<{ error?: string }>;
-  checkGenerationQuota?: () => Promise<{ allowed: boolean; message?: string }>;
   createCustomFood: (params: {
     name: string;
     category: string;
@@ -496,14 +506,21 @@ export default function RecipesClient({
     fats: number;
     loggedAt: string;
   }) => Promise<{ id?: string; error?: string }>;
-  // Régime/allergies déjà connus via la fiche client — évite de reposer ces
-  // questions dans le créateur de recette quand le coach les a déjà remplies.
+  /** Note 1 portion d'une recette dont on ne connaît pas les aliments un par un. */
+  logPortion?: (input: { name: string; kind: "recette"; kcal: number; protein: number; carbs: number; fat: number; servings: number }, slot: string, date: string) => Promise<{ error?: string }>;
+  /** Régime connu par sa fiche. */
   presetDiet?: Diet | null;
-  presetAllergens?: Allergen[] | null;
+  /** Sa fiche : allergies et aliments détestés signalés en composant un repas. */
+  intake: ClientIntake | null;
+  /** Sa journée visée, pour composer un repas à sa taille. */
+  aim?: MenuTargets | null;
+  keepMeal: (name: string, items: { foodId: string; quantityG: number }[]) => Promise<{ error?: string }>;
   // Phase nutritionnelle déduite de profiles.goal (voir goalToPhase) — sert
   // à faire remonter les recettes pertinentes pour le client, jamais utilisé
   // côté coach qui parcourt le catalogue pour plusieurs clients différents.
   recommendedPhase?: Phase | null;
+  /** Jour et heure de Paris, lus sur le serveur : le prochain repas passe en premier. */
+  now?: RecipeMoment;
   // Arrivée depuis la palette de commande (?q=, voir CommandPalette.tsx
   // libraryHref) : pré-remplit la recherche interne pour sauter directement
   // à la recette visée plutôt que d'atterrir sur le catalogue complet non
@@ -514,6 +531,7 @@ export default function RecipesClient({
   saveCollections?: (c: RecipeCollections) => Promise<{ error?: string }>;
 }) {
   const tr = useT();
+  const quiet = useQuietFood();
   const [collections, setCollections] = useState<RecipeCollections | null>(initialCollections);
   const [activeCollection, setActiveCollection] = useState<string | null>(null);
   const [collectionError, setCollectionError] = useState<string | null>(null);
@@ -545,18 +563,18 @@ export default function RecipesClient({
   // puisse la lister honnêtement dans ses dépendances sans recalculer à
   // chaque rendu (une fonction déclarée dans le corps du composant change
   // d'identité à chaque rendu, ce que le useMemo ignorait silencieusement).
+  const taste = useMemo(() => tasteFrom(intake), [intake]);
   const isRecommended = useCallback(
     (r: DisplayRecipe): boolean => {
       if (isCoach) return false;
       if (r.exclusive && !recipesUnlocked) return false;
-      if (!presetDiet && !recommendedPhase) return false;
-      const dietMatch = !presetDiet || r.diet.includes(presetDiet);
-      const phaseMatch = !recommendedPhase || r.phases.includes(recommendedPhase);
-      return dietMatch && phaseMatch;
+      return !recipeProblem(r, taste);
     },
-    [isCoach, recipesUnlocked, presetDiet, recommendedPhase]
+    [isCoach, recipesUnlocked, taste]
   );
-  const [foods, setFoods] = useState<Food[]>(initialFoods);
+  const base = useAllFoods();
+  const [ownFoods, setFoods] = useState<Food[]>([]);
+  const foods = useMemo(() => { const own = new Set(ownFoods.map((f) => f.id)); return [...ownFoods, ...base.filter((f) => !own.has(f.id))]; }, [ownFoods, base]);
   const [tab, setTab] = useState<"bibliotheque" | "creer">("bibliotheque");
   const [showAddForm, setShowAddForm] = useState(false);
   /** Recette de départ quand on fait sa version d'une recette existante. */
@@ -570,6 +588,7 @@ export default function RecipesClient({
 
   const [search, setSearch] = useState(initialSearch ?? "");
   const [meals, setMeals] = useState<Set<MealType>>(new Set());
+  const myDiet = useDiet();
   const [diets, setDiets] = useState<Set<Diet>>(new Set());
   const [phases, setPhases] = useState<Set<Phase>>(new Set());
   const [seasons, setSeasons] = useState<Set<Season>>(new Set());
@@ -610,7 +629,7 @@ export default function RecipesClient({
       if (inActive && !inActive.has(r.id)) return false;
       if (q && !fuzzyMatchAny([r.name, ...r.ingredients], q)) return false;
       if (meals.size && !meals.has(r.meal)) return false;
-      if (diets.size && !r.diet.some((d) => diets.has(d))) return false;
+      if (diets.size && ![...diets].some((d) => canEat(d, r))) return false;
       if (phases.size && !r.phases.some((p) => phases.has(p))) return false;
       if (seasons.size && !r.season.some((s) => seasons.has(s) || s === "toute-saison")) return false;
       if (temps.size && !temps.has(r.temp)) return false;
@@ -623,15 +642,16 @@ export default function RecipesClient({
       const ra = isRecommended(a) ? 0 : 1;
       const rb = isRecommended(b) ? 0 : 1;
       if (ra !== rb) return ra - rb;
+      if (now && !q) return recipeScore(b, recommendedPhase ?? null, now) - recipeScore(a, recommendedPhase ?? null, now);
       return a.name.localeCompare(b.name, "fr");
     });
-  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections]);
+  }, [recipes, search, meals, diets, phases, seasons, temps, macroProfiles, excludedAllergens, prepBuckets, budgets, isRecommended, activeCollection, collections, now, recommendedPhase]);
 
   const editingRecipe = editingId ? recipes.find((r) => r.id === editingId) ?? null : null;
 
   const openRecipe = expandedId ? recipes.find((r) => r.id === expandedId && (!r.exclusive || recipesUnlocked)) ?? null : null;
 
-  const recommendedCount = isCoach ? 0 : filtered.filter(isRecommended).length;
+  const forYou = isCoach || search ? 0 : filtered.filter(isRecommended).length;
 
   const activeFilterCount =
     meals.size + diets.size + phases.size + seasons.size + temps.size + macroProfiles.size + excludedAllergens.size + prepBuckets.size + budgets.size;
@@ -655,32 +675,32 @@ export default function RecipesClient({
     }
   }
 
-  // Ajoute chaque aliment réel de la recette (foodsUsed, voir lib/meal-creator)
   // au journal alimentaire d'aujourd'hui — en parallèle, un seul log par
   // ingrédient plutôt qu'une entrée "recette" agrégée : cohérent avec le
   // reste du suivi, qui logue toujours au niveau aliment.
   const [hold, holdMenu] = useHoldMenu<DisplayRecipe>((r) => {
     const fav = !!collections?.[FAVORITES]?.includes(r.id);
     return {
-      title: r.name,
+      title: recipeTitle(r.name),
       actions: [
         { label: fav ? "Retirer des favoris" : "Ajouter aux favoris", icon: Heart, run: () => toggleCollection(FAVORITES, r.id) },
-        !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+        !!r.isCommunity && r.authorId === currentUserId && !!updateRecipe && { label: "Modifier", icon: Pencil, run: () => { setShowAddForm(false); setEditingId(r.id); } },
         !!r.isCommunity && (r.authorId === currentUserId || !!isCoach) && { label: "Supprimer", icon: Trash2, danger: true, run: async () => { if (await confirm(tr("Supprimer cette recette ?"))) void handleDelete(r.id); } },
       ],
     };
   });
 
-  async function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
-    const uses = override ?? recipe.foodsUsed;
-    if (!addFoodLog || !uses || uses.length === 0) return {};
-    // MASTERCLASS.md Axe L : UTC, pas Paris — entre minuit et 1h/2h du
-    // matin, ça loguait la recette sous la date d'HIER (loggedAt), donc
-    // invisible dans le suivi du jour (ClientNutritionView reçoit son
-    // "today" correctement calculé côté serveur via todayInParis()) — même
-    // classe de bug que les doublons déjà corrigés dans le tracker.
+  function handleLogRecipeToday(recipe: DisplayRecipe, override?: FoodUse[]): Promise<{ error?: string }> {
+    const uses = override ?? recipe.foodsUsed ?? [];
+    // Sans la liste de ses aliments, la recette se note en 1 ligne, avec ses valeurs par portion.
+    if (uses.length === 0 && logPortion) {
+      return logPortion({ name: recipe.name, kind: "recette", kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, servings: 1 }, MEAL_TO_SLOT[recipe.meal], todayInParis());
+    }
+    return logFoods(MEAL_TO_SLOT[recipe.meal], uses);
+  }
+  async function logFoods(slot: string, uses: FoodUse[]): Promise<{ error?: string }> {
+    if (!addFoodLog || uses.length === 0) return {};
     const today = todayInParis();
-    const slot = MEAL_TO_SLOT[recipe.meal];
     const results = await Promise.all(
       uses.map(({ food_id, grams }): Promise<{ id?: string; error?: string }> => {
         const food = foods.find((f) => f.id === food_id);
@@ -705,11 +725,15 @@ export default function RecipesClient({
     return failed ? { error: failed.error } : {};
   }
 
+  const row = (r: DisplayRecipe) => (
+    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} problem={isCoach ? null : recipeProblem(r, taste)} hold={hold(r)} onOpen={() => setExpandedId(r.id)} />
+  );
+
   return (
     <div>
       <header className="ep-page-head">
-        <h1 className="ep-title-xl">{tr("Recettes")}</h1>
-        {tab === "bibliotheque" && !showAddForm && (
+        <h1 className="ep-page-title">{tr("Recettes")}</h1>
+        {tab === "bibliotheque" && (
           <button type="button" className="ep-round-btn" aria-label={tr("Ajouter ma recette")} onClick={() => { setAddSeed(null); setEditingId(null); setShowAddForm(true); }}>
             <Plus size={21} aria-hidden />
           </button>
@@ -720,116 +744,58 @@ export default function RecipesClient({
         <button type="button" role="tab" aria-selected={tab === "creer"} onClick={() => setTab("creer")}>{tr("Composer un repas")}</button>
       </div>
 
-      {tab === "creer" ? (
-        <MealCreatorWizard
+      {tab === "creer" ? base.length === 0 ? (
+        <div className="ep-skeleton" style={{ height: 320, borderRadius: 24 }} />
+      ) : (
+        <MealComposer
           foods={foods}
-          createCustomFood={createCustomFood}
-          onFoodCreated={(food) => setFoods((prev) => [food, ...prev])}
-          presetDiet={presetDiet}
-          presetAllergens={presetAllergens}
-          checkGenerationQuota={checkGenerationQuota}
-          onSaveRecipe={async (input) => {
-            const res = await createRecipe(input);
-            if (!res.error && res.id) {
-              setRecipes((prev) => [
-                communityToDisplay({
-                  id: res.id!,
-                  author_id: currentUserId,
-                  author_name: "Toi",
-                  author_avatar_url: null,
-                  name: input.name,
-                  meal: input.meal,
-                  diet: input.diet,
-                  phases: input.phases,
-                  season: input.season,
-                  temp: input.temp,
-                  texture: input.texture,
-                  price: input.price,
-                  region: input.region,
-                  prep_minutes: input.prep_minutes,
-                  protein: input.protein,
-                  carbs: input.carbs,
-                  fat: input.fat,
-                  allergens: input.allergens,
-                  ingredients: input.ingredients,
-                  steps: input.steps,
-                  tip: input.tip,
-                  kcal: res.kcal ?? input.kcal,
-                  foods_used: input.foods_used ?? null,
-                  created_at: new Date().toISOString(),
-                }),
-                ...prev,
-              ]);
-              // Switch to the library tab so the user sees their new recipe
-              setTimeout(() => setTab("bibliotheque"), 1800);
-            }
-            return res;
-          }}
+          intake={intake}
+          diet={presetDiet ?? null}
+          aim={aim}
+          home={isCoach ? "/dashboard/coach/moi/nutrition" : "/dashboard/client/nutrition"}
+          createFood={async (f) => { const res = await createCustomFood(f); if (res.food) { const food = res.food; setFoods((prev) => [food, ...prev]); } return res; }}
+          keep={keepMeal}
+          log={addFoodLog ? logFoods : undefined}
         />
       ) : (
         <>
           {editingRecipe && updateRecipe && (
-            <div className="mb-4">
-              <AddRecipeForm
-                foods={foods}
-                key={editingRecipe.id}
-                initial={recipeToInput(editingRecipe)}
-                onCreate={async (input) => {
-                  const res = await updateRecipe(editingRecipe.id, input);
-                  if (!res.error) {
-                    setRecipes((prev) =>
-                      prev.map((r) =>
-                        r.id === editingRecipe.id
-                          ? {
-                              ...r,
-                              ...input,
-                              prepMinutes: input.prep_minutes,
-                              region: input.region || "France entière",
-                              kcal: res.kcal ?? input.kcal,
-                              foodsUsed: input.foods_used ?? (res.foodsKept ? r.foodsUsed : null),
-                            }
-                          : r
-                      )
-                    );
-                  }
-                  return res;
-                }}
-                onDone={() => setEditingId(null)}
-              />
-            </div>
+            <RecipeForm
+              key={editingRecipe.id}
+              edit
+              foods={foods}
+              initial={recipeToInput(editingRecipe)}
+              onClose={() => setEditingId(null)}
+              onSave={async (input) => {
+                const res = await updateRecipe(editingRecipe.id, input);
+                if (!res.error) {
+                  setRecipes((prev) => prev.map((r) => (r.id === editingRecipe.id
+                    ? { ...r, ...input, prepMinutes: input.prep_minutes, region: input.region || "France entière", kcal: res.kcal ?? input.kcal, foodsUsed: input.foods_used ?? (res.foodsKept ? r.foodsUsed : null) }
+                    : r)));
+                }
+                return res;
+              }}
+            />
           )}
 
           {showAddForm && (
-            <div className="mb-4">
-              <AddRecipeForm
-                foods={foods}
-                key={addSeed ? `copie-${addSeed.name}` : "nouvelle"}
-                initial={addSeed ?? undefined}
-                mode="create"
-                onCreate={async (input) => {
-                  const res = await createRecipe(input);
-                  if (!res.error && res.id) {
-                    setRecipes((prev) => [
-                      communityToDisplay({
-                        id: res.id!,
-                        author_id: currentUserId,
-                        author_name: "Toi",
-                        author_avatar_url: null,
-                        ...input,
-                        kcal: res.kcal ?? input.kcal,
-                        created_at: new Date().toISOString(),
-                      }),
-                      ...prev,
-                    ]);
-                  }
-                  return res;
-                }}
-                onDone={() => {
-                  setShowAddForm(false);
-                  setAddSeed(null);
-                }}
-              />
-            </div>
+            <RecipeForm
+              key={addSeed?.name ?? "nouvelle"}
+              foods={foods}
+              initial={addSeed ?? undefined}
+              onClose={() => { setShowAddForm(false); setAddSeed(null); }}
+              onSave={async (input) => {
+                const res = await createRecipe(input);
+                if (!res.error && res.id) {
+                  const id = res.id;
+                  setRecipes((prev) => [
+                    communityToDisplay({ id, author_id: currentUserId, author_name: "Toi", author_avatar_url: null, ...input, kcal: res.kcal ?? input.kcal, created_at: new Date().toISOString() }),
+                    ...prev,
+                  ]);
+                }
+                return res;
+              }}
+            />
           )}
 
           <div className="ep-search-line">
@@ -842,11 +808,11 @@ export default function RecipesClient({
             </button>
           </div>
 
-          <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18 }}>
+          <div className="ep-rounds" role="group" aria-label={tr("Type de repas")} data-no-swipe style={{ marginTop: 18, marginBottom: 28 }}>
             {(Object.keys(MEAL_LABELS) as MealType[]).map((m) => (
               <button key={m} type="button" aria-pressed={meals.has(m)} onClick={() => toggleSet(setMeals, m)}>
-                <Pic name={MEAL_PIC[m]} size={72} round />
-                <span>{tr(MEAL_LABELS[m])}</span>
+                <Pic name={PIC_BY_LABEL.has(m) ? mealPic(m === "petit-dej" ? "petit" : m, null, myDiet) : MEAL_PIC[m]} size={72} round />
+                <span>{tr(m === "petit-dej" ? "Petit-déj" : MEAL_LABELS[m])}</span>
               </button>
             ))}
           </div>
@@ -889,7 +855,7 @@ export default function RecipesClient({
           {collectionError && <p role="alert" className="text-[14px] text-(--ep-bad) mt-2">{collectionError}</p>}
 
           <section className="ep-sec">
-            <div className="ep-sec-head"><h2>{recommendedCount > 0 && !search ? tr("Pour toi d'abord") : tr("Les recettes")}</h2><span>{filtered.length}</span></div>
+            <div className="ep-sec-head"><h2>{forYou ? tr("Pour toi") : tr("Les recettes")}</h2><span>{forYou || filtered.length}</span></div>
             {filtered.length === 0 ? (
               <div className="ep-empty">
                 <Pic name="bol" size={104} />
@@ -898,11 +864,13 @@ export default function RecipesClient({
               </div>
             ) : (
               <>
-                <ul className="ep-group ep-recipes" data-pics>
-                  {filtered.slice(0, shown).map((r) => (
-                    <RecipeRow key={r.id} recipe={r} locked={!!r.exclusive && !recipesUnlocked} recommended={isRecommended(r)} hold={hold(r)} onOpen={() => setExpandedId(r.id)} />
-                  ))}
-                </ul>
+                <ul className="ep-group ep-recipes" data-pics>{filtered.slice(0, forYou ? Math.min(shown, forYou) : shown).map(row)}</ul>
+                {forYou > 0 && shown > forYou && filtered.length > forYou && (
+                  <>
+                    <div className="ep-sec-head" style={{ marginTop: 34 }}><h2>{tr("Les autres")}</h2><span>{filtered.length - forYou}</span></div>
+                    <ul className="ep-group ep-recipes" data-pics>{filtered.slice(forYou, shown).map(row)}</ul>
+                  </>
+                )}
                 {filtered.length > shown && (
                   <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>
                 )}
@@ -929,7 +897,7 @@ export default function RecipesClient({
                       setExpandedId(null);
                       setShowAddForm(false);
                       setEditingId(openRecipe.id);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                     
                     }
                   : undefined
               }
@@ -940,11 +908,11 @@ export default function RecipesClient({
                       setEditingId(null);
                       setAddSeed({ ...recipeToInput(openRecipe), name: `${openRecipe.name} (ma version)`.slice(0, 120) });
                       setShowAddForm(true);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                     
                     }
                   : undefined
               }
-              onLogToday={!isCoach && addFoodLog ? (uses) => handleLogRecipeToday(openRecipe, uses) : undefined}
+              onLogToday={!isCoach && addFoodLog && (openRecipe.foodsUsed?.length || logPortion) ? (uses) => handleLogRecipeToday(openRecipe, uses) : undefined}
               foods={foods}
               inCollections={canCollect && collections ? collectionsOf(collections, openRecipe.id) : undefined}
               allCollections={canCollect && collections ? collectionNames(collections) : undefined}

@@ -200,12 +200,17 @@ export interface PresetRecommendation {
 // programme et pas un autre, et elle peut toujours en changer.
 export function recommendPreset(
   prefs: Partial<MemberPreferences> | null | undefined,
-  style?: TrainingStyle | null
+  style?: TrainingStyle | null,
+  /** Où la personne s'entraîne : jamais une presse à cuisses conseillée dans un salon. */
+  place?: string | null
 ): PresetRecommendation {
   const byId = (id: string) => PRESET_PROGRAMS.find((p) => p.id === id)!;
   const level = prefs?.experience_level ?? null;
   const goal = prefs?.primary_goal ?? null;
   const freq = prefs?.training_frequency ?? null;
+
+  if (place === "domicile_minimal") return { preset: byId("maison"), reason: "2 séances courtes chez toi, sans rien acheter." };
+  if (place === "domicile_equipe") return { preset: byId("maison_equipe"), reason: "3 séances chez toi avec des haltères et des élastiques." };
 
   // Discipline principale (Mon appli) : la force a son propre programme.
   if (style === "force" && level !== "debutant") {

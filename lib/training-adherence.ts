@@ -22,6 +22,16 @@ export interface TrainingAdherence {
   reminder: string;
 }
 
+/**
+ * Elle est à jour dans sa semaine : autant de séances faites depuis lundi que
+ * de jours d'entraînement passés, aujourd'hui compris. Une séance avancée la
+ * veille n'est pas une séance manquée.
+ */
+export function onTrackThisWeek(plannedDows: number[], doneSinceMonday: number, todayDow: number): boolean {
+  const due = new Set(plannedDows.filter((d) => d <= todayDow)).size;
+  return due > 0 && doneSinceMonday >= due;
+}
+
 export function trainingAdherence(input: { plannedPerWeek: number; done14d: number; weeksSinceStart?: number | null; label?: string }): TrainingAdherence {
   const planned14 = Math.max(0, Math.round(input.plannedPerWeek)) * 2;
   const label = input.label ? `« ${input.label} »` : "ta séance";
@@ -37,7 +47,7 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
       level: "fragile",
       rate,
       suggestedPerWeek: null,
-      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Ouvre-la quand même, menu « Peu de temps ? Adapter la séance » : une séance courte vaut mieux qu'une séance sautée.`,
+      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Ouvre-la quand même, menu « J'ai peu de temps » : une séance courte vaut mieux qu'une séance sautée.`,
     };
   }
   const perWeek = Math.max(2, Math.min(input.plannedPerWeek - 1, Math.ceil(input.done14d / 2) + 1));
@@ -45,9 +55,24 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
     level: "decroche",
     rate,
     suggestedPerWeek: perWeek < input.plannedPerWeek ? perWeek : null,
+    // Jamais de compte des séances ratées ici (25/12) : « 1 séance sur 10
+    // prévues » partait tous les soirs. On propose, et la page fait le reste.
     reminder:
       perWeek < input.plannedPerWeek
-        ? `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces deux dernières semaines. On vise ${perWeek} par semaine pour l'instant, en version courte s'il faut : c'est ce que tu tiens qui te fait progresser.`
-        : `${input.done14d} séance${input.done14d > 1 ? "s" : ""} sur ${planned14} prévues ces deux dernières semaines. Demain, juste la version courte : 25 minutes, et la semaine repart.`,
+        ? `Le même programme existe en ${perWeek} séances par semaine, avec tes exercices. Regarde, et garde-le si ça te va mieux en ce moment.`
+        : "Demain, juste la version courte : 25 minutes, et la semaine repart.",
   };
+}
+
+/**
+ * Elle choisit son nombre de séances : on compte avec les semaines qu'elle a
+ * vraiment, pas avec celles qu'elle espère. Une séance de plus que d'habitude,
+ * jamais 3 d'un coup. Rien à proposer sans vrai passé dans l'appli : au moins
+ * 2 séances notées, et la première a 4 semaines ou plus.
+ */
+export function comfortableSessions(chosen: number, past: { done28d: number; since28d: boolean } | null): { usual: number; suggested: number } | null {
+  if (!past || !past.since28d || past.done28d < 2) return null;
+  const usual = Math.max(1, Math.round(past.done28d / 4));
+  const suggested = Math.max(2, usual + 1);
+  return suggested < chosen ? { usual, suggested } : null;
 }

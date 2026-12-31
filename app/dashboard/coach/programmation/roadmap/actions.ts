@@ -49,10 +49,10 @@ export async function deleteRoadmapTemplate(templateId: string): Promise<{ error
   return result;
 }
 
-// Applique un modèle de road map à un ou plusieurs clients — les décalages en
+// Applique un modèle de roadmap à un ou plusieurs clients — les décalages en
 // semaines du modèle se convertissent en vraies dates à partir de startDate
 // (aujourd'hui par défaut côté UI, ou une date de démarrage choisie par le
-// coach). Même chemin d'écriture qu'une sauvegarde manuelle de road map
+// coach). Même chemin d'écriture qu'une sauvegarde manuelle de roadmap
 // (applyRoadmapForClient), le modèle lui-même n'est jamais modifié. Les
 // clients qui n'appartiennent pas à ce coach sont silencieusement ignorés
 // (cloisonnement multi-coach).

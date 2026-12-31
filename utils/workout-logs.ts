@@ -40,18 +40,3 @@ export async function getRecentWorkoutLogs(
     return [];
   }
 }
-
-/**
- * Returns a map of { exerciseNameLowerCase → most recent weight_kg }
- * for the given logs. Useful for progression comparison.
- */
-export function buildWeightMap(logs: WorkoutLog[]): Record<string, number | null> {
-  const map: Record<string, number | null> = {};
-  for (const log of logs) {
-    const key = log.exercise_name.toLowerCase();
-    if (!(key in map)) {
-      map[key] = log.weight_kg ?? null;
-    }
-  }
-  return map;
-}

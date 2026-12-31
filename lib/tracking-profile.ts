@@ -144,8 +144,6 @@ export interface TrackingProfile {
   bilan: { fields: BilanField[]; minimum: BilanField[]; sleep: SleepDetail; targetSeconds: number };
   /** Les trois infos qui suffisent un jour chargé. */
   minimumViable: BilanField[];
-  /** Ce qui bloque l'appli tant que ce n'est pas fait (volontairement rare). */
-  gate: { morning: boolean; meal: boolean; evening: boolean };
   training: { effort: EffortScale; executionScore: boolean; painCheck: boolean };
   photos: { cadence: Cadence; pose: boolean };
   measurements: { cadence: Cadence };
@@ -271,8 +269,10 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   let weighMode = "daily" as WeighMode;
   let weighDays: number[];
   if (eating === "stop") {
-    weighMode = "weekly";
-    weighDays = [1];
+    // Aucune pesée demandée, sauf si son coach suit ça avec elle (25/12/2026).
+    weighMode = coachDecided ? "weekly" : "off";
+    weighDays = coachDecided ? [1] : [];
+    if (!coachDecided) safeguards.push("Aucune pesée demandée");
   } else if (eating === "watch" && !coachDecided) {
     weighMode = "weekly";
     weighDays = [1];
@@ -338,23 +338,20 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
   if (minimumViable.length < 3) for (const f of fields) if (minimumViable.length < 3 && !minimumViable.includes(f)) minimumViable.push(f);
 
   // ── Rappels : à l'heure de la personne, jamais intrusifs ─────────────
-  const wake = clampMinutes(input.wakeTime, 7 * 60);
-  const bed = clampMinutes(input.bedTime, 22 * 60 + 30);
-  const morning = fmt(Math.min(11 * 60, Math.max(6 * 60 + 30, wake + 60)));
-  const evening = fmt(Math.min(22 * 60 + 30, Math.max(19 * 60 + 30, bed - 75)));
+  const bedAt = clampMinutes(input.bedTime, 22 * 60 + 30);
+  // Coucher à minuit ou 1 h : c'est la fin de la soirée, pas le début du jour.
+  const bed = bedAt < 4 * 60 ? bedAt + 1440 : bedAt;
+  // Travail de nuit : elle dort le matin, son « matin » commence au réveil.
+  const nights = bedAt >= 4 * 60 && bedAt < 14 * 60;
+  const wake = clampMinutes(input.wakeTime, nights ? bedAt + 8 * 60 : 7 * 60);
+  const morning = fmt(nights ? wake + 60 : Math.min(11 * 60, Math.max(6 * 60 + 30, wake + 60)));
+  const evening = fmt(nights ? 20 * 60 : Math.min(22 * 60 + 30, Math.max(19 * 60 + 30, bed - 75)));
   const reminders: TrackingProfile["reminders"] =
     level === "simple"
       ? { morning: weighMode === "off" ? null : morning, evening: null, maxPerDay: 1, weighDaysOnly: true }
       : level === "standard"
         ? { morning, evening: null, maxPerDay: 2, weighDaysOnly: weighMode !== "daily" }
         : { morning, evening, maxPerDay: 3, weighDaysOnly: false };
-
-  // ── Garde (écran bloquant) : l'exception, pas la règle ────────────────
-  const gate = {
-    morning: level !== "simple" && weighMode === "daily" && fields.includes("poids"),
-    meal: level === "avance" && nutritionDetail === "macros",
-    evening: level === "avance",
-  };
 
   // ── Entraînement ─────────────────────────────────────────────────────
   const rpeWorld = practices.some((p) => ["force", "halterophilie"].includes(p));
@@ -438,7 +435,6 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
     nutrition: { detail: nutritionDetail, showNumbers, lowAdherence },
     bilan: { fields, minimum, sleep, targetSeconds: level === "simple" ? 10 : level === "standard" ? 20 : 45 },
     minimumViable,
-    gate,
     training: { effort, executionScore: level === "avance", painCheck: !!input.hasInjury },
     photos,
     measurements,
@@ -456,11 +452,6 @@ export function deriveTrackingProfile(input: TrackingInput): TrackingProfile {
 /** Jour de pesée (1 = lundi ... 7 = dimanche) ? */
 export function isWeighDay(profile: Pick<TrackingProfile, "weighIn">, isoDow: number): boolean {
   return profile.weighIn.mode !== "off" && profile.weighIn.days.includes(isoDow);
-}
-
-/** Champs du bilan visibles : ceux du niveau, moins les modules que la personne a coupés. */
-export function visibleBilanFields(profile: Pick<TrackingProfile, "bilan">, enabled: (f: BilanField) => boolean): BilanField[] {
-  return profile.bilan.fields.filter(enabled);
 }
 
 /** Module « Mon appli » qui porte chaque champ du bilan. */
@@ -500,7 +491,7 @@ export function describeTracking(p: TrackingProfile): string[] {
   const out: string[] = [];
   out.push(
     p.weighIn.mode === "off" ? "Poids : non suivi"
-    : p.weighIn.mode === "weekly" ? "Poids : 1 fois par semaine"
+    : p.weighIn.mode === "weekly" ? "Poids : une fois par semaine"
     : p.weighIn.mode === "few" ? `Poids : ${p.weighIn.perWeek} fois par semaine, avec tendance`
     : p.weighIn.weeklyAverage ? "Poids : chaque matin, moyenne hebdomadaire et tendance" : "Poids : chaque matin, avec tendance"
   );

@@ -5,9 +5,8 @@ import { requireAuth } from "@/lib/auth-guards";
 import { awardPoints, POINTS } from "@/lib/gamification";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { getLessonWithContext } from "@/utils/formations";
+import { getLessonWithContext, hasFormationAccess, type Formation } from "@/utils/formations";
 import { getProfile } from "@/utils/auth";
-import { isSubscribed } from "@/utils/auth-client";
 import { dbErrorResult } from "@/lib/db-error";
 
 // Même classe de bug que app/dashboard/client/nutrition/actions.ts
@@ -52,7 +51,7 @@ export async function markLessonComplete(lessonId: string): Promise<{ error?: st
   const lesson = context as unknown as {
     is_published: boolean;
     has_video: boolean;
-    formation_sections?: { formation_modules?: { formations?: { is_published: boolean } } };
+    formation_sections?: { formation_modules?: { formations?: Pick<Formation, "id" | "owner_id" | "access_mode" | "is_published"> } };
   } | null;
   const formation = lesson?.formation_sections?.formation_modules?.formations;
   const isOwner = profile?.is_platform_owner === true;
@@ -60,10 +59,12 @@ export async function markLessonComplete(lessonId: string): Promise<{ error?: st
     return { error: "Leçon indisponible." };
   }
   if (!formation.is_published && !isOwner) return { error: "Leçon indisponible." };
-  // Même règle que la page de leçon membre : les vidéos sont réservées aux
-  // clients coachés (un coach suit ses formations depuis son espace Moi).
-  if (profile?.role === "client" && !isSubscribed(profile)) {
-    return { error: "Vidéos réservées aux clients coachés." };
+  // Même droit que l'écran de la vidéo : abonnement pour l'Académie, accès
+  // inclus ou acheté pour la formation d'un coach. Un coach suit les siennes
+  // et l'Académie depuis son espace Moi.
+  const viewer = { id: guard.userId, coach_id: profile?.coach_id ?? null, subscription_status: profile?.subscription_status ?? null };
+  if ((profile?.role === "client" || formation.owner_id) && !(await hasFormationAccess(formation, viewer))) {
+    return { error: "Tu n'as pas accès à cette vidéo." };
   }
 
   const supabase = await createServerSupabase();

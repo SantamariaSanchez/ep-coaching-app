@@ -10,7 +10,7 @@ import { revalidatePath } from "next/cache";
 
 // Chat avec un agent IA (demande explicite 2026-08-17 : "mets moi vraiment
 // ces agents IA dans l'appli que je puisse discuter avec eux directement").
-// Même intégration Anthropic que le reste de l'appli (analyze-meal-photo),
+// Même intégration Anthropic que le reste de l'appli (analyze-gym-photo),
 // modèle claude-haiku-4-5-20251001. Le prompt système de l'agent (lib/ai-agents.ts)
 // est statique, jamais modifiable côté client.
 //

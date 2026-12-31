@@ -183,21 +183,21 @@ export default function CoachVideoRecorder({
           <div className="grid grid-cols-3 gap-3">
             <button
               onClick={() => pickSource("webcam")}
-              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
+              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-muted) transition-colors"
             >
               <Video size={22} />
               <span className="text-xs font-semibold uppercase tracking-wider">{tr("Webcam")}</span>
             </button>
             <button
               onClick={() => pickSource("screen")}
-              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
+              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-muted) transition-colors"
             >
               <Monitor size={22} />
               <span className="text-xs font-semibold uppercase tracking-wider">{tr("Partage d'écran")}</span>
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-ink)/60 transition-colors"
+              className="flex flex-col items-center gap-2 py-6 rounded-xl border border-(--ep-line)/30 hover:border-(--ep-accent)/50 hover:bg-(--ep-accent)/5 text-(--ep-muted) transition-colors"
             >
               <Upload size={22} />
               <span className="text-xs font-semibold uppercase tracking-wider">{tr("Importer")}</span>

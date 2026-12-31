@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { changedFields, fieldFilled, formatHours, hoursBetween, parseDecimal, parseHours } from "@/lib/bilan-quick";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
+import TimeField from "@/components/ui/TimeField";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { BilanField } from "@/lib/tracking-profile";
 import type { DailyLog } from "@/utils/daily-logs";
+import { frNumber } from "@/lib/fr-number";
+import { weighUp, type WeighPoint } from "@/lib/weigh-up";
 
 // Bilan du jour en un seul écran, pensé pour moins de 20 secondes. Seuls les
 // champs que le moteur de tracking juge utiles à cette personne sont affichés
@@ -18,6 +21,12 @@ import type { DailyLog } from "@/utils/daily-logs";
 // ou s'ajustent avec − / +, et partent en un seul envoi avec le bouton
 // « Enregistrer le bilan ». La dernière valeur connue n'est plus pré-remplie
 // en douce : en gris, elle se reprend d'un tap.
+
+// Replié, le bilan dit ce qu'il reste à noter : l'anneau donne déjà le compte.
+const FIELD_NAMES: Record<BilanField, string> = {
+  poids: "Poids", seance: "Séance", pas: "Pas", energie: "Énergie", sommeil: "Sommeil", digestion: "Digestion", stress: "Stress", humeur: "Moral", faim: "Faim",
+  courbatures: "Courbatures", hydratation: "Eau bue", sommeil_qualite: "Score de sommeil", horaires_sommeil: "Coucher et lever", cardio_repos: "Cœur",
+};
 
 export type QuickAction = (
   prev: { error?: string; success?: boolean } | null,
@@ -36,6 +45,8 @@ export interface QuickBilanProps {
   isWeighDay: boolean;
   nextWeighLabel?: string | null;
   lastWeight: number | null;
+  /** Pesées des 8 derniers jours. Vide pendant une grossesse : rien n'est dit sur l'eau. */
+  weighs?: WeighPoint[];
   lastSleep: number | null;
   autoSteps: number | null;
   /** Nom de la séance du jour (programme), pour cocher « séance faite » en un tap. */
@@ -106,7 +117,7 @@ function NumberInput({
         <input
           type="text" inputMode={inputMode} enterKeyHint="done" autoComplete="off" data-big
           value={shown}
-          placeholder={suggestion != null ? format(suggestion) : placeholder ?? "–"}
+          placeholder={suggestion != null ? format(suggestion) : placeholder ?? "-"}
           size={Math.max(3, (shown || (suggestion != null ? format(suggestion) : placeholder ?? "")).length)}
           onFocus={(e) => {
             // Dernière valeur connue en gris : la toucher la reprend, puis on la corrige.
@@ -231,6 +242,9 @@ export default function QuickBilan(props: QuickBilanProps) {
     return () => clearTimeout(id);
   }, [changesKey]);
 
+  // Le poids est monté : une phrase, au moment où elle l'écrit.
+  const up = weighUp(today, log.weight_morning, props.weighs ?? []);
+
   const row = (f: BilanField) => {
     switch (f) {
       case "poids":
@@ -242,13 +256,21 @@ export default function QuickBilan(props: QuickBilanProps) {
           );
         }
         return (
-          <Row key={f} label={t("Poids")}>
+          <div key={f}>
+          <Row label={t("Poids")}>
             <NumberInput
               label={t("Poids")} value={log.weight_morning ?? null} suggestion={props.lastWeight} step={0.1} min={30} max={300} unit="kg"
               parse={(raw) => { const n = parseDecimal(raw); return n == null ? null : Math.round(n * 10) / 10; }} format={(n) => n.toFixed(1).replace(".", ",")} editFormat={(n) => String(n).replace(".", ",")}
               onChange={(n) => put({ weight_morning: n })}
             />
           </Row>
+          <p aria-live="polite" className={up ? "ep-bl-note ep-fade-in" : undefined}>
+            {up && t("Le plus souvent, c'est de l'eau.")}
+            {/* Page Bilan : la moyenne est déjà juste en dessous. Accueil : on la donne. */}
+            {up && !props.collapsible && ` ${t("Regarde ta moyenne.")}`}
+            {up?.average != null && props.collapsible && ` ${t("Ta moyenne : {n} kg.", { n: frNumber(up.average) })}`}
+          </p>
+          </div>
         );
       case "seance":
         return (
@@ -273,7 +295,7 @@ export default function QuickBilan(props: QuickBilanProps) {
             <NumberInput
               label={t("Pas")} value={log.steps ?? null} suggestion={props.autoSteps} step={500} min={0} max={100000} unit="" inputMode="numeric"
               parse={(raw) => { const n = parseDecimal(raw.replace(/[\s.]/g, "")); return n == null ? null : Math.round(n); }}
-              format={(n) => n.toLocaleString("fr-FR")} editFormat={(n) => String(n)} onChange={(n) => put({ steps: n })}
+              format={(n) => frNumber(n)} editFormat={(n) => String(n)} onChange={(n) => put({ steps: n })}
             />
           </Row>
         );
@@ -322,17 +344,17 @@ export default function QuickBilan(props: QuickBilanProps) {
         return (
           <Row key={f} label={t("Coucher et lever")}>
             <div className="ep-bl-pair">
-              <TimeField label={t("Coucher")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} />
-              <TimeField label={t("Lever")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} />
+              <TimeField label={t("Coucher")} value={log.bedtime_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ bedtime_actual: v || null })} placeholder={t("Coucher")} optional />
+              <TimeField label={t("Lever")} value={log.wake_time_actual?.slice(0, 5) ?? ""} onChange={(v) => putClock({ wake_time_actual: v || null })} placeholder={t("Lever")} optional />
             </div>
           </Row>
         );
       case "cardio_repos":
         return (
-          <Row key={f} label={t("FC de repos et VFC")}>
+          <Row key={f} label={t("Cœur")}>
             <div className="ep-bl-pair">
-              <NumField label={t("FC repos")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
-              <NumField label={t("VFC")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
+              <NumField label={t("Au repos")} value={log.resting_hr ?? null} min={25} max={220} onChange={(v) => put({ resting_hr: v })} />
+              <NumField label={t("Variabilité")} value={log.hrv ?? null} min={5} max={300} onChange={(v) => put({ hrv: v })} />
             </div>
           </Row>
         );
@@ -348,7 +370,7 @@ export default function QuickBilan(props: QuickBilanProps) {
       {props.collapsible && (
         <BilanRing done={doneCount} total={required.length} complete={complete}
           title={t("Bilan")}
-          sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : `${doneCount}/${required.length}`}
+          sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : required.filter((f) => !fieldFilled(f, log)).map((f, i) => (i ? t(FIELD_NAMES[f]).toLowerCase() : t(FIELD_NAMES[f]))).join(", ")}
           warn={status === "error"}
           toggle={{ open: openHere, onToggle: () => setOpenHere((o) => !o) }} />
       )}
@@ -423,10 +445,6 @@ function BilanRing({ done, total, complete, title, sub, warn, toggle }: {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="ep-bl-row"><p>{label}</p>{children}</div>;
-}
-
-function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return <input type="time" aria-label={label} title={label} defaultValue={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
 function NumField({ label, value, min, max, onChange }: { label: string; value: number | null; min: number; max: number; onChange: (v: number | null) => void }) {

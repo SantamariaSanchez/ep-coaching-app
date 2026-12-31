@@ -1,147 +1,67 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
-import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
+import Glyph from "@/components/ui/Glyph";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useT } from "@/components/i18n/I18nProvider";
 import { createClientSupabase } from "@/lib/supabase-client";
-import { CheckCircle2, Circle, ClipboardList } from "lucide-react";
 import type { ClientTask } from "@/utils/tasks";
 
-export default function ClientTasksView() {
-  const tr = useT();
-  const router = useRouter();
-  const [tasks, setTasks] = useState<ClientTask[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [completing, setCompleting] = useState<string | null>(null);
+const DONE_SHOWN = 15;
 
-  const supabase = createClientSupabase();
+/** Ce que le coach a demandé : on touche, c'est fait, on peut revenir dessus. */
+export default function ClientTasksView() {
+  const t = useT();
+  const toast = useToast();
+  const router = useRouter();
+  const [tasks, setTasks] = useState<ClientTask[] | null>(null);
+  const [supabase] = useState(createClientSupabase);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
-      // Session expirée depuis le chargement de la page (garde serveur déjà
-      // passée au premier accès) : on renvoie vers la connexion au lieu de
-      // rester bloqué sur le skeleton indéfiniment.
-      if (!user) {
-        router.replace("/auth/client");
-        return;
-      }
-      const { data } = await supabase
-        .from("client_tasks")
-        .select("*")
-        .eq("client_id", user.id)
-        .order("created_at", { ascending: false });
+      // Session expirée depuis le chargement : retour à la connexion plutôt
+      // qu'un squelette sans fin.
+      if (!user) { router.replace("/auth/client"); return; }
+      const { data } = await supabase.from("client_tasks").select("*").eq("client_id", user.id).order("created_at", { ascending: false });
       setTasks((data as ClientTask[]) ?? []);
-      setLoading(false);
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [supabase, router]);
 
-  async function handleComplete(taskId: string) {
-    setCompleting(taskId);
-    const completedAt = new Date().toISOString();
-    await supabase
-      .from("client_tasks")
-      .update({ status: "done", completed_at: completedAt })
-      .eq("id", taskId);
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: "done", completed_at: completedAt } : t))
-    );
-    setCompleting(null);
+  async function set(task: ClientTask, done: boolean) {
+    const patch = { status: done ? "done" : "pending", completed_at: done ? new Date().toISOString() : null } as Pick<ClientTask, "status" | "completed_at">;
+    const apply = (p: Pick<ClientTask, "status" | "completed_at">) => setTasks((prev) => (prev ?? []).map((x) => (x.id === task.id ? { ...x, ...p } : x)));
+    navigator.vibrate?.(6);
+    apply(patch);
+    const { error } = await supabase.from("client_tasks").update(patch).eq("id", task.id);
+    if (error) { apply({ status: task.status, completed_at: task.completed_at }); toast(t("Ça n'a pas marché, réessaie."), { error: true }); }
   }
 
-  if (loading) {
+  const row = (task: ClientTask) => {
+    const done = task.status === "done";
     return (
-      <div style={{ padding: "32px 20px", maxWidth: 600, margin: "0 auto" }}>
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="ep-skeleton" style={{ height: 64, borderRadius: 14, marginBottom: 12 }} />
-        ))}
-      </div>
+      <button key={task.id} type="button" className="ep-check-row" aria-pressed={done} onClick={() => set(task, !done)}>
+        <span className="ep-task-label"><Glyph value={task.icon} /><strong>{task.label}</strong></span>
+        <i aria-hidden>{done && <Check size={16} strokeWidth={2.6} />}</i>
+      </button>
     );
-  }
+  };
 
-  const pending = tasks.filter((t) => t.status === "pending");
-  const done = tasks.filter((t) => t.status === "done");
+  const pending = tasks?.filter((x) => x.status === "pending") ?? [];
+  const done = tasks?.filter((x) => x.status === "done").slice(0, DONE_SHOWN) ?? [];
 
   return (
-    <div className="page-transition" style={{ padding: "24px 20px 80px", maxWidth: 600, margin: "0 auto" }}>
-      <div style={{ marginBottom: 24 }}>
-        <h1 className="sr-only">{tr("Mes tâches")}</h1>
-      </div>
-
-      {pending.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "48px 20px" }}>
-          <ClipboardList size={32} style={{ color: "rgba(var(--ep-accent-rgb),0.3)", margin: "0 auto 12px" }} strokeWidth={1.5} />
-          <p style={{ color: "var(--ep-muted)", fontSize: 13 }}>
-            {tr("Rien à faire pour l'instant.")}
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 28 }}>
-          {pending.map((task) => (
-            <button
-              key={task.id}
-              onClick={() => handleComplete(task.id)}
-              disabled={completing === task.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                width: "100%",
-                textAlign: "left",
-                background: "var(--ep-s2)",
-                border: "1px solid rgba(var(--ep-accent-rgb),0.25)",
-                borderRadius: 14,
-                padding: "14px 16px",
-                cursor: "pointer",
-              }}
-            >
-              <span style={{ fontSize: 20 }}><Glyph value={task.icon} /></span>
-              <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: "var(--ep-ink)" }}>
-                {task.label}
-              </span>
-              {completing === task.id ? (
-                <div
-                  className="animate-spin"
-                  style={{ width: 18, height: 18, border: "2px solid var(--ep-accent)", borderTopColor: "transparent", borderRadius: "50%" }}
-                />
-              ) : (
-                <Circle size={20} style={{ color: "rgba(var(--ep-accent-rgb),0.4)" }} strokeWidth={2} />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Mes tâches")}</h1>
+      {!tasks && [0, 1, 2].map((i) => <div key={i} className="ep-skeleton" style={{ height: 60, borderRadius: 18 }} />)}
+      {tasks && pending.length === 0 && <p className="ep-group-empty" style={{ textAlign: "center", padding: "48px 16px" }}>{t("Rien à faire pour l'instant.")}</p>}
+      {pending.length > 0 && <div className="ep-group">{pending.map(row)}</div>}
       {done.length > 0 && (
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--ep-muted)", margin: "0 0 12px" }}>
-            {tr("Terminées")}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {done.slice(0, 15).map((task) => (
-              <div
-                key={task.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  background: "rgba(var(--ep-shade-rgb),0.2)",
-                  border: "1px solid rgba(var(--ep-ok-rgb),0.15)",
-                  borderRadius: 12,
-                  padding: "10px 14px",
-                  opacity: 0.6,
-                }}
-              >
-                <span style={{ fontSize: 16 }}><Glyph value={task.icon} /></span>
-                <span style={{ flex: 1, fontSize: 13, color: "var(--ep-ink)", textDecoration: "line-through" }}>
-                  {task.label}
-                </span>
-                <CheckCircle2 size={16} style={{ color: "var(--ep-ok)" }} />
-              </div>
-            ))}
-          </div>
-        </div>
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{t("C'est fait")}</h2></div>
+          <div className="ep-group">{done.map(row)}</div>
+        </section>
       )}
     </div>
   );

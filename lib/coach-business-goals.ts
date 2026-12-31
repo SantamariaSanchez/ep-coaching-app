@@ -1,5 +1,4 @@
 import { createAdminClient } from "@/lib/supabase-admin";
-import { getClients } from "@/utils/auth";
 import { getCoachFinanceEntries } from "@/lib/coach-finance";
 import { todayInParis } from "@/lib/dates";
 
@@ -46,12 +45,6 @@ export async function getBusinessGoals(coachId: string): Promise<BusinessGoal[]>
   }
 }
 
-/** Nombre de clients au statut d'abonnement actif — même définition que ClientProfileTabs (subscription_status === "active"), la seule utilisée de façon fiable partout ailleurs dans l'appli. */
-export async function countActiveClients(coachId: string): Promise<number> {
-  const clients = await getClients(coachId);
-  return clients.filter((c) => c.subscription_status === "active").length;
-}
-
 /** Revenu net (revenus - dépenses) du mois calendaire en cours, depuis le journal déclaratif du coach. */
 export async function currentMonthRevenue(coachId: string): Promise<number> {
   const entries = await getCoachFinanceEntries(coachId);
@@ -60,27 +53,4 @@ export async function currentMonthRevenue(coachId: string): Promise<number> {
   return entries
     .filter((e) => e.entry_date.startsWith(monthPrefix))
     .reduce((sum, e) => sum + (e.kind === "revenu" ? e.amount : -e.amount), 0);
-}
-
-/** Valeur actuelle d'un objectif, quelle que soit sa métrique — le seul point d'entrée que l'UI doit appeler. */
-export async function currentGoalValue(coachId: string, goal: BusinessGoal): Promise<number> {
-  if (goal.metric_type === "clients_actifs") return countActiveClients(coachId);
-  if (goal.metric_type === "revenu_mois") return currentMonthRevenue(coachId);
-  return goal.manual_current_value;
-}
-
-/**
- * Même résolution que currentGoalValue, mais synchrone à partir de valeurs
- * déjà calculées une seule fois par la page (activeClientsCount,
- * revenueThisMonth) — évite de refaire un aller-retour DB par objectif
- * "clients_actifs"/"revenu_mois" quand plusieurs objectifs partagent la
- * même métrique.
- */
-export function resolveGoalValue(
-  goal: BusinessGoal,
-  ctx: { activeClientsCount: number; revenueThisMonth: number }
-): number {
-  if (goal.metric_type === "clients_actifs") return ctx.activeClientsCount;
-  if (goal.metric_type === "revenu_mois") return ctx.revenueThisMonth;
-  return goal.manual_current_value;
 }

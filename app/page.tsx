@@ -7,34 +7,33 @@
 // fois sur app/outils/page.tsx (2026-08-16). InstallAppHint et
 // NewsletterSignupForm restent "use client" eux-mêmes, un parent serveur
 // peut les rendre sans problème.
+import Film from "@/components/landing/Film";
 import Satin from "@/components/landing/Satin";
 import StandaloneRedirect from "@/components/landing/StandaloneRedirect";
+import TryProgram from "@/components/landing/TryProgram";
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { EPLogo } from "@/components/ui/EPLogo";
 import InstallAppHint from "@/components/ui/InstallAppHint";
 import NewsletterSignupForm from "@/components/newsletter/NewsletterSignupForm";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand-links";
-import { entityGraph, faqNode, SHOWCASE_URL } from "@/lib/seo-entity";
+import { entityGraph, faqNode, FOUNDER, SHOWCASE_URL } from "@/lib/seo-entity";
 import { FREE_TIER_DAYS } from "@/lib/free-tier";
+import { sampleWeeks } from "@/lib/first-session";
 import "./landing.css";
 
-const TITLE = "EP Coaching : l'appli de muscu et nutrition pour les femmes qui débutent";
+const TITLE = "EP Coaching : ton programme de musculation sur mesure";
 const DESCRIPTION =
-  "Ta séance, tes repas et tes progrès dans une seule appli, pensée pour les femmes qui débutent la muscu. 60 jours gratuits, sans carte bancaire. Coaching en ligne avec Emmanuel, Audit Stratégique de 30 minutes sans frais.";
+  "Ton programme, tes repas et tes progrès dans une seule appli, construits sur ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
 
-// Sans openGraph/twitter dédiés ici, un partage de la page d'accueil (lien
-// en bio Instagram, la destination la plus partagée du site) retombait sur
-// l'aperçu générique du layout racine plutôt que ce titre/description
-// spécifiques, faute de fusion champ par champ par Next (voir le même
-// correctif sur app/ressources/[slug]/page.tsx, 2026-09-16).
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { url: "/", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/", title: TITLE, description: DESCRIPTION }),
 };
 
 // JSON-LD (retour direct 2026-09-17 : "je veux que quand on cherche mon
@@ -61,24 +60,24 @@ export const metadata: Metadata = {
 // correspondent à aucun contenu réellement visible sur la page.
 const FAQS = [
   {
-    q: "C'est quoi EP Coaching ?",
-    a: "Une appli et un coaching en ligne pour les femmes de 18 ans et plus qui débutent la muscu : programme, nutrition, suivi des progrès et messages avec ton coach. C'est Emmanuel Santamaria Sanchéz qui l'a créé, à Annecy.",
+    q: "Qu'est-ce qu'EP Coaching ?",
+    a: "L'appli et le coaching en ligne d'Emmanuel Santamaria Sanchéz, coach sportif à Annecy. Elle réunit ton programme, tes repas, tes progrès et tes messages avec ton coach. Elle est faite pour toi si tu débutes ou si tu recommences. À partir de 18 ans.",
   },
   {
-    q: "C'est gratuit ?",
-    a: `Oui, pendant ${FREE_TIER_DAYS} jours dès l'inscription, sans engagement et sans carte bancaire. Ensuite, l'accès continue avec un accompagnement.`,
+    q: "Est-ce vraiment gratuit ?",
+    a: `Oui, pendant ${FREE_TIER_DAYS} jours, sans engagement et sans carte bancaire. Ensuite, ton compte se met en pause, et tu retrouves tout si tu prends un accompagnement. Le coaching avec Emmanuel est payant.`,
   },
   {
-    q: "J'ai jamais fait de muscu, je vais m'y retrouver ?",
+    q: "Je n'ai jamais fait de musculation, vais-je m'y retrouver ?",
     a: "Oui. Tu réponds à quelques questions, et l'appli te propose un programme sur des machines simples et une journée de repas. Tu changes ce que tu veux.",
   },
   {
-    q: "Je dois peser ce que je mange ?",
-    a: "Non. Tu peux écrire ton repas en une phrase, ou cocher ce qui était prévu.",
+    q: "Dois-je peser ce que je mange ?",
+    a: "Non. Tu peux décrire ton repas en une phrase, ou cocher ce qui était prévu.",
   },
   {
-    q: "C'est quoi l'Audit Stratégique ?",
-    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui racontes où t'en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou seule.",
+    q: "Qu'est-ce que l'Audit Stratégique ?",
+    a: "Un appel de 30 minutes en visio avec Emmanuel, sans frais. Tu lui expliques où tu en es, il te dit ce qu'il ferait à ta place, et tu continues avec lui ou en autonomie.",
   },
 ] as const;
 
@@ -91,18 +90,25 @@ const AUDIT_URL = "/s/app/audit";
 // Écrans réels de l'appli (comptes de démonstration), à reprendre à chaque
 // changement visible. Une carte = une idée = un écran = une lumière.
 const SCREENS = [
-  { img: "v5-seance", scene: "salle", alt: "Écran d'une séance dans l'appli EP Coaching", t: "Ta séance est prête", d: "Tu suis, tu valides, tes charges sont gardées." },
-  { img: "v5-repas", scene: "table", alt: "Écran Nutrition de l'appli EP Coaching", t: "Tu manges normalement", d: "Tu écris ton repas en une phrase, l'appli compte." },
-  { img: "v5-semaine", scene: "nuit", alt: "Écran Ma semaine de l'appli EP Coaching", t: "Tu vois que t'avances", d: "Même la semaine où ton poids bouge pas." },
+  { img: "v6-seance", h: 1688, top: "#fceef2", scene: "salle", alt: "Écran d'une séance : presse à cuisses, 3 séries", t: "Tu arrives, tu sais quoi faire", d: "Tes exercices sont dans l'ordre, et tu retrouves tes charges de la dernière fois." },
+  { img: "v6-repas", h: 1180, top: "#7f7b7b", scene: "table", alt: "Écran d'un dîner écrit en une phrase : pizza et tiramisu", t: "Tes plats préférés rentrent dans le plan", d: "Écris « pizza et tiramisu », l'appli fait le calcul. Ou coche simplement le repas prévu." },
+  { img: "v6-semaine", h: 1688, top: "#fdf5f7", scene: "nuit", alt: "Écran Ma semaine : séances faites et habitudes tenues", t: "Tu vois ce que le miroir ne montre pas encore", d: "Quand ton poids ne bouge pas, tes charges et tes photos côte à côte te disent si tu avances." },
 ] as const;
 
-function Phone({ img, alt, priority = false }: { img: string; alt: string; priority?: boolean }) {
+function Phone({ img, alt, h = 1688, top, priority = false }: { img: string; alt: string; h?: number; top?: string; priority?: boolean }) {
   return (
     <div className="lp-phone">
-      <Image src={`/landing/${img}.webp`} alt={alt} width={780} height={1688} sizes="(min-width: 900px) 340px, 300px" priority={priority} />
+      <Image src={`/landing/${img}.webp`} alt={alt} width={780} height={h} sizes="(min-width: 900px) 340px, 300px" priority={priority} style={{ background: top }} />
     </div>
   );
 }
+
+const Start = () => (
+  <div className="lp-start">
+    <Link href="/auth/client" className="lp-btn lp-btn--lg">Créer mon programme</Link>
+    <p className="lp-note">{FREE_TIER_DAYS} jours gratuits, sans carte bancaire</p>
+  </div>
+);
 
 export default async function HomePage() {
   return (
@@ -127,13 +133,25 @@ export default async function HomePage() {
           <Satin night={false} />
           <div className="lp-wrap lp-hero-in">
             <div>
-              <h1 id="lp-h1" className="lp-h1">Tu ouvres, <span>tu sais quoi faire.</span></h1>
-              <p className="lp-sub">Ta séance, tes repas et tes progrès dans une seule appli, pensée pour les femmes qui débutent la muscu.</p>
-              <Link href="/auth/client" className="lp-btn lp-btn--lg">Commencer gratuitement</Link>
-              <p className="lp-note">{FREE_TIER_DAYS} jours gratuits, sans carte bancaire</p>
+              <h1 id="lp-h1" className="lp-h1"><span>Tu veux changer.</span> <span>Voilà par où</span> <span>commencer.</span></h1>
+              <p className="lp-sub">Un programme et des repas faits pour toi, même si tu n&apos;as jamais touché une machine. Pour construire un corps harmonieux, et reprendre confiance en toi.</p>
+              <Start />
             </div>
-            <Phone img="v5-accueil" alt="Écran d'accueil de l'appli EP Coaching" priority />
+            <Phone img="v6-accueil" top="#fdf5f6" alt="Écran d'accueil de l'appli EP Coaching : la séance du jour" priority />
           </div>
+        </section>
+
+        <section id="essai" className="lp-wrap lp-try" aria-labelledby="lp-essai">
+          <h2 id="lp-essai" className="lp-h2">Combien de fois par semaine ?</h2>
+          <p className="lp-sub">Touche, et regarde ta semaine se faire. Même 2 fois, ça compte.</p>
+          <TryProgram weeks={sampleWeeks()} note={`Tu réponds à quelques questions, et il se règle sur toi. ${FREE_TIER_DAYS} jours gratuits, sans carte bancaire.`} />
+        </section>
+
+        <section id="video" className="lp-wrap lp-film" aria-labelledby="lp-video">
+          <h2 id="lp-video" className="lp-h2">Avec un plan, tu sais quoi faire</h2>
+          <p className="lp-sub">L&apos;appli en 1 minute 20.</p>
+          <Film />
+          <Start />
         </section>
 
         <section id="demo" className="lp-wrap lp-tiles" aria-label="L'appli en 3 écrans">
@@ -141,7 +159,7 @@ export default async function HomePage() {
             <article key={s.img} className="lp-tile" data-scene={s.scene}>
               <h2>{s.t}</h2>
               <p>{s.d}</p>
-              <Phone img={s.img} alt={s.alt} />
+              <Phone img={s.img} alt={s.alt} h={s.h} top={s.top} />
             </article>
           ))}
         </section>
@@ -155,16 +173,17 @@ export default async function HomePage() {
                 <p>{a}</p>
               </details>
             ))}
+            <Link href="/reponses">Débuter, bien manger, voir ses résultats<ChevronRight size={20} aria-hidden /></Link>
           </div>
         </section>
 
         <section id="coaching" className="lp-coach" aria-labelledby="lp-coaching">
           <Satin night />
           <div className="lp-wrap">
-            <h2 id="lp-coaching" className="lp-h2">Et si tu veux quelqu&apos;un avec toi&nbsp;?</h2>
-            <p className="lp-sub">6 mois de coaching avec Emmanuel. On commence par en parler, 30 minutes en visio, sans frais.</p>
+            <h2 id="lp-coaching" className="lp-h2">Avance avec un coach pendant 6 mois</h2>
+            <p className="lp-sub">Emmanuel construit ton plan, corrige tes mouvements en vidéo et l&apos;ajuste avec toi chaque semaine. Quand tu as une question, c&apos;est lui qui répond.</p>
             <a href={AUDIT_URL} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn--lg lp-btn--clair">Réserver mon Audit Stratégique</a>
-            <p className="lp-note"><a href={SHOWCASE_URL} target="_blank" rel="noopener">Voir comment ça se passe</a></p>
+            <p className="lp-note">30 minutes en visio, sans frais. S&apos;il ne peut pas t&apos;aider, il te le dit.</p>
           </div>
         </section>
       </main>
@@ -174,11 +193,12 @@ export default async function HomePage() {
           <div>
             <EPLogo size="sm" showCoaching />
             <p className="lp-legal" style={{ marginTop: 18 }}>
-              Créé à Annecy par Emmanuel Santamaria Sanchéz
+              Créé à Annecy par <Link href="/a-propos">Emmanuel Santamaria Sanchéz</Link>
             </p>
             <nav aria-label="Plus sur EP Coaching" style={{ marginTop: 10 }}>
               <Link href="/a-propos">À propos</Link>
               <Link href="/coach-sportif-annecy">Coach sportif à Annecy</Link>
+              <Link href="/reponses">Débuter la musculation</Link>
               <Link href="/diagnostic">Diagnostic gratuit</Link>
               <Link href="/outils">Calculateurs</Link>
               <Link href="/coachs">Les coachs</Link>
@@ -189,7 +209,9 @@ export default async function HomePage() {
               <Link href="/legal/cgu">CGU</Link>
               <Link href="/legal/cgv">CGV</Link>
               <Link href="/legal/confidentialite">Confidentialité</Link>
+              <Link href="/support">Nous écrire</Link>
             </nav>
+            <p className="lp-legal">© EP Coaching, {FOUNDER.legalName} EI, Annecy</p>
           </div>
           <div>
             <NewsletterSignupForm source="app_home" />

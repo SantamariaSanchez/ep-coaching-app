@@ -4,6 +4,8 @@
 // VisitBeacon (tunnel de la page Leads) et par les guides (origine du lead).
 // Fichier pur, testé.
 
+import { APP_URL } from "@/lib/app-url";
+
 export const SOURCES: Record<string, string> = {
   instagram: "instagram",
   insta: "instagram",
@@ -29,6 +31,14 @@ export const SOURCES: Record<string, string> = {
   ami: "ami",
 };
 
+// Celles qui arrivent d'un réseau ne connaissent pas l'appli. Le lien
+// « inscription » leur ouvrait un formulaire avec mot de passe, sans un mot sur
+// ce que fait l'appli : environ 290 posts LinkedIn, 0 inscrite (25/12/2026).
+// Elles passent d'abord par l'accueil, qui la montre, puis « Créer mon
+// programme ». Les liens déjà postés changent tout seuls. Un mail part à
+// quelqu'un qui connaît : il ouvre toujours l'inscription.
+const DISCOVERING = new Set(["instagram", "tiktok", "linkedin", "youtube", "threads"]);
+
 /** Cible interne sûre (jamais un autre site), avec la source ajoutée ; null si la source est inconnue. */
 export function sourceRedirect(source: string, segments: string[] = []): string | null {
   const src = SOURCES[source.toLowerCase()];
@@ -39,6 +49,7 @@ export function sourceRedirect(source: string, segments: string[] = []): string 
   if (clean.length !== segments.length) return `/?src=${src}`;
   const path = clean.length ? `/${clean.join("/")}` : "/";
   if (path.startsWith("/dashboard") || path.startsWith("/api") || path.startsWith("/equipe")) return `/?src=${src}`;
+  if (path === "/auth/client" && DISCOVERING.has(src)) return `/?src=${src}`;
   return `${path}?src=${src}`;
 }
 
@@ -67,8 +78,17 @@ export function auditRedirect(source: string): string | null {
   return url.toString();
 }
 
+/** Calendly avec le prénom, le nom et l'email déjà donnés à l'inscription dans l'appli. */
+export function auditPrefilled(fullName: string, email: string): string {
+  const url = new URL(auditRedirect("app")!);
+  const name = fullName.trim().replace(/\s+/g, " ").slice(0, 120);
+  if (name) url.searchParams.set("name", name);
+  if (email.trim()) url.searchParams.set("email", email.trim().slice(0, 200));
+  return url.toString();
+}
+
 /** Lien d'audit suivi, absolu, à coller hors de l'appli (mail, description) : le clic est compté. */
-export function trackedAuditUrl(source: string, origin = "https://ep-coaching.vercel.app"): string {
+export function trackedAuditUrl(source: string, origin = APP_URL): string {
   const key = SOURCES[source.toLowerCase()] ? source.toLowerCase() : "site";
   return `${origin}/s/${key}/audit`;
 }
@@ -103,8 +123,7 @@ export function groupTrackedClicks(rows: TrackedClickRow[]): { source: string; p
 // LinkedIn = canal n°1 pour amener des leads sur l'appli (décision d'Emmanuel,
 // 16/12/2026). Du 11/11 au 18/12, environ 290 posts marqués publiés et 0 lead :
 // l'inscription avec mot de passe, demandée à quelqu'un qui découvre, ne
-// convertissait pas. Depuis le 22/12, un post = un problème = le guide gratuit
-// qui le résout (l'email laissé devient un lead avec l'origine LinkedIn, et le
-// guide dit quel post l'a amené). L'inscription directe reste permise.
-export const LINKEDIN_APP_URL = "https://ep-coaching.vercel.app/s/linkedin/auth/client";
-export const LINKEDIN_GUIDE_URL = "https://ep-coaching.vercel.app/s/linkedin/ressources/";
+// convertissait pas. Du 22 au 25/12, les posts finissaient par un guide : fini,
+// un guide ne s'ouvre qu'avec le lien envoyé en DM (règle d'Emmanuel, 25/12).
+// Un post finit donc par l'appli, avec ce qu'elle y trouve sur CE sujet.
+export const LINKEDIN_APP_URL = `${APP_URL}/s/linkedin/auth/client`;

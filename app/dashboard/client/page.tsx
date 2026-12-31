@@ -1,6 +1,7 @@
+import { awayUntil } from "@/lib/away";
 import { getLocale } from "@/lib/i18n-server";
 import { getAppSetup } from "@/lib/app-setup-server";
-import { isOn } from "@/lib/app-setup";
+import { isOn, showsCycle } from "@/lib/app-setup";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { getAccessType } from "@/utils/auth-client";
@@ -12,6 +13,7 @@ import { getPeriodLogs } from "@/utils/period-tracking";
 import { getTrialDaysLeft } from "@/utils/coaching-trial";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { derivePersonalization } from "@/lib/personalization";
+import { isMaternity } from "@/lib/maternity";
 import { getOnboardingChecklist } from "@/lib/onboarding-checklist";
 import { getFirstMonth } from "@/lib/first-month-server";
 import { PushPermission } from "@/components/messaging/PushPermission";
@@ -58,7 +60,7 @@ export default async function ClientDashboard({
     const appSetupP = getAppSetup(user.id);
     const [preferences, checklist, activityStreak, appSetup, day, quick, askFeedback, firstMonth] = await Promise.all([
       getMemberPreferences(user.id),
-      getOnboardingChecklist(user.id),
+      appSetupP.then((a) => getOnboardingChecklist(user.id, undefined, isMaternity(a?.answers))),
       // Item 42 : signal de constance déjà calculé pour item 20, réutilisé
       // ici pour rendre la relance premium contextuelle plutôt que générique.
       getClientActivityStreak(user.id),
@@ -88,6 +90,7 @@ export default async function ClientDashboard({
           quickAction={upsertDailyLog}
           firstName={profile?.full_name?.split(" ")[0] ?? ""}
           hasCoach={!!profile?.coach_id}
+          away={awayUntil(profile?.notification_preferences, day.date)}
           personalization={derivePersonalization(preferences)}
           checklist={checklist}
           activityStreak={activityStreak}
@@ -147,9 +150,10 @@ export default async function ClientDashboard({
       // Bilan de la semaine déjà envoyé mais rien partagé à la communauté :
       // moment naturel pour relancer, sans être insistant.
       showVictory: !!thisWeekCheckin && !victoryPostedThisWeek,
-      showCycle: intake.gender === "Femme" && periodLogsCount === 0 && isOn(appSetup, "cycle"),
+      // Une invitation des premières semaines : si elle n'en veut pas, on n'insiste plus.
+      showCycle: weeks < 4 && intake.gender === "Femme" && periodLogsCount === 0 && showsCycle(appSetup, intake.gender),
     }),
-    weeks < 4 ? getOnboardingChecklist(user.id) : Promise.resolve([]),
+    weeks < 4 ? getOnboardingChecklist(user.id, undefined, isMaternity(appSetup?.answers)) : Promise.resolve([]),
     getHomeQuickData(user.id, appSetup),
     getFirstMonth(user.id, profile?.start_date ?? null, todayInParis()),
   ]);

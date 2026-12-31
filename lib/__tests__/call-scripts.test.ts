@@ -38,6 +38,12 @@ test("vente : engagement avant le prix, une seule offre, jamais de faux délai",
   assert.match(JSON.stringify(step("vente", "hesite")), /on dit oui, on fixe un jour.*Jamais de faux délai/);
 });
 
+test("un proche se méfie : on lui donne raison, on ne le contredit pas, elle vérifie elle-même", () => {
+  const q = step("vente", "hesite").find((x) => /arnaque/.test(x.says ?? ""))!;
+  assert.match(q.text, /^Je comprends/);
+  assert.match(q.why ?? "", /tu ne le contredis pas.*14 jours remboursés/);
+});
+
 test("l'audit donne un vrai plan, même sans vente", () => {
   assert.ok(step("audit", "plan").some((q) => /On ne retient rien pour vendre/.test(q.why ?? "")));
   assert.ok(step("audit", "finir").some((q) => /même si elle a dit non/.test(q.why ?? "")));

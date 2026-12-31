@@ -13,12 +13,12 @@ export interface NotesPeekData {
 }
 
 const TRAINING: [string, keyof ClientIntake][] = [
-  ["Objectif", "goal_3_months"], ["Dans 1 an", "goal_12_months"], ["Blessures", "injuries"], ["Santé", "health_issues"],
+  ["Objectif", "goal_3_months"], ["Dans un an", "goal_12_months"], ["Blessures", "injuries"], ["Santé", "health_issues"],
   ["Ce qui marche", "exercises_that_work"], ["Ce qui fait mal", "exercises_problematic"], ["Machines à éviter", "disliked_equipment"],
   ["Séances", "sessions_desired"], ["Durée", "session_duration"], ["Organisation", "current_routine"], ["Salle", "gym_name"], ["Cardio", "cardio_preference"], ["À savoir", "additional_notes"],
 ];
 const FOOD: [string, keyof ClientIntake][] = [
-  ["Objectif", "goal_3_months"], ["Dans 1 an", "goal_12_months"], ["Calories", "known_calories"], ["Protéines", "known_protein"], ["Glucides", "known_carbs"], ["Lipides", "known_fat"],
+  ["Objectif", "goal_3_months"], ["Dans un an", "goal_12_months"], ["Calories", "known_calories"], ["Protéines", "known_protein"], ["Glucides", "known_carbs"], ["Lipides", "known_fat"],
   ["Repas", "meals_ideal"], ["Journée type", "typical_day"], ["Aime", "liked_foods"], ["N'aime pas", "disliked_foods"], ["À éviter", "dietary_restrictions"], ["Santé", "health_issues"], ["Horaires", "work_hours"], ["À savoir", "additional_notes"],
 ];
 const EMPTY = /^(non|aucune?|rien|tout|ras|-|0)\.?$/i;

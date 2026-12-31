@@ -14,7 +14,7 @@ const BASE = process.env.SHOT_BASE ?? "https://ep-coaching.vercel.app";
 const PAGES: Record<"coach" | "client", string[]> = {
   coach: [
     "/dashboard/coach", "/dashboard/coach/clients", "/dashboard/coach/studio", "/dashboard/coach/stats-reseaux", "/dashboard/coach/formations",
-    "/dashboard/coach/mon-equipe", "/dashboard/coach/business/pilotage", "/dashboard/coach/compta", "/dashboard/coach/moi/bilan", "/dashboard/coach/moi/agenda",
+    "/dashboard/coach/mon-equipe", "/dashboard/coach/business", "/dashboard/coach/compta", "/dashboard/coach/moi/bilan", "/dashboard/coach/moi/agenda",
     "/dashboard/coach/moi/nutrition", "/dashboard/coach/moi/semaine", "/dashboard/coach/plus", "/dashboard/coach/notes", "/dashboard/coach/aide",
     "/dashboard/coach/mon-appli", "/dashboard/coach/live", "/dashboard/coach/communaute", "/dashboard/coach/parametres", "/dashboard/coach/profile",
   ],

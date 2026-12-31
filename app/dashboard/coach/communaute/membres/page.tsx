@@ -19,7 +19,7 @@ export default async function CoachMembresPage() {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <div className="ep-page-head"><h1 className="ep-page-title">{t("Membres")}</h1></div>
+      <h1 className="sr-only">{t("Membres")}</h1>
       <MembresView members={members} relaunchMember={relaunchMember} platformView={platformView} />
     </div>
   );

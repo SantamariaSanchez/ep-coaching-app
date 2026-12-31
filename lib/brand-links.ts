@@ -41,6 +41,9 @@ export const BRAND_SOCIALS = {
 // jamais l'une de l'autre au fil des modifications futures.
 export const YOUTUBE_URL = "https://www.youtube.com/@santamaria_sanchez";
 
+/** Pages de l'entreprise (identifiants lus dans les comptes connectés le 25/12/2026). */
+export const COMPANY_PAGES = ["https://www.linkedin.com/company/146645699/", "https://www.facebook.com/1300029156523458"] as const;
+
 export const SANTAMARIA_SOCIALS = [
   INSTAGRAM_URL,
   THREADS_URL,

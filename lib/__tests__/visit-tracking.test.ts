@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { shouldTrack, referrerHost, cleanVisit, visitGroup, funnelSteps, activationSteps } from "../visit-tracking";
+import { shouldTrack, referrerHost, cleanVisit, visitGroup, funnelSteps, activationSteps, openedFromOurApp } from "../visit-tracking";
 
 test("seules les pages publiques comptent", () => {
   assert.equal(shouldTrack("/"), true);
@@ -61,4 +61,13 @@ test("robots, curl et scripts de test ne comptent ni comme visite ni comme clic"
   assert.equal(isBotUserAgent("python-requests/2.31"), true);
   assert.equal(isBotUserAgent(null), true);
   assert.equal(isBotUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Instagram 310.0"), false);
+});
+
+test("un lien ouvert depuis LinkedIn ou Gmail sur Android montre la page d'accueil", () => {
+  assert.equal(openedFromOurApp("android-app://com.linkedin.android/", false), false);
+  assert.equal(openedFromOurApp("android-app://com.google.android.gm/", false), false);
+  assert.equal(openedFromOurApp("android-app://com.epcoaching.app.autre/", false), false);
+  assert.equal(openedFromOurApp("", false), false);
+  assert.equal(openedFromOurApp("android-app://com.epcoaching.app/", false), true);
+  assert.equal(openedFromOurApp("", true), true);
 });

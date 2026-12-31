@@ -61,13 +61,14 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
 
   // En salle, les exercices de maison ne se montrent jamais.
   const pool = useMemo(() => (hasGymStations(gymEquipment) ? library.filter((l) => !isHomeMovement(l.name)) : library), [library, gymEquipment]);
+  const possible = useMemo(() => new Set(pool.map((l) => l.name)), [pool]);
   const muscleOf = useMemo(() => new Map(library.map((l) => [l.name.toLowerCase(), l.muscle_group])), [library]);
   const filled = day.rows.filter(isRowFilled);
   const editIdx = filled.findIndex((r) => r.id === editId);
   const row = editIdx >= 0 ? filled[editIdx] : null;
   const picOf = (r: SheetRow) => musclePic(muscleOf.get(r.name.toLowerCase()) ?? (r.muscle_group || movementOf(r.name)?.group));
 
-  const missing = missingMovements(day.label, filled.map((r) => r.name)).filter((n) => pool.some((l) => l.name === n));
+  const missing = missingMovements(day.label, filled.map((r) => r.name), possible);
   const addNamed = (name: string) => { const l = pool.find((x) => x.name === name); if (l) onAdd(l); };
   const move = row ? movementOf(row.name) : null;
   const picked = row && move ? variantsIn(row.name, move) : null;
@@ -129,7 +130,7 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
           footer={<button type="button" onClick={() => setEditId(null)} className="ep-btn-primary w-full">{t("Terminé")}</button>}
         >
           <div className="ep-form">
-            <div className="ep-edit-head"><Pic name={picOf(row)} size={52} /><input value={row.name} onChange={(e) => onPatch(row.id, { name: e.target.value })} aria-label={t("Nom de l'exercice")} autoComplete="off" /></div>
+            <div className="ep-edit-head"><Pic name={picOf(row)} size={52} /><input data-big value={row.name} onChange={(e) => onPatch(row.id, { name: e.target.value })} aria-label={t("Nom de l'exercice")} autoComplete="off" /></div>
             {move?.variants && picked && (
               <div className="ep-variants">
                 {move.variants.map((v) => <button key={v} type="button" aria-pressed={picked.includes(v)} onClick={() => onPatch(row.id, { name: movementLabel(move, picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v]), ...(v.startsWith("1 ") ? { unilateral: !picked.includes(v) } : {}) })} className="ep-chip ep-chip-field">{t(v)}</button>)}
@@ -145,7 +146,7 @@ export default function MobileSession({ day, minutes, gyms, library, gymEquipmen
             />
             <Choice label={t("Repos")} options={RESTS} value={row.rest} onChange={(v) => onPatch(row.id, { rest: v })} onBlur={(v) => onPatch(row.id, { rest: normalizeRestInput(v) })} />
             <Choice label={t("Répétitions en réserve")} options={["0", "1", "2", "3"]} value={row.rir} onChange={(v) => onPatch(row.id, { rir: v })} />
-            <input value={row.notes} onChange={(e) => onPatch(row.id, { notes: e.target.value })} placeholder={t("Consigne")} aria-label={t("Note")} className="ep-build-input" />
+            <input value={row.notes} onChange={(e) => onPatch(row.id, { notes: e.target.value })} placeholder={t("Pourquoi cet exercice, le réglage…")} aria-label={t("Note")} className="ep-build-input" />
             {more && (
               <>
                 <section>

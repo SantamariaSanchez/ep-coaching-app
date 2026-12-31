@@ -26,7 +26,7 @@ export function EPLogo({ size = "md", showCoaching = true }: EPLogoProps) {
             fontSize: s.coaching,
             letterSpacing: "0.36em",
             marginRight: "-0.36em",
-            color: "rgba(var(--ep-ink-rgb),0.60)",
+            color: "var(--ep-muted)",
             textTransform: "uppercase",
           }}
         >

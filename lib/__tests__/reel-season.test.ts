@@ -13,6 +13,9 @@ test("saison : jours restants, passage d'année et hors saison", () => {
   assert.equal(daysLeftToFilm("Commencer la salle en janvier", day("2027-01-15")), 0);
   assert.equal(daysLeftToFilm("Commencer la salle en janvier", day("2027-01-16")), -1);
   assert.equal(daysLeftToFilm("J'ai tout gâché après un écart", day("2026-12-22")), null);
+  assert.equal(daysLeftToFilm("Tu peux faire la fête le 31", day("2026-12-26"), "Un nouvel an, y'a un mec qui rentre à 1 heure."), 4);
+  assert.equal(daysLeftToFilm("Tu peux faire la fête le 31", day("2026-12-31")), -1);
+  assert.equal(daysLeftToFilm("Ma séance du 31, le 31 mars", day("2026-12-26")), null);
 });
 
 test("saison : le jour est celui de Paris", () => {

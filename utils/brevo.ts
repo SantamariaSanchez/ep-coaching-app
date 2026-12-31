@@ -1,3 +1,5 @@
+import { MAIL_SENDER, REPLY_TO } from "@/lib/mail-sender";
+
 // Liste Brevo "Newsletter EP Coaching" — centralisée ici (2026-09-10) plutôt
 // que dupliquée en constante locale dans chaque appelant (app/ressources/
 // actions.ts, app/api/newsletter/subscribe/route.ts, et désormais les flows
@@ -72,7 +74,8 @@ export async function sendBrevoEmail({
         "api-key": process.env.BREVO_API_KEY!,
       },
       body: JSON.stringify({
-        sender: { name: "EP Coaching", email: "peccoux.manu@gmail.com" },
+        sender: MAIL_SENDER,
+        replyTo: { email: REPLY_TO },
         to: [{ email: to }],
         subject,
         htmlContent,

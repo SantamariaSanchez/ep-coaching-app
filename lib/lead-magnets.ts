@@ -17,6 +17,7 @@ import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { ResourceCategory } from "@/lib/resource-categories";
 import { normalizeKeyword } from "@/lib/lead-magnet-keyword";
+import { readableGuideContent } from "@/lib/guide-text";
 
 export { normalizeKeyword };
 
@@ -174,7 +175,10 @@ function rowToMagnet(row: LeadMagnetRow): LeadMagnet {
   // noms que l'ancien littéral TS : intro/sections/conclusion pour guide,
   // intro/groups/conclusion pour checklist, intro/questions/outcomes pour
   // quiz), voir le script de migration et LEADMAGNETS.md.
-  return { ...base, ...row.content, isOfficial: row.coach_id == null, ...(row.created_at ? { publishedAt: row.created_at } : {}) } as LeadMagnet;
+  // Un guide de l'appli se lit sans aucune référence (lib/guide-text.ts). Le
+  // texte qu'un coach a écrit lui-même n'est pas retouché.
+  const content = row.coach_id == null ? readableGuideContent(row.content) : row.content;
+  return { ...base, ...content, isOfficial: row.coach_id == null, ...(row.created_at ? { publishedAt: row.created_at } : {}) } as LeadMagnet;
 }
 
 const SELECT_FIELDS_LIST =
@@ -255,13 +259,13 @@ async function fetchOneFull(column: "slug" | "keyword", value: string): Promise<
 
 const getLeadMagnetBySlugCached = unstable_cache(
   async (slug: string) => fetchOneFull("slug", slug),
-  ["lead-magnet-one-v2"],
+  ["lead-magnet-one-v3"],
   { tags: ["lead-magnets"], revalidate: 3600 }
 );
 
 const getLeadMagnetByKeywordCached = unstable_cache(
   async (keyword: string) => fetchOneFull("keyword", keyword),
-  ["lead-magnet-kw-v2"],
+  ["lead-magnet-kw-v3"],
   { tags: ["lead-magnets"], revalidate: 3600 }
 );
 
@@ -309,13 +313,6 @@ export async function getLeadMagnetByKeyword(raw: string): Promise<LeadMagnet | 
   return (await getLeadMagnetByKeywordCached(keyword)) ?? undefined;
 }
 
-// Accepte aussi les keywords non numériques (UUID des quiz/checklists créés
-// hors du catalogue numéroté 001-999).
-export async function getLeadMagnetByAnyKeyword(raw: string): Promise<LeadMagnet | undefined> {
-  const normalized = normalizeKeyword(raw);
-  return (await getLeadMagnetByKeywordCached(normalized ?? raw)) ?? undefined;
-}
-
 // Numéro → slug, depuis la liste légère déjà en cache (aucune requête en
 // plus) : c'est tout ce dont ont besoin les liens suivis et les stats.
 export async function getLeadMagnetSlugByAnyKeyword(raw: string): Promise<string | null> {
@@ -339,16 +336,6 @@ export async function getLeadMagnetTitleByAnyKeyword(raw: string): Promise<strin
 export function extractLeadMagnetKeywords(sourceReference: string | null | undefined): string[] {
   if (!sourceReference) return [];
   return [...sourceReference.matchAll(/lead_magnets:(\S+)/g)].map((m) => m[1]);
-}
-
-export async function getLeadMagnetsByCategory(): Promise<Record<ResourceCategory, LeadMagnetSummary[]>> {
-  const all = await getAllLeadMagnetSummariesCached();
-  const map = {} as Record<ResourceCategory, LeadMagnetSummary[]>;
-  for (const m of all) {
-    if (!map[m.category]) map[m.category] = [];
-    map[m.category].push(m);
-  }
-  return map;
 }
 
 // Juste les slugs — utilisé par generateStaticParams, pas besoin du cache

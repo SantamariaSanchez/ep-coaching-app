@@ -81,3 +81,38 @@ test("tics d'IA : les mots des vrais créateurs passent une fois, pas deux", () 
     assert.ok(findAiTics(`${c} Voilà. ${c}`).length > 0, `deux fois : ${c}`);
   }
 });
+
+// 24/12/2026 : 30 posts LinkedIn sur 40 avaient la même étiquette.
+test("tics d'IA : « Le vrai problème : » et « Fais ça dans les 10 minutes » refusés", () => {
+  assert.ok(findAiTics("Tu arrives à la salle.\n\nLe vrai problème : tu arrives sans plan.").length > 0);
+  assert.ok(findAiTics("Fais ça dans les 10 minutes.\nOuvre ton logbook.").length > 0);
+  assert.equal(findAiTics("Le problème de ton programme, il est ailleurs.").length, 0);
+});
+
+// 24/12/2026 : une réplique seule sur sa ligne, le même plan dans 14 reels sur 72.
+test("tics d'IA : « Oui mais… » est refusé, seul sur sa ligne ou dans une phrase", () => {
+  assert.ok(findAiTics("Garde tes séances.\n\n« Oui mais moi j'aime pas trop y aller. »\n\nAlors change un truc.").length > 0);
+  assert.ok(findAiTics("Tu remontes.\n\n« Moi ça se calme jamais. »\n\nGarde tes 2 séances.").length > 0);
+  assert.ok(findAiTics("Là tu vas me dire oui mais j'aime pas trop y aller, et je comprends.").length > 0);
+  assert.equal(findAiTics("« T'as changé depuis que tu vas à la salle », on te l'a déjà dit.").length, 0);
+});
+
+// 25/12/2026 : des passages de créatrices repris tels quels le faisaient parler au féminin.
+test("tics d'IA : Emmanuel parle au masculin", () => {
+  assert.ok(findAiTics("Tu vas te tromper, au début on se trompe toutes.").length > 0);
+  assert.ok(findAiTics("C'est difficile, parce que moi la première j'y vais pour mon physique.").length > 0);
+  assert.equal(findAiTics("Avec une cliente, on fait le point toutes les semaines.").length, 0);
+  assert.equal(findAiTics("Moi le premier, j'aime manger.").length, 0);
+});
+
+// 25/12/2026 : c'est un homme qui parle à une femme qui a peur d'être jugée.
+test("tics d'IA : une taille en chiffres et « écris-moi ce que tu fais » sont refusés", () => {
+  assert.ok(findAiTics("C'est plus cool de rentrer dans un 38, mais bon.").length > 0);
+  assert.ok(findAiTics("Tu vas être triste plein de fois en 38.").length > 0);
+  assert.ok(findAiTics("Écris-moi ce que tu fais cette semaine.").length > 0);
+  assert.equal(findAiTics("Ta séance tient en 45 minutes, avec un 40 kilos à la presse.").length, 0);
+  assert.ok(findAiTics("Tu rentres dans un 36 et tu regardes déjà la suite.").length > 0);
+  assert.equal(findAiTics("Ta séance passe en 45 à 60 minutes.").length, 0);
+  assert.equal(findAiTics("Sur le banc à 45 degrés, tu fais 3 séries.").length, 0);
+  assert.equal(findAiTics("Écris-le en commentaire, je te réponds.").length, 0);
+});

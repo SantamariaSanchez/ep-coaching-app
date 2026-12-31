@@ -94,7 +94,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
   {
     slug: "debuter-la-musculation",
     title: "Débuter la musculation sans se perdre",
-    intro: "Tu n'as pas besoin d'un programme parfait ni de tout comprendre. Commence simple, sois régulier, et laisse l'appli te guider.",
+    intro: "Tu n'as pas besoin d'un programme parfait ni de tout comprendre. Commence simple, viens régulièrement, et laisse l'appli te guider.",
     minutes: 3,
     steps: [
       {
@@ -113,8 +113,7 @@ export const LEARN_GUIDES: LearnGuide[] = [
       },
       {
         title: "Des courbatures, c'est normal au début",
-        body: "Elles diminuent après les premières semaines. Une douleur vive dans une articulation, elle, n'est pas normale : arrête l'exercice et parles-en à ton coach.",
-        action: { intent: "message_coach", label: "Écrire à mon coach" },
+        body: "Elles diminuent après les premières semaines. Une douleur vive dans une articulation, elle, n'est pas normale : arrête l'exercice et montre-la à un professionnel de santé.",
       },
       {
         title: "Le reste suit",

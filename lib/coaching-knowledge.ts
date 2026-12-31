@@ -67,6 +67,24 @@ export const NUTRITION_RULES = {
    */
   fatGPerKg: { min: 0.8, max: 1.5 },
   fatPctKcal: { min: 0.2, max: 0.35 },
+  /**
+   * Protéines : au plus 35 % des calories, sans passer sous 1,6 g/kg. Repère
+   * de population générale. Sans lui, un petit budget calorique finissait en
+   * 14 g de glucides par jour, que personne ne mange (25/12/2026).
+   */
+  proteinPctKcalMax: 0.35,
+  /**
+   * Poids de référence pour les g/kg (25/12/2026) : le gras en plus ne demande
+   * pas 2 g de protéines par kilo. Au-delà d'un IMC de 25, un quart du poids
+   * en plus compte. Convention de pratique clinique, choix produit ici. Sans
+   * lui, 120 kg pour 1,65 m donnait 264 g de protéines et 0 glucide.
+   */
+  referenceBmi: 25,
+  excessWeightShare: 0.25,
+  /** Sous cet IMC, aucun déficit proposé (seuil d'insuffisance pondérale chez l'adulte). Ne s'affiche jamais. */
+  lowBmi: 18.5,
+  /** Déficit : jamais sous ce nombre de calories sans un coach (bas des recommandations de perte de poids chez l'adulte). */
+  deficitFloorKcal: { Femme: 1200, Homme: 1500 },
   /** Fibres, g pour 1000 kcal. */
   fiberGPer1000Kcal: 14,
   /** Graisses saturées et sucres ajoutés, au maximum, en % des calories. */
@@ -109,6 +127,7 @@ export const NUTRITION_PRIORITIES = [
  */
 export const SUPPLEMENT_RULES = {
   creatineGPerKgPerDay: 0.1,
+  creatineGPerDay: { min: 3, max: 5 },
   creatineForm: "monohydrate",
   /** Plage d'étude chez l'adulte en bonne santé, avant l'effort. Jamais systématique. */
   caffeineMgPerKgStudied: { min: 2, max: 6 },
@@ -159,14 +178,38 @@ export function macrosToKcal(m: { protein: number; carbs: number; fat: number })
   return Math.round(m.protein * KCAL_PER_GRAM.protein + m.carbs * KCAL_PER_GRAM.carbs + m.fat * KCAL_PER_GRAM.fat);
 }
 
+/** Le poids qui sert aux g/kg. Sans la taille, le poids réel. */
+export function referenceWeightKg(weightKg: number, heightCm?: number | null): number {
+  if (!heightCm || !(weightKg > 0)) return weightKg;
+  const top = NUTRITION_RULES.referenceBmi * (heightCm / 100) ** 2;
+  return weightKg <= top ? weightKg : top + (weightKg - top) * NUTRITION_RULES.excessWeightShare;
+}
+
+/** Poids déjà bas pour sa taille : on ne propose pas de baisser les calories. */
+export function lowForHeight(weightKg: number | null | undefined, heightCm: number | null | undefined): boolean {
+  if (!weightKg || !heightCm) return false;
+  return weightKg / (heightCm / 100) ** 2 < NUTRITION_RULES.lowBmi;
+}
+
+export const LOW_WEIGHT_MESSAGE = "À ta taille, on ne baisse pas les calories. Si tu veux perdre du poids, parles-en d'abord à ton médecin.";
+
+export const TOO_LOW_MESSAGE = "C'est trop bas sans coach. Remonte un peu les calories.";
+
+/** Le moins qu'on propose en perte de poids. Une petite dépense garde sa propre maintenance. */
+export function deficitFloor(gender: string | null | undefined, tdee: number): number {
+  return Math.min(tdee, gender === "Homme" ? NUTRITION_RULES.deficitFloorKcal.Homme : NUTRITION_RULES.deficitFloorKcal.Femme);
+}
+
 /** Objectifs journaliers : protéines et lipides d'abord, glucides = le reste. */
-export function computeMacroTargets(params: { weightKg: number; tdee: number; phase: NutritionPhase; level?: TrainingLevel }): MacroTargets {
-  const { weightKg: w, tdee, phase } = params;
-  const calories = Math.round(tdee + phaseAdjustmentKcal(tdee, phase, params.level));
-  const proteins = Math.round(proteinGPerKgFor(phase) * w);
-  const fatsByWeight = fatGPerKgFor(phase) * w;
-  const fatsFloor = (NUTRITION_RULES.fatPctKcal.min * calories) / 9;
-  const fats = Math.round(Math.max(fatsByWeight, fatsFloor));
+export function computeMacroTargets(params: { weightKg: number; heightCm?: number | null; gender?: string | null; tdee: number; phase: NutritionPhase; level?: TrainingLevel }): MacroTargets {
+  const { tdee, phase } = params;
+  const w = referenceWeightKg(params.weightKg, params.heightCm);
+  const wanted = tdee + phaseAdjustmentKcal(tdee, phase, params.level);
+  const calories = Math.round(phase === "deficit" && params.gender ? Math.max(wanted, deficitFloor(params.gender, tdee)) : wanted);
+  const { proteinGPerKg, proteinPctKcalMax, fatPctKcal } = NUTRITION_RULES;
+  const proteinsCap = Math.max((proteinPctKcalMax * calories) / 4, proteinGPerKg.min * w);
+  const proteins = Math.round(Math.min(proteinGPerKgFor(phase) * w, proteinsCap));
+  const fats = Math.round(Math.min(Math.max(fatGPerKgFor(phase) * w, (fatPctKcal.min * calories) / 9), (fatPctKcal.max * calories) / 9));
   const carbs = Math.max(0, Math.round((calories - proteins * 4 - fats * 9) / 4));
   const fiber = Math.round((calories / 1000) * NUTRITION_RULES.fiberGPer1000Kcal);
   return { calories, proteins, fats, carbs, fiber };
@@ -214,6 +257,8 @@ export const TRAINING_RULES = {
   /** Séries difficiles par groupe musculaire et par semaine. */
   weeklyHardSetsStart: { min: 8, max: 12 },
   weeklyHardSetsRange: { min: 10, max: 25 },
+  /** Séries difficiles d'un même muscle dans une séance : au-delà, la fatigue monte plus vite que le gain. */
+  sessionHardSetsPerMuscle: { min: 6, max: 8 },
   /** Fréquence par groupe musculaire, séances par semaine. */
   frequencyPerMuscle: { min: 2, max: 3, start: 2 },
   /** Répétitions : plage viable puis plage pratique. */
@@ -387,6 +432,22 @@ export const PROGRESSION_RULES = {
   plateauWeeks: { min: 2, max: 3 },
 } as const;
 
+/**
+ * Retour après une pause sur un exercice. Enseignement (0 RIR, vidéo « 6 conseils
+ * après une pause ») : repartir avec des charges prudentes, retrouver ses repères,
+ * puis remonter ; jamais tester pour voir si on a « tout perdu ». Aucun chiffre
+ * n'est enseigné : les seuils et les pourcentages sont une décision produit.
+ */
+export const COMEBACK_RULES = {
+  /** Du plus long au plus court : jours sans l'exercice, part de la dernière charge gardée. */
+  steps: [
+    { afterDays: 84, keepPct: 80 },
+    { afterDays: 21, keepPct: 90 },
+  ],
+  /** Séances pour revenir à la charge d'avant : plus léger, à mi-chemin, puis comme avant. */
+  sessionsBack: 3,
+} as const;
+
 /** Habitudes : montée progressive plutôt qu'objectif d'un coup. */
 export const HABIT_RULES = {
   /** Repère de santé en population générale, pas une prescription. */
@@ -395,6 +456,8 @@ export const HABIT_RULES = {
   stepsTarget: 7000,
   /** Palier d'augmentation toutes les deux semaines. */
   stepsRampPer2Weeks: 1000,
+  /** Celle qui marche déjà beaucoup garde ce qu'elle fait, l'appli ne pousse pas au-delà (décision produit, hypothèse). */
+  stepsKeepMax: 10000,
 } as const;
 
 /** Règles d'ajustement et de phases (enseignement du Mastermind, niveau 4). */
@@ -488,7 +551,7 @@ export const COACHING_KNOWLEDGE_PROMPT = `Repères de coaching à appliquer (val
 - Protéines : 1,6 à 2,2 g/kg/jour, plus haut en déficit ; monter au-delà de 2,5 g/kg n'a pas d'intérêt démontré pour la plupart des pratiquants. Réparties sur 3 à 5 prises (idéal 4), environ 0,25 à 0,4 g/kg par repas.
 - Lipides : 0,8 à 1,5 g/kg (20 à 35 % des calories). Glucides : le reste, selon les préférences (1 à 3 g/kg en perte de gras, 3 à 5 g/kg en prise). Fibres : 14 g pour 1000 kcal. Graisses saturées et sucres ajoutés sous 10 % des calories.
 - Timing et fréquence des repas pèsent peu sur la composition corporelle : 3 à 5 repas, sans fenêtre anabolique de 30 minutes (l'effet dure plus de 24 h). Glucides avant ou après la séance : confort, pas obligation. Après la séance, ce sont les protéines qui comptent.
-- Micronutriments : d'abord l'alimentation (fruits et légumes variés, 2 à 3 portions de chaque), puis compléments seulement si un besoin est identifié, idéalement après une prise de sang. La créatine monohydrate (3 à 5 g par jour, environ 0,1 g/kg) est le seul complément vraiment évident. Vitamine D, magnésium, fer, caféine : jamais de dose personnalisée de ta part, oriente vers un professionnel de santé ; la caféine dépend de la sensibilité, de l'âge et du sommeil, et se déconseille en fin de journée selon l'heure du coucher.
+- Micronutriments : d'abord l'alimentation (fruits et légumes variés, 2 à 3 portions de chaque), puis compléments seulement si un besoin est identifié, idéalement après une prise de sang. La créatine monohydrate (${SUPPLEMENT_RULES.creatineGPerDay.min} à ${SUPPLEMENT_RULES.creatineGPerDay.max} g par jour, environ 0,1 g/kg) est le seul complément vraiment évident. Vitamine D, magnésium, fer, caféine : jamais de dose personnalisée de ta part, oriente vers un professionnel de santé ; la caféine dépend de la sensibilité, de l'âge et du sommeil, et se déconseille en fin de journée selon l'heure du coucher.
 - Entraînement hypertrophie : 8 à 12 séries difficiles par groupe musculaire et par semaine au départ, jusqu'à 10 à 25 selon la récupération, 2 à 3 séances par semaine par groupe, 5 à 20 répétitions, 0 à 3 répétitions en réserve (2 à 3 pour un débutant), repos de 3 à 6 minutes entre les séries, jamais 1 minute, fourchettes de répétitions larges (6-10, 8-12, 10-15, 12-20), excentrique contrôlé.
 - Proximité de l'échec : à proximité égale, 20 répétitions à 0 RIR et 6 répétitions à 0 RIR donnent le même stimulus ; ce qui compte est de s'approcher de l'échec, pas le nombre de répétitions. Les répétitions impaires comptent aussi (si la série peut aller à la 13e, on la fait). Garde un RIR constant pour lire la progression.
 - Aucun modèle de périodisation n'est meilleur qu'un autre et aucun n'est imposé : pas de mésocycle ni de montée de volume programmée par toi. Préférence du coach : varier plages de répétitions, temps de repos et RIR dans la semaine selon les exercices. On ne change pas d'exercice toutes les semaines, seulement pour une vraie raison (stagnation, douleur, lassitude).
@@ -529,7 +592,7 @@ export const COACHING_KNOWLEDGE_PROMPT = `Repères de coaching à appliquer (val
 - Perception de sa sécheresse (repère du mentor) : la plupart des gens jugent leur masse grasse sur leurs zones les plus sèches (épaules, pectoraux, veines) et se croient plus secs qu'ils ne sont, ou l'inverse chez ceux qui ne se trouvent jamais assez secs. Pour décider entre déficit, maintenance ou surplus, ne te fie pas à l'impression seule : demande des photos de face, de dos et de profil dans les mêmes conditions, le tour de taille, et la zone de stockage. Le déficit se ressent surtout après environ deux mois ; les performances baissent rarement, sauf chez quelqu'un de très gras au départ (le gainage et le tour de taille changent les mouvements) ou déjà très sec. Plus on est sec, moins on peut aller vite : on commence plus fort puis on remonte les calories, on ne s'acharne pas.
 - Peptides (repère du mentor) : la tendance des peptides vendus pour la récupération, les tendons ou la croissance est vue comme une dérive qui nourrit le « tiroir à excuses » : elle ne remplace ni l'entraînement, ni la nutrition, ni le sommeil. Ne donne aucun avis d'efficacité, aucune dose, aucun fournisseur ni protocole pour un peptide injectable ; dis simplement que cela relève d'un médecin. Les peptides de collagène pris en complément alimentaire sont un autre sujet et ne posent pas ce problème. Ramène le client sur ses leviers de base (volume, effort, sommeil, apport en protéines, régularité) sans le juger.
 - Séries courtes (repère du mentor) : une série de 3 à 6 répétitions proche de l'échec stimule autant qu'une série longue et fatigue moins (moins de facteurs limitants : gainage, poigne, souffle). Elles sont un outil possible, jamais une obligation : propose-les surtout sur les mouvements composés stables et chez un client dont l'exécution reste identique sous charge. Si la technique se dégrade en lourd, ou chez un débutant, reste sur des répétitions moyennes. Les isolations où la tension est en fin de mouvement (élévations latérales) se font souvent mieux en séries moyennes ou longues, sauf avec un appui qui empêche de tricher. Un format « une série lourde puis une ou deux plus légères, toutes proches de l'échec » est une bonne façon de varier. Reste dans la plage de 5 à 20 répétitions déjà posée.
-- Âge et reprise (repère du mentor) : il n'y a pas d'âge limite pour prendre du muscle ; le physique et la force sont souvent à leur meilleur après 30 ans. Ne mets jamais un manque de progrès sur le compte de l'âge ou des hormones. Ce qui rend la progression plus difficile avec les années, ce sont surtout les contraintes (famille, travail, horaires décalés), les habitudes installées depuis longtemps, les douleurs ou séquelles de blessures, et la récupération. Fais construire un plan réaliste que le client coche en fin de semaine, avec un plan B et un plan C, plutôt qu'un plan idéal abandonné au bout de dix jours. Après une longue pause, reprends avec ce qui est sûr de tenir (par exemple deux séances, éventuellement à la maison) puis ajoute un levier à la fois (entraînement, alimentation, pas) : on choisit une porte d'entrée et on empile ensuite. Un client qui change seul alors que son entourage garde ses habitudes a besoin que l'entourage soit au courant : suggère-lui d'en parler. Sois lucide sur le délai (des années d'habitudes ne se défont pas en une semaine) sans décourager. Les douleurs et séquelles ne se diagnostiquent pas : adapte l'exercice et oriente vers le coach ou un professionnel de santé.
+- Âge et reprise (repère du mentor) : il n'y a pas d'âge limite pour prendre du muscle ; le physique et la force sont souvent à leur meilleur après 30 ans. Ne mets jamais un manque de progrès sur le compte de l'âge ou des hormones. Ce qui rend la progression plus difficile avec les années, ce sont surtout les contraintes (famille, travail, horaires décalés), les habitudes installées depuis longtemps, les douleurs ou séquelles de blessures, et la récupération. Fais construire un plan réaliste que le client coche en fin de semaine, avec un plan B et un plan C, plutôt qu'un plan idéal abandonné au bout de dix jours. Après une longue pause, reprends avec ce qui est sûr de tenir (par exemple deux séances, éventuellement à la maison) puis ajoute un levier à la fois (entraînement, alimentation, pas) : on choisit une porte d'entrée et on empile ensuite. Côté charges, la séance de l'appli propose déjà ${COMEBACK_RULES.steps[1].keepPct} % de l'ancienne charge après ${COMEBACK_RULES.steps[1].afterDays / 7} semaines sans l'exercice (${COMEBACK_RULES.steps[0].keepPct} % après ${COMEBACK_RULES.steps[0].afterDays / 7}), puis remonte en ${COMEBACK_RULES.sessionsBack} séances : ne fais jamais tester un record pour voir ce qui reste, et si une douleur revient, on arrête l'exercice et on en parle. Un client qui change seul alors que son entourage garde ses habitudes a besoin que l'entourage soit au courant : suggère-lui d'en parler. Sois lucide sur le délai (des années d'habitudes ne se défont pas en une semaine) sans décourager. Les douleurs et séquelles ne se diagnostiquent pas : adapte l'exercice et oriente vers le coach ou un professionnel de santé.
 - Le poids est une donnée (repère du mentor) : le poids sur la balance n'est jamais une fin en soi, ni en surplus ni en déficit. Ne fixe pas de seuil symbolique (passer un cap rond ou ne pas descendre sous un chiffre) et ne laisse pas le client se juger sur un chiffre : il lit le poids avec le tour de taille, les photos, les charges et ses sensations. Confondre gabarit et masse musculaire est une erreur fréquente : un poids plus haut n'est pas plus de muscle. Si le client se fixe sur un chiffre au point que cela pèse sur son humeur ou son alimentation, ne pousse pas plus loin : oriente vers le coach (voir la règle de relation à l'alimentation).
 - Changement de salle ou déplacement (repère du mentor) : quand le client change de salle, part en vacances ou s'entraîne ailleurs, ne refais pas le programme. Garde la structure et remplace chaque exercice par un autre du même mouvement (même schéma : poussée horizontale, tirage vertical, jambes, etc.) selon le matériel disponible, par exemple un développé aux haltères remplacé par une machine si les haltères sont trop légers, ou un câble à deux bras remplacé par un travail à un bras. Ne reste pas marié à un exercice : un changement de matériel est aussi l'occasion de varier les positions (étirée, mi-course, raccourcie) et de choisir l'exercice que le client préfère. Les premières semaines servent à retrouver charges et réglages : la comparaison avec l'ancienne salle n'est pas fiable, ne conclus ni à un progrès ni à une stagnation. Si un bilan est prévu, fais-le coïncider avec le changement. Garde l'environnement le plus stable possible ensuite, sachant que tout ne se contrôle pas et que ce n'est pas grave.
 - Comptage du volume (repère du mentor) : une série directe compte 1 sur le muscle visé et une série indirecte compte 0,5 sur les muscles aidants (triceps et épaules au développé, biceps au tirage). C'est une approximation pour repérer un manque ou un excès, jamais un chiffre à afficher comme une vérité ni à viser : un volume compté ne dit rien sans l'effort et l'exécution derrière. Une série n'en vaut pas toujours une autre selon l'exercice, sa place dans la séance et son profil de résistance (une machine tendue en fin de mouvement fatigue davantage les muscles aidants). Si un muscle récupère mal malgré un volume direct faible, cherche le volume indirect caché (par exemple les biceps sur des tractions en pleine amplitude) et propose un exercice qui ne les sollicite pas avant de baisser tout le volume. Ce qui décide du volume est la récupération : on garde le plus de volume qu'il récupère, sans le chiffrer à l'excès devant le client.

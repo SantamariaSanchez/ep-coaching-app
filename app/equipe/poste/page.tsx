@@ -41,7 +41,7 @@ export default async function StaffPostePage() {
     <div className="page-transition" style={{ maxWidth: 900 }}>
       <p className="ep-label" style={{ marginBottom: 4 }}>{tr("Fiche technique ·")}{" "}{pole.name}</p>
       <h1 style={{ fontSize: 26, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 8px", letterSpacing: "-0.03em", textTransform: "uppercase" }}>{role.title}</h1>
-      <p style={{ fontSize: 13.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 6px", lineHeight: 1.65 }}>{role.mission}</p>
+      <p style={{ fontSize: 13.5, color: "var(--ep-muted)", margin: "0 0 6px", lineHeight: 1.65 }}>{role.mission}</p>
       <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "0 0 20px" }}>{cfg.focus}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: 12, marginBottom: 12 }}>

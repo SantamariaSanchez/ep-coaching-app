@@ -31,6 +31,18 @@ function formatMass(n: number): string {
   return String(Math.round(n * 10) / 10).replace(".", ",");
 }
 
+const COUNTED = new Set(["œuf", "oignon", "banane", "avocat", "pomme", "poire", "concombre", "courgette", "aubergine", "carotte", "tomate", "betterave", "poireau", "mangue", "citron", "orange", "kiwi", "fruit", "datte", "poivron", "échalote", "gousse", "tranche", "boîte", "galette", "tortilla", "crêpe", "gaufre", "biscotte", "bagel", "pain", "pincée", "poignée", "tasse", "sachet", "filet", "bâton", "yaourt", "compote", "truite", "jaune", "blanc", "pâte", "biscuit", "portion", "feuille", "branche", "pavé", "steak"]);
+const AGREES = new Set(["écrasée", "congelée", "mûre", "mûr", "râpée", "râpé", "coupée", "coupé", "tranchée", "ciselée", "ciselé", "émincé", "pressé", "confit", "vert", "verte", "rouge", "jaune", "blanc", "dur", "entier", "entière", "cuit", "cuite", "moyen", "moyenne", "petit", "petite"]);
+const plural = (w: string) => (w.endsWith("eau") ? `${w}x` : `${w}s`);
+
+/** « pomme râpée » → « pommes râpées ». S'arrête au premier mot qui ne s'accorde pas (« tranche de pain »). */
+function pluralize(rest: string): string {
+  const words = rest.split(" ");
+  let i = 0;
+  while (i < words.length && (i === 0 ? COUNTED : AGREES).has(words[i])) { words[i] = plural(words[i]); i++; }
+  return words.join(" ");
+}
+
 /** « 120g de poulet » × 2 → « 240g de poulet ». Un ingrédient sans quantité en tête reste tel quel. */
 export function scaleIngredient(text: string, factor: number): string {
   if (factor === 1) return text;
@@ -39,9 +51,8 @@ export function scaleIngredient(text: string, factor: number): string {
   const qty = parseQty(m[1]);
   if (!Number.isFinite(qty) || qty <= 0) return text;
   const scaled = qty * factor;
-  const rest = m[3];
-  const formatted = MASS_OR_VOLUME.test(rest) ? formatMass(scaled) : formatCount(scaled);
-  return `${formatted}${m[2]}${rest}`;
+  if (MASS_OR_VOLUME.test(m[3])) return `${formatMass(scaled)}${m[2]}${m[3]}`;
+  return `${formatCount(scaled)}${m[2]}${qty < 2 && scaled >= 2 ? pluralize(m[3]) : m[3]}`;
 }
 
 export function clampPortions(n: number): number {

@@ -89,7 +89,7 @@ export default function ProgramExerciseList({ exercises, dayNotes }: { exercises
                     <span className="min-w-0">{ex.name}</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                    <span className="text-[11px] text-(--ep-muted) font-semibold">{prescription || t("à définir avec ton coach")}</span>
+                    <span className="text-[11px] text-(--ep-muted) font-semibold">{prescription || t("à régler")}</span>
                     {tech && (
                       <button
                         type="button"

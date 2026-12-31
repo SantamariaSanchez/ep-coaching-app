@@ -159,7 +159,3 @@ Les présentes CGV sont soumises au droit français. Tout litige relève, à dé
 Dernière mise à jour : [date]`,
   },
 ];
-
-export function getDocumentTemplate(slug: string): DocumentTemplate | undefined {
-  return DOCUMENT_TEMPLATES.find((t) => t.slug === slug);
-}

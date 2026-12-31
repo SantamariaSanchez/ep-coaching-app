@@ -14,7 +14,7 @@ import {
   type ReflectionAnswers,
 } from "@/lib/weekly-review-helpers";
 
-// Les 3 questions de recul de la revue de la semaine, enregistrées dans le
+// L'humeur et les phrases de la revue de la semaine, enregistrées dans le
 // journal Mindset existant (mindset_journal_entries, prompt_key
 // "bilan_semaine", déjà connu de JOURNAL_PROMPTS : lisible tel quel dans
 // l'onglet Journal). Partagée par /dashboard/client/semaine et
@@ -48,9 +48,6 @@ export async function saveWeeklyReflection(params: {
     blocker: String(params.answers?.blocker ?? ""),
     intention: String(params.answers?.intention ?? ""),
   };
-  if (Object.values(answers).every((v) => !v.trim())) {
-    return { error: "Réponds au moins à une question." };
-  }
   if (Object.values(answers).some((v) => v.length > REFLECTION_FIELD_MAX)) {
     return { error: `${REFLECTION_FIELD_MAX} caractères maximum par réponse.` };
   }
@@ -77,6 +74,8 @@ export async function saveWeeklyReflection(params: {
     if (readError) throw readError;
 
     const existingId = (existing as { id: string }[] | null)?.[0]?.id;
+    // Un visage suffit. Rien du tout, et rien d'écrit avant : pas de revue vide.
+    if (!existingId && params.mood == null && Object.values(answers).every((v) => !v.trim())) return {};
     let id: string | undefined;
     if (existingId) {
       // Une seule revue par semaine : la modifier plutôt qu'empiler des doublons.

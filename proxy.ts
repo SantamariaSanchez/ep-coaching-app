@@ -60,26 +60,8 @@ async function resolveRole(userId: string): Promise<{ role: string; coachId: str
   return { role, coachId };
 }
 
-// Une seule adresse publique. L'alias d'équipe Vercel
-// (ep-coaching-ep-coaching.vercel.app) sert la même production, mais les
-// cookies de session sont propres à chaque adresse : passer de l'une à
-// l'autre (lien d'email, notification, appli installée) déconnectait. On
-// renvoie toujours vers l'adresse principale. Les previews (autres
-// sous-domaines) ne sont pas touchées.
-const CANONICAL_HOST = "ep-coaching.vercel.app";
-const ALIAS_HOSTS = new Set(["ep-coaching-ep-coaching.vercel.app"]);
-
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  const host = request.headers.get("host")?.toLowerCase() ?? "";
-  if (ALIAS_HOSTS.has(host) && (request.method === "GET" || request.method === "HEAD")) {
-    const url = request.nextUrl.clone();
-    url.protocol = "https:";
-    url.host = CANONICAL_HOST;
-    url.port = "";
-    return NextResponse.redirect(url, 308);
-  }
 
   // Next.js fires speculative prefetch requests for every link that scrolls
   // into view (and via router.prefetch()). Running Supabase's session refresh

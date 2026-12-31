@@ -12,6 +12,8 @@
 
 // ── Dates ──────────────────────────────────────────────────────────────────
 
+import { frNumber } from "./fr-number";
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidDateStr(s: string | null | undefined): s is string {
@@ -77,8 +79,12 @@ export function dayName(dateStr: string): string {
 }
 
 /** "du lundi 21 au dimanche 27 septembre" (ou "du lundi 29 septembre au dimanche 5 octobre"). */
-export function formatWeekRange(weekStart: string): string {
+export function formatWeekRange(weekStart: string, lang = "fr-FR"): string {
   const weekEnd = addDaysToDate(weekStart, 6);
+  if (lang !== "fr-FR") {
+    const part = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+    return `${part(weekStart)} to ${part(weekEnd)}`;
+  }
   const [, sm, sd] = weekStart.split("-").map(Number);
   const [, em, ed] = weekEnd.split("-").map(Number);
   const startPart = sm === em ? `${sd}` : `${sd} ${MONTH_NAMES[sm - 1]}`;
@@ -86,6 +92,14 @@ export function formatWeekRange(weekStart: string): string {
 }
 
 // ── Séances ────────────────────────────────────────────────────────────────
+
+/**
+ * Les jours d'une semaine qui comptent vraiment pour cette personne : écoulés,
+ * et pas avant son inscription (une inscrite du jeudi lisait « 0/5 bilans »).
+ */
+export function countedDays(weekStart: string, today: string, joined: string | null): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDaysToDate(weekStart, i)).filter((d) => d <= today && (!joined || d >= joined));
+}
 
 /**
  * Nombre de VRAIES séances sur une période.
@@ -184,6 +198,8 @@ export interface WeeklyReviewData {
   doneLabels: string[];
   /** Séances prévues à un jour déjà passé et non faites. */
   missedLabels: string[];
+  /** Semaine en cours : ce qui reste à faire, jours à venir compris. Semaine finie : vide. */
+  leftLabels: string[];
   bilanDays: number;
   nutritionDays: number;
   avgKcal: number | null;
@@ -195,7 +211,6 @@ export interface WeeklyReviewData {
   avgWeight: number | null;
   weightDelta: number | null;
   habitDays: WeeklyHabitDay[];
-  avgHabit: number | null;
   bestDay: { date: string; score: number } | null;
   worstDay: { date: string; score: number } | null;
   records: { exercise: string; weightKg: number | null; reps: number | null }[];
@@ -203,7 +218,7 @@ export interface WeeklyReviewData {
 }
 
 function fr(n: number, digits = 0): string {
-  return n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return frNumber(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 export function formatSleepHours(h: number): string {
@@ -219,77 +234,28 @@ export function formatWeightDelta(delta: number): string {
 }
 
 /**
+ * Semaine finie avec moins de séances que prévu : ce que ça donne sur un an.
+ * Elle regarde celle qui manque et se dit qu'elle n'a rien fait. Une simple
+ * multiplication, jamais une promesse de résultat. Null : rien à ajouter.
+ */
+export function yearPace(d: Pick<WeeklyReviewData, "sessionsDone" | "sessionsPlanned" | "isCurrentWeek">): { perWeek: number; perYear: number } | null {
+  if (d.isCurrentWeek || d.sessionsDone < 1) return null;
+  if (d.sessionsPlanned == null || d.sessionsDone >= d.sessionsPlanned) return null;
+  return { perWeek: d.sessionsDone, perYear: d.sessionsDone * 52 };
+}
+
+/**
  * Résumé entraînement en une phrase, réutilisé tel quel comme point de
  * départ du check-in pour les membres coachés.
  */
 export function trainingSummary(d: WeeklyReviewData): string {
-  if (d.sessionsDone === 0 && !d.sessionsPlanned) return "Aucune séance terminée cette semaine.";
-  const base = d.sessionsPlanned
-    ? `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} sur ${d.sessionsPlanned} prévue${d.sessionsPlanned > 1 ? "s" : ""}`
+  // Ce qui est fait d'abord, sans compter ce qui manque : jamais une note.
+  const base = d.sessionsDone === 0
+    ? "Aucune séance terminée cette semaine"
     : `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} terminée${d.sessionsDone > 1 ? "s" : ""}`;
-  const done = d.doneLabels.length > 0 ? ` : ${d.doneLabels.join(", ")}` : "";
-  const missed = d.missedLabels.length > 0 ? `. Manquée${d.missedLabels.length > 1 ? "s" : ""} : ${d.missedLabels.join(", ")}` : "";
+  const done = d.sessionsDone > 0 && d.doneLabels.length > 0 ? ` : ${d.doneLabels.join(", ")}` : "";
+  const missed = d.missedLabels.length > 0 ? `. Pas cette fois : ${d.missedLabels.join(", ")}` : "";
   return `${base}${done}${missed}.`;
-}
-
-/**
- * 4 à 6 phrases factuelles tirées des chiffres. Volontairement descriptives :
- * aucune conclusion médicale ni jugement, juste ce que disent les données.
- */
-export function buildInsights(d: WeeklyReviewData): string[] {
-  const out: string[] = [];
-  const days = d.daysElapsed;
-
-  out.push(trainingSummary(d));
-
-  if (d.bilanDays > 0) {
-    out.push(`Bilan quotidien rempli ${d.bilanDays} jour${d.bilanDays > 1 ? "s" : ""} sur ${days}.`);
-  } else {
-    out.push("Aucun bilan quotidien rempli cette semaine : c'est lui qui alimente le sommeil et le poids ici.");
-  }
-
-  if (d.avgWeight != null) {
-    const trend =
-      d.weightDelta == null
-        ? ""
-        : Math.abs(d.weightDelta) < 0.1
-          ? ", stable par rapport à la semaine d'avant"
-          : `, ${d.weightDelta < 0 ? "en baisse" : "en hausse"} de ${fr(Math.abs(d.weightDelta), 1)} kg par rapport à la semaine d'avant`;
-    out.push(`Poids moyen ${fr(d.avgWeight, 1)} kg${trend}.`);
-  }
-
-  if (d.avgSleep != null) {
-    let s = `Tu as dormi ${formatSleepHours(d.avgSleep)} en moyenne`;
-    if (d.bedtime) {
-      s += `, coucher moyen vers ${d.bedtime.avg}`;
-      if (d.bedtime.spreadMinutes >= 60) s += `, avec des couchers très variables (${d.bedtime.spreadMinutes} min d'écart typique)`;
-      else if (d.bedtime.spreadMinutes > 0) s += ` (${d.bedtime.spreadMinutes} min d'écart typique)`;
-    }
-    out.push(`${s}.`);
-  }
-
-  if (d.nutritionDays > 0) {
-    let s = `Repas notés ${d.nutritionDays} jour${d.nutritionDays > 1 ? "s" : ""} sur ${days}`;
-    if (d.avgKcal != null) {
-      s += `, ${fr(d.avgKcal)} kcal en moyenne ces jours-là`;
-      if (d.kcalTarget) s += ` pour un objectif de ${fr(d.kcalTarget)}`;
-    }
-    out.push(`${s}.`);
-  }
-
-  if (d.records.length > 0) {
-    const first = d.records[0];
-    const detail = first.weightKg != null ? ` dont ${first.exercise} à ${fr(first.weightKg, first.weightKg % 1 === 0 ? 0 : 1)} kg${first.reps ? ` x ${first.reps}` : ""}` : "";
-    out.push(`${d.records.length} record${d.records.length > 1 ? "s" : ""} battu${d.records.length > 1 ? "s" : ""}${detail}.`);
-  }
-
-  if (d.bestDay && d.worstDay && d.bestDay.date !== d.worstDay.date) {
-    out.push(`Meilleur jour : ${dayName(d.bestDay.date)} (${d.bestDay.score} %). Jour le plus faible : ${dayName(d.worstDay.date)} (${d.worstDay.score} %).`);
-  }
-
-  // Records avant meilleur/pire jour : si la liste déborde, c'est la
-  // comparaison de jours qui saute, pas la bonne nouvelle.
-  return out.slice(0, 6);
 }
 
 // ── Réflexion écrite ───────────────────────────────────────────────────────

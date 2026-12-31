@@ -15,7 +15,10 @@ import { isFirstEverAction, celebrateFirstAction } from "@/lib/first-action-cele
 import { after } from "next/server";
 import { eatingSafetyLevel, parseEatingRelation, selfServeDeficitBlocked, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { getEatingRelation, recordEatingRelation } from "@/lib/eating-safety-server";
+import { MATERNITY_FOOD_MESSAGE, lowersCalories } from "@/lib/maternity";
+import { getMaternity } from "@/lib/maternity-server";
 import { dbErrorResult } from "@/lib/db-error";
+import { LOW_WEIGHT_MESSAGE, TOO_LOW_MESSAGE, deficitFloor, lowForHeight } from "@/lib/coaching-knowledge";
 import { foodLogInputError } from "@/lib/food-log-input";
 
 // Relation à l'alimentation, posée avant tout calcul de déficit (voir
@@ -27,7 +30,8 @@ export async function setOwnEatingRelation(value: string): Promise<{ error?: str
   if (!relation) return { error: "Réponse inconnue." };
   const profile = await getProfile(guard.userId);
   await recordEatingRelation(guard.userId, relation, profile?.full_name ?? null);
-  revalidatePath("/dashboard/client/nutrition");
+  // Le layout pose « sans chiffres » pour toute l'appli (QuietFood).
+  revalidatePath("/dashboard", "layout");
   return { level: eatingSafetyLevel(relation) };
 }
 
@@ -54,6 +58,10 @@ export async function saveOwnNutritionProfile(
   if (selfServeDeficitBlocked(await getEatingRelation(clientId), data)) {
     return { error: "On ne te propose pas d'objectif en déficit pour l'instant. Garde la maintenance, et parles-en à un professionnel de santé si l'alimentation est un sujet difficile." };
   }
+
+  if (lowersCalories(data) && (await getMaternity(clientId))) return { error: MATERNITY_FOOD_MESSAGE };
+  if (lowersCalories(data) && lowForHeight(data.weight, data.height)) return { error: LOW_WEIGHT_MESSAGE };
+  if (data.tdee && data.calories_target && data.calories_target < deficitFloor(data.gender, data.tdee) - 10) return { error: TOO_LOW_MESSAGE };
 
   const supabase = await createServerSupabase();
 
@@ -110,10 +118,8 @@ export async function saveOwnNutritionProfile(
   }
 
   revalidatePath(`/dashboard/client/nutrition`);
-  // Retour direct : "c'est toujours en 0 sur X kcal" — /dashboard/client/
-  // aujourdhui lit aussi nutritionProfile.calories_target (la cible "sur X"
-  // affichée), jamais revalidée jusqu'ici quand ce profil change.
-  revalidatePath("/dashboard/client/aujourdhui");
+  // L'accueil affiche la cible et ce qui a été mangé.
+  revalidatePath("/dashboard/client");
   return {};
 }
 
@@ -146,8 +152,8 @@ async function notifyCoachIfDayWellLogged(clientId: string, logDate: string): Pr
   const clientName = profile?.full_name ?? "Un client";
   await notifyUser(coach.id, {
     type: "nutrition_day_logged",
-    title: "🥗 Journée nutrition bien loguée",
-    body: `${clientName} a logué ${Math.round(totalCalories)} kcal aujourd'hui, proche de son objectif.`,
+    title: "🥗 Journée de repas bien notée",
+    body: `${clientName} a noté ${Math.round(totalCalories)} kcal aujourd'hui, proche de son objectif.`,
     url: `/dashboard/coach/clients/${clientId}/nutrition`,
     senderId: clientId,
   });
@@ -196,9 +202,7 @@ export async function addFoodLog(params: {
     // coach non suivi par un autre coach) — requireClient() rejette
     // spécifiquement ce cas (role="coach" ET coach_id vide). Résultat concret :
     // l'insert échouait silencieusement, l'optimistic update revenait en
-    // arrière, et le verrou quotidien (lib/daily-gate.ts) restait bloqué sur
-    // "meal" indéfiniment puisque food_logs ne recevait jamais la ligne
-    // attendue. Cette action n'accepte aucun clientId externe — elle écrit
+    // arrière. Cette action n'accepte aucun clientId externe — elle écrit
     // toujours sur guard.userId — donc l'ouvrir à tout compte authentifié ne
     // relâche aucune frontière de sécurité, contrairement à un guard qui
     // accepterait un id de client tiers.
@@ -271,7 +275,7 @@ export async function addFoodLog(params: {
     }
     if (!data) return { error: "Erreur lors de l'ajout (pas de data)." };
 
-    after(() => awardPoints(guard.userId, POINTS.nutrition_log_day, "Nutrition loguée", "nutrition_log_day", params.loggedAt));
+    after(() => awardPoints(guard.userId, POINTS.nutrition_log_day, "Repas notés", "nutrition_log_day", params.loggedAt));
 
     // Encouragement immédiat au membre lui-même, uniquement la toute
     // première fois (voir lib/first-action-celebration.ts) — jusqu'ici
@@ -303,12 +307,7 @@ export async function addFoodLog(params: {
     // donc les deux doivent être invalidées.
     revalidatePath("/dashboard/client/nutrition");
     revalidatePath("/dashboard/coach/moi/nutrition");
-    // Retour direct : "c'est toujours en 0 sur X kcal" — /dashboard/client/
-    // aujourdhui lit les mêmes food_logs (getTodayLogs) pour son compteur du
-    // jour, jamais revalidée jusqu'ici : un aliment loggué ici n'y
-    // apparaissait donc pas tant qu'un rechargement complet ne forçait pas
-    // un nouveau rendu serveur.
-    revalidatePath("/dashboard/client/aujourdhui");
+    revalidatePath("/dashboard/client");
 
     return { id: data.id };
   } catch (e) {
@@ -316,43 +315,6 @@ export async function addFoodLog(params: {
     // sans laisser de trace — un "ça ne marche pas" remonté par un client
     // n'aurait laissé aucune piste dans les logs serveur pour diagnostiquer.
     console.error("addFoodLog error:", e);
-    return { error: "Erreur inattendue." };
-  }
-}
-
-export async function removeFoodLog(
-  logId: string
-): Promise<{ error?: string }> {
-  try {
-    // Même correctif que addFoodLog ci-dessus, même raisonnement (pas de
-    // clientId externe, la suppression est déjà bornée à guard.userId via le
-    // .eq("client_id", ...) plus bas).
-    const guard = await requireAuth();
-    if (!guard.ok) return { error: guard.error };
-
-    const supabase = await createServerSupabase();
-    // Résultat vérifié (audit nutrition 2026-09-16) : jusqu'ici jamais lu,
-    // donc un échec serveur (RLS, réseau) renvoyait quand même {} — succès
-    // affiché côté client alors que la ligne restait en base, jusqu'au
-    // prochain resync serveur qui la faisait réapparaître sans explication.
-    const { error } = await supabase
-      .from("food_logs")
-      .delete()
-      .eq("id", logId)
-      .eq("client_id", guard.userId);
-    if (error) {
-      console.error("removeFoodLog error:", error);
-      return { error: "Erreur lors de la suppression." };
-    }
-
-    // Même correctif que addFoodLog ci-dessus.
-    revalidatePath("/dashboard/client/nutrition");
-    revalidatePath("/dashboard/coach/moi/nutrition");
-    revalidatePath("/dashboard/client/aujourdhui");
-
-    return {};
-  } catch (e) {
-    console.error("removeFoodLog error:", e);
     return { error: "Erreur inattendue." };
   }
 }
@@ -712,84 +674,6 @@ const WEEKDAY_LABELS: Record<string, string> = {
   ven: "vendredi", sam: "samedi", dim: "dimanche", high: "jour high",
 };
 
-// Retour direct 2026-09-09 : "dans repas et recette y'a rien alors que
-// dans repas y'a censé avoir chaque repas de ma diète avec juste le nom du
-// repas, sans avoir besoin de tout relogger à chaque fois". Plutôt que de
-// forcer à enregistrer chaque repas à la main un par un (le seul chemin
-// existant, via "Enregistrer ce repas" une fois le repas déjà loggué),
-// importe d'un coup tous les repas d'un plan fixe/fixe-flexible comme
-// autant de "repas enregistrés" réutilisables en un tap. Un groupe
-// (jour de semaine, créneau, variante) = un repas complet — la variante
-// (variant_group, "pain OU flocons d'avoine" pour le même créneau) donne
-// naturellement 2 repas enregistrés distincts plutôt que d'exiger une UI
-// de sélection dédiée dans la grille du plan.
-export async function importPlanMealsAsSavedMeals(planId: string): Promise<{ error?: string; imported?: number }> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-
-  try {
-    const supabase = await createServerSupabase();
-
-    // Le plan doit appartenir à l'appelant — jamais importer les repas d'un
-    // plan tiers via un id deviné/copié.
-    const { data: plan } = await supabase
-      .from("diet_plans")
-      .select("id, client_id")
-      .eq("id", planId)
-      .maybeSingle();
-    if (!plan || plan.client_id !== guard.userId) return { error: "Plan introuvable." };
-
-    const { data: meals } = await supabase
-      .from("diet_plan_meals")
-      .select("meal_slot, food_id, quantity_g, day_of_week, variant_group")
-      .eq("plan_id", planId);
-    if (!meals || meals.length === 0) return { error: "Ce plan n'a aucun repas à importer." };
-
-    type MealRow = { meal_slot: string; food_id: string; quantity_g: number; day_of_week: string | null; variant_group: number | null };
-    const groups = new Map<string, MealRow[]>();
-    for (const m of meals as MealRow[]) {
-      const key = `${m.day_of_week ?? "_"}|${m.meal_slot}|${m.variant_group ?? 1}`;
-      const group = groups.get(key);
-      if (group) group.push(m);
-      else groups.set(key, [m]);
-    }
-
-    // Jamais re-créer un repas déjà importé (même nom) si le plan a déjà
-    // été importé une première fois puis juste complété/modifié depuis.
-    const { data: existing } = await supabase.from("saved_meals").select("name").eq("owner_id", guard.userId);
-    const existingNames = new Set((existing ?? []).map((e) => e.name as string));
-
-    let imported = 0;
-    for (const [key, items] of groups) {
-      const [dayKey, slotKey, variantKey] = key.split("|");
-      const dayLabel = dayKey !== "_" ? WEEKDAY_LABELS[dayKey] ?? dayKey : null;
-      const slotLabel = MEAL_SLOT_LABELS[slotKey] ?? slotKey;
-      const variantSuffix = Number(variantKey) > 1 ? ` (option ${variantKey})` : "";
-      const name = ([slotLabel, dayLabel].filter(Boolean).join(" · ") + variantSuffix).slice(0, 200);
-      if (existingNames.has(name)) continue;
-
-      const { data: savedMeal, error } = await supabase
-        .from("saved_meals")
-        .insert({ owner_id: guard.userId, name })
-        .select("id")
-        .single();
-      if (error || !savedMeal) continue;
-
-      await supabase.from("saved_meal_items").insert(
-        items.map((it) => ({ saved_meal_id: savedMeal.id, food_id: it.food_id, quantity_g: it.quantity_g }))
-      );
-      imported++;
-    }
-
-    revalidatePath("/dashboard/client/nutrition");
-    revalidatePath("/dashboard/coach/moi/nutrition");
-    return { imported };
-  } catch (e) {
-    console.error("importPlanMealsAsSavedMeals error:", e);
-    return { error: "Erreur inattendue." };
-  }
-}
-
 export async function deleteSavedMeal(mealId: string): Promise<{ error?: string }> {
   const guard = await requireAuth();
   if (!guard.ok) return { error: guard.error };
@@ -808,181 +692,6 @@ export async function deleteSavedMeal(mealId: string): Promise<{ error?: string 
     return {};
   } catch (e) {
     console.error("deleteSavedMeal error:", e);
-    return { error: "Erreur inattendue." };
-  }
-}
-
-// Logue en une fois tous les aliments d'un repas enregistré (ou du plan
-// actif) dans un créneau donné — le calcul des macros est refait ici à
-// partir des données aliment officielles plutôt que de faire confiance à
-// des valeurs recalculées côté client pour un lot entier.
-export async function logMealItems(
-  // dietPlanMealId (retour direct 2026-09-10, "JE COCHE VALIDE JE CHANGE
-  // D'ONGLET JE REVIENS ET Y'A PLUS RIEN DE COCHE") : id exact de la ligne
-  // du plan validée, même raison que sur addFoodLog ci-dessus — voir
-  // MASTERCLASS.md Axe BR.
-  items: { foodId: string; quantityG: number; dietPlanMealId?: string | null }[],
-  mealSlot: string,
-  loggedAt: string
-): Promise<{
-  error?: string;
-  count?: number;
-  insertedLogs?: { id: string; foodId: string; quantityG: number; dietPlanMealId: string | null }[];
-}> {
-  // Même correctif que addFoodLog : pas de clientId externe, écrit
-  // uniquement sur guard.userId.
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  if (items.length === 0) return { error: "Repas vide." };
-
-  try {
-    const admin = createAdminClient();
-    const { data: foodsData } = await admin
-      .from("foods")
-      .select("id, calories_per_100, proteins_per_100, carbs_per_100, fats_per_100")
-      .in("id", items.map((it) => it.foodId));
-    const byId = new Map(
-      ((foodsData ?? []) as { id: string; calories_per_100: number; proteins_per_100: number; carbs_per_100: number; fats_per_100: number }[]).map(
-        (f) => [f.id, f]
-      )
-    );
-
-    // MASTERCLASS.md Axe W : garde-fou en profondeur contre les doublons
-    // (voir le correctif revalidatePath plus bas pour la vraie cause déjà
-    // corrigée) — "Valider le repas" représente une intention idempotente
-    // ("logue les items de CE créneau que je n'ai pas encore loggués"), donc
-    // on ignore silencieusement tout item déjà présent identique (même
-    // aliment/créneau/quantité/jour) plutôt que d'insérer un doublon, même
-    // si un futur bug de cache fait réafficher un item déjà loggué comme
-    // non coché.
-    const { data: existing } = await admin
-      .from("food_logs")
-      .select("id, food_id, quantity_g, diet_plan_meal_id")
-      .eq("client_id", guard.userId)
-      .eq("meal_slot", mealSlot)
-      .eq("logged_at", loggedAt);
-    const existingRows = (existing ?? []) as {
-      id: string;
-      food_id: string | null;
-      quantity_g: number;
-      diet_plan_meal_id: string | null;
-    }[];
-    const existingByKey = new Map(existingRows.map((l) => [`${l.food_id}:${l.quantity_g}`, l.id]));
-    // Retour direct 2026-09-10 ("JE COCHE VALIDE JE CHANGE D'ONGLET JE
-    // REVIENS ET Y'A PLUS RIEN DE COCHE") : un item déjà loggué se
-    // reconnaît maintenant D'ABORD par l'id exact de la ligne du plan
-    // (sans ambiguïté), et seulement à défaut par food_id+quantité (cas
-    // d'un aliment partagé avec l'autre option déjà loggué depuis
-    // celle-ci — cette branche évite un vrai doublon en base, elle reste
-    // volontairement inchangée). Voir MASTERCLASS.md Axe BR.
-    const existingByPlanItemId = new Map(
-      existingRows.filter((l) => l.diet_plan_meal_id).map((l) => [l.diet_plan_meal_id as string, l.id])
-    );
-    function alreadyLoggedId(it: { foodId: string; quantityG: number; dietPlanMealId?: string | null }) {
-      if (it.dietPlanMealId && existingByPlanItemId.has(it.dietPlanMealId)) {
-        return existingByPlanItemId.get(it.dietPlanMealId)!;
-      }
-      return existingByKey.get(`${it.foodId}:${it.quantityG}`);
-    }
-
-    const newItems = items.filter((it) => !alreadyLoggedId(it));
-
-    // Retour direct 2026-09-10 : l'appelant (handleValidateSlot) a besoin
-    // du VRAI id de chaque item, y compris ceux déjà présents avant cet
-    // appel — sans ça, ses entrées optimistes (id "optimistic-...") ne
-    // sont jamais réconciliées et restent affichées indéfiniment comme
-    // "en vol", contrairement à handleTogglePlanItem qui le fait déjà pour
-    // un item logué seul.
-    const alreadyLogged: { id: string; foodId: string; quantityG: number; dietPlanMealId: string | null }[] = items
-      .filter((it) => alreadyLoggedId(it))
-      .map((it) => ({
-        id: alreadyLoggedId(it)!,
-        foodId: it.foodId,
-        quantityG: it.quantityG,
-        dietPlanMealId: it.dietPlanMealId ?? null,
-      }));
-
-    // Tout était déjà loggué (doublon évité) : ce n'est pas une erreur, le
-    // repas est déjà à l'état voulu, silencieusement.
-    if (newItems.length === 0) return { count: 0, insertedLogs: alreadyLogged };
-
-    const rows = newItems
-      .map((it) => {
-        const food = byId.get(it.foodId);
-        if (!food) return null;
-        const ratio = it.quantityG / 100;
-        return {
-          client_id: guard.userId,
-          food_id: it.foodId,
-          meal_slot: mealSlot,
-          quantity_g: it.quantityG,
-          logged_at: loggedAt,
-          calories: Math.round(food.calories_per_100 * ratio),
-          proteins: Math.round(food.proteins_per_100 * ratio * 10) / 10,
-          carbs: Math.round(food.carbs_per_100 * ratio * 10) / 10,
-          fats: Math.round(food.fats_per_100 * ratio * 10) / 10,
-          diet_plan_meal_id: it.dietPlanMealId ?? null,
-        };
-      })
-      .filter((r): r is NonNullable<typeof r> => r !== null);
-
-    // Ici, en revanche, il restait de vrais nouveaux items mais aucun n'a pu
-    // être résolu en aliment connu — ça, c'est une vraie erreur de données.
-    if (rows.length === 0) return { error: "Aucun aliment valide dans ce repas." };
-
-    // Même réaction que addFoodLog : « Valider le repas » est souvent la
-    // toute première façon de noter, l'encouragement ne doit pas manquer.
-    const isFirstMeal = await isFirstEverAction(guard.userId, "food_logs", "client_id");
-
-    const { data: inserted, error } = await admin
-      .from("food_logs")
-      .insert(rows)
-      .select("id, food_id, quantity_g, diet_plan_meal_id");
-    if (error) return { error: "Erreur lors de l'ajout." };
-    const insertedLogs: { id: string; foodId: string; quantityG: number; dietPlanMealId: string | null }[] = [
-      ...alreadyLogged,
-      ...((inserted ?? []) as { id: string; food_id: string; quantity_g: number; diet_plan_meal_id: string | null }[]).map(
-        (r) => ({
-          id: r.id,
-          foodId: r.food_id,
-          quantityG: r.quantity_g,
-          dietPlanMealId: r.diet_plan_meal_id,
-        })
-      ),
-    ];
-
-    after(() => awardPoints(guard.userId, POINTS.nutrition_log_day, "Nutrition loguée", "nutrition_log_day", loggedAt));
-    if (isFirstMeal) {
-      after(() => celebrateFirstAction(guard.userId, {
-        type: "first_meal_logged",
-        title: "🥗 Premier repas loggé !",
-        body: "2 minutes par repas, et tu sais exactement où tu en es. Continue comme ça.",
-        url: "/dashboard/client/nutrition",
-      }).catch(() => {}));
-    }
-    after(() => notifyCoachIfDayWellLogged(guard.userId, loggedAt).catch(() => {}));
-    // MASTERCLASS.md Axe W : contrairement à addFoodLog/removeFoodLog (voir
-    // plus haut, corrigé le 2026-08-15), cette fonction ne revalidait que la
-    // route client, jamais /dashboard/coach/moi/nutrition qui réutilise le
-    // même composant pour le suivi personnel d'un coach. Conséquence vérifiée
-    // en base : un coach qui validait un repas via "Valider le repas" sur SA
-    // PROPRE page voyait la case revenir décochée dès qu'il revenait sur la
-    // page (cache jamais invalidé côté serveur pour cette route), revalidait
-    // en revalidant le même repas, créant de vrais doublons dans food_logs
-    // (39 groupes de doublons retrouvés et nettoyés le 2026-08-17, tous sur
-    // les 14-15/08, tous sur le même compte).
-    revalidatePath("/dashboard/client/nutrition");
-    revalidatePath("/dashboard/coach/moi/nutrition");
-    // Retour direct : "c'est toujours en 0 sur X kcal même quand je valide
-    // mon repas" — /dashboard/client/aujourdhui lit les mêmes food_logs
-    // (getTodayLogs) pour son compteur du jour, jamais revalidée jusqu'ici :
-    // "Valider le repas" écrivait bien en base, mais le rendu serveur déjà
-    // en cache pour cette route ne le reflétait jamais tant qu'un
-    // rechargement complet ne forçait pas un nouveau fetch.
-    revalidatePath("/dashboard/client/aujourdhui");
-    return { count: rows.length, insertedLogs };
-  } catch (e) {
-    console.error("logMealItems error:", e);
     return { error: "Erreur inattendue." };
   }
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import Select from "@/components/ui/Select";
+import DateField from "@/components/ui/DateField";
+import TimeField from "@/components/ui/TimeField";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
 import { useMemo, useState, useTransition } from "react";
@@ -12,6 +14,7 @@ import { createStaffRecord, updateStaffRecord, setStaffRecordStatus, deleteStaff
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { withAlpha } from "@/lib/theme-color";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
 type EditableKind = Exclude<RecordKind, "report">;
 type Values = Record<string, string>;
@@ -42,7 +45,7 @@ function initialValues(kind: KindDef, r: StaffRecord | null): Values {
   return out;
 }
 
-const eur = (v: number) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
+const eur = (v: number) => `${frNumber(v, { maximumFractionDigits: 2 })} €`;
 
 function formatField(def: FieldDef, r: StaffRecord): string | null {
   const raw = fieldValue(def, r);
@@ -53,7 +56,7 @@ function formatField(def: FieldDef, r: StaffRecord): string | null {
     case "money":
       return eur(Number(raw));
     case "number":
-      return Number(raw).toLocaleString("fr-FR");
+      return frNumber(Number(raw));
     case "date":
       return new Date(`${raw}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
     case "datetime":
@@ -91,10 +94,15 @@ function FieldInput({ def, value, onChange, idPrefix }: { def: FieldDef; value: 
       control = <input {...common} type="number" inputMode="decimal" step={def.type === "money" ? "0.01" : "1"} min={def.type === "number" ? 0 : undefined} onChange={(e) => onChange(e.target.value)} placeholder={def.placeholder} />;
       break;
     case "date":
-      control = <input {...common} type="date" onChange={(e) => onChange(e.target.value)} />;
+      control = <DateField value={value} onChange={onChange} label={def.label} placeholder={t("Choisir")} optional wide />;
       break;
     case "datetime":
-      control = <input {...common} type="datetime-local" onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <div style={{ display: "flex", gap: 8 }}>
+          <DateField value={value.slice(0, 10)} onChange={(d) => onChange(d ? `${d}T${value.slice(11, 16) || "09:00"}` : "")} label={def.label} placeholder={t("Choisir")} optional wide />
+          {value && <TimeField value={value.slice(11, 16)} onChange={(h) => onChange(`${value.slice(0, 10)}T${h}`)} label={t("Heure")} />}
+        </div>
+      );
       break;
     default:
       control = (

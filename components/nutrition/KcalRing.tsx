@@ -22,17 +22,16 @@ function useCountUp(value: number): number {
   return shown;
 }
 
-// L'anneau du jour : mangé en plein, prévu en pâle, le reste au centre.
+// L'anneau du jour : mangé en plein, prévu en pâle, le reste au centre. Aucune couleur ne juge une journée.
 export default function KcalRing({ eaten, toCome, target, label, format }: { eaten: number; toCome: number; target: number; label: string; format: (n: number) => string }) {
   const id = useId();
   const [drawn, setDrawn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setDrawn(true)); return () => cancelAnimationFrame(r); }, []);
-  const over = eaten > target * 1.05;
   const n = useCountUp(Math.abs(target - eaten));
   const a = drawn ? Math.min(eaten / target, 1) : 0;
   const b = drawn ? Math.min((eaten + toCome) / target, 1) : 0;
   return (
-    <div className="ep-kring" data-over={over || undefined}>
+    <div className="ep-kring">
       <svg viewBox="0 0 128 128" aria-hidden>
         <defs>
           <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
@@ -43,7 +42,7 @@ export default function KcalRing({ eaten, toCome, target, label, format }: { eat
         <g fill="none" strokeWidth="11" strokeLinecap="round" transform="rotate(-90 64 64)">
           <circle cx="64" cy="64" r={R} stroke="var(--ep-field)" />
           {b > 0 && <circle cx="64" cy="64" r={R} stroke="var(--ep-accent)" opacity="0.24" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - b)} />}
-          {a > 0 && <circle cx="64" cy="64" r={R} stroke={over ? "var(--ep-warn)" : `url(#${id})`} strokeDasharray={LEN} strokeDashoffset={LEN * (1 - a)} />}
+          {a > 0 && <circle cx="64" cy="64" r={R} stroke={`url(#${id})`} strokeDasharray={LEN} strokeDashoffset={LEN * (1 - a)} />}
         </g>
       </svg>
       <p><strong>{format(n)}</strong><small>{label}</small></p>

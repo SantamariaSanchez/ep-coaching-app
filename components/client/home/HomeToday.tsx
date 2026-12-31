@@ -1,5 +1,5 @@
-import { mealPic, sessionPic, type PicName } from "@/lib/pics";
-import MyAvatar from "@/components/ui/MyAvatar";
+import { sessionPic, type PicName } from "@/lib/pics";
+import MealPic from "@/components/nutrition/MealPic";
 import Pic from "@/components/ui/Pic";
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
@@ -7,6 +7,7 @@ import { AGENDA_ICON_MAP } from "@/lib/agenda-presets";
 import { formatSteps } from "@/lib/agenda-engine";
 import { minutesLabel, pickNow, type HomeBlock, type HomeDayData, type HomeTodo } from "@/lib/client-home";
 import { HomeStartSession } from "@/components/client/home/HomeClient";
+import HomeDay from "@/components/client/home/HomeDay";
 import { homePaths } from "@/lib/home-paths";
 import MoveSession from "@/components/ui/MoveSession";
 import { isoWeekday, shortHour, WEEKDAY_SHORT } from "@/lib/program-week";
@@ -32,7 +33,6 @@ function blockIcon(b: Pick<HomeBlock, "icon" | "kind" | "label">): LucideIcon {
   return (b.icon && AGENDA_ICON_MAP[b.icon]) || KIND_ICON[b.kind] || Clock;
 }
 
-
 // ── En-tête ──────────────────────────────────────────────────────────────
 
 export function HomeHeader({ date, meta, tools }: {
@@ -42,8 +42,7 @@ export function HomeHeader({ date, meta, tools }: {
 }) {
   return (
     <header className="ep-home-head animate-fade-up">
-      <MyAvatar className="md:hidden" />
-      <h1 className="ep-home-day">{date}</h1>
+      <HomeDay date={date} />
       {tools}
       {meta && <p className="ep-home-date">{meta}</p>}
     </header>
@@ -61,7 +60,7 @@ export async function WeekRow({ day }: { day: HomeDayData }) {
       {day.training.week.map((d) => (
         <li key={d.weekday} data-today={d.weekday === today || undefined} data-done={d.done || undefined} data-planned={(d.planned && !d.done && d.weekday >= today) || undefined}>
           <span>{t(WEEKDAY_SHORT[d.weekday]).charAt(0)}</span>
-          <i aria-label={d.done ? t("Séance faite") : d.planned ? t("Séance prévue") : undefined}>
+          <i role={d.done || d.planned ? "img" : undefined} aria-label={d.done ? t("Séance faite") : d.planned ? t("Séance prévue") : undefined}>
             {d.done && <Check size={16} strokeWidth={3} aria-hidden />}
           </i>
         </li>
@@ -76,14 +75,14 @@ export async function TrainingHero({ day, coached, self = false }: { day: HomeDa
   const t = await getT();
   const P = homePaths(self);
   const tr = day.training;
-  const s = tr.today;
+  const s = tr.today ?? tr.left ?? null;
 
   if (s && s.state !== "done") {
     return (
       <section data-compact className="ep-hero animate-fade-up stagger-1">
         <Pic name={sessionPic(s.dayLabel, s.muscleGroups)} size={88} bare className="ep-hero-pic" />
         <Link href={P.program} className="ep-hero-text">
-          {(s.state === "resume" || s.time) && <span className="ep-hero-kicker">{s.state === "resume" ? t("En cours") : shortHour(s.time!)}</span>}
+          {(s.state === "resume" || s.time || !tr.today) && <span className="ep-hero-kicker">{!tr.today ? t("Pas encore faite cette semaine") : s.state === "resume" ? t("En cours") : shortHour(s.time!)}</span>}
           <span className="ep-hero-title">{s.dayLabel}</span>
           <span className="ep-hero-meta">
             <span>{s.exercises} {s.exercises > 1 ? t("exercices") : t("exercice")}</span>
@@ -134,7 +133,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
   if (!n.target && !(habits && n.hasPlan)) {
     return (
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <Pic name="bol" size={56} />
+        <MealPic size={56} />
         <span className="ep-tile-text">
           <strong>{coached ? t("Diète en préparation") : t("Calcule tes besoins")}</strong>
           <small>{coached ? t("Ton coach s'en occupe.") : t("Une minute, et tu sais quoi viser.")}</small>
@@ -153,7 +152,7 @@ export async function NutritionTile({ day, coached = false, habits = false, self
   return (
     <>
       <Link href={href} className="ep-tile ep-tile-row animate-fade-up stagger-2">
-        <Pic name={n.next ? mealPic(n.next.label, n.next.time) : "bol"} size={48} />
+        <MealPic label={n.next?.label} time={n.next?.time} size={48} />
         <span className="ep-tile-text">
           <strong>{nextLine ? nextLine.label : n.hasPlan ? t("Tous les repas sont cochés") : t("Noter un repas")}</strong>
           {nextLine && <small>{nextLine.when}</small>}
@@ -225,7 +224,7 @@ export async function DayList({ day, agendaHref = homePaths().agenda }: { day: H
               <Link href={b.href} className="ep-group-row">
                 <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
                 <span className="ep-group-text">
-                  <strong>{b.label}</strong>
+                  <strong>{t(b.label)}</strong>
                   {live && (
                     <small>
                       {now.minutesLeft != null ? `${t("Encore")} ${minutesLabel(now.minutesLeft)}` : t("En cours")}
@@ -265,8 +264,8 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
             <Link key={todo.key} href={todo.href} className="ep-group-row">
               <Pic name={todo.kind === "tache" && !/film|vid[ée]o/i.test(todo.label) ? "bilan" : TODO_PIC[todo.kind]} size={44} />
               <span className="ep-group-text">
-                <strong>{t(todo.label)}</strong>
-                {todo.sub && <small data-urgent={todo.urgent || undefined}>{t(todo.sub)}</small>}
+                <strong>{todo.labelVars ? t(...todo.labelVars) : t(todo.label)}</strong>
+                {todo.sub && <small data-urgent={todo.urgent || undefined}>{todo.subVars ? t(todo.subVars[0], Object.fromEntries(Object.entries(todo.subVars[1]).map(([k, v]) => [k, k === "jour" ? t(v).toLowerCase() : v]))) : t(todo.sub)}</small>}
               </span>
               <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
             </Link>
@@ -280,23 +279,3 @@ export async function TodoList({ todos }: { todos: HomeTodo[] }) {
 // ── Listes de liens ──────────────────────────────────────────────────────
 
 export type LinkRow = { href: string; label: string; icon: LucideIcon; note?: string };
-
-export async function LinkGroup({ title, items }: { title: string; items: LinkRow[] }) {
-  const t = await getT();
-  if (items.length === 0) return null;
-  return (
-    <section className="ep-sec animate-fade-up stagger-4">
-      <div className="ep-sec-head"><h2>{t(title)}</h2></div>
-      <div className="ep-group">
-        {items.map(({ href, label, icon: Icon, note }) => (
-          <Link key={href} href={href} className="ep-group-row">
-            <Icon size={20} strokeWidth={1.9} className="ep-group-icon" aria-hidden />
-            <span className="ep-group-text"><strong>{t(label)}</strong></span>
-            {note && <span className="ep-group-side">{t(note)}</span>}
-            <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}

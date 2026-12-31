@@ -14,9 +14,7 @@ import {
   applyAgendaOps,
   saveAgendaWindow,
   saveAgendaPrefs,
-  saveDayTemplates,
   setScheduleBlockTasks,
-  placeColumnBlocks,
 } from "@/app/dashboard/client/agenda/actions";
 import PageLinks from "@/components/ui/PageLinks";
 
@@ -52,15 +50,13 @@ export default async function CoachMoiAgendaPage() {
         applyAgendaOps={applyAgendaOps}
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
-        saveDayTemplates={saveDayTemplates}
         setScheduleBlockTasks={setScheduleBlockTasks}
-        placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}
         context={agendaContext}
         space="coach"
       />
       <div style={{ marginTop: 20 }}>
-        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
+        <PageLinks links={[{ kind: "roadmap", label: "Roadmap", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
       </div>
     </div>
   );

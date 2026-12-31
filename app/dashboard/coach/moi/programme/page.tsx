@@ -39,7 +39,7 @@ export default async function CoachMonProgrammePage() {
           canMove
           editHref="/dashboard/coach/moi/programme/creer"
           eyebrow={t("Mon entraînement")}
-          topCard={<ProgramFitCard program={program} fit={fit} own />}
+          topCard={<ProgramFitCard program={program} fit={fit} own editHref="/dashboard/coach/moi/programme/creer" />}
         />
       ) : (
         <div className="ep-empty"><Pic name="haltere" size={140} /><Link href="/dashboard/coach/moi/programme/creer" className="ep-btn-primary">{t("Créer mon programme")}</Link></div>

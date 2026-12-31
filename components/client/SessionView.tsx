@@ -3,18 +3,20 @@
 import { useT } from "@/components/i18n/I18nProvider";
 import { Fragment, useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Trophy, Dumbbell, Activity, AlertCircle, Star, RotateCcw, Flag, MoreVertical, Trash2, Scissors } from "lucide-react";
-import dynamic from "next/dynamic";
+import { Flag, MoreVertical, Trash2, Scissors } from "lucide-react";
+import type { Comeback } from "@/lib/comeback";
 import { buildMovementPreps } from "@/lib/warmup-data";
 import WarmupStep from "@/components/client/session/WarmupStep";
 import ExercisePicker from "@/components/client/ExercisePicker";
-import { VOLUME_LANDMARKS } from "@/lib/volume-data";
 import type { Exercise } from "@/utils/programs";
 import type { Session, SessionSet } from "@/utils/sessions";
 import { todayInParis } from "@/lib/dates";
 import { markFirstWin } from "@/lib/push-moment";
 import { useConfirm } from "@/components/ui/ConfirmDialogProvider";
-import { SessionSetsBreakdown } from "@/components/ui/SessionHistoryCard";
+import SessionRecap from "@/components/client/session/SessionRecap";
+import { liftsSinceFirst, liftsSinceLast } from "@/lib/session-recap";
+import { frNumber } from "@/lib/fr-number";
+import { formatIsoFr } from "@/lib/roadmap-weeks";
 import { getDeviceSettings } from "@/lib/device-settings";
 import { isLastOfSuperset, supersetLabels } from "@/lib/program-sheet";
 import {
@@ -50,12 +52,13 @@ import { restSecondsFor } from "@/lib/coaching-knowledge";
 import type { ExerciseState, LibraryTip, PrevWeight, SetState, VideoState } from "@/components/client/session/types";
 import ShortSessionSheet from "@/components/client/session/ShortSessionSheet";
 import type { ShortSessionPlan } from "@/lib/short-session";
+import { beatsRecord } from "@/lib/real-records";
 
 // Texte pré-rempli du post Victoire depuis un PR détecté en fin de séance
 // (voir le bouton "Partager en Victoire") : le client reste libre de le
 // modifier ou de tout effacer avant de publier.
 function buildPRShareText(prs: { exerciseName: string; weightKg: number; reps: number | null }[]): string {
-  const items = prs.map((pr) => `${pr.exerciseName} à ${pr.weightKg} kg${pr.reps ? ` × ${pr.reps}` : ""}`);
+  const items = prs.map((pr) => `${pr.exerciseName} à ${frNumber(pr.weightKg)} kg${pr.reps ? ` × ${pr.reps}` : ""}`);
   if (items.length === 1) return `Nouveau record : ${items[0]} !`;
   return `Nouveaux records aujourd'hui : ${items.join(", ")} !`;
 }
@@ -74,6 +77,9 @@ interface InitData {
   // pas juste un set mais TOUS les sets"), dans l'ordre. Clé = nom en
   // minuscules, même convention que prevWeights.
   prevSets: Record<string, PrevWeight[]>;
+  /** Retour après une pause, clé = nom en minuscules (absent d'une réponse d'avant ce champ). */
+  comebacks?: Record<string, Comeback<PrevWeight>>;
+  firsts?: Record<string, { days: number; sets: PrevWeight[] }>;
   existingSets: DbSet[];
   libraryByName: Record<string, LibraryTip>;
   accessoriesByName: Record<string, string[]>;
@@ -85,21 +91,17 @@ interface InitData {
   videoUrlsBySetId?: Record<string, string>;
   /** A un coach à qui envoyer ses vidéos de série. */
   hasCoach?: boolean;
+  /** Dernier retour du coach, clé = nom en minuscules (absent d'une réponse d'avant ce champ). */
+  coachFeedback?: Record<string, string>;
 }
 
 type Step = "warmup" | "session" | "recap";
 
 // Graphiques du récap : chargés à la demande, la librairie de graphiques ne
 // pèse plus sur l'ouverture de la séance.
-const SessionRecapCharts = dynamic(() => import("@/components/client/session/SessionRecapCharts"), { ssr: false });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatTime(seconds: number) {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 // Repos sans repos programmé ni réglage de l'appareil : plus long près de l'échec.
 function getSuggestedRest(rir: number): number {
@@ -419,7 +421,9 @@ function computeThreshold(
   excludeLocalId?: string
 ): number | null {
   const key = exerciseName.toLowerCase();
-  let best: number | null = prMap[key] ?? null;
+  // Jamais fait avant : rien à battre, donc pas de record (lib/real-records.ts).
+  if (prMap[key] == null) return null;
+  let best: number | null = prMap[key];
   for (const ex of exercises) {
     if (ex.exercise.name.toLowerCase() !== key) continue;
     for (const s of ex.sets) {
@@ -502,43 +506,6 @@ function recordsFromFlags(exercises: ExerciseState[]): SessionRecord[] {
   return [...best.values()];
 }
 
-// ── Recap Step ────────────────────────────────────────────────────────────────
-
-function SliderInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-}) {
-  const tr = useT();
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-          {label}
-        </label>
-        <span className="text-sm font-semibold text-(--ep-accent)">{value}/5</span>
-      </div>
-      <input
-        type="range"
-        min={1}
-        max={5}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={label}
-        className="w-full accent-(--ep-accent)"
-      />
-      <div className="flex justify-between text-[11px] text-(--ep-muted)">
-        <span>{tr("Faible")}</span>
-        <span>{tr("Excellent")}</span>
-      </div>
-    </div>
-  );
-}
-
 // ── Main SessionView ──────────────────────────────────────────────────────────
 
 export default function SessionView({
@@ -581,9 +548,11 @@ export default function SessionView({
   const [planReady, setPlanReady] = useState(false);
 
   // « Dernière fois » des exercices choisis en cours de séance.
-  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]> }>({
+  const [extraPrev, setExtraPrev] = useState<{ prevWeights: Record<string, PrevWeight>; prevSets: Record<string, PrevWeight[]>; comebacks: Record<string, Comeback<PrevWeight>>; firsts: Record<string, { days: number; sets: PrevWeight[] }> }>({
     prevWeights: {},
     prevSets: {},
+    comebacks: {},
+    firsts: {},
   });
 
   // Feuilles du bas, vidéos, messages courts.
@@ -600,9 +569,8 @@ export default function SessionView({
   const typing = useTypingInSession(step === "session");
 
   // Recap state
-  const [feeling, setFeeling] = useState(3);
-  const [energy, setEnergy] = useState(3);
-  const [pump, setPump] = useState(3);
+  const [feeling, setFeeling] = useState<number | null>(null);
+  const [energy, setEnergy] = useState<number | null>(null);
   const [sessionNotes, setSessionNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
@@ -668,7 +636,7 @@ export default function SessionView({
           fetch(`/api/client/sessions/${sessionId}/previous?${qs}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((prev) => {
-              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets } }));
+              if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks }, firsts: { ...cur.firsts, ...prev.firsts } }));
             })
             .catch(() => {});
         }
@@ -840,6 +808,8 @@ export default function SessionView({
       initData?.prevWeights[name.toLowerCase()] ?? extraPrev.prevWeights[name.toLowerCase()] ?? null,
     [initData, extraPrev]
   );
+  const comebackOf = (name: string): Comeback<PrevWeight> | null =>
+    initData?.comebacks?.[name.toLowerCase()] ?? extraPrev.comebacks[name.toLowerCase()] ?? null;
 
   // Enregistre (ou ré-enregistre) une série. La route POST est idempotente
   // sur (séance, exercice, numéro de série) : jamais de seconde ligne.
@@ -859,7 +829,7 @@ export default function SessionView({
       // Poids du corps et assistance : pas de charge ajoutée (jamais de PR au kilo).
       const weight = bodyweight && mode !== "lest" ? null : parseFloat(set.weightKg.replace(",", ".")) || null;
       const threshold = computeThreshold(exercisesRef.current, initData?.prMap ?? {}, ex.name, set.localId);
-      const isPR = markValidated && weight != null && (threshold == null || weight > threshold);
+      const isPR = markValidated && beatsRecord(weight, threshold);
 
       setExercises((prev) => patchSetIn(prev, set.localId, { saving: true }));
 
@@ -1060,7 +1030,7 @@ export default function SessionView({
       fetch(`/api/client/sessions/${sessionId}/previous?name=${encodeURIComponent(name)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((prev) => {
-          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets } }));
+          if (prev) setExtraPrev((cur) => ({ prevWeights: { ...cur.prevWeights, ...prev.prevWeights }, prevSets: { ...cur.prevSets, ...prev.prevSets }, comebacks: { ...cur.comebacks, ...prev.comebacks }, firsts: { ...cur.firsts, ...prev.firsts } }));
         })
         .catch(() => {});
     },
@@ -1391,15 +1361,12 @@ export default function SessionView({
     const validated = ex.sets.filter((s) => s.validated).length;
     if (validated > 0) volumeByMuscle[mg] = (volumeByMuscle[mg] ?? 0) + validated;
   }
-  const validatedSets = exercises.flatMap((ex) => ex.sets.filter((s) => s.validated && s.rirActual !== ""));
-  const avgRIR =
-    validatedSets.length > 0
-      ? validatedSets.reduce((s, v) => s + parseInt(v.rirActual || "0"), 0) / validatedSets.length
-      : null;
-
   // Un seul record par exercice (la série la plus lourde), et seulement s'il
   // bat le record en base. Séance déjà terminée : drapeaux enregistrés.
-  const sessionRecords = computeSessionRecords(exercises, initData?.prMap ?? {});
+  // Les premières charges partent aussi à /complete (point de départ), mais ne se fêtent pas.
+  const sessionRecords = new Map(
+    [...computeSessionRecords(exercises, initData?.prMap ?? {})].filter(([key]) => initData?.prMap[key] != null)
+  );
   const sessionPRs = (
     initData?.session.is_completed ? recordsFromFlags(exercises) : [...sessionRecords.values()]
   ).map((r) => ({ exerciseName: r.exerciseName, weightKg: r.weightKg, reps: r.reps }));
@@ -1499,7 +1466,6 @@ export default function SessionView({
           duration_minutes: Math.round(sessionElapsed / 60),
           general_feeling: feeling,
           energy_level: energy,
-          pump,
           notes: sessionNotes,
           prs: [...computeSessionRecords(exercises, initData?.prMap ?? {}).values()].map((r) => ({
             exerciseName: r.exerciseName,
@@ -1523,7 +1489,7 @@ export default function SessionView({
       setCompleteError("Pas de connexion, la séance n'est pas encore sauvegardée. Réessaie.");
       setSaving(false);
     }
-  }, [exercises, sessionId, sessionElapsed, feeling, energy, pump, sessionNotes, initData, router, returnPath]);
+  }, [exercises, sessionId, sessionElapsed, feeling, energy, sessionNotes, initData, router, returnPath]);
 
   const [reopening, setReopening] = useState(false);
   const [reopenError, setReopenError] = useState<string | null>(null);
@@ -1531,7 +1497,7 @@ export default function SessionView({
   // Rouvrir une séance terminée par erreur (le jour même) : défait le récap
   // (PR, volume, points), les séries restent. Voir .../reopen.
   const handleReopenSession = useCallback(async () => {
-    if (!(await confirm("Rouvrir cette séance ? Le récap (PR, volume, points) sera annulé, tes sets restent."))) return;
+    if (!(await confirm("Rouvrir cette séance ? Tes séries restent, tu la termineras à nouveau."))) return;
     setReopening(true);
     setReopenError(null);
     try {
@@ -1562,7 +1528,7 @@ export default function SessionView({
       <div className="px-6 py-8 text-center">
         {loadFailed ? (
           <>
-            <p className="text-(--ep-ink)/60 text-sm mb-1">{tr("Impossible de charger la séance.")}</p>
+            <p className="text-(--ep-muted) text-sm mb-1">{tr("Impossible de charger la séance.")}</p>
             <p className="text-(--ep-muted) text-xs mb-4">
               {tr("Vérifie ta connexion : tes séries déjà validées sont enregistrées.")}
             </p>
@@ -1590,7 +1556,7 @@ export default function SessionView({
     return (
       <WarmupStep
         sessionId={sessionId}
-        movementPreps={buildMovementPreps(initData.exercises, initData.prevWeights, initData.prevSets)}
+        movementPreps={buildMovementPreps(initData.exercises, initData.prevWeights, initData.prevSets, initData.comebacks)}
         dayLabel={session.day_label}
         muscleGroups={muscleGroups}
         onValidate={handleWarmupValidate}
@@ -1601,278 +1567,80 @@ export default function SessionView({
 
   // ── RECAP ────────────────────────────────────────────────────────────────────
   if (step === "recap") {
-    const totalSetsCompleted = exercises.flatMap((e) =>
-      e.sets.filter((s) => s.validated)
-    ).length;
-    const avgScore =
-      exercises
-        .flatMap((e) => e.sets.filter((s) => s.validated && s.standardizationScore))
-        .reduce(
-          (acc, s, _, arr) =>
-            acc + parseInt(s.standardizationScore) / arr.length,
-          0
-        ) || 0;
-
-    const recapBreakdownSets = session.is_completed
+    const done = session.is_completed;
+    const recapSets = done
       ? initData.existingSets
       : exercises.flatMap((ex) =>
           ex.sets
             .filter((st) => st.validated)
             .map((st) => {
               const reps = parseInt(st.repsActual, 10);
-              const rirValue = parseInt(st.rirActual, 10);
+              const rir = parseInt(st.rirActual, 10);
               return {
                 id: st.localId,
                 exercise_name: ex.exercise.name,
                 set_number: st.setNumber,
                 weight_kg: setWeight(st),
                 reps_actual: Number.isFinite(reps) ? reps : null,
-                rir_actual: Number.isFinite(rirValue) ? rirValue : null,
+                rir_actual: Number.isFinite(rir) ? rir : null,
                 is_pr: sessionRecords.get(ex.exercise.name.toLowerCase())?.localId === st.localId,
                 notes: null,
                 video_url: null,
               };
             })
         );
-
-    const volumeData = Object.entries(volumeByMuscle).map(([mg, sets]) => {
-      const lm = VOLUME_LANDMARKS[mg] ?? { mev: 8, mav: 16, mrv: 22 };
-      return { name: mg.slice(0, 5), sets, mev: lm.mev, mav: lm.mav };
-    });
-
-    const rirData = exercises
-      .filter((ex) => ex.sets.some((s) => s.validated && s.rirActual))
-      .map((ex) => {
-        const valid = ex.sets.filter((s) => s.validated && s.rirActual);
-        const avg =
-          valid.reduce((s, v) => s + parseInt(v.rirActual), 0) / valid.length;
-        return { name: ex.exercise.name.slice(0, 8), rir: Math.round(avg * 10) / 10 };
-      });
-
-    const scoreData = exercises
-      .filter((ex) => ex.sets.some((s) => s.validated && s.standardizationScore))
-      .map((ex) => {
-        const valid = ex.sets.filter((s) => s.validated && s.standardizationScore);
-        const avg =
-          valid.reduce((s, v) => s + parseInt(v.standardizationScore), 0) /
-          valid.length;
-        return { name: ex.exercise.name.slice(0, 8), score: Math.round(avg * 10) / 10 };
-      });
+    const asRecap = (sets: PrevWeight[]) =>
+      sets.map((p) => ({ weight: p.weight, reps: p.reps != null && Number.isFinite(parseInt(p.reps, 10)) ? parseInt(p.reps, 10) : null }));
+    const previous = (name: string) => asRecap(prevSetsFor(name));
+    const first = (name: string) => {
+      const start = initData.firsts?.[name.toLowerCase()] ?? extraPrev.firsts[name.toLowerCase()];
+      return start ? { days: start.days, sets: asRecap(start.sets) } : null;
+    };
+    const doneExercises = exercises
+      .map((ex) => ({
+        name: ex.exercise.name,
+        sets: ex.sets.filter((st) => st.validated).map((st) => {
+          const reps = parseInt(st.repsActual, 10);
+          return { weight: setWeight(st), reps: Number.isFinite(reps) ? reps : null };
+        }),
+      }))
+      .filter((ex) => ex.sets.length > 0);
+    const lifts = liftsSinceLast(doneExercises, previous);
+    // Un premier passage n'est pas un record : on ne partage que ce qui a monté.
+    const up = new Set(lifts.map((l) => l.name));
+    const prs = sessionPRs.filter((pr) => up.has(pr.exerciseName));
 
     return (
-      <div className="px-6 py-8 max-w-2xl mx-auto pb-24 page-transition">
-        {/* Header */}
-        <div className="mb-6">
-          <p className="text-[13px] font-semibold text-(--ep-accent) mb-1">
-            {tr("Récap de séance")}
-          </p>
-          <h1 style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 640, fontStyle: "italic", fontSize: 30, lineHeight: 1.05, letterSpacing: "-0.035em", color: "var(--ep-strong)" }}>{session.day_label}</h1>
-          <p className="text-xs text-(--ep-muted) mt-1">
-            {/* Séance passée : SA date et SA durée enregistrée. Avant, le
-                récap d'une séance terminée affichait la date du jour et
-                "00:00" (le chrono de séance ne tourne que pendant
-                l'entraînement). Séance en cours : aujourd'hui + chrono. */}
-            {new Intl.DateTimeFormat("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            }).format(
-              session.is_completed ? new Date(session.session_date + "T12:00:00") : new Date()
-            )}
-            {session.is_completed
-              ? session.duration_minutes != null && ` · ${session.duration_minutes} min de séance`
-              : ` · ${formatTime(sessionElapsed)} de séance`}
-          </p>
-        </div>
-
-        {/* Stats summary */}
-        <div className="grid grid-cols-3 gap-2 mb-6">
-          {[
-            { label: tr("Sets"), value: String(totalSetsCompleted), icon: Dumbbell, color: "var(--ep-accent)" },
-            { label: tr("RIR moy."), value: avgRIR != null ? String(Math.round(avgRIR * 10) / 10) : "···", icon: Activity, color: "var(--ep-ok)" },
-            { label: tr("Score tech."), value: avgScore > 0 ? `${Math.round(avgScore * 10) / 10}/5` : "···", icon: Star, color: "var(--ep-warn)" },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div
-              key={label}
-              className="rounded-2xl p-3 flex flex-col items-start gap-1"
-              style={{ background: "rgba(var(--ep-ink-rgb),0.04)", border: "1px solid rgba(var(--ep-line-rgb),0.2)" }}
-            >
-              <Icon size={16} style={{ color }} strokeWidth={2.2} />
-              <p className="tabular-nums text-(--ep-strong)" style={{ fontFamily: "var(--font-montserrat), Montserrat, sans-serif", fontWeight: 640, fontStyle: "italic", fontSize: 24, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{value}</p>
-              <p className="text-[11.5px] font-semibold text-(--ep-muted)">
-                {label}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* PRs */}
-        {sessionPRs.length > 0 && (
-          <div className="bg-(--ep-gold)/10 border border-(--ep-gold)/30 rounded-xl p-4 mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <Trophy size={14} className="text-(--ep-gold)" />
-              <p className="text-xs font-semibold uppercase tracking-widest text-(--ep-gold)">
-                {sessionPRs.length}{" "}{tr("nouveau")}{sessionPRs.length > 1 ? "x" : ""}{" "}{tr("PR")}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 mb-3">
-              {sessionPRs.map((pr, i) => (
-                <span
-                  key={i}
-                  className="text-xs font-semibold text-(--ep-gold) bg-(--ep-gold)/10 px-2.5 py-1 rounded-full border border-(--ep-gold)/25"
-                >
-                  {pr.exerciseName} : {pr.weightKg}{" "}{tr("kg")}
-                </span>
-              ))}
-            </div>
-            {/* Le PR est détecté ici, mais rien ne poussait le client vers
-                Victoires ensuite — l'onglet est resté vide malgré des PR
-                réels en logbook. Pré-remplit le post plutôt que de le
-                publier à sa place : partager reste son choix. */}
-            <a
-              href={`${communityBasePath}/communaute/victoires?share=${encodeURIComponent(buildPRShareText(sessionPRs))}`}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest bg-(--ep-gold)/15 hover:bg-(--ep-gold)/25 text-(--ep-gold) px-3 min-h-11 rounded-lg border border-(--ep-gold)/35 transition-colors"
-            >
-              <Trophy size={11} />{" "}{tr("Partager en Victoire")}
-            </a>
-          </div>
-        )}
-
-        {/* Feeling sliders */}
-        <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-5 space-y-5">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
-            {tr("Ressenti global")}
-          </p>
-          {!session.is_completed && (
-            <>
-              <SliderInput label={tr("Énergie générale")} value={energy} onChange={setEnergy} />
-              <SliderInput label={tr("Pump")} value={pump} onChange={setPump} />
-              <SliderInput label={tr("Feeling global")} value={feeling} onChange={setFeeling} />
-              <div>
-                <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) block mb-1.5">
-                  {tr("Notes libres")}
-                </label>
-                <textarea
-                  value={sessionNotes}
-                  onChange={(e) => setSessionNotes(e.target.value)}
-                  placeholder={tr("Observations, fatigue particulière, douleurs...")} aria-label={tr("Observations, fatigue particulière, douleurs...")}
-                  rows={3}
-                  className="w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/50 resize-none"
-                />
-              </div>
-            </>
-          )}
-          {session.is_completed && (
-            <div className="flex gap-4">
-              <div className="text-center">
-                <p className="text-2xl font-semibold text-(--ep-strong)">{session.energy_level ?? "···"}</p>
-                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Énergie")}</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-semibold text-(--ep-strong)">{session.pump ?? "···"}</p>
-                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Pump")}</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-semibold text-(--ep-strong)">{session.general_feeling ?? "···"}</p>
-                <p className="text-[11px] text-(--ep-muted) uppercase tracking-wider">{tr("Feeling")}</p>
-              </div>
-            </div>
-          )}
-          {/* Les notes libres saisies en fin de séance n'étaient visibles
-              nulle part dans le récap. */}
-          {session.is_completed && session.notes && (
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-1.5">
-                {tr("Notes libres")}
-              </p>
-              <p className="text-sm text-(--ep-ink)/70 leading-relaxed whitespace-pre-wrap break-words">
-                {session.notes}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Détail des séries : ce qui a vraiment été fait, exercice par
-            exercice (poids × reps, RIR, PR, vidéo). Le récap ne montrait
-            que 3 graphiques. Séance terminée : les séries enregistrées en
-            base ; séance en cours : les séries validées à l'écran, pour
-            relire avant de sauvegarder. */}
-        {recapBreakdownSets.length > 0 && (
-          <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-5 mb-5">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) mb-3">
-              {tr("Détail des séries")}
-            </p>
-            <SessionSetsBreakdown
-              sets={recapBreakdownSets}
-              videoUrlFor={(s) => initData.videoUrlsBySetId?.[s.id] ?? null}
-            />
-          </div>
-        )}
-
-        {/* Charts */}
-        <SessionRecapCharts volumeData={volumeData} rirData={rirData} scoreData={scoreData} />
-
-        {/* Save button */}
-        {!session.is_completed && (
-          <>
-            {completeError && (
-              <div className="flex items-start gap-2 bg-(--ep-bad)/10 border border-(--ep-bad)/25 rounded-xl px-4 py-3 mb-3">
-                <AlertCircle size={14} className="text-(--ep-bad) flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-(--ep-bad)">{completeError}</p>
-              </div>
-            )}
-            <button
-              onClick={handleCompleteSession}
-              disabled={saving || canceling}
-              className="w-full py-4 bg-(--ep-accent) hover:bg-(--ep-accent-2) text-(--ep-on-accent) text-sm font-semibold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {saving ? (
-                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <CheckCircle2 size={16} />
-                  {tr("Enregistrer la séance")}
-                </>
-              )}
-            </button>
-            <button
-              onClick={handleCancelSession}
-              disabled={saving || canceling}
-              className="w-full mt-3 min-h-11 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-bad) transition-colors disabled:opacity-50"
-            >
-              {canceling ? tr("Annulation…") : tr("Annuler la séance (rien ne sera enregistré)")}
-            </button>
-          </>
-        )}
-
-        {/* Rouvrir une séance terminée par erreur — uniquement le jour même
-            (voir app/api/client/sessions/[id]/reopen, même borne côté
-            serveur). Ne remplace pas "Annuler" ci-dessus : celui-là supprime
-            une séance jamais terminée, celui-ci rouvre une séance terminée
-            par erreur pour la corriger. */}
-        {session.is_completed && session.session_date === todayInParis() && (
-          <div className="mt-2">
-            {reopenError && (
-              <p className="text-[11px] text-(--ep-bad) text-center mb-2">{reopenError}</p>
-            )}
-            <button
-              onClick={handleReopenSession}
-              disabled={reopening}
-              className="w-full py-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-warn) border border-(--ep-line)/25 hover:border-(--ep-warn)/40 rounded-xl transition-colors disabled:opacity-50"
-            >
-              {reopening ? (
-                <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <RotateCcw size={13} />
-              )}
-              {reopening ? tr("Réouverture…") : tr("Terminée par erreur ? Rouvrir la séance")}
-            </button>
-          </div>
-        )}
-      </div>
+      <SessionRecap
+        title={session.day_label}
+        backHref={returnPath}
+        done={done}
+        date={formatIsoFr(session.session_date, { weekday: "long", day: "numeric", month: "long" })}
+        minutes={done ? session.duration_minutes : Math.round(sessionElapsed / 60)}
+        setCount={recapSets.length}
+        lifts={lifts}
+        sinceFirst={lifts.length === 0 ? liftsSinceFirst(doneExercises, first) : []}
+        firstTime={doneExercises.every((ex) => previous(ex.name).length === 0)}
+        shareHref={prs.length > 0 ? `${communityBasePath}/communaute/victoires?share=${encodeURIComponent(buildPRShareText(prs))}` : null}
+        sets={recapSets}
+        videoUrlFor={(st) => initData.videoUrlsBySetId?.[st.id] ?? null}
+        muscles={Object.entries(volumeByMuscle)}
+        askEnergy={showEffort}
+        feeling={done ? session.general_feeling : feeling}
+        energy={done ? session.energy_level : energy}
+        notes={done ? session.notes ?? "" : sessionNotes}
+        onFeeling={setFeeling}
+        onEnergy={setEnergy}
+        onNotes={setSessionNotes}
+        error={done ? reopenError : completeError}
+        busy={saving || canceling || reopening}
+        onSave={handleCompleteSession}
+        onBack={() => setStep("session")}
+        onCancel={handleCancelSession}
+        onReopen={done && session.session_date === todayInParis() ? handleReopenSession : null}
+      />
     );
   }
-
 
   // ── SESSION ──────────────────────────────────────────────────────────────────
   const totalSetsAll = exercises.reduce((n, e) => n + e.sets.length, 0);
@@ -1888,7 +1656,7 @@ export default function SessionView({
   const nextSetIdx = focusedEx ? focusedEx.sets.findIndex((s) => !s.validated) : -1;
   const nextLabel =
     focusedEx && nextSetIdx !== -1
-      ? `${tr("Ensuite :")} ${focusedEx.exercise.name} · ${tr("série")} ${nextSetIdx + 1}/${focusedEx.sets.length}`
+      ? `${tr("Ensuite :")} ${nextSetIdx === 0 ? focusedEx.exercise.name : `${tr("série")} ${nextSetIdx + 1}/${focusedEx.sets.length}`}`
       : doneSetsAll > 0
         ? tr("Toutes tes séries sont faites, bravo !")
         : null;
@@ -1902,6 +1670,9 @@ export default function SessionView({
     const idx = ex ? ex.sets.findIndex((s) => s.localId === videoDraft.localId) : -1;
     return ex ? `${ex.exercise.name} · ${tr("série")} ${idx + 1}` : "";
   })();
+
+  // Retour après une pause : dit une fois, sur le premier exercice concerné.
+  const firstBack = exercises.findIndex((e) => comebackOf(e.exercise.name)?.daysAway != null);
 
   const renderBlock = (exIdx: number) => {
     const exState = exercises[exIdx];
@@ -1917,9 +1688,12 @@ export default function SessionView({
         chainNextName={exState.exercise.superset_group && !isLast ? exercises[exIdx + 1]?.exercise.name ?? null : null}
         prevSets={prevSetsFor(exState.exercise.name)}
         prevWeight={prevWeightFor(exState.exercise.name)}
+        comeback={comebackOf(exState.exercise.name)}
+        explainBreak={exIdx === firstBack}
         recordHolderId={sessionRecords.get(exState.exercise.name.toLowerCase())?.localId ?? null}
         getPrThreshold={(excludeLocalId) => getEffectiveThreshold(exState.exercise.name, excludeLocalId)}
         libraryTip={initData.libraryByName[exState.exercise.name.toLowerCase()]}
+        coachFeedback={initData.coachFeedback?.[exState.exercise.name.trim().toLowerCase()]}
         videoStates={videoStates}
         hasCoach={!!initData.hasCoach}
         canMoveUp={exIdx > 0}
@@ -1957,7 +1731,6 @@ export default function SessionView({
               <p className="text-sm font-semibold uppercase tracking-tight text-(--ep-strong) truncate leading-5">{session.day_label}</p>
               <p className="text-[11px] text-(--ep-muted) tabular-nums leading-4 truncate">
                 {doneSetsAll}/{totalSetsAll} {tr("séries")}
-                {avgRIR != null ? ` · ${tr("RIR moy.")} ${Math.round(avgRIR * 10) / 10}` : ""}
               </p>
             </div>
             <SessionClock sessionStart={sessionStart} rest={rest} showRest={typing} />
@@ -1968,7 +1741,7 @@ export default function SessionView({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={tr("Options de la séance")}
-                className="h-11 w-11 -mr-1.5 flex items-center justify-center rounded-xl text-(--ep-ink)/60 active:bg-(--ep-line)/15"
+                className="h-11 w-11 -mr-1.5 flex items-center justify-center rounded-xl text-(--ep-muted) active:bg-(--ep-line)/15"
               >
                 <MoreVertical size={18} />
               </button>
@@ -1989,7 +1762,7 @@ export default function SessionView({
                       className="w-full min-h-11 px-3 flex items-center gap-2 rounded-lg text-left text-[13px] font-semibold text-(--ep-strong) active:bg-(--ep-line)/15"
                     >
                       <Scissors size={15} className="text-(--ep-accent)" />
-                      {tr("Peu de temps ? Adapter la séance")}
+                      {tr("J'ai peu de temps")}
                     </button>
                     <button
                       type="button"

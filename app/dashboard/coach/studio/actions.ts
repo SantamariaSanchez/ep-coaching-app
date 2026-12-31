@@ -1,5 +1,6 @@
 "use server";
 
+import { rulesFromAnswers } from "@/lib/studio-rules";
 import { sameDmHandle } from "@/lib/dm-reply";
 import { sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
 import { requireCoach, requirePlatformOwner } from "@/lib/auth-guards";
@@ -8,10 +9,11 @@ import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { deriveTitle, insertNote } from "@/lib/notes";
 import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
-import { INSPIRATION_PLATFORMS, type InspirationPlatform, SCRIPT_FORMATS, type ScriptFormat, SCRIPT_STATUSES, type ScriptStatus, isMissingColumnError } from "@/lib/coach-ideation";
+import { emptyBin, moveToBin, restoreFromBin, type BinItem } from "@/lib/script-bin";
+import { STUDIO_GROUPS } from "@/lib/content-themes";
+import { SCRIPT_FORMATS, type ScriptFormat, SCRIPT_STATUSES, type ScriptStatus, isMissingColumnError } from "@/lib/coach-ideation";
 import { isContentFormatId } from "@/lib/content-formats";
 import { cleanVideoPlan, type VideoPlan } from "@/lib/youtube-studio";
-import { safeExternalUrl } from "@/lib/sanitize";
 import { getAllGuidesWithContent, type GuideMagnet } from "@/lib/lead-magnets";
 
 // Axe 2 (VISION.md) : espace de création de contenu du coach.
@@ -33,114 +35,7 @@ export async function saveQuestionAsNote(questionContent: string): Promise<{ err
 
 // ── Notes libres (Idéation) ─────────────────────────────────────────────
 
-export async function createIdeationNote(input: {
-  title: string;
-  body?: string;
-}): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const limited = await enforceRateLimit(`ideation-note-create:${guard.userId}`, PRESETS.write.limit, PRESETS.write.windowSeconds);
-  if (limited) return { error: "Trop de notes créées d'un coup, réessaie dans un instant." };
-
-  const title = input.title.trim();
-  if (!title) return { error: "Titre requis." };
-  if (title.length > 200) return { error: "Titre trop long (200 caractères max)." };
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("coach_ideation_notes").insert({
-    coach_id: guard.userId,
-    title,
-    body: input.body?.trim() || null,
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-export async function updateIdeationNote(
-  id: string,
-  updates: { title?: string; body?: string; pinned?: boolean }
-): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const patch: Record<string, string | boolean | null> = { updated_at: new Date().toISOString() };
-  if (updates.title !== undefined) {
-    const title = updates.title.trim();
-    if (!title) return { error: "Titre requis." };
-    if (title.length > 200) return { error: "Titre trop long (200 caractères max)." };
-    patch.title = title;
-  }
-  if (updates.body !== undefined) patch.body = updates.body.trim() || null;
-  if (updates.pinned !== undefined) patch.pinned = updates.pinned;
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("coach_ideation_notes")
-    .update(patch)
-    .eq("id", id)
-    .eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-export async function deleteIdeationNote(id: string): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("coach_ideation_notes").delete().eq("id", id).eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
 // ── Swipe file (Idéation) ────────────────────────────────────────────────
-
-export async function createInspiration(input: {
-  url: string;
-  platform: InspirationPlatform;
-  note?: string;
-}): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const limited = await enforceRateLimit(`inspiration-create:${guard.userId}`, PRESETS.write.limit, PRESETS.write.windowSeconds);
-  if (limited) return { error: "Trop de liens ajoutés d'un coup, réessaie dans un instant." };
-
-  const safeUrl = safeExternalUrl(input.url);
-  if (!safeUrl) return { error: "Lien invalide." };
-  if (!(INSPIRATION_PLATFORMS as readonly string[]).includes(input.platform)) return { error: "Plateforme invalide." };
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("coach_inspirations").insert({
-    coach_id: guard.userId,
-    url: safeUrl,
-    platform: input.platform,
-    note: input.note?.trim() || null,
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
-
-export async function deleteInspiration(id: string): Promise<{ error?: string; success?: boolean }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("coach_inspirations").delete().eq("id", id).eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/studio");
-  return { success: true };
-}
 
 // ── Scripts (Idéation) ───────────────────────────────────────────────────
 
@@ -176,6 +71,13 @@ export async function createScript(input: {
   if (input.contentFormat !== undefined && !isContentFormatId(input.contentFormat)) return { error: "Format invalide." };
 
   const admin = createAdminClient();
+  const [{ count }, { data: setup }] = await Promise.all([
+    admin.from("coach_scripts").select("id", { count: "exact", head: true }).eq("coach_id", guard.userId).neq("status", "publie"),
+    admin.from("user_app_setup").select("answers").eq("user_id", guard.userId).maybeSingle(),
+  ]);
+  if (input.status !== "publie" && (count ?? 0) >= rulesFromAnswers(setup?.answers).max) {
+    return { error: "Ton Studio est plein. Le maximum se change dans les réglages du Studio." };
+  }
   const row = {
     coach_id: guard.userId,
     title,
@@ -226,6 +128,8 @@ export async function updateScript(
     bullets?: unknown;
     /** Brouillon libre (25/11). */
     draft?: string;
+    /** Format du compte ou thème (lib/content-themes.ts), choisi dans « Ranger dans ». */
+    group?: string;
   }
 ): Promise<{ error?: string; success?: boolean }> {
   const guard = await requireCoach();
@@ -242,6 +146,11 @@ export async function updateScript(
   if (updates.draft !== undefined) {
     if (updates.draft.length > 20_000) return { error: "Brouillon trop long (20 000 caractères max)." };
     patch.draft = updates.draft.trim() || null;
+  }
+  if (updates.group !== undefined) {
+    const group = STUDIO_GROUPS.find((g) => g.id === updates.group);
+    if (!group) return { error: "Format invalide." };
+    patch.pillar = group.label;
   }
   if (updates.format !== undefined) {
     if (!(SCRIPT_FORMATS as readonly string[]).includes(updates.format)) return { error: "Format invalide." };
@@ -306,47 +215,30 @@ export async function saveVideoPlan(id: string, plan: unknown): Promise<{ error?
 const SCRIPT_DELETION_REASONS = ["info_fausse", "sujet_nul", "autre"] as const;
 export type ScriptDeletionReason = (typeof SCRIPT_DELETION_REASONS)[number];
 
-// Retour direct 2026-09-16 : demander pourquoi avant de supprimer, plutôt
-// que de laisser la poubelle agir en un clic. La raison est journalisée
-// (best effort, ne bloque jamais la suppression si l'écriture échoue) pour
-// repérer plus tard quels piliers/angles finissent le plus souvent rejetés.
-export async function deleteScript(
-  id: string,
-  reason: ScriptDeletionReason,
-  detail?: string
-): Promise<{ error?: string; success?: boolean }> {
+const cleanIds = (ids: unknown): string[] => (Array.isArray(ids) ? ids : []).filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
+
+// À la corbeille, avec la raison gardée au journal (lib/script-bin.ts) : elle
+// dit quels sujets finissent le plus souvent refusés.
+export async function deleteScripts(ids: string[], reason: ScriptDeletionReason): Promise<{ error?: string; bin?: BinItem[] }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
   if (!SCRIPT_DELETION_REASONS.includes(reason)) return { error: "Raison invalide." };
+  return moveToBin(createAdminClient(), guard.userId, cleanIds(ids), reason);
+}
 
-  const admin = createAdminClient();
-
-  const { data: script } = await admin
-    .from("coach_scripts")
-    .select("title, pillar, platform, format")
-    .eq("id", id)
-    .eq("coach_id", guard.userId)
-    .maybeSingle();
-
-  const { error } = await admin.from("coach_scripts").delete().eq("id", id).eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  if (script) {
-    await admin.from("coach_script_deletion_reasons").insert({
-      coach_id: guard.userId,
-      script_title: script.title,
-      pillar: script.pillar,
-      platform: script.platform,
-      format: script.format,
-      reason,
-      detail: detail?.trim() || null,
-    });
-    // Best effort : une erreur d'écriture ici n'annule jamais la
-    // suppression déjà effectuée, ce journal n'est qu'un signal secondaire.
-  }
-
+export async function restoreScripts(binIds: string[]): Promise<{ error?: string }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const res = await restoreFromBin(createAdminClient(), guard.userId, cleanIds(binIds));
   revalidatePath("/dashboard/coach/studio");
-  return { success: true };
+  return res;
+}
+
+/** Pour de bon. Sans liste : toute la corbeille. */
+export async function emptyScriptBin(binIds?: string[]): Promise<{ error?: string }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  return emptyBin(createAdminClient(), guard.userId, binIds ? cleanIds(binIds) : undefined);
 }
 
 // Perf (retour direct 2026-09-18 : "j'ai mis 30s pour aller sur le
@@ -363,8 +255,8 @@ export async function fetchGuidesForGenerator(): Promise<GuideMagnet[]> {
   return getAllGuidesWithContent();
 }
 
-// Publié : le script sort de la liste active mais reste rangé dans
-// « Publiés », d'où il se rouvre (lib/script-publish.ts).
+// Posté : le script sort de la liste et part à la corbeille, d'où il se remet
+// (lib/script-publish.ts, lib/script-bin.ts).
 export async function publishScript(id: string): Promise<{ error?: string; success?: boolean }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };
@@ -374,7 +266,7 @@ export async function publishScript(id: string): Promise<{ error?: string; succe
   return { success: true };
 }
 
-/** Annule une publication (clic par erreur) ; `to` = le statut d'avant quand on le connaît. */
+/** Revient en arrière : pas encore posté, ou à retourner ; `to` = le statut d'avant quand on le connaît. */
 export async function reopenScript(id: string, to?: "a_tourner" | "tourne"): Promise<{ error?: string; status?: "a_tourner" | "tourne" }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };

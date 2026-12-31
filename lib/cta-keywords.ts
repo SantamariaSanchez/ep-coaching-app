@@ -19,6 +19,11 @@ export function extractCtaKeywords(text: string | null | undefined): string[] {
   return [...found];
 }
 
+/** Le script demande l'appli (« commente APPLI ») : le lien à envoyer est l'adresse de l'appli, sans rien derrière. */
+export function asksForApp(text: string | null | undefined): boolean {
+  return extractCtaKeywords(text).includes("APPLI");
+}
+
 /** Mots-clés cités qui ne correspondent ni à un guide connu ni à un mot logique. `isKnownGuide` reçoit le mot tel qu'écrit. */
 export async function findUnknownCtaKeywords(
   text: string | null | undefined,
@@ -45,9 +50,13 @@ export function ctaKeywordWarning(unknown: string[]): string {
 // pour les coachs : tout le contenu (reels, YouTube et LinkedIn depuis le
 // 24/11) s'adresse aux clientes débutantes.
 const COACH_GUIDE_RE = /\bcoachs?\b(?!ing)/i;
+// « chez un coach », « signer avec un coach » : elle cherche un coach, elle n'en est pas un.
+const CLIENT_SIDE_RE = /(?:chez|avec|besoin d'|payer|changer de|passer le cap avec|sans) ?(?:un )?coach|ton coach|coach (?:en ligne ou|humain ou|ou apprendre)|un coach ne peut pas/i;
+const TRADE_RE = /sportif indépendant|activité de coach|perdre le contact client/i;
 
 export function isCoachOrientedGuide(title: string): boolean {
-  return COACH_GUIDE_RE.test(title);
+  const plain = title.replace(/’/g, "'");
+  return COACH_GUIDE_RE.test(plain) && (TRADE_RE.test(plain) || !CLIENT_SIDE_RE.test(plain));
 }
 
 /** Récapitulatif des guides cités : titre de chacun, et alerte si l'un s'adresse aux coachs alors que le contenu vise les clientes. */
@@ -67,7 +76,7 @@ export async function ctaGuideRecap(
     }
     lines.push(`Guide cité : ${keyword} « ${title} ». Vérifie qu'il parle bien du sujet du script.`);
     if (audience === "clientes" && isCoachOrientedGuide(title)) {
-      lines.push(`Attention : le guide ${keyword} s'adresse aux coachs, pas aux débutantes. Choisis un autre guide avec lister_guides.`);
+      lines.push(`Attention : le guide ${keyword} s'adresse aux coachs, pas aux gens qui s'entraînent. Choisis un autre guide avec lister_guides.`);
     }
   }
   return ctaKeywordWarning(unknown) + (lines.length ? `\n${lines.join("\n")}` : "");

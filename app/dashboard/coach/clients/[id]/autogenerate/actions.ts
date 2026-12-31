@@ -5,6 +5,8 @@ import { getClientIntake } from "@/utils/client-intake";
 import { getLatestWeight } from "@/utils/daily-logs";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { getEatingRelation } from "@/lib/eating-safety-server";
+import { MATERNITY_COACH_MESSAGE } from "@/lib/maternity";
+import { getMaternity } from "@/lib/maternity-server";
 import { getTrainingGyms } from "@/utils/training-gyms";
 import { equipmentFilterFor } from "@/lib/gym-equipment";
 import { buildDietFramework, type DietFramework } from "@/lib/diet-models";
@@ -48,9 +50,9 @@ export interface PlanSuggestions {
 // Suggestions PURES à partir de la fiche client déjà remplie — objectifs
 // nutrition (même formule que le calculateur manuel), plusieurs candidats
 // d'exercices par groupe musculaire (pas un choix figé), et une proposition
-// de road map. Rien de tout ça n'est écrit en base : le coach lit, compare,
+// de roadmap. Rien de tout ça n'est écrit en base : le coach lit, compare,
 // et reporte lui-même ce qu'il veut garder dans les outils habituels
-// (Objectifs TDEE, éditeur de programme, éditeur de road map). Le coach a
+// (Objectifs TDEE, éditeur de programme, éditeur de roadmap). Le coach a
 // explicitement demandé de ne plus jamais laisser un outil décider/sauver
 // un plan à sa place.
 export async function generatePlanSuggestions(clientId: string): Promise<PlanSuggestions> {
@@ -66,16 +68,19 @@ export async function generatePlanSuggestions(clientId: string): Promise<PlanSug
   const warnings: string[] = [];
   const admin = createAdminClient();
 
-  const [latestWeight, profileRes, preferences, eatingRelation] = await Promise.all([
+  const [latestWeight, profileRes, preferences, eatingRelation, maternity] = await Promise.all([
     getLatestWeight(clientId),
     admin.from("profiles").select("weight_start").eq("id", clientId).single(),
     getMemberPreferences(clientId),
     getEatingRelation(clientId),
+    getMaternity(clientId),
   ]);
+  if (maternity) warnings.push(MATERNITY_COACH_MESSAGE);
   const level = levelFromExperience(preferences?.experience_level);
   const weightKg = latestWeight ?? (profileRes.data as { weight_start: number | null } | null)?.weight_start ?? null;
 
-  const phase = inferPhase(intake);
+  const wanted = inferPhase(intake);
+  const phase = maternity && wanted === "deficit" ? "maintenance" : wanted;
   const sessionsPerWeek = intake.sessions_desired ?? intake.sessions_current ?? 4;
 
   // ── Nutrition ──────────────────────────────────────────────────────────
@@ -144,7 +149,7 @@ export async function generatePlanSuggestions(clientId: string): Promise<PlanSug
     }
   }
 
-  // ── Road map ───────────────────────────────────────────────────────────
+  // ── Roadmap ───────────────────────────────────────────────────────────
   const roadmap = buildRoadmapPayload(intake, phase);
 
   return { warnings, nutrition, program, roadmap };

@@ -93,8 +93,8 @@ const sections: LegalSection[] = [
             des coachs tiers, sauf inscription personnelle de leur part à cette liste distincte.
           </li>
           <li>
-            <Strong>Guides gratuits</Strong> (consentement) : l&apos;adresse laissée pour recevoir un guide sert
-            à vous l&apos;envoyer. Vous ne recevez la newsletter que si vous cochez la case prévue à cet effet ;
+            <Strong>Guides et diagnostic</Strong> (consentement) : l&apos;adresse laissée pour ouvrir un guide ou voir un résultat sert
+            à vous l&apos;envoyer et à vous répondre ; elle est gardée même si vous n&apos;achetez pas le guide. Vous ne recevez la newsletter que si vous cochez la case prévue à cet effet ;
             la date de ce choix est conservée, et vous pouvez le retirer en un clic depuis chaque e-mail.
           </li>
           <li>
@@ -289,7 +289,6 @@ const sections: LegalSection[] = [
 export default function PrivacyPolicyPage() {
   return (
     <LegalPage
-      eyebrow="Données personnelles"
       title="Politique de confidentialité"
       lastUpdated="23 décembre 2026"
       intro={

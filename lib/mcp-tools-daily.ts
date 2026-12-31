@@ -4,18 +4,27 @@
 // règles que lib/mcp-tools.ts : chaque outil n'agit que sur les données du
 // propriétaire de la clé et, pour un coach, sur SES clients (coach_id), jamais
 // ceux d'un autre coach. Toutes les entrées sont bornées et validées ici.
+import { sessionOfDay, weekStartOf } from "@/lib/program-week";
+import { joinReply } from "@/lib/checkin-reply";
 import { readFollowedFood } from "@/lib/followed-food-server";
-import { reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
+import { duplicateTitleRefusal, reelTitleRefusal, reelTitleSubjectRefusal } from "@/lib/reel-title";
 import { digitsIn } from "@/lib/digits";
 import { buildReelCaption, captionAskRefusal, captionHealthLine, captionSubject, captionSubjectRefusal, withCaptionSubject } from "@/lib/reel-caption";
 import { reelTopicRefusal } from "@/lib/reel-topics";
 import { splitInternalNote, appendToDraft } from "@/lib/internal-note";
-import { REEL_SERIES, REEL_SERIES_RULE, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
-import { claudeFormatRefusal, hookFromContent, REAL_SOURCE_RULE, parseTrialHooks, REEL_LENGTH_RULE, REEL_MIX_RULE, REEL_OPENING_RULE, REEL_STAKES_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
-import { withSpokenEnding } from "@/lib/reel-ending";
-import { bulletsDriftRefusal, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
+import { REEL_SERIES, reelSeriesOf, reelSeriesRefusal } from "@/lib/reel-series";
+import { cleanTitleOrigin, TITLE_ORIGIN_SCHEMA, titleOriginRefusal, withTitleOrigin } from "@/lib/title-origin";
+import { cleanSource, isSmallEdit, SCRIPT_SOURCE_RULE, SOURCE_SCHEMA, sourceReference, sourceRefusal } from "@/lib/script-source";
+import { claudeFormatRefusal, currentHook, parseTrialHooks, REEL_MAX_WORDS, REEL_MIN_WORDS, WRITE_FROM_MEMORY_RULE, reelLengthRefusal, staleTrialHooksRefusal } from "@/lib/claude-writing-policy";
+import { isSpokenAsk, withSpokenEnding } from "@/lib/reel-ending";
+import { bulletsDriftRefusal, openingNote, sanitizeBullets, type ScriptBullets } from "@/lib/script-bullets";
+import { middleNote } from "@/lib/script-middle";
 import { aiTicsRefusal, findAiTics, findWeakHooks, weakHooksRefusal } from "@/lib/ai-tics";
-import { bodyRefusal, connectorRefusal, officialToneRefusal, rhythmRefusal, stampRefusal } from "@/lib/script-repetition";
+import { inventedObjectionRefusal } from "@/lib/invented-objection";
+import { bodyRefusal, connectorRefusal, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, strangerRefusal } from "@/lib/script-repetition";
+import { notesBlock } from "@/lib/script-notes";
+import { creatorWordNotes } from "@/lib/creator-words";
+import { copiedTextRefusal, saidReport, unsaidWordsNote } from "@/lib/spoken-index-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis, nowInParis } from "@/lib/dates";
 import { fuzzyScore } from "@/lib/fuzzy-search";
@@ -31,12 +40,16 @@ import { getActivePlan } from "@/lib/nutrition-sync";
 import { MEAL_SLOTS, planItemsFor, slotLabel } from "@/lib/nutrition-engine";
 import { searchLeadMagnets, getCoachLeadMagnets, getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
 import { ctaGuideRecap } from "@/lib/cta-keywords";
+import { guideDmLink } from "@/lib/guide-access";
 import { isRealAccount } from "@/lib/internal-accounts";
 import { CONTENT_FORMAT_IDS, getContentFormat, isContentFormatId } from "@/lib/content-formats";
 import { isMissingColumnError } from "@/lib/coach-ideation";
-import { markScriptPublished, reopenPublishedScript } from "@/lib/script-publish";
+import { markScriptPublished, reopenPublishedScript, takenReelTitles } from "@/lib/script-publish";
 import { businessLoopText } from "@/lib/business-loop";
 import { loadBusinessLoop } from "@/utils/business-loop";
+import { frNumber } from "./fr-number";
+import { realRecords } from "./real-records";
+import { APP_URL } from "@/lib/app-url";
 
 type Role = "coach" | "client" | "staff";
 type ToolDef = { name: string; description: string; inputSchema: Record<string, unknown>; roles: Role[] };
@@ -74,8 +87,8 @@ export const DAILY_TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         client: { type: "string", description: "Nom ou email du client" },
-        retour: { type: "string", description: "Le retour écrit, en tutoyant le client" },
-        note: { type: "number", description: "Note de la semaine de 1 à 10 (optionnel)" },
+        retour: { type: "string", description: "Ce que le coach a vu cette semaine, précis, en tutoyant le client" },
+        geste: { type: "string", description: "Le seul geste de la semaine, en une phrase courte (mis en avant dans l'appli)" },
         semaine: { type: "string", description: "Lundi de la semaine, AAAA-MM-JJ (optionnel)" },
       },
       required: ["client", "retour"],
@@ -97,12 +110,13 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "modifier_script",
     roles: ["coach"],
-    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + REAL_SOURCE_RULE + " " + REEL_STAKES_RULE + " " + REEL_LENGTH_RULE + " " + REEL_OPENING_RULE + " " + REEL_MIX_RULE + " " + REEL_SERIES_RULE + " Seuls les champs donnés changent.",
+    description: "Met à jour un script du Studio : titre, accroche, contenu, appel à l'action, description (légende du post), version Points clés (points_cles), format de contenu (format_contenu) ou statut (a_tourner, tourne). Claude n'écrit que du face caméra pour les reels et YouTube ; aucun carrousel. " + WRITE_FROM_MEMORY_RULE + " " + SCRIPT_SOURCE_RULE + ` À redonner quand le texte change, sauf petite correction. Un reel fait ${REEL_MIN_WORDS} à ${REEL_MAX_WORDS} mots.` + " Seuls les champs donnés changent.",
     inputSchema: {
       type: "object",
       properties: {
         script: SCRIPT_REF,
         titre: { type: "string" },
+        titre_origine: TITLE_ORIGIN_SCHEMA,
         accroche: { type: "string" },
         contenu: { type: "string" },
         cta: { type: "string" },
@@ -112,6 +126,7 @@ export const DAILY_TOOLS: ToolDef[] = [
         statut: { type: "string", enum: ["a_tourner", "tourne"] },
         pilier: { type: "string", description: `Reel : le format du compte (${REEL_SERIES.map((s) => s.label).join(", ")}), à changer si le nouveau sujet n'est plus le même format.` },
         accroches_essai: { type: "array", items: { type: "string" }, description: "2 ou 3 autres accroches pour tester le même texte en reel d'essai. Obligatoire quand le titre et le contenu d'un reel changent." },
+        source: SOURCE_SCHEMA,
         points_cles: {
           type: "object",
           description: "Version « Points clés » : ouverture (ce qu'on voit à l'image dans la première seconde, avant de parler), idee (idée principale, question ou cas à résoudre), points (4 à 8 points courts), ecrans (même ordre que points : ce qu'on voit à l'image pendant ce point, \"\" pour rester face caméra), cta.",
@@ -124,13 +139,19 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "publier_script",
     roles: ["coach"],
-    description: "Marque un script du Studio comme publié : il quitte la liste à produire et se range dans « Publiés », avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
+    description: "Marque un script du Studio comme publié : il quitte la liste à produire et part à la corbeille du Studio, avec son texte. annuler: true le remet dans le Studio si c'était une erreur.",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF, annuler: { type: "boolean", description: "Rouvre un script publié par erreur" } }, required: ["script"] },
+  },
+  {
+    name: "verifier_tournures",
+    roles: ["coach"],
+    description: "Dit si une expression se dit vraiment dans les transcriptions déposées par le coach (« pas de jus » : jamais, « pas d'énergie » : souvent). À passer AVANT d'enregistrer un script, un post, un mail ou un guide, sur chaque image, chaque expression et chaque mot rare que tu ajoutes toi-même. Jamais dit ou presque : tu le supprimes ou tu prends ce que les créateurs disent à la place.",
+    inputSchema: { type: "object", properties: { expressions: { type: "array", items: { type: "string" }, description: "1 à 40 expressions de 1 à 4 mots, sans la phrase autour" } }, required: ["expressions"] },
   },
   {
     name: "lister_guides",
     roles: ["coach"],
-    description: "Guides gratuits EP Coaching (lead magnets) avec leur numéro à faire commenter dans les reels (ex. « commente 131 ») et leur lien. Recherche par mots clés, ou les guides écrits par le coach lui-même.",
+    description: "Guides EP Coaching (lead magnets) avec leur numéro à faire commenter dans les reels (ex. « commente 131 ») et leur lien à envoyer en DM. Un guide ne s'ouvre QUE par ce lien, envoyé en DM à quelqu'un qui a commenté le numéro : ne le mets jamais dans un post, une description, un mail ou une page, et ne dis jamais qu'un guide est gratuit. Recherche par mots clés, ou les guides écrits par le coach lui-même.",
     inputSchema: {
       type: "object",
       properties: {
@@ -143,7 +164,7 @@ export const DAILY_TOOLS: ToolDef[] = [
   {
     name: "etat_du_systeme",
     roles: ["coach"],
-    description: "État du circuit EP Coaching (écriture, tournage, publication, stats, DM et guides, leads, audits, clientes, suivi) : le maillon qui bloque, l'action qui le débloque, et la consigne d'écriture (écrire du neuf ou retravailler le stock). À lire au début de chaque routine d'écriture.",
+    description: "État du circuit EP Coaching (écriture, tournage, publication, stats, DM et guides, leads, audits, clients, suivi) : le maillon qui bloque, l'action qui le débloque, et la consigne d'écriture (écrire du neuf ou retravailler le stock). À lire au début de chaque routine d'écriture.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -216,7 +237,7 @@ export const DAILY_TOOLS: ToolDef[] = [
 ];
 
 const text = (t: string) => ({ content: [{ type: "text", text: t }] });
-const fr = (n: number, d = 0) => n.toLocaleString("fr-FR", { maximumFractionDigits: d });
+const fr = (n: number, d = 0) => frNumber(n, { maximumFractionDigits: d });
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
 const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim());
 const shift = (date: string, days: number) => {
@@ -269,7 +290,7 @@ async function findOwnScript(admin: Admin, coachId: string, ref: string) {
 async function findCheckin(admin: Admin, clientId: string, week: unknown) {
   let q = admin
     .from("check_ins")
-    .select("id, week_start, weight_avg, nutrition_adherence, sleep_hours, general_feeling, biggest_win, upcoming_obstacles, coach_questions, client_notes, coach_notes, coach_rating, coach_replied_at")
+    .select("id, week_start, weight_avg, nutrition_adherence, sleep_hours, general_feeling, biggest_win, upcoming_obstacles, coach_questions, client_notes, coach_notes, coach_replied_at")
     .eq("client_id", clientId)
     .order("week_start", { ascending: false })
     .limit(1);
@@ -342,25 +363,23 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         c.upcoming_obstacles ? `Obstacles à venir : ${c.upcoming_obstacles}` : null,
         c.coach_questions ? `Ses questions : ${c.coach_questions}` : null,
         c.client_notes ? `Ses notes : ${c.client_notes}` : null,
-        c.coach_replied_at ? `Ton retour (envoyé) : ${c.coach_notes ?? ""}${c.coach_rating != null ? `, note ${c.coach_rating}/10` : ""}` : "Pas encore de retour de ta part.",
+        c.coach_replied_at ? `Ton retour (envoyé) : ${c.coach_notes ?? ""}` : "Pas encore de retour de ta part.",
       ].filter(Boolean);
       return text(lines.join("\n"));
     }
 
     case "repondre_checkin": {
-      const retour = str(args.retour, 5000);
+      const retour = joinReply(str(args.retour, 5000), str(args.geste, 140));
       if (!retour) return text("Le retour est vide, rien n'a été envoyé.");
       if (await limited(`mcp-checkin-reply:${ownerId}`, PRESETS.write.limit, PRESETS.write.windowSeconds)) return text("Trop d'envois d'un coup, réessaie dans un instant.");
       const client = await findOwnClient(admin, ownerId, str(args.client, 100));
       if (!client) return text("Aucun de tes clients ne correspond à ce nom.");
       const c = await findCheckin(admin, client.id, args.semaine);
       if (!c) return text(`Aucun bilan hebdo trouvé pour ${client.name}.`);
-      const note = args.note === undefined ? null : numArg(args.note, 1, 10);
-      if (args.note !== undefined && note === null) return text("La note doit être entre 1 et 10.");
       const isUpdate = c.coach_replied_at != null;
       const { error } = await admin
         .from("check_ins")
-        .update({ coach_notes: retour, ...(note !== null ? { coach_rating: Math.round(note) } : {}), coach_replied_at: new Date().toISOString() })
+        .update({ coach_notes: retour, coach_replied_at: new Date().toISOString() })
         .eq("id", String(c.id))
         .eq("client_id", client.id);
       if (error) return text("Envoi impossible, réessaie.");
@@ -372,7 +391,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         url: "/dashboard/client/checkin",
         senderId: ownerId,
       }).catch(() => undefined);
-      return text(`Retour ${isUpdate ? "mis à jour" : "envoyé"} à ${client.name} (semaine du ${c.week_start}). Il a reçu une notification.`);
+      return text(`Retour ${isUpdate ? "mis à jour" : "envoyé"} à ${client.name} (semaine du ${c.week_start}). Notification envoyée.`);
     }
 
     case "envoyer_message": {
@@ -390,20 +409,32 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
     case "modifier_script": {
       const script = await findOwnScript(admin, ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
+      const source = cleanSource(args.source);
       args = digitsIn(args);
       const patch: Record<string, string | null | string[] | ScriptBullets> = { updated_at: new Date().toISOString() };
+      // Remarques de style : elles informent, elles ne bloquent plus (lib/script-notes.ts).
+      const notes: (string | null)[] = [middleNote(script.platform ?? "reel", typeof args.contenu === "string" ? args.contenu : "")];
       if (args.points_cles && typeof args.points_cles === "object") {
         const pc = args.points_cles as Record<string, unknown>;
-        patch.bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
+        const bullets = sanitizeBullets({ main: pc.idee, points: pc.points, cta: pc.cta, opening: pc.ouverture, screens: pc.ecrans });
+        // Un champ vide effaçait les points clés (29/12/2026) : on garde ceux d'avant.
+        if (!bullets) return text("points_cles est vide : rien n'a été enregistré. Donne les points, ou enlève ce champ pour garder ceux d'avant.");
+        patch.bullets = bullets;
+        notes.push(openingNote(script.platform ?? "reel", bullets));
       }
       if (typeof args.titre === "string") {
         const t = str(args.titre, 200);
         if (!t) return text("Le titre ne peut pas être vide.");
         if (script.platform === "reel") {
-          const badTitle = reelTitleRefusal(t) ?? reelTitleSubjectRefusal(t);
-          if (badTitle) return text(badTitle);
-          const badTopic = reelTopicRefusal(script.platform, t);
-          if (badTopic) return text(badTopic);
+          notes.push(reelTitleRefusal(t) ?? reelTitleSubjectRefusal(t), reelTopicRefusal(script.platform, t));
+          const twin = duplicateTitleRefusal(t, await takenReelTitles(admin, ownerId, script.id));
+          if (twin) return text(twin);
+        }
+        // Un nouveau titre dit de quel vrai titre il part (25/12) : on le note, on ne bloque pas.
+        if (t !== script.title) {
+          const origin = cleanTitleOrigin(args.titre_origine);
+          notes.push(titleOriginRefusal(script.platform, t, origin));
+          if (origin) patch.source_reference = withTitleOrigin(script.source_reference, origin);
         }
         patch.title = t;
       }
@@ -414,7 +445,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         if (tooLong) return text(tooLong);
         // Contenu réécrit sans nouvelle accroche : l'accroche suit la première ligne dite.
         if (typeof args.accroche !== "string") {
-          const derived = hookFromContent(patch.content);
+          const derived = currentHook(patch.content, script.hook);
           if (derived) patch.hook = derived;
         }
       }
@@ -446,6 +477,22 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const trialHooks = parseTrialHooks(args.accroches_essai);
       if (trialHooks.length) patch.hook_variants = trialHooks;
       const newSubject = typeof patch.title === "string" && patch.title !== script.title && patch.content !== undefined;
+      // Nouveau texte : il dit de quelle transcription il part. Une petite correction ne redemande rien.
+      if (typeof patch.content === "string" && !source) {
+        const { data: cur } = await admin.from("coach_scripts").select("content").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+        const small = !newSubject && isSmallEdit((cur as { content?: string | null } | null)?.content, patch.content);
+        if (!small) {
+          const noSource = sourceRefusal(script.platform, null, patch.content);
+          if (noSource) return text(noSource);
+        }
+      }
+      if (source) {
+        if (typeof patch.content !== "string") return text("Donne aussi le contenu : la source se vérifie avec le texte. Rien n'a été enregistré.");
+        const badSource = sourceRefusal(script.platform, source, patch.content) ?? await copiedTextRefusal(patch.content);
+        if (badSource) return text(badSource);
+        const titleLine = typeof patch.source_reference === "string" ? patch.source_reference : script.source_reference;
+        patch.source_reference = withTitleOrigin(sourceReference(source, script.source_reference), null, titleLine);
+      }
       const staleHooks = staleTrialHooksRefusal(script.platform, newSubject, trialHooks);
       if (staleHooks) return text(staleHooks);
       if (Object.keys(patch).length === 1 && !(script.platform === "reel" && typeof args.sujet === "string")) return text("Aucun champ à modifier.");
@@ -478,24 +525,22 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const mismatch = captionAskRefusal(merged.instagram_caption, [merged.cta, merged.content]);
         if (mismatch) return text(mismatch);
       }
-      // Tournures d'IA absentes des transcripts : refusées, rien n'est modifié.
+      const objection = inventedObjectionRefusal(...[patch.title, patch.hook, patch.content, patch.cta, ...trialHooks].map((x) => (typeof x === "string" ? x : null)));
+      if (objection) return text(objection);
+      // Tournures, accroches, rythme : des remarques. Une phrase qui revient d'un
+      // reel à l'autre n'est plus signalée : une marque se reconnaît à ce qu'elle répète.
       const tics = findAiTics([patch.title, patch.hook, patch.content, patch.cta, patch.instagram_caption, ...trialHooks].filter((x): x is string => typeof x === "string").join("\n"));
-      if (tics.length) return text(aiTicsRefusal(tics));
-      // Accroches interdites (Bible J2), sur l'accroche ou le contenu modifiés.
+      if (tics.length) notes.push(aiTicsRefusal(tics));
       const weak = findWeakHooks(typeof patch.hook === "string" ? patch.hook : null, typeof patch.content === "string" ? patch.content : null);
-      if (weak.length) return text(weakHooksRefusal(weak));
-      // Répétitions entre scripts, « ton corps » et phrases hachées (23/12).
+      if (weak.length) notes.push(weakHooksRefusal(weak));
       if (typeof patch.content === "string") {
-        const repeated = bodyRefusal(script.platform, patch.content) ?? rhythmRefusal(script.platform, patch.content) ?? connectorRefusal(script.platform, patch.content);
-        if (repeated) return text(repeated);
+        const stranger = strangerRefusal(script.platform, patch.content);
+        if (stranger) return text(stranger);
+        notes.push(bodyRefusal(script.platform, patch.content), reportedSourceRefusal(script.platform, patch.content), rhythmRefusal(script.platform, patch.content), connectorRefusal(script.platform, patch.content));
       }
-      const official = officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"));
-      if (official) return text(official);
-      if ((script.platform === "reel" || script.platform === "youtube") && (typeof patch.content === "string" || typeof patch.cta === "string")) {
-        const { data: ready } = await admin.from("coach_scripts").select("content, cta").eq("coach_id", ownerId).eq("platform", script.platform).eq("status", "a_tourner").neq("id", script.id).limit(300);
-        const stamp = stampRefusal([patch.content, patch.cta].filter((x) => typeof x === "string").join("\n"), ((ready ?? []) as { content: string | null; cta: string | null }[]).map((r) => `${r.content ?? ""}\n${r.cta ?? ""}`), script.platform);
-        if (stamp) return text(stamp);
-      }
+      notes.push(officialToneRefusal(script.platform, [patch.content, patch.cta].filter((x) => typeof x === "string").join("\n")));
+      // Les mots que disent les créateurs (mesurés) : celui qu'on a écrit, et le leur.
+      if (typeof patch.content === "string") notes.push(...creatorWordNotes(patch.content), await unsaidWordsNote(patch.content));
       // La fin d'un reel est dite : elle reste dans le texte lu (lib/reel-ending.ts).
       if (script.platform === "reel" && (typeof patch.content === "string" || typeof patch.cta === "string")) {
         const { data: cur } = await admin.from("coach_scripts").select("content, cta, bullets").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
@@ -504,14 +549,15 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
         const ending = patch.cta !== undefined ? (patch.cta as string | null) : row?.cta;
         const full = withSpokenEnding(body, ending, row?.cta);
         if (full) patch.content = full;
-        // Nouvelle fin sans nouveaux points clés : leur dernière ligne suit.
-        const kept = patch.bullets === undefined && typeof patch.cta === "string" ? sanitizeBullets(row?.bullets) : null;
-        if (kept) patch.bullets = { ...kept, cta: patch.cta as string };
+        // Nouvelle fin sans nouveaux points clés : leur dernière ligne suit. Elle ne
+        // garde que ce qui se dit : une question reste dans la légende.
+        const kept = patch.bullets === undefined && patch.cta !== undefined ? sanitizeBullets(row?.bullets) : null;
+        if (kept) patch.bullets = { ...kept, cta: isSpokenAsk(patch.cta as string | null) ? (patch.cta as string) : "" };
       }
       // Sauvegarde l'ancien texte avant de le remplacer (colonne previous_version),
       // pour pouvoir revenir en arrière. Le plus ancien état reste dans `earlier_version`.
-      if (patch.title !== undefined || patch.hook !== undefined || patch.content !== undefined || patch.cta !== undefined || patch.instagram_caption !== undefined) {
-        const { data: before } = await admin.from("coach_scripts").select("title, hook, content, cta, pillar, source_reference, instagram_caption, previous_version").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
+      if (patch.bullets !== undefined || patch.title !== undefined || patch.hook !== undefined || patch.content !== undefined || patch.cta !== undefined || patch.instagram_caption !== undefined) {
+        const { data: before } = await admin.from("coach_scripts").select("title, hook, content, cta, pillar, bullets, source_reference, instagram_caption, previous_version").eq("id", script.id).eq("coach_id", ownerId).maybeSingle();
         if (before) {
           const { previous_version: older, ...current } = before as Record<string, unknown>;
           await admin.from("coach_scripts").update({ previous_version: { ...current, raison: "Modification via Claude", saved_at: new Date().toISOString(), ...(older ? { earlier_version: older } : {}) } }).eq("id", script.id).eq("coach_id", ownerId);
@@ -525,8 +571,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const ctaWarning = patch.cta !== undefined || patch.content !== undefined
         ? await ctaGuideRecap([patch.cta, patch.content].filter(Boolean).join("\n"), getLeadMagnetTitleByAnyKeyword).catch(() => "")
         : "";
-      if (patch.content_format) return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)), format ${getContentFormat(String(patch.content_format)).label}.${ctaWarning}`);
-      return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)).${ctaWarning}`);
+      if (patch.content_format) return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)), format ${getContentFormat(String(patch.content_format)).label}.${ctaWarning}${notesBlock(notes)}`);
+      return text(`Script « ${patch.title ?? script.title} » mis à jour (${Object.keys(patch).length - 1} champ(s)).${ctaWarning}${notesBlock(notes)}`);
     }
 
     case "publier_script": {
@@ -541,20 +587,27 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const res = await markScriptPublished(admin, ownerId, script.id);
       if (res.error) return text(res.error);
       if (res.already) return text(`« ${script.title} » était déjà publié.`);
-      return text(`« ${script.title} » marqué publié : il est rangé dans « Publiés » et reste récupérable.`);
+      return text(`« ${script.title} » marqué publié : il part à la corbeille du Studio, récupérable pendant 30 jours.`);
+    }
+
+    case "verifier_tournures": {
+      const asked = Array.isArray(args.expressions) ? args.expressions : [args.expressions];
+      const list = asked.map((e) => str(e, 80)).filter(Boolean).slice(0, 40);
+      if (!list.length) return text("Donne au moins une expression.");
+      return text(await saidReport(list));
     }
 
     case "lister_guides": {
       const limit = Math.round(numArg(args.nombre, 1, 50) ?? 15);
-      const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+      const base = APP_URL;
       if (args.mes_guides === true) {
         const mine = (await getCoachLeadMagnets(ownerId)).slice(0, limit);
-        return text(mine.length ? mine.map((g) => `- ${g.keyword} · ${g.title}${g.published ? "" : " (brouillon)"} · ${base}/ressources/${g.slug}`).join("\n") : "Tu n'as pas encore écrit de guide.");
+        return text(mine.length ? mine.map((g) => `- ${g.keyword} · ${g.title}${g.published ? "" : " (brouillon)"} · ${guideDmLink(base, g.slug, g.keyword)}`).join("\n") : "Tu n'as pas encore écrit de guide.");
       }
       const query = str(args.recherche, 100);
       const { items, total } = await searchLeadMagnets({ query: query || undefined, limit });
       if (!items.length) return text(query ? `Aucun guide ne correspond à « ${query} ».` : "Aucun guide publié.");
-      return text([`${total} guide(s)${query ? ` pour « ${query} »` : ""}, les ${items.length} premiers :`, ...items.map((g) => `- ${g.keyword} · ${g.title} · ${base}/ressources/${g.slug}`)].join("\n"));
+      return text([`${total} guide(s)${query ? ` pour « ${query} »` : ""}, les ${items.length} premiers :`, ...items.map((g) => `- ${g.keyword} · ${g.title} · ${guideDmLink(base, g.slug, g.keyword)}`)].join("\n"));
     }
 
     case "etat_du_systeme": {
@@ -637,9 +690,11 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const prog = await activeProgram(admin, ownerId);
       if (!prog || !prog.days.length) return text("Pas de programme actif dans EP Coaching pour l'instant.");
       const dow = isoDowOf(date);
-      const day = prog.days.find((d) => d.weekday === dow);
-      const { data: sessions } = await admin.from("sessions").select("id, day_label, is_completed").eq("client_id", ownerId).eq("session_date", date);
-      const ss = (sessions ?? []) as { id: string; day_label: string | null; is_completed: boolean }[];
+      const { data: sessions } = await admin.from("sessions").select("id, day_label, is_completed, session_date").eq("client_id", ownerId).gte("session_date", weekStartOf(date)).lte("session_date", date);
+      const week = (sessions ?? []) as { id: string; day_label: string | null; is_completed: boolean; session_date: string }[];
+      const ss = week.filter((s) => s.session_date === date);
+      // Même règle que l'appli : déjà faite plus tôt dans la semaine, on propose celle qui reste.
+      const day = sessionOfDay(prog.days, week.filter((s) => s.is_completed).map((s) => ({ day_label: s.day_label ?? "", session_date: s.session_date })), date);
       if (!day) {
         return text([
           `Programme « ${prog.name} » : aucune séance placée le ${DAYS[dow]}${ss.length ? `, mais une séance notée ce jour-là : ${ss.map((s) => s.day_label).join(", ")}` : " (jour de repos ou jour libre)"}.`,
@@ -691,7 +746,8 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const { isoDow } = nowInParis();
       const wanted = str(args.seance, 100);
       const byName = wanted && prog ? prog.days.map((d) => ({ d, s: fuzzyScore(d.day_label, wanted) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s)[0]?.d : undefined;
-      const plannedDay = byName ?? prog?.days.find((d) => d.weekday === isoDow);
+      const { data: doneRows } = byName || !prog ? { data: [] } : await admin.from("sessions").select("day_label, session_date").eq("client_id", ownerId).eq("is_completed", true).gte("session_date", weekStartOf(today)).lte("session_date", today);
+      const plannedDay = byName ?? (prog ? sessionOfDay(prog.days, (doneRows ?? []) as { day_label: string; session_date: string }[], today) ?? undefined : undefined);
       // Séance du jour déjà ouverte (même règle que l'appli : on reprend au
       // lieu d'en créer une deuxième), sinon on la démarre.
       let q = admin.from("sessions").select("id, day_label").eq("client_id", ownerId).eq("session_date", today).eq("is_completed", false).order("created_at", { ascending: false }).limit(1);
@@ -725,7 +781,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       const [{ data: logs }, { data: sessions }, { data: prs }, { data: foods }] = await Promise.all([
         admin.from("daily_logs").select("log_date, weight_morning, steps, sleep_hours").eq("client_id", ownerId).gte("log_date", since).order("log_date"),
         admin.from("sessions").select("session_date").eq("client_id", ownerId).eq("is_completed", true).gte("session_date", since),
-        admin.from("personal_records").select("exercise_name, weight_kg, reps, achieved_at").eq("client_id", ownerId).gte("achieved_at", since).order("achieved_at", { ascending: false }).limit(20),
+        admin.from("personal_records").select("exercise_name, weight_kg, reps, achieved_at").eq("client_id", ownerId),
         readFollowedFood([ownerId], since),
       ]);
       const L = (logs ?? []) as { log_date: string; weight_morning: number | null; steps: number | null; sleep_hours: number | null }[];
@@ -749,7 +805,7 @@ export async function callDailyTool(ownerId: string, role: Role, name: string, a
       if (sleep.length) lines.push(`Sommeil moyen : ${fr(sleep.reduce((s, x) => s + x, 0) / sleep.length, 1)} h.`);
       const foodDays = new Set(((foods ?? []) as { logged_at: string }[]).map((f) => f.logged_at)).size;
       lines.push(`Nutrition notée ${foodDays} jour(s) sur ${weeks * 7}.`);
-      const P = (prs ?? []) as { exercise_name: string; weight_kg: number; reps: number | null; achieved_at: string }[];
+      const P = realRecords((prs ?? []) as { exercise_name: string; weight_kg: number; reps: number | null; achieved_at: string }[]).filter((p) => p.achieved_at >= since).reverse().slice(0, 20);
       lines.push(P.length ? `Records battus : ${P.map((p) => `${p.exercise_name} ${fr(Number(p.weight_kg), 1)} kg${p.reps ? ` × ${p.reps}` : ""} (${p.achieved_at})`).join(", ")}.` : "Pas de nouveau record sur la période.");
       return text(lines.join("\n"));
     }

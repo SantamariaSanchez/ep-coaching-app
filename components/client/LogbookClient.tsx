@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -18,10 +19,12 @@ import type { CheckIn } from "@/utils/checkins";
 import { Play, TrendingUp, Scale, ChevronDown } from "lucide-react";
 import ExerciseProgressionChart from "@/components/ui/ExerciseProgressionChart";
 import HighlightsStrip from "@/components/ui/HighlightsStrip";
+import YearCardRow from "@/components/client/YearCardRow";
 import Pic from "@/components/ui/Pic";
 import { sessionPic } from "@/lib/pics";
 import { accessoriesForSession, ALWAYS_ACCESSORIES } from "@/lib/session-accessories";
 import ClientProgressCharts from "@/components/ui/ClientProgressCharts";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import SessionHistoryCard from "@/components/ui/SessionHistoryCard";
 
 interface Props {
@@ -69,12 +72,13 @@ function StartSessionButton({
   bag: string[];
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const { start, loading, error: startError } = useStartSession(sessionBasePath);
 
   // Une ligne : la dernière fois, puis ce qu'il faut glisser dans le sac.
   const sub = [
-    lastSession && new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
-    ...bag.map((a) => t(a).toLowerCase()),
+    lastSession && new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
+    bag.length > 0 && `${t("dans le sac :")} ${bag.map((a) => t(a).toLowerCase()).join(", ")}`,
   ].filter(Boolean).join(", ");
 
   function handleStart() {
@@ -91,7 +95,7 @@ function StartSessionButton({
       <Pic name={sessionPic(dayLabel, muscleGroups)} size={44} />
       <span className="ep-tile-text">
         <strong>{dayLabel}</strong>
-        {sub && <small>{sub}</small>}
+        {sub && <small className="block first-letter:uppercase">{sub}</small>}
       </span>
       <span className="ep-play-btn" aria-label={t("Démarrer")}>
         {loading
@@ -151,7 +155,7 @@ function FreeSessionButton({ sessionBasePath, primary = false }: { sessionBasePa
       <button onClick={() => setAsking(true)} className="ep-play-hero">
         <span className="flex-1 min-w-0 text-left">
           <span className="ep-play-hero-title">{t("Séance libre")}</span>
-          <span className="block text-[15px] mt-2 opacity-75">{t("Tu choisis tes exercices au fil de la séance.")}</span>
+          <span className="block text-[15px] mt-2">{t("Tu choisis tes exercices au fil de la séance.")}</span>
         </span>
         <span className="ep-play-btn ep-play-btn--lg" aria-hidden>
           <Play size={20} fill="currentColor" strokeWidth={0} style={{ marginLeft: 3 }} />
@@ -291,6 +295,7 @@ export default function LogbookClient({
   accessoriesByName = {},
 }: Props) {
   const t = useT();
+  const quiet = useQuietFood();
   const router = useRouter();
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -317,7 +322,7 @@ export default function LogbookClient({
 
   return (
     <div className="px-4 pt-1 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Logbook")}</h1>
+      <div className="ep-page-head" style={{ paddingTop: 10 }}><h1 className="ep-page-title">{t("Logbook")}</h1></div>
 
       {/* ── Séance en cours ── */}
       {activeSession && (
@@ -363,18 +368,16 @@ export default function LogbookClient({
           })}
 
           {(!program || program.days.length === 0) && (
-            <div className="px-1 pb-2">
-              <p className="text-sm leading-relaxed text-(--ep-ink)/60">
-                {isFree
-                  ? t("Aucun programme actif. Crée ton programme ou démarre une séance libre.")
-                  : t("Aucun programme actif. Démarre une séance libre ou contacte ton coach.")}
-              </p>
-            </div>
+            isFree
+              ? <Link href="/dashboard/client/program" className="ep-btn-primary w-full mb-3">{t("Créer mon programme")}</Link>
+              : <p className="px-1 pb-2 text-sm leading-relaxed text-(--ep-muted)">{t("Ton programme arrive. En attendant, tu peux faire une séance libre.")}</p>
           )}
 
-          <FreeSessionButton sessionBasePath={sessionBasePath} primary={!program || program.days.length === 0} />
+          <FreeSessionButton sessionBasePath={sessionBasePath} primary={!isFree && (!program || program.days.length === 0)} />
         </div>
       </section>
+
+      <YearCardRow sessions={sessions} />
 
       <HighlightsStrip records={records} />
 
@@ -433,7 +436,7 @@ export default function LogbookClient({
               )}
               <Link
                 href={sessionBasePath}
-                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/65 transition-colors py-2"
+                className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-strong) transition-colors py-2"
               >
                 {t("Revenir aux dernières séances")}
               </Link>
@@ -455,7 +458,7 @@ export default function LogbookClient({
         </div>
       </details>
 
-      {checkins.length > 0 && (
+      {!quiet && checkins.length > 0 && (
         <details className="ep-disclosure">
           <summary>
             <span className="ep-disclosure-icon" aria-hidden><Scale size={20} strokeWidth={1.9} /></span>

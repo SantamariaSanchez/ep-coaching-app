@@ -8,6 +8,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Trash2, X } from "lucide-react";
+import DateField from "@/components/ui/DateField";
 import { addPerformanceEntryAction, deletePerformanceEntryAction } from "@/app/actions/performance";
 import { updatePracticeAction } from "@/app/actions/app-setup";
 import type { LogbookRecords } from "@/lib/training-styles";
@@ -27,6 +28,7 @@ export default function PerformanceHub({
   entries,
   bodyweightKg,
   isWoman,
+  isMan = false,
   readOnly = false,
   currentPractices = [],
   logbook,
@@ -35,6 +37,7 @@ export default function PerformanceHub({
   entries: PerformanceEntry[];
   bodyweightKg: number | null;
   isWoman: boolean;
+  isMan?: boolean;
   readOnly?: boolean;
   currentPractices?: string[];
   logbook?: LogbookRecords;
@@ -53,6 +56,7 @@ export default function PerformanceHub({
     return (
       <PracticePicker
         current={currentPractices}
+        isMan={isMan}
         onSave={(list) =>
           startTransition(async () => {
             const res = await safeAction(() => updatePracticeAction(list));
@@ -205,14 +209,14 @@ export default function PerformanceHub({
 const PRACTICE_OF: Partial<Record<DisciplineKey, string>> = { prepa: "bodybuilding_compet" };
 const practiceOf = (k: DisciplineKey) => PRACTICE_OF[k] ?? k;
 
-function PracticePicker({ current, onSave, pending, error }: { current: string[]; onSave: (l: string[]) => void; pending: boolean; error: string | null }) {
+function PracticePicker({ current, isMan, onSave, pending, error }: { current: string[]; isMan: boolean; onSave: (l: string[]) => void; pending: boolean; error: string | null }) {
   const t = useT();
   const practices = new Set(DISCIPLINES.map((d) => practiceOf(d.key)));
   const [sel, setSel] = useState<string[]>(current.filter((c) => practices.has(c)));
   return (
     <div className="ep-stack">
       <div className="ep-group">
-        {DISCIPLINES.map((d) => {
+        {DISCIPLINES.filter((d) => !isMan || d.key !== "maternite").map((d) => {
           const value = practiceOf(d.key);
           const on = sel.includes(value);
           return (
@@ -248,7 +252,7 @@ function EntrySheet({ kinds, title, onClose, onSubmit, pending, error }: { kinds
       <div role="dialog" aria-modal="true" aria-label={title} className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-(--ep-s1) p-5 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <p className="text-[20px] font-semibold tracking-tight text-(--ep-strong)">{title}</p>
-          <button aria-label={t("Fermer")} onClick={onClose} className="w-10 h-10 flex items-center justify-center text-(--ep-ink)/60"><X size={18} /></button>
+          <button aria-label={t("Fermer")} onClick={onClose} className="w-10 h-10 flex items-center justify-center text-(--ep-muted)"><X size={18} /></button>
         </div>
         {kinds.length > 1 && (
           <div className="flex gap-1.5 mb-3 flex-wrap" role="radiogroup" aria-label={t("Type de saisie")}>
@@ -260,10 +264,10 @@ function EntrySheet({ kinds, title, onClose, onSubmit, pending, error }: { kinds
           </div>
         )}
         <div className="space-y-5">
-          <label className="block">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-[15px] font-medium text-(--ep-ink)">{t("Date")}</span>
-            <input type="date" value={date} max={todayIso()} onChange={(e) => setDate(e.target.value)} className="ep-input mt-2" />
-          </label>
+            <DateField value={date} max={todayIso()} onChange={setDate} label={t("Date")} />
+          </div>
           {kind.fields.map((f) => (
             <FieldInput key={f.key} field={f} value={values[f.key] ?? ""} onChange={(v) => set(f.key, v)} />
           ))}

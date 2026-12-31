@@ -29,10 +29,8 @@ export async function disconnectOura(): Promise<{ error?: string }> {
   }
 }
 
-// Heure de coucher/lever visée (MASTERCLASS.md — bilan en 2 temps,
-// 2026-08-15) : réglage 1-1 avec l'utilisateur, sert de référence à
-// lib/daily-gate.ts (bilan du soir déclenché 15 min avant target_bedtime)
-// et à la régularité affichée dans ce même onglet Sommeil.
+// Heure de coucher et de lever visées : la régularité affichée dans l'onglet
+// Sommeil s'y compare.
 export async function updateSleepSchedule(
   _prev: { error?: string; success?: boolean } | null,
   formData: FormData

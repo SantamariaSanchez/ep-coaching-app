@@ -45,9 +45,9 @@ export const PHASE_LABELS: Record<CoachingPhase, string> = {
 };
 
 export const PHASE_DESCRIPTIONS: Record<CoachingPhase, string> = {
-  calibrage: "Vérifie que le client suit vraiment le programme avant d'aller plus loin.",
-  optimisation: "Adhésion confirmée, place à l'ajustement fin du programme et de la nutrition.",
-  performance: "Phase avancée, orientée résultats maximaux ou échéance proche.",
+  calibrage: "On vérifie que le plan tient dans sa vie avant d'aller plus loin.",
+  optimisation: "Elle suit bien : on ajuste le programme et la nutrition.",
+  performance: "On pousse, pour une date précise.",
 };
 
 export const PHASE_ORDER: CoachingPhase[] = ["calibrage", "optimisation", "performance"];
@@ -65,11 +65,6 @@ export const PHASE_DEFAULT_WEEKS: Record<CoachingPhase, number> = {
   performance: 4,
 };
 export const MAX_PHASE_WEEKS = 52;
-
-export function nextPhase(phase: CoachingPhase): CoachingPhase | null {
-  const idx = PHASE_ORDER.indexOf(phase);
-  return idx >= 0 && idx < PHASE_ORDER.length - 1 ? PHASE_ORDER[idx + 1] : null;
-}
 
 export interface CoachingPhaseState {
   phase: CoachingPhase;
@@ -130,7 +125,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-sessions-faible",
         severity: "warning",
-        text: `Séances insuffisamment loguées en calibrage (${sessionsSignal.detail}), envisage un appel pour comprendre ce qui bloque.`,
+        text: "Peu de séances notées : appelle-la pour comprendre ce qui bloque.",
       });
     }
 
@@ -139,7 +134,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-nutrition-faible",
         severity: "warning",
-        text: `Nutrition peu loguée en calibrage (${nutritionSignal.detail}), vérifie que le client sait bien utiliser le suivi alimentaire.`,
+        text: "Peu de repas notés : montre-lui comment noter en une phrase.",
       });
     }
 
@@ -148,7 +143,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-bilan-faible",
         severity: "info",
-        text: `Bilan quotidien peu rempli (${bilanSignal.detail}), un rappel court suffit souvent à relancer l'habitude.`,
+        text: "Bilan du jour peu rempli : un message court suffit souvent.",
       });
     }
 
@@ -157,7 +152,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-checkin-faible",
         severity: "warning",
-        text: `Check-in hebdo pas à jour (${checkinSignal.detail}), relance le client avant la fin de la semaine.`,
+        text: "Check-in en retard : écris-lui avant la fin de la semaine.",
       });
     }
 
@@ -168,7 +163,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-prolonge",
         severity: "warning",
-        text: `Calibrage depuis ${ageWeeks} semaines sans adhésion claire, envisage un appel de recadrage ou de vérifier que le format actuel convient vraiment au client.`,
+        text: `${ageWeeks} semaines de calibrage et le rythme ne prend pas : simplifie son plan avant d'aller plus loin.`,
       });
     }
 
@@ -178,7 +173,7 @@ export function generateCoachingPhaseSuggestions(
       s.push({
         id: "calibrage-pret",
         severity: "info",
-        text: `Adhésion solide depuis le début du calibrage (${ageWeeks} semaines), prêt à passer en phase Optimisation ?`,
+        text: `Elle suit bien depuis ${ageWeeks} semaines : tu peux passer en optimisation.`,
       });
     }
   }
@@ -200,7 +195,7 @@ export function generateCoachingPhaseSuggestions(
     s.push({
       id: "optimisation-longue",
       severity: "info",
-      text: `En optimisation depuis ${ageWeeks} semaines, la phase Performance peut avoir du sens si le client vise une échéance ou des résultats maximaux.`,
+      text: `En optimisation depuis ${ageWeeks} semaines, passe en performance si elle vise une date précise.`,
     });
   }
 

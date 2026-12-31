@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase, type SupabaseBrowser } from "@/lib/supabase-lazy";
 import { roleBadge } from "@/utils/auth-client";
 import RoleBadge from "@/components/ui/RoleBadge";
 import { safeExternalUrl } from "@/lib/sanitize";
@@ -66,8 +66,8 @@ export default function NotificationBell({
   useEffect(() => {
     refreshCount();
 
-    const supabase = createClientSupabase();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let supabase: SupabaseBrowser | null = null;
+    let channel: ReturnType<SupabaseBrowser["channel"]> | null = null;
     // Deux garde-fous (erreur "cannot add postgres_changes callbacks after
     // subscribe()" vue en test navigateur le 2026-09-25) : si le composant
     // est démonté avant la fin de getUser(), on n'ouvre jamais le canal
@@ -75,10 +75,11 @@ export default function NotificationBell({
     // canal (le client Supabase est partagé : le même nom renvoyait le canal
     // déjà abonné d'une autre instance).
     let cancelled = false;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const user = session?.user;
+    (async () => {
+      const client = (supabase = await loadSupabase());
+      const user = (await client.auth.getSession()).data.session?.user;
       if (!user || cancelled) return;
-      channel = supabase
+      channel = client
         .channel(`nav-notifications-${user.id}-${Math.random().toString(36).slice(2)}`)
         .on(
           "postgres_changes",
@@ -86,7 +87,7 @@ export default function NotificationBell({
           () => refreshCount()
         )
         .subscribe();
-    });
+    })().catch(() => {});
 
     function handleClickOutside(e: MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
@@ -95,7 +96,7 @@ export default function NotificationBell({
     return () => {
       cancelled = true;
       document.removeEventListener("mousedown", handleClickOutside);
-      if (channel) supabase.removeChannel(channel);
+      if (channel) supabase?.removeChannel(channel);
     };
   }, []);
 

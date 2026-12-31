@@ -3,6 +3,9 @@
 // pas ici), le reste si.
 import type { Answers } from "@/lib/onboarding-questions";
 
+/** Le questionnaire d'arrivée. L'accueil y range déjà le lieu et le nombre de séances choisis avant le compte. */
+export const ARRIVAL_DRAFT = "ep-arrivee-v2";
+
 export interface Draft { answers: Answers; phase?: string; at: number }
 
 export function parseDraft(raw: string | null): Draft | null {

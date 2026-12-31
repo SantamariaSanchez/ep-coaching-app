@@ -8,6 +8,7 @@
 // quelle que soit la façon de travailler de chacun.
 
 import { KINDS, isClosedStage, type RecordKind } from "@/lib/staff-roles";
+import { frNumber } from "./fr-number";
 
 export interface StaffRecord {
   id: string;
@@ -105,7 +106,7 @@ function num(v: unknown): number {
 const eur = (v: number) => {
   const cents = Math.round(v * 100) / 100;
   const digits = Number.isInteger(cents) ? 0 : 2;
-  return `${cents.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })} €`;
+  return `${frNumber(cents, { minimumFractionDigits: digits, maximumFractionDigits: digits })} €`;
 };
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 const ratio = (a: number, b: number) => (b > 0 ? a / b : 0);
@@ -331,7 +332,7 @@ export function computeKpis(
         { label: "Opportunités confirmées ce mois", value: String(confirmed), tone: "good" },
         { label: "Publiées ce mois", value: String(published.length) },
         { label: "En discussion", value: String(inTalks) },
-        { label: "Audience touchée ce mois", value: audience.toLocaleString("fr-FR") },
+        { label: "Audience touchée ce mois", value: frNumber(audience) },
         ...tasksBlock(records, today),
       ];
     }
@@ -492,17 +493,6 @@ export function todayAgenda(records: StaffRecord[], now: Date = new Date()): Sta
   return records
     .filter((r) => r.kind === "appointment" && r.status === "planifie" && r.due_at && parisDate(r.due_at) === today)
     .sort((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
-}
-
-export function overdueItems(records: StaffRecord[], now: Date = new Date()): StaffRecord[] {
-  const today = parisDate(now);
-  const nowIso = now.toISOString();
-  return records.filter((r) => {
-    if (r.kind === "report" || r.kind === "appointment") return false;
-    if (isOverdue(r, today)) return true;
-    // Relances et prochains contacts dépassés (CRM, suivis, candidats).
-    return !!r.due_at && r.due_at < nowIso && !isClosedStage(r.kind, r.status) && r.kind !== "opportunity";
-  });
 }
 
 export function kindLabel(kind: RecordKind): string {

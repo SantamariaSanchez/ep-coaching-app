@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { readFollowedFood } from "@/lib/followed-food-server";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -57,6 +59,7 @@ interface ClientRow {
   checkin_day: number | null;
   last_stagnation_escalation_at: string | null;
   onboarding_completed_at: string;
+  notification_preferences: unknown;
 }
 
 export async function GET(req: Request) {
@@ -77,13 +80,17 @@ export async function GET(req: Request) {
 
   const { data: clients } = await supabase
     .from("profiles")
-    .select("id, full_name, coach_id, checkin_day, last_stagnation_escalation_at, onboarding_completed_at")
+    .select("id, full_name, coach_id, checkin_day, last_stagnation_escalation_at, onboarding_completed_at, notification_preferences")
     .eq("role", "client")
+    // Seulement les clientes accompagnées : une membre gratuite n'a pas de coach
+    // à appeler, et sa séquence à elle s'arrête (weekly-reengagement).
+    .eq("subscription_status", "active")
     .not("onboarding_completed_at", "is", null)
     .or(`last_stagnation_escalation_at.is.null,last_stagnation_escalation_at.lt.${cooldownCutoff}`);
 
   let escalated = 0;
-  const checked = (clients as ClientRow[] | null) ?? [];
+  // « Je pars » : elle a prévenu, ni elle ni son coach ne sont alertés.
+  const checked = ((clients as ClientRow[] | null) ?? []).filter((c) => !awayUntil(c.notification_preferences, todayInParis()));
 
   for (const client of checked) {
     const reasons: string[] = [];
@@ -146,7 +153,7 @@ export async function GET(req: Request) {
     await notifyUser(client.id, {
       type: "stagnation_escalation",
       title: "On fait le point ?",
-      body: `${reasonText.charAt(0).toUpperCase() + reasonText.slice(1)} n'a pas bougé depuis un moment. Réserve un appel avec ton coach pour ajuster ce qui coince.`,
+      body: "Ta semaine a peut-être été chargée. Réserve un appel, et on adapte ton plan à ce que t'arrives à faire.",
       url: "/dashboard/client/live/reserver",
     });
 

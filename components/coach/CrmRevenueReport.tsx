@@ -18,7 +18,7 @@ export default function CrmRevenueReport({ bySource, plans, videos = [], t }: { 
         {[...bySource].sort((a, b) => b.collected - a.collected || b.clients - a.clients || b.leads - a.leads).map((r) => (
           <li key={r.key}>
             <span>{t(r.label)}</span>
-            <b>{r.collected ? formatEuros(r.collected) : r.clients ? `${r.clients} ${t(r.clients > 1 ? "clientes" : "cliente")}` : r.leads}</b>
+            <b>{r.collected ? formatEuros(r.collected) : r.clients ? `${r.clients} ${t(r.clients > 1 ? "clients" : "client")}` : r.leads}</b>
             <i style={{ width: `${(r.leads / max) * 100}%` }} />
           </li>
         ))}
@@ -28,7 +28,7 @@ export default function CrmRevenueReport({ bySource, plans, videos = [], t }: { 
           <div className="ep-sec-head"><h2>{t("Vidéos citées")}</h2></div>
           <div className="ep-group">
             {videos.slice(0, 8).map((v, i) => (
-              <div key={`${v.email}-${i}`} className="ep-group-row"><span className="ep-group-text"><strong>{v.text}</strong></span><span className="ep-group-side" data-tone={v.client ? "good" : undefined}>{t(v.client ? "Cliente" : "Audit")}</span></div>
+              <div key={`${v.email}-${i}`} className="ep-group-row"><span className="ep-group-text"><strong>{v.text}</strong></span><span className="ep-group-side" data-tone={v.client ? "good" : undefined}>{t(v.client ? "Client" : "Audit")}</span></div>
             ))}
           </div>
         </section>

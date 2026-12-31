@@ -35,7 +35,7 @@ const PLATFORM_SPECS: PlatformSpec[] = [
     label: "Carrousel Instagram",
     defaultOn: true,
     instruction:
-      "Un carrousel Instagram de 5 à 7 slides (une accroche forte en slide 1, une idée clé par slide ensuite, une slide de CTA finale qui invite à rejoindre EP Coaching ou à télécharger le guide complet)",
+      "Un carrousel Instagram de 5 à 7 slides (une accroche forte en slide 1, une idée clé par slide ensuite, une slide de CTA finale qui invite à rejoindre EP Coaching)",
   },
   {
     id: "legende",
@@ -139,7 +139,7 @@ function buildPrompt(guide: GuideMagnet, sujet: string, angle: string, platformI
 
   return `${VOCABULARY_PROMPT_BLOCK}
 
-Tu es le community manager d'EP Coaching, coaching en ligne pour les femmes de 18 ans et plus qui débutent la muscu et veulent perdre du gras sans culpabiliser. Identité de marque : direct, concret, orienté action, jamais putaclic, jamais de superlatif vide ("incroyable", "révolutionnaire"), jamais de tiret em/en (—) nulle part dans ce que tu écris (virgule ou point à la place). Règle non négociable (retour direct 2026-09-16) : sur Instagram, zéro ton "étude"/jargon, simple au point qu'un enfant de 5 ans comprenne du premier coup, et qui parle/ce qu'il fait doit être clair dans les 3 premières secondes ou en légende, sans exception.
+Tu écris pour Emmanuel Santamaria Sanchéz, coach sportif en ligne. Il parle à un débutant de 18 ans ou plus, femme ou homme, qui doute de son corps et veut vraiment changer : à « tu », un seul problème et une situation exacte par post. Identité de marque : direct, concret, orienté action, jamais putaclic, jamais de superlatif vide ("incroyable", "révolutionnaire"), jamais de tiret em/en (—) nulle part dans ce que tu écris (virgule ou point à la place). Règle non négociable (retour direct 2026-09-16) : sur Instagram, zéro ton "étude"/jargon, simple au point qu'un enfant de 5 ans comprenne du premier coup, et qui parle/ce qu'il fait doit être clair dans les 3 premières secondes ou en légende, sans exception.
 
 Voici un guide déjà publié sur le site, sers-t'en comme matière première :
 

@@ -15,12 +15,23 @@ import { safeAction } from "@/lib/safe-action";
 import { timeAgo } from "@/lib/time-ago";
 import type { CommunityPost, CommunityPostType } from "@/utils/community";
 
+/** Une photo qui ne s'ouvre plus disparaît, au lieu d'une image cassée. */
+function FeedPhoto({ src, alt }: { src: string; alt: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  // Une page déjà affichée a pu rater la photo avant que React écoute l'erreur.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={(el) => { if (el?.complete && el.naturalWidth === 0 && el.currentSrc) setBroken(true); }} src={src} alt={alt} loading="lazy" onError={() => setBroken(true)} />;
+}
+
 /** Le fil : un visage, une phrase, une photo. Le reste dans l'appui long. */
-export default function CommunityFeed({ type, initialPosts, initialNextCursor, isCoach, isPlatformOwner = false, currentUserId, initialShareText }: {
+export default function CommunityFeed({ type, initialPosts, initialNextCursor, isCoach, canWriteCoach = false, isPlatformOwner = false, currentUserId, initialShareText }: {
   type: CommunityPostType;
   initialPosts: CommunityPost[];
   initialNextCursor: string | null;
   isCoach: boolean;
+  /** Sans coach, on n'envoie personne vers une messagerie fermée. */
+  canWriteCoach?: boolean;
   isPlatformOwner?: boolean;
   currentUserId?: string | null;
   initialShareText?: string;
@@ -113,8 +124,9 @@ export default function CommunityFeed({ type, initialPosts, initialNextCursor, i
   return (
     <>
       {menu}
-      <div className="ep-page-head">
-        <h1 className="ep-page-title">{t(victory ? "Victoires" : "Questions")}</h1>
+      {/* L'onglet du haut dit déjà le nom de la page. */}
+      <h1 className="sr-only">{t(victory ? "Victoires" : "Questions")}</h1>
+      <div className="ep-page-head" style={{ justifyContent: "flex-end", margin: posts.length > 0 ? undefined : 0 }}>
         {posts.length > 0 && <button type="button" className="ep-round-btn" onClick={() => setWriting(true)} aria-label={t(victory ? "Partager une victoire" : "Poser une question")}><Plus size={22} aria-hidden /></button>}
       </div>
 
@@ -131,12 +143,11 @@ export default function CommunityFeed({ type, initialPosts, initialNextCursor, i
             <article key={p.id} {...hold(p)}>
               <header>
                 <Link href={`${basePath}/profile/${p.author_id}`} aria-label={p.author_name}><Face name={p.author_name} src={p.author_avatar_url} /></Link>
-                <span><Link href={`${basePath}/profile/${p.author_id}`}>{p.author_name}</Link><small>{p.author_role === "coach" ? `${t("Coach")}, ` : ""}{timeAgo(p.created_at)}</small></span>
+                <span><Link href={`${basePath}/profile/${p.author_id}`}>{p.author_name}</Link><small suppressHydrationWarning>{p.author_role === "coach" ? `${t("Coach")}, ` : ""}{timeAgo(p.created_at)}</small></span>
                 {p.type === "question" && p.status === "answered" && <CircleCheck size={20} className="ep-feed-ok" aria-label={t("Répondu")} />}
               </header>
               <p>{p.content}</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {p.image_url && <img src={p.image_url} alt={`${t("Photo de")} ${p.author_name}`} loading="lazy" />}
+              {p.image_url && <FeedPhoto src={p.image_url} alt={`${t("Photo de")} ${p.author_name}`} />}
               <footer>
                 <button type="button" aria-pressed={p.reacted_by_me} aria-label={t("Bravo")} onClick={() => void like(p)}><Heart size={24} strokeWidth={1.8} fill={p.reacted_by_me ? "currentColor" : "none"} aria-hidden />{p.reaction_count > 0 && p.reaction_count}</button>
                 <button type="button" aria-label={t("Réponses")} onClick={() => setTalk(p.id)}><MessageCircle size={23} strokeWidth={1.8} aria-hidden />{p.comment_count > 0 && p.comment_count}</button>
@@ -147,7 +158,7 @@ export default function CommunityFeed({ type, initialPosts, initialNextCursor, i
         </div>
       )}
 
-      {writing && <PostComposer type={type} initial={initialShareText} privateHref={isCoach ? undefined : `${basePath}/messages`} onPosted={() => void reload()} onClose={() => setWriting(false)} />}
+      {writing && <PostComposer type={type} initial={initialShareText} privateHref={canWriteCoach ? `${basePath}/messages` : undefined} onPosted={() => void reload()} onClose={() => setWriting(false)} />}
       {open && (
         <PostComments
           post={open}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, rhythmRefusal, stampRefusal, wordsPerSentence } from "../script-repetition";
+import { bodyRefusal, connectorRefusal, connectorStartShare, findStamps, officialToneRefusal, reportedSourceRefusal, rhythmRefusal, stampRefusal, strangerRefusal, wordsPerSentence } from "../script-repetition";
 
 test("« ton corps » : une fois dans un reel, deux dans une vidéo longue", () => {
   assert.equal(bodyRefusal("reel", "Ton corps garde de l'eau après un repas salé."), null);
@@ -31,6 +31,8 @@ test("tampon : une phrase déjà dans trois autres scripts est refusée, le CTA 
 test("tampon : les petits mots de liaison (« parce qu'il y a ») ne sont pas des tampons", () => {
   const others = Array(5).fill("Tu payes plus parce qu'il y a une option.");
   assert.equal(stampRefusal("Et en fait non, parce qu'il y a cinquante-deux semaines.", others), null);
+  const gym = Array.from({ length: 4 }, () => "Depuis que tu vas à la salle, tu fais 2 séances par semaine.");
+  assert.equal(stampRefusal("Personne sait que tu vas à la salle.", gym), null);
 });
 
 test("tampon YouTube : une phrase recopiée est refusée, la présentation et la phrase santé restent permises", () => {
@@ -72,4 +74,39 @@ test("une histoire racontée à l'oral passe, le slogan symétrique non", () => 
   assert.equal(connectorRefusal("reel", recit), null);
   const slogan = "Tu manges bien, et tu grossis. " + recit;
   assert.match(connectorRefusal("reel", slogan) ?? "", /deux morceaux/);
+});
+
+// 25/12/2026 : une vidéo racontait le podcast d'un autre du début à la fin.
+test("une vidéo dit l'avis d'Emmanuel, elle ne résume pas le podcast d'un autre", () => {
+  const filler = "Tu fais ta séance, tu notes ton poids et tu rentres manger un vrai repas avec du riz et du poulet. ";
+  const resume = ("Elle dit que le midi compte. Il répond que oui. Elle explique pourquoi. " + filler).repeat(4);
+  assert.match(reportedSourceRefusal("youtube", resume)!, /12 fois/);
+  assert.match(reportedSourceRefusal("reel", "Le coach du podcast est d'accord. " + filler + "La coach de la vidéo aussi.")!, /ton avis/);
+  // Une histoire vraie garde quelques « elle raconte », et un dialogue reste un dialogue.
+  assert.equal(reportedSourceRefusal("youtube", "Elle raconte ça dans une vidéo. " + filler.repeat(12) + "Elle dit que ça a pris 2 ans."), null);
+  assert.equal(reportedSourceRefusal("reel", "Il me dit : « tu viens ? ». Je lui dis non. Il lui dit que c'est dommage. " + filler), null);
+  assert.equal(reportedSourceRefusal("linkedin", resume), null);
+});
+
+test("« je pense que c'est le » se dit partout : ce n'est pas une phrase collée", () => {
+  const others = ["Moi je pense que c'est le stress.", "Franchement je pense que c'est le plus dur.", "En vrai je pense que c'est le début."];
+  assert.equal(stampRefusal("Bon, je pense que c'est le gluten.", others), null);
+});
+
+test("la vie d'un inconnu est refusée partout, pas les gens croisés dans sa propre scène", () => {
+  for (const line of [
+    "Y'a un gars, il dit que tout le monde calcule tout.",
+    "Y'a une femme, dans un vlog, elle parlait du travail.",
+    "C'est l'histoire d'une maman. Elle avait 40 ans.",
+    "C'est un entrepreneur belge qui raconte ça.",
+    "Écoute ce qui est arrivé à un mec.",
+  ]) assert.match(strangerRefusal("reel", line)!, /inconnu/, line);
+  for (const line of [
+    "Et si y'a un mec à côté qui vient t'expliquer un truc, tu dis merci.",
+    "Au travail, on te dit que t'as changé.",
+    "Imagine, t'es coiffeur, et t'as une cliente qui trouve ça cher.",
+    "Ta copine elle te raconte sa rupture.",
+  ]) assert.equal(strangerRefusal("reel", line), null, line);
+  assert.match(strangerRefusal("linkedin", "Y'a un gars, il dit non.")!, /inconnu/);
+  assert.equal(strangerRefusal(null, "Y'a un gars, il dit non."), null);
 });

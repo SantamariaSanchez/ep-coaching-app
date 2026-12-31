@@ -55,7 +55,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
         <Clock size={12} /> {weekend ? "Week-end" : current ? "En ce moment" : next ? `Ensuite, à ${next.start}` : "Journée terminée"}
       </p>
       {weekend ? (
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0, lineHeight: 1.6 }}>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0, lineHeight: 1.6 }}>
           Pas de routine le week-end. Tes actions en attente restent listées à côté si tu veux prendre de l&apos;avance.
         </p>
       ) : focus ? (
@@ -63,7 +63,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
           <p style={{ fontSize: 17, fontWeight: 600, color: "var(--ep-ink)", margin: "0 0 4px" }}>
             {focus.title} <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ep-muted)" }}>{focus.start} à {focus.end}</span>
           </p>
-          <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.65)", margin: "0 0 10px", lineHeight: 1.6 }}>{focus.detail}</p>
+          <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "0 0 10px", lineHeight: 1.6 }}>{focus.detail}</p>
           {focus.href && (
             <Link href={focus.href} className="ep-btn-primary" style={{ height: 36, padding: "0 14px", fontSize: 11, textDecoration: "none", display: "inline-flex" }}>
               Y aller
@@ -71,7 +71,7 @@ export function MyDay({ playbook, hhmm, isoDow }: { playbook: Playbook; hhmm: st
           )}
         </>
       ) : (
-        <p style={{ fontSize: 13, color: "rgba(var(--ep-ink-rgb),0.65)", margin: 0 }}>Ta routine du jour est terminée. Pense à ton rapport si ce n&apos;est pas fait.</p>
+        <p style={{ fontSize: 13, color: "var(--ep-muted)", margin: 0 }}>Ta routine du jour est terminée. Pense à ton rapport si ce n&apos;est pas fait.</p>
       )}
 
       {!weekend && (
@@ -116,7 +116,7 @@ export function LoggingGuide({ playbook }: { playbook: Playbook }) {
             <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--ep-ink)" }}>
               {r.when} <span style={{ fontWeight: 600, color: "var(--ep-muted)" }}>· {MODULES[r.where].label}</span>
             </span>
-            <span style={{ display: "block", fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.55 }}>{r.what}</span>
+            <span style={{ display: "block", fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.55 }}>{r.what}</span>
           </Link>
         ))}
         <p style={{ fontSize: 11, color: "var(--ep-muted)", margin: "8px 0 0", display: "flex", gap: 6, alignItems: "center" }}>

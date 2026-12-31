@@ -21,24 +21,3 @@ export const getCoachTier = cache(async function getCoachTier(userId: string): P
     return "premium";
   }
 });
-
-/** Rubriques coach réservées à Premium (segments de /dashboard/coach). */
-export const PREMIUM_COACH_SEGMENTS = [
-  "studio",
-  "positionnement",
-  "business",
-  "masterclass",
-  "formations",
-  "mon-equipe",
-  "mailing",
-  "compta",
-  "admin/ventes",
-  "live",
-  "assistant",
-  "claude",
-  "moi/formations",
-] as const;
-
-export function isPremiumSegment(segment: string): boolean {
-  return PREMIUM_COACH_SEGMENTS.some((s) => segment === s || segment.startsWith(`${s}/`));
-}

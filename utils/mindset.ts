@@ -1,19 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase-server";
-import type { ProfileType, Environment, ObstacleKey } from "@/lib/mindset-content";
-
-export interface MindsetProfile {
-  id: string;
-  client_id: string;
-  profile_type: ProfileType | null;
-  environment: Environment | null;
-  main_obstacle: ObstacleKey | null;
-  motivation_score: number | null;
-  body_image_score: number | null;
-  stress_score: number | null;
-  discipline_score: number | null;
-  quiz_completed_at: string | null;
-  updated_at: string;
-}
+import { focusHabitProgress, type FocusHabitProgress } from "@/lib/focus-habit";
 
 export interface MindsetHabitLog {
   id: string;
@@ -32,16 +18,21 @@ export interface MindsetJournalEntry {
   created_at: string;
 }
 
-export async function getMindsetProfile(clientId: string): Promise<MindsetProfile | null> {
+export interface FocusHabit { key: string; since: string; progress: FocusHabitProgress }
+
+/** L'habitude du moment, avec ses 14 jours. null : aucune choisie. */
+export async function getFocusHabit(userId: string, today: string): Promise<FocusHabit | null> {
   try {
     const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("mindset_profiles")
-      .select("*")
-      .eq("client_id", clientId)
-      .order("updated_at", { ascending: false })
-      .limit(1);
-    return (data?.[0] as MindsetProfile) ?? null;
+    const { data } = await supabase.from("profiles").select("focus_habit_key, focus_habit_since").eq("id", userId).maybeSingle();
+    const row = data as { focus_habit_key: string | null; focus_habit_since: string | null } | null;
+    if (!row?.focus_habit_key || !row.focus_habit_since) return null;
+    const logs = await getHabitLogs(userId, row.focus_habit_since);
+    return {
+      key: row.focus_habit_key,
+      since: row.focus_habit_since,
+      progress: focusHabitProgress(row.focus_habit_since, today, logs.filter((l) => l.habit_key === row.focus_habit_key).map((l) => l.logged_at)),
+    };
   } catch {
     return null;
   }

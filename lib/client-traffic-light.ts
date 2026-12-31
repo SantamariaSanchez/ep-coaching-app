@@ -28,13 +28,7 @@ export function classifyClient(alerts: readonly LightAlert[]): TrafficLight {
 }
 
 export const TRAFFIC_LIGHT_QUESTION: Record<TrafficLight, string> = {
-  vert: "Il avance : célèbre sa victoire de la semaine.",
-  orange: "Il stagne : demande-lui ce qui a changé.",
-  rouge: "Il a du mal à suivre : demande-lui comment on simplifie le plan.",
-};
-
-export const TRAFFIC_LIGHT_LABEL: Record<TrafficLight, string> = {
-  vert: "Vert",
-  orange: "Orange",
-  rouge: "Rouge",
+  vert: "Ça avance : célèbre sa victoire de la semaine.",
+  orange: "Ça stagne : demande ce qui a changé.",
+  rouge: "Le plan ne passe pas : demande comment le simplifier.",
 };

@@ -6,7 +6,7 @@ import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
 import { getActiveProgram } from "@/utils/programs";
 import type { Session, SessionSet, PersonalRecord } from "@/utils/sessions";
 import type { Exercise } from "@/utils/programs";
-import { loadPreviousForNames } from "@/lib/session-previous";
+import { loadPreviousForNames, type PreviousForNames } from "@/lib/session-previous";
 import { getProfile } from "@/utils/auth";
 
 interface InitData {
@@ -22,6 +22,9 @@ interface InitData {
   // sets de la séance précédente la plus récente où cet exercice a été
   // fait, dans l'ordre (set_number croissant).
   prevSets: Record<string, { weight: number | null; reps: string | null; rir: number | null }[]>;
+  // Retour après une pause, par exercice : on propose plus léger (lib/comeback.ts).
+  comebacks: PreviousForNames["comebacks"];
+  firsts: PreviousForNames["firsts"];
   existingSets: SessionSet[];
   // Note libre persistante par exercice, clé = nom exact (pas .lower, même
   // convention que accessoriesByName) — voir client_exercise_notes.
@@ -41,6 +44,7 @@ interface InitData {
   // Bouton « Envoyer au coach » des vidéos de série : seulement avec un
   // coach (autre que soi-même, cas du fondateur en double rôle).
   hasCoach: boolean;
+  coachFeedback: Record<string, string>;
 }
 
 // Noms des exercices ajoutés ou remplaçants mémorisés dans l'état de séance
@@ -203,11 +207,12 @@ export async function GET(
   // prise, exercice ajouté), pour qu'ils aient eux aussi leur historique au
   // rechargement.
   const liveAddedNames = addedNamesFromLiveState(sess);
-  const { prevWeights, prevSets } = await loadPreviousForNames(
+  const { prevWeights, prevSets, comebacks, firsts } = await loadPreviousForNames(
     supabase,
     guard.userId,
     sessionId,
-    [...exercises.map((e) => e.name), ...liveAddedNames]
+    [...exercises.map((e) => e.name), ...liveAddedNames],
+    sess.is_completed ? sess.session_date : undefined
   );
 
   // Conseils + vidéo d'exemple par exercice, tirés de la bibliothèque —
@@ -273,18 +278,40 @@ export async function GET(
   const profile = await getProfile(guard.userId);
   const hasCoach = !!profile?.coach_id && profile.coach_id !== guard.userId;
 
+  // Dernier retour du coach par exercice : utile pendant la série, pas dans une
+  // autre page. Au-delà de 3 mois, le geste a changé depuis.
+  const coachFeedback: Record<string, string> = {};
+  if (hasCoach && !sess.is_completed) {
+    const { data: rows } = await supabase
+      .from("exercise_corrections")
+      .select("exercise_name, coach_feedback")
+      .eq("client_id", guard.userId)
+      .eq("status", "answered")
+      .gte("answered_at", new Date(Date.now() - 90 * 86400000).toISOString())
+      .order("answered_at", { ascending: false })
+      .limit(50);
+    for (const row of (rows as { exercise_name: string | null; coach_feedback: string | null }[]) ?? []) {
+      const key = row.exercise_name?.trim().toLowerCase();
+      const said = row.coach_feedback?.trim();
+      if (key && said && !(key in coachFeedback)) coachFeedback[key] = said;
+    }
+  }
+
   const result: InitData = {
     session: sess,
     exercises,
     prMap,
     prevWeights,
     prevSets,
+    comebacks,
+    firsts,
     existingSets,
     libraryByName,
     accessoriesByName,
     exerciseNotes,
     videoUrlsBySetId,
     hasCoach,
+    coachFeedback,
   };
 
   return NextResponse.json(result);

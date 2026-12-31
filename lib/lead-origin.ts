@@ -79,13 +79,3 @@ export function platformFromReferrerHost(host: string | null | undefined, ownHos
   if (h.includes("mail.") || h.includes("sendibt") || h.includes("brevo")) return "email";
   return "autre";
 }
-
-// Lien à coller en description ou en bio : le seul qui crédite un lead à ce
-// contenu précis.
-export function buildTrackedLeadLink(appUrl: string, slug: string, platform: string | null | undefined, scriptId: string): string {
-  const src = normalizeLeadPlatform(platform);
-  const params = new URLSearchParams();
-  if (src) params.set("src", src);
-  params.set("c", scriptId);
-  return `${appUrl}/ressources/${encodeURIComponent(slug)}?${params.toString()}`;
-}

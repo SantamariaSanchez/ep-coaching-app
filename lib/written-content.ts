@@ -16,7 +16,7 @@
 //
 // Fichier partagé client/serveur, sans import serveur.
 
-import { LINKEDIN_APP_URL, LINKEDIN_GUIDE_URL } from "@/lib/source-links";
+import { LINKEDIN_APP_URL } from "@/lib/source-links";
 import { CONTENT_FORMATS, VIDEO_CONTENT_FORMATS, getContentFormat, parseScript, type ContentFormat, type StoryFrame } from "@/lib/content-formats";
 
 export type WrittenPlatformId = "linkedin" | "threads" | "post_insta" | "story_insta";
@@ -91,8 +91,6 @@ export const WRITTEN_PLATFORMS: WrittenPlatform[] = [
 ];
 
 const BY_ID = new Map(WRITTEN_PLATFORMS.map((p) => [p.id as string, p]));
-
-export const WRITTEN_PLATFORM_IDS = WRITTEN_PLATFORMS.map((p) => p.id);
 
 export function isWrittenPlatform(platform: string | null | undefined): platform is WrittenPlatformId {
   return !!platform && BY_ID.has(platform);
@@ -212,10 +210,10 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
     }
     const urls = content.match(/https?:\/\/\S+/g) ?? [];
     if (urls.length > 1) out.push({ level: "conseil", message: "Plusieurs liens : un post, un seul appel à l'action." });
-    if (w.id === "linkedin" && !urls.some((u) => /ep-coaching\.vercel\.app\/s\/(linkedin|li)\//.test(u))) {
-      out.push({ level: "conseil", message: `Pas de lien suivi vers l'appli : LinkedIn est le canal qui amène sur l'appli. Termine par le guide qui résout le problème du post : ${LINKEDIN_GUIDE_URL}<guide>` });
-    } else if (w.id === "linkedin" && urls.some((u) => u.startsWith(LINKEDIN_APP_URL))) {
-      out.push({ level: "conseil", message: `Lien vers l'inscription : quelqu'un qui te découvre crée rarement un compte. Mets plutôt le guide qui résout le problème du post : ${LINKEDIN_GUIDE_URL}<guide>` });
+    if (urls.some((u) => /\/ressources\/|\/g\/\d/.test(u))) {
+      out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets l'appli à la place : ${LINKEDIN_APP_URL}` });
+    } else if (w.id === "linkedin" && urls.some((u) => /ep-coaching\.vercel\.app/.test(u) && !/\/s\/(linkedin|li)\//.test(u))) {
+      out.push({ level: "conseil", message: `Lien pas suivi : on ne saura pas s'il a amené quelqu'un. Mets ${LINKEDIN_APP_URL}` });
     }
   }
 
@@ -267,6 +265,22 @@ export function copyText(post: WrittenPostInput): string {
   return content;
 }
 
+// 88 posts, tous avec la même forme et la même fin (la phrase « Dans l'appli »,
+// puis le lien) : 1 clic, 0 inscription (mesuré le 29/12/2026). Les transcriptions
+// qui enseignent LinkedIn disent toutes la même chose : un post a un seul but, le
+// lien n'est là que si le but est le clic, et c'est la conversation qui fait voir
+// le post, puis le profil. 6 formes, chacune avec sa fin.
+export interface LinkedinForm { id: string; label: string; perDay: number; goal: string; end: string; link: boolean }
+export const LINKEDIN_FORMS: LinkedinForm[] = [
+  { id: "question", label: "Question", perDay: 5, link: false, goal: "faire répondre", end: "une question à laquelle on répond en 1 mot (« Matin, midi ou soir ? »)" },
+  { id: "avis", label: "Avis tranché", perDay: 5, link: false, goal: "être vu, puis faire ouvrir le profil", end: "pour qui c'est faux, puis une question d'avis ou rien" },
+  { id: "guide", label: "Début de réponse", perDay: 3, link: false, goal: "faire commenter un numéro de guide", end: "« Commente 804. Le guide est à 10 €, je t'envoie le lien en message. »" },
+  { id: "google", label: "Question Google", perDay: 3, link: true, goal: "faire cliquer sur la réponse complète", end: "ce que la page dit en plus, puis son lien suivi /s/linkedin/reponses/<page>" },
+  { id: "frein", label: "Un frein enlevé", perDay: 3, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${LINKEDIN_APP_URL}` },
+  { id: "promesse", label: "Promesse précise", perDay: 1, link: false, goal: "ouvrir une conversation privée", end: "1 mot à écrire en message privé, et ce que tu réponds exactement" },
+];
+export const LINKEDIN_SHAPES = `1 post = 1 seul but, et la fin sert ce but. ${LINKEDIN_FORMS.map((f, i) => `${i + 1}. ${f.label} (${f.perDay} sur 20) : pour ${f.goal} ; fin : ${f.end}${f.link ? "" : " ; aucun lien"}.`).join(" ")}`;
+
 /** Règles d'une plateforme écrite, à ajouter au prompt du générateur. */
 export function writtenPromptRules(platform: string | null | undefined): string | null {
   const w = getWrittenPlatform(platform);
@@ -274,7 +288,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Structure LinkedIn : un post = un seul problème vécu par une débutante (jamais un réglage d'exercice) ; 1re ligne paradoxe, faux problème, phrase de l'avatar ou scène (jamais une intro) ; 2 à 3 lignes de scène ; le vrai problème en une phrase isolée ; 3 à 5 lignes courtes sans puces, dont un geste précis qu'elle peut faire dans les dix minutes (sinon c'est une citation, pas un conseil) ; la nuance ; puis une phrase courte qui dit ce qu'elle trouve dans le guide gratuit qui résout CE problème, et le lien suivi seul en dernière ligne : ${LINKEDIN_GUIDE_URL}<guide>, avec l'adresse d'un guide qui existe (l'inscription ${LINKEDIN_APP_URL} seulement si aucun guide ne correspond). Jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, avec tes phrases à toi (une transcription apprend, elle ne se recopie pas), sur ce que vit quelqu'un qui débute, doute de son corps et veut vraiment changer, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Une forme qui a fait répondre ou cliquer se refait. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");
@@ -282,7 +296,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   if (w.id === "story_insta") {
     lines.push("Stories Instagram : une seule idée sur toute la séquence ; story 1 = le moment fort, pas d'intro ; montrer une preuve réelle avant d'expliquer ; au moins un sondage, une question ou un curseur avec une consigne claire ; le lien vers la 4e story, puis la suite de l'histoire ; 40 mots au plus par story ; aucun DM sortant, aucune coulisse inventée.");
   }
-  if (w.id === "linkedin" || w.id === "threads") {
+  if (w.id === "threads") {
     lines.push("Accroche : la 1re ligne est une affirmation tranchée de 8 mots au plus ; la 2e ligne la relance (elle la conteste ou donne un avis surprenant) pour qu'on lise la suite. Les deux disent tout de suite à qui s'adresse le post.");
   }
   if (w.id === "threads") lines.push("Threads : court, une idée, ton parlé.");

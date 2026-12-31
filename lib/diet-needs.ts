@@ -9,7 +9,7 @@ export type NeedKey = "proteine" | "feculent" | "legume" | "fruit" | "gras";
 
 const NEEDS: Record<NeedKey, { label: string; ok: Family[] }> = {
   proteine: { label: "Protéines", ok: ["proteine", "poudre", "laitier", "legumineuse"] },
-  feculent: { label: "Féculents", ok: ["feculent", "legumineuse"] },
+  feculent: { label: "Glucides", ok: ["feculent", "legumineuse"] },
   legume: { label: "Légumes", ok: ["legume"] },
   fruit: { label: "Fruits", ok: ["fruit"] },
   gras: { label: "Gras", ok: ["gras"] },

@@ -11,7 +11,14 @@ const SEEN = "ep-flame-badge";
 
 // La flamme en haut de l'écran : un chiffre, rien d'autre. Au toucher, la
 // semaine et les badges. Un badge tout juste gagné s'ouvre tout seul, une fois.
-export default function FoodFlame({ flame, owner = true }: { flame: Flame; owner?: boolean }) {
+export default function FoodFlame({ flame, owner = true, label = "jours notés d'affilée", store = SEEN }: {
+  flame: Flame;
+  owner?: boolean;
+  /** Ce que compte cette flamme, pour les lecteurs d'écran. */
+  label?: string;
+  /** Une clé par flamme : les badges de l'une ne cachent pas ceux de l'autre. */
+  store?: string;
+}) {
   const t = useT();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -23,19 +30,19 @@ export default function FoodFlame({ flame, owner = true }: { flame: Flame; owner
   useEffect(() => {
     if (!owner || !top) return;
     try {
-      const seen = Number(localStorage.getItem(SEEN) ?? 0);
+      const seen = Number(localStorage.getItem(store) ?? 0);
       if (top.days <= seen) return;
-      localStorage.setItem(SEEN, String(top.days));
+      localStorage.setItem(store, String(top.days));
       // Fêté le jour même, pas trois semaines après sur un nouvel appareil.
       if (flame.current !== top.days || !flame.today) return;
       const id = setTimeout(() => { setWon(true); setOpen(true); navigator.vibrate?.(30); }, 500);
       return () => clearTimeout(id);
     } catch { /* stockage refusé : pas de fête, rien ne casse */ }
-  }, [owner, top, flame]);
+  }, [owner, top, flame, store]);
 
   return (
     <>
-      <button type="button" className="ep-flame" data-on={flame.today || undefined} onClick={() => setOpen(true)} aria-label={`${flame.current} ${t("jours notés d'affilée")}`}>
+      <button type="button" className="ep-flame" data-on={flame.today || undefined} onClick={() => setOpen(true)} aria-label={`${flame.current} ${t(label)}`}>
         <Pic name="flamme" size={30} bare /> {flame.current || null}
       </button>
       {open && (

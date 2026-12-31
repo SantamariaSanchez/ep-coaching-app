@@ -27,8 +27,8 @@ export default async function CoachMoiStepsPage() {
   ]);
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Steps")}</h1>
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <div className="ep-page-head"><h1 className="ep-page-title">{t("Pas")}</h1></div>
 
       <StepsClient
         settings={settings}

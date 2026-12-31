@@ -8,6 +8,7 @@ import { AMBIANCE_INIT_SCRIPT } from "@/lib/theme-color";
 import ConfirmDialogProvider from "@/components/ui/ConfirmDialogProvider";
 import NavTrailTracker from "@/components/ui/NavTrailTracker";
 import "./globals.css";
+import { APP_URL } from "@/lib/app-url";
 
 // Polices servies depuis le dépôt (polices variables latin, mêmes fichiers
 // que Google Fonts) : next/font/google fait échouer le build Turbopack par
@@ -16,6 +17,8 @@ const montserrat = localFont({
   src: "./fonts/montserrat-latin.woff2",
   variable: "--font-montserrat",
   weight: "400 900",
+  // Un seul mot sous le logo : chargée quand il s'affiche, jamais avant.
+  preload: false,
 });
 
 // Inter : police du texte de l'appli (lisibilité des petits corps sur mobile).
@@ -32,12 +35,12 @@ const playfair = localFont({
     { path: "./fonts/playfair-latin-italic.woff2", style: "italic", weight: "400 700" },
   ],
   variable: "--font-playfair",
+  preload: false,
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 const SITE_TITLE = "EP Coaching";
 const SITE_DESCRIPTION =
-  "La communauté et tous les outils pour enfin atteindre ton objectif. Gratuit dès aujourd'hui.";
+  "Ton programme, tes repas et tes progrès dans une seule appli, faits pour ton objectif et ta semaine. 60 jours gratuits, sans carte bancaire.";
 
 const LAUNCH_SCREENS = [
   [375, 667, 2], [375, 812, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 2], [414, 896, 3],

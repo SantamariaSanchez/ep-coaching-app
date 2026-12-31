@@ -1,5 +1,5 @@
 import type { ClientIntake } from "@/utils/client-intake";
-import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/recipes-data";
+import { ALLERGEN_LABELS, DIET_LABELS, type Allergen, type Diet } from "@/lib/recipe-labels";
 
 // Avant : le "mot-clé" pour un allergène était le libellé lui-même ("gluten",
 // "lactose"...) comparé au NOM de l'aliment — ça ne matche quasiment jamais
@@ -34,6 +34,20 @@ function excludedCategoryKeywords(diet: Diet | null): string[] {
   return [];
 }
 
+/** Le mot entier, pluriel compris : « bar » n'est pas « barre », « lait » n'est pas « laitue ». */
+const WORDS = new Map<string, RegExp>();
+function asWord(k: string): RegExp {
+  let re = WORDS.get(k);
+  if (!re) WORDS.set(k, (re = new RegExp(`(?<!\\p{L})${k}(?:s|x)?(?!\\p{L})`, "u")));
+  return re;
+}
+/** Le nom dit lui-même que l'allergène n'y est pas. */
+const FREE_OF: Partial<Record<Allergen, RegExp>> = {
+  gluten: /sans gluten/,
+  lactose: /sans lactose|(?:lait|yaourt|cr[eè]me|boisson|beurre) (?:de |d'|d’|au |à la )?(?:coco|soja|amande|avoine|riz|noisette|cacahu[eè]te|cacao|v[ée]g[ée]tal)/,
+  "fruits-a-coque": /noix de coco|noix de muscade/,
+};
+
 export interface FoodWatchContext {
   allergens: Allergen[];
   dislikedKeywords: string[];
@@ -60,20 +74,6 @@ export function buildFoodWatchContext(intake: ClientIntake | null | undefined): 
   };
 }
 
-export function hasFoodWatchContext(ctx: FoodWatchContext): boolean {
-  return ctx.allergens.length > 0 || ctx.dislikedKeywords.length > 0 || ctx.excludedCategoryKeywords.length > 0;
-}
-
-// Résumé pour le bandeau affiché avant même de chercher un aliment — liste
-// ce qui est surveillé, sans attendre qu'un aliment matche pour prévenir.
-export function summarizeFoodWatchContext(ctx: FoodWatchContext): string {
-  const parts: string[] = [];
-  if (ctx.allergens.length > 0) parts.push(`allergènes : ${ctx.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}`);
-  if (ctx.dietLabel) parts.push(`régime ${ctx.dietLabel.toLowerCase()}`);
-  if (ctx.dislikedKeywords.length > 0) parts.push(`aliments détestés : ${ctx.dislikedKeywords.join(", ")}`);
-  return parts.join(" · ");
-}
-
 // Un seul aliment peut matcher plusieurs raisons (ex. "Yaourt" = lactose +
 // détesté) — toutes remontées plutôt que la première trouvée, pour que le
 // coach voie tout d'un coup au lieu de re-matcher au fil de la saisie.
@@ -97,7 +97,8 @@ export function checkFoodWatch(
     }
   } else {
     for (const allergen of ctx.allergens) {
-      const hit = ALLERGEN_FOOD_KEYWORDS[allergen].find((k) => name.includes(k));
+      if (FREE_OF[allergen]?.test(name)) continue;
+      const hit = ALLERGEN_FOOD_KEYWORDS[allergen].find((k) => asWord(k).test(name));
       if (hit) reasons.push(`allergène ${ALLERGEN_LABELS[allergen].toLowerCase()} probable (« ${hit} »)`);
     }
   }
@@ -114,7 +115,7 @@ export function checkFoodWatch(
   }
 
   const dislikedHit = ctx.dislikedKeywords.find((k) => name.includes(k) || k.includes(name));
-  if (dislikedHit) reasons.push(`détesté par le client (« ${dislikedHit} »)`);
+  if (dislikedHit) reasons.push(`pas aimé (« ${dislikedHit} »)`);
 
   return reasons;
 }

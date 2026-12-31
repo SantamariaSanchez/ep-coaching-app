@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 /** Une phrase à copier d'un toucher : l'icône devient une coche. */
-export default function CopyLine({ text, note }: { text: string; note?: string }) {
+export default function CopyLine({ text, note, says }: { text: string; note?: string; /** Ce qu'elle vient d'écrire, au-dessus de la réponse. */ says?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -19,7 +19,7 @@ export default function CopyLine({ text, note }: { text: string; note?: string }
         setTimeout(() => setDone(false), 1500);
       }}
     >
-      <span>{text}</span>
+      <span>{says && <em>« {says} »</em>}{text}</span>
       {done ? <Check key="ok" size={19} strokeWidth={2.6} aria-hidden /> : <Copy key="copy" size={18} aria-hidden />}
     </button>
   );

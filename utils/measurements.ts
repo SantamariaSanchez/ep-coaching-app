@@ -60,22 +60,3 @@ export async function getClientMeasurementsAsCoach(
     return [];
   }
 }
-
-/** Returns the date string of the most recent measurement record, or null. */
-export async function getLastMeasurementDate(
-  clientId: string
-): Promise<string | null> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("measurements")
-      .select("measured_at")
-      .eq("client_id", clientId)
-      .order("measured_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    return (data as { measured_at: string } | null)?.measured_at ?? null;
-  } catch {
-    return null;
-  }
-}

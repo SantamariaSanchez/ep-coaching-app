@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import {
   Fragment,
   useEffect,
@@ -69,9 +70,10 @@ interface Props {
   /** Push URL for push notification (e.g. /dashboard/coach/messages) */
   pushUrl: string;
   /** false = this user can't send yet (free member waiting on the coach to open the conversation) */
-  canSend?: boolean;
   /** true = peerId est un coach IA (lib/ai-coaches.ts) : après un envoi texte, déclenche sa réponse automatique. */
   isPeerAICoach?: boolean;
+  /** Message déjà écrit, venu d'un lien : jamais envoyé tout seul. */
+  initialText?: string;
 }
 
 // ── Voice message player ──────────────────────────────────────────────────────
@@ -247,7 +249,7 @@ function VoiceRecorderButton({
       className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all select-none ${
         recording
           ? "bg-red-500 scale-110 shadow-lg shadow-red-500/30"
-          : "bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60"
+          : "bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted)"
       }`}
       title={recording ? tr("Relâcher pour envoyer") : tr("Maintenir pour enregistrer")} aria-label={recording ? tr("Relâcher pour envoyer") : tr("Maintenir pour enregistrer")}
     >
@@ -360,16 +362,25 @@ export default function ConversationView({
   conversationId,
   isCoach,
   pushUrl,
-  canSend = true,
   isPeerAICoach = false,
+  initialText = "",
 }: Props) {
   const tr = useT();
+  const lang = intlLocale(useLocale());
   // Nom à afficher dans les notifications push envoyées au pair — c'est
   // TOUJOURS mon propre nom (l'expéditeur), jamais celui du destinataire.
   const senderFirstName =
     selfName?.split(" ")[0] || (isCoach ? "Ton coach" : "Un membre");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
+  // La case grandit avec le message : on relit ce qu'on envoie.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [text]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   // Chargement initial : tant qu'il n'est pas terminé, on n'affiche pas
@@ -400,7 +411,7 @@ export default function ConversationView({
   const searchTerm = searchQuery.trim().toLowerCase();
   const [hold, holdMenu] = useHoldMenu<Message>((m) => ({
     title: m.content ?? "",
-    actions: [{ label: "Copier", icon: Copy, run: () => void navigator.clipboard.writeText(m.content ?? "").catch(() => {}) }],
+    actions: [{ label: tr("Copier"), icon: Copy, run: () => void navigator.clipboard.writeText(m.content ?? "").catch(() => {}) }],
   }));
   const visibleMessages = searchTerm
     ? messages.filter((m) => fuzzyMatchAny([m.content], searchTerm))
@@ -568,7 +579,7 @@ export default function ConversationView({
 
   const sendText = useCallback(async () => {
     const content = text.trim();
-    if (!content || sending || !canSend) return;
+    if (!content || sending) return;
     setSending(true);
     setSendError(null);
 
@@ -599,11 +610,10 @@ export default function ConversationView({
     }
     setSending(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, sending, canSend, conversationId, userId, peerId, isPeerAICoach]);
+  }, [text, sending, conversationId, userId, peerId, isPeerAICoach]);
 
   const sendVoice = useCallback(
     async (blob: Blob, duration: number) => {
-      if (!canSend) return;
       setSending(true);
       setSendError(null);
       try {
@@ -656,12 +666,11 @@ export default function ConversationView({
       setSending(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversationId, userId, peerId, isCoach, peerName, canSend]
+    [conversationId, userId, peerId, isCoach, peerName]
   );
 
   const sendImage = useCallback(
     async (file: File) => {
-      if (!canSend) return;
       // MASTERCLASS.md Axe O : le bucket message-images rejette déjà les
       // fichiers trop lourds ou au mauvais type côté serveur, mais sans ce
       // contrôle l'utilisateur attend l'échec de l'upload réseau d'une image
@@ -720,7 +729,7 @@ export default function ConversationView({
       setSending(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [conversationId, userId, peerId, isCoach, peerName, canSend]
+    [conversationId, userId, peerId, isCoach, peerName]
   );
 
   // Retour vidéo type Loom (coach uniquement) — voir components/coach/CoachVideoRecorder.tsx.
@@ -817,7 +826,7 @@ export default function ConversationView({
           ) : (
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/55 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
             >
               <Search size={11} />{" "}{tr("Chercher dans la conversation")}
             </button>
@@ -838,7 +847,7 @@ export default function ConversationView({
         )}
         {loaded && loadError && messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center" role="alert">
-            <p className="text-sm text-(--ep-ink)/60">
+            <p className="text-sm text-(--ep-muted)">
               {tr("Impossible de charger la conversation.")}
             </p>
             <button
@@ -860,7 +869,7 @@ export default function ConversationView({
             </p>
             <button
               onClick={() => { setLoadError(false); setReloadKey((k) => k + 1); }}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-ink)/60 hover:text-(--ep-strong) transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
             >
               <RotateCw size={10} />{" "}{tr("Réessayer")}
             </button>
@@ -912,7 +921,7 @@ export default function ConversationView({
               {showDay && (
                 <div className="flex justify-center py-2">
                   <span className="text-[11px] font-semibold text-(--ep-muted) bg-(--ep-s1) border border-(--ep-line)/25 rounded-full px-2.5 py-0.5">
-                    {formatDayLabel(msg.created_at)}
+                    {tr(formatDayLabel(msg.created_at, undefined, lang))}
                   </span>
                 </div>
               )}
@@ -938,15 +947,6 @@ export default function ConversationView({
       )}
 
       {/* Input zone */}
-      {!canSend ? (
-        <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-4 py-4 text-center">
-          <p className="text-[11px] text-(--ep-muted) leading-relaxed">
-            {tr("Ton coach n'a pas encore ouvert cette conversation.")}
-            <br />
-            {tr("Tu pourras lui répondre dès qu'il t'aura écrit.")}
-          </p>
-        </div>
-      ) : (
       <div className="border-t border-(--ep-line)/20 bg-(--ep-s2) px-3 pt-1.5 pb-3 flex flex-col gap-1">
       <p className="text-[11px] text-(--ep-muted) pl-1">{tr("Maintiens l'icône micro pour enregistrer un message vocal.")}</p>
       <div className="flex items-center gap-2">
@@ -955,7 +955,7 @@ export default function ConversationView({
         <button
           onClick={() => imageInputRef.current?.click()}
           disabled={sending}
-          className="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60 flex items-center justify-center flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-90"
+          className="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted) flex items-center justify-center flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-90"
           title={tr("Envoyer une photo")} aria-label={tr("Envoyer une photo")}
         >
           <ImageIcon size={16} />
@@ -977,12 +977,13 @@ export default function ConversationView({
           <CoachVideoRecorder
             onSend={sendVideoMessage}
             triggerLabel=""
-            triggerClassName="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-ink)/60 flex items-center justify-center flex-shrink-0 transition-colors"
+            triggerClassName="w-10 h-10 rounded-xl bg-(--ep-line)/30 hover:bg-(--ep-line)/50 text-(--ep-muted) flex items-center justify-center flex-shrink-0 transition-colors"
           />
         )}
 
-        <input
-          type="text"
+        <textarea
+          ref={box}
+          rows={1}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -991,9 +992,9 @@ export default function ConversationView({
               sendText();
             }
           }}
-          placeholder={`Message à ${peerName.split(" ")[0]}…`}
-          aria-label={`Message à ${peerName.split(" ")[0]}`}
-          className="flex-1 min-w-0 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
+          placeholder={tr("Message à {name}", { name: peerName.split(" ")[0] })}
+          aria-label={tr("Message à {name}", { name: peerName.split(" ")[0] })}
+          className="flex-1 min-w-0 block resize-none max-h-36 bg-(--ep-s1) border border-(--ep-line)/30 rounded-xl px-3.5 py-2.5 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-line)/60"
         />
 
         <button
@@ -1010,7 +1011,6 @@ export default function ConversationView({
         </button>
       </div>
       </div>
-      )}
     </div>
   );
 }

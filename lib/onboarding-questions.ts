@@ -5,6 +5,8 @@
 //      à la diète ou au suivi. Se termine par l'appel d'onboarding, qui garde les
 //      questions ouvertes (lib/call-scripts.ts) : jamais deux fois la même chose.
 // Fichier pur, testé dans lib/__tests__/onboarding-questions.test.ts.
+import { TRAINING_RULES } from "@/lib/coaching-knowledge";
+import { MATERNITY_FOOD_MESSAGE } from "@/lib/maternity";
 import type { PicName } from "@/lib/pics";
 import { EATING_RELATION_OPTIONS, EATING_RELATION_QUESTION } from "@/lib/eating-safety";
 
@@ -36,6 +38,8 @@ export interface Field {
   ends?: [string, string];
   placeholder?: string;
   optional?: boolean;
+  /** Une phrase affichée dès que la réponse est donnée, ou selon ce qui a été répondu. */
+  said?: string | ((a: Answers) => string | null);
   showIf?: (a: Answers) => boolean;
 }
 
@@ -68,9 +72,14 @@ const PAIN: Field = {
   options: [
     { value: "aucune", label: "Rien", alone: true },
     { value: "genou", label: "Genou" }, { value: "dos", label: "Bas du dos" }, { value: "epaule", label: "Épaule" },
-    { value: "hanche", label: "Hanche" }, { value: "poignet", label: "Poignet" }, { value: "coude", label: "Coude" }, { value: "cheville", label: "Cheville" },
+    { value: "hanche", label: "Hanche" }, { value: "poignet", label: "Poignet" }, { value: "coude", label: "Coude" }, { value: "cheville", label: "Cheville" }, { value: "nuque", label: "Nuque" },
   ],
 };
+/** À l'arrivée : la même question, sans obligation. Son premier programme en tient compte tout de suite. */
+export const PAIN_OPTIONS = PAIN.options!.filter((o) => o.value !== "aucune");
+const PAIN_FIRST: Field = { ...PAIN, optional: true, label: "Quelque chose fait mal ?", options: PAIN_OPTIONS };
+export const HEALTH_FIRST_MESSAGE = "Montre ton programme et tes calories à ton médecin avant de commencer.";
+const HEALTH_FIRST: Field = { id: "souci", type: "chips", multi: true, optional: true, said: HEALTH_FIRST_MESSAGE, options: [{ value: "oui", label: "J'ai un souci de santé" }] };
 const DIET: Field = {
   id: "regime", type: "tiles",
   options: [
@@ -95,6 +104,15 @@ const STEPS: Field = {
 /** Compteur de pas moyen tant que la personne n'a pas répondu. */
 export const DEFAULT_STEPS = 6500;
 
+/** 5 ou 6 séances pour commencer, c'est souvent 0 dès la première semaine chargée. On le dit, et on garde son choix. */
+export const BIG_START_MESSAGE = `Quand on commence, ${TRAINING_RULES.frequencyPerMuscle.start} séances suffisent pour progresser. Tu en ajouteras quand celles-là se feront toutes seules.`;
+const startsBig = (a: Answers) => (one(a, "annees") === "jamais" || one(a, "objectif") === "remise_en_forme") && Number(one(a, "seances")) >= 5;
+
+const woman = (a: Answers) => one(a, "sexe") === "Femme";
+/** Enceinte ou jeune maman, dit à l'arrivée ou dans la question sur le cycle. */
+export const saysMaternity = (a: Answers) => woman(a) && (many(a, "maternite").includes("oui") || one(a, "cycle") === "enceinte");
+const notMaternity = (a: Answers) => !saysMaternity(a);
+const wantsPlan = (a: Answers) => one(a, "nourriture") === "plan";
 const hasBody = (a: Answers) => ["age", "taille", "poids"].every((k) => Number(one(a, k)) > 0);
 
 export const APP_QUESTIONS: Question[] = [
@@ -104,7 +122,7 @@ export const APP_QUESTIONS: Question[] = [
       id: "objectif", type: "tiles",
       options: [
         { value: "perte_poids", label: "Perdre du gras", pic: "metre" }, { value: "prise_muscle", label: "Prendre du muscle", pic: "biceps" },
-        { value: "performance", label: "Être plus forte", pic: "kettlebell" }, { value: "sante_bien_etre", label: "Me sentir mieux", pic: "coeur" },
+        { value: "performance", label: "Prendre de la force", pic: "kettlebell" }, { value: "sante_bien_etre", label: "Me sentir mieux", pic: "coeur" },
         { value: "remise_en_forme", label: "Reprendre doucement", pic: "pousse" },
       ],
     }],
@@ -114,16 +132,16 @@ export const APP_QUESTIONS: Question[] = [
     fields: [{
       id: "annees", type: "list",
       options: [
-        { value: "jamais", label: "Je commence", pic: "pousse" }, { value: "moins_1", label: "Moins de 1 an", pic: "bronze" },
+        { value: "jamais", label: "Je commence", pic: "pousse" }, { value: "moins_1", label: "Moins d'un an", pic: "bronze" },
         { value: "1_3", label: "1 à 3 ans", pic: "argent" }, { value: "plus_3", label: "Plus de 3 ans", pic: "or" },
       ],
-    }],
+    }, PAIN_FIRST, HEALTH_FIRST],
   },
   {
     id: "rythme", title: "Combien de séances par semaine ?", note: "Une semaine normale, pas ta meilleure.",
     fields: [
-      { id: "seances", type: "chips", options: ["2", "3", "4", "5", "6"].map((v) => ({ value: v, label: v })) },
-      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
+      { id: "seances", type: "chips", said: (a) => (startsBig(a) ? BIG_START_MESSAGE : null), options: ["2", "3", "4", "5", "6"].map((v) => ({ value: v, label: v })) },
+      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
     ],
   },
   {
@@ -146,6 +164,8 @@ export const APP_QUESTIONS: Question[] = [
       ],
     }],
   },
+  // Elle veut un plan : il se fait tout seul à la fin, il lui faut son régime et ses allergies.
+  { id: "assiette", title: "Dans ton assiette", showIf: wantsPlan, fields: [DIET, ALLERGIES] },
   {
     id: "frein", title: "Ce qui t'a déjà fait lâcher ?",
     fields: [{
@@ -160,13 +180,15 @@ export const APP_QUESTIONS: Question[] = [
     id: "corps", title: "Pour calculer tes besoins", optional: true,
     fields: [
       { id: "sexe", type: "chips", options: [{ value: "Femme", label: "Femme" }, { value: "Homme", label: "Homme" }] },
-      { id: "age", type: "number", label: "Âge", unit: "ans", min: 13, maxValue: 99, placeholder: "24" },
-      { id: "taille", type: "number", label: "Taille", unit: "cm", min: 120, maxValue: 230, placeholder: "165" },
-      { id: "poids", type: "number", label: "Poids", unit: "kg", min: 30, maxValue: 250, placeholder: "62" },
+      // Un seul geste, pour celles que ça concerne. Ses chiffres ne servent plus : on ne lui calcule rien.
+      { id: "maternite", type: "chips", multi: true, optional: true, showIf: woman, said: MATERNITY_FOOD_MESSAGE, options: [{ value: "oui", label: "Enceinte, ou jeune maman" }] },
+      { id: "age", type: "number", label: "Âge", unit: "ans", min: 13, maxValue: 99, placeholder: "24", showIf: notMaternity },
+      { id: "taille", type: "number", label: "Taille", unit: "cm", min: 120, maxValue: 230, placeholder: "165", showIf: notMaternity },
+      { id: "poids", type: "number", label: "Poids", unit: "kg", min: 30, maxValue: 250, placeholder: "62", showIf: notMaternity },
     ],
   },
   {
-    id: "relation", title: "Avec la nourriture", note: EATING_RELATION_QUESTION, showIf: hasBody,
+    id: "relation", title: "Avec la nourriture", note: EATING_RELATION_QUESTION, showIf: (a) => hasBody(a) && notMaternity(a),
     fields: [{ id: "relation", type: "list", options: EATING_RELATION_OPTIONS.map((o) => ({ value: o.value, label: o.label })) }],
   },
   { id: "ambiance", title: "Ton appli, tes couleurs", look: true, fields: [] },
@@ -174,7 +196,7 @@ export const APP_QUESTIONS: Question[] = [
 
 export const PRIORITY_QUESTIONS: Question[] = [
   {
-    id: "muscles", title: "Tes muscles en priorité", note: "2 au plus. Ils passent en premier dans tes séances.",
+    id: "muscles", title: "Tes muscles en priorité", note: "2 au plus. Ils passent en premier, avec plus de séries.", optional: true,
     fields: [{
       id: "muscles", type: "tiles", multi: true, max: 2,
       options: [
@@ -184,16 +206,14 @@ export const PRIORITY_QUESTIONS: Question[] = [
       ],
     }],
   },
-  { id: "jours", title: "Tes jours possibles", fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
-  { id: "douleurs", title: "Quelque chose fait mal ?", note: "Je retire les exercices qui appuient dessus.", fields: [PAIN] },
-  { id: "assiette", title: "Dans ton assiette", fields: [DIET, ALLERGIES] },
+  { id: "jours", title: "Tes jours possibles", optional: true, fields: [{ id: "jours", type: "days", multi: true, options: DAYS }] },
+  { id: "assiette", title: "Dans ton assiette", optional: true, showIf: (a) => !wantsPlan(a), fields: [DIET, ALLERGIES] },
   {
-    id: "quotidien", title: "Tes journées",
-    fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }] }],
+    id: "quotidien", title: "Tes journées", optional: true,
+    fields: [STEPS, { id: "coucher", type: "chips", label: "Tu te couches vers", options: [{ value: "22:00", label: "22 h" }, { value: "23:00", label: "23 h" }, { value: "00:00", label: "Minuit" }, { value: "01:00", label: "Plus tard" }, { value: "08:00", label: "Le matin" }] }],
   },
 ];
 
-const woman = (a: Answers) => one(a, "sexe") === "Femme";
 
 export const COACHING_QUESTIONS: Question[] = [
   // Toi
@@ -216,7 +236,7 @@ export const COACHING_QUESTIONS: Question[] = [
     id: "journees", chapter: "Toi", title: "Tes journées",
     fields: [
       { id: "metier", type: "text", label: "Travail ou études", placeholder: "Infirmière, étudiante…" },
-      { id: "posture", type: "chips", label: "Tu es surtout", options: [{ value: "Assise", label: "Assise" }, { value: "Debout", label: "Debout" }, { value: "En mouvement", label: "En mouvement" }] },
+      { id: "posture", type: "chips", label: "Tu es surtout", options: [{ value: "Assise", label: "Sur une chaise" }, { value: "Debout", label: "Debout" }, { value: "En mouvement", label: "En mouvement" }] },
       { id: "horaires", type: "chips", label: "Tes horaires", options: [{ value: "fixe", label: "Toujours les mêmes" }, { value: "variable", label: "Ça change" }, { value: "decale", label: "Nuit ou décalés" }] },
       STEPS,
     ],
@@ -235,7 +255,7 @@ export const COACHING_QUESTIONS: Question[] = [
       { id: "obj3", type: "area", optional: true, placeholder: "Avec tes mots" },
     ],
   },
-  { id: "obj12", chapter: "Où tu vas", title: "Et dans 1 an ?", fields: [{ id: "obj12", type: "area", placeholder: "Même si ça te paraît loin" }] },
+  { id: "obj12", chapter: "Où tu vas", title: "Et dans un an ?", fields: [{ id: "obj12", type: "area", placeholder: "Même si ça te paraît loin" }] },
   {
     id: "essais", chapter: "Où tu vas", title: "Tu as déjà essayé quoi ?",
     fields: [
@@ -247,7 +267,7 @@ export const COACHING_QUESTIONS: Question[] = [
       },
       {
         id: "arret", type: "chips", multi: true, optional: true, label: "Ce qui t'a fait arrêter", showIf: (a) => many(a, "essais").some((v) => v !== "Rien encore"),
-        options: ["J'avais faim", "J'étais fatiguée", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait"].map((v) => ({ value: v, label: v })),
+        options: ["J'avais faim", "J'avais plus d'énergie", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait"].map((v) => ({ value: v, label: v })),
       },
     ],
   },
@@ -281,7 +301,7 @@ export const COACHING_QUESTIONS: Question[] = [
   {
     id: "cycle", chapter: "Ta santé", title: "Ton cycle", showIf: woman,
     fields: [
-      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "nsp", label: "Je préfère passer" }] },
+      { id: "cycle", type: "chips", options: [{ value: "regulier", label: "Régulier" }, { value: "irregulier", label: "Irrégulier" }, { value: "absent", label: "Plus de règles depuis 3 mois" }, { value: "menopause", label: "Ménopausée" }, { value: "enceinte", label: "Enceinte, ou jeune maman" }, { value: "nsp", label: "Je préfère passer" }] },
       { id: "contraception", type: "chips", label: "Contraception", options: ["Aucune", "Pilule", "Stérilet hormonal", "Stérilet cuivre", "Implant", "Autre", "Je préfère passer"].map((v) => ({ value: v, label: v })) },
     ],
   },
@@ -336,7 +356,7 @@ export const COACHING_QUESTIONS: Question[] = [
     fields: [
       { id: "seances_actuel", type: "stepper", label: "En ce moment", min: 0, maxValue: 7, start: 1 },
       { id: "seances", type: "stepper", label: "Ce que tu peux tenir", min: 2, maxValue: 6, start: 3 },
-      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
+      { id: "duree", type: "chips", label: "Le temps d'une séance", options: [{ value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "75", label: "1 h 15" }, { value: "90", label: "1 h 30" }] },
     ],
   },
   {
@@ -351,7 +371,7 @@ export const COACHING_QUESTIONS: Question[] = [
     fields: [
       { id: "lieu", type: "list", options: [{ value: "salle", label: "En salle", pic: "machine" }, { value: "domicile_equipe", label: "Chez moi, avec du matériel", pic: "haltere" }, { value: "domicile_minimal", label: "Chez moi, sans rien", pic: "basket" }] },
       { id: "nom_salle", type: "text", label: "Ta salle et sa ville", placeholder: "Basic-Fit Lyon Part-Dieu", showIf: (a) => one(a, "lieu") === "salle" },
-      { id: "aise", type: "chips", label: "Là-bas, tu te sens", showIf: (a) => one(a, "lieu") === "salle", options: ["À l'aise", "Un peu perdue", "Regardée", "J'y vais pas encore"].map((v) => ({ value: v, label: v })) },
+      { id: "aise", type: "chips", label: "Là-bas", showIf: (a) => one(a, "lieu") === "salle", options: ["À l'aise", "Je sais pas où aller", "On me regarde", "J'y vais pas encore"].map((v) => ({ value: v, label: v })) },
     ],
   },
   {
@@ -369,7 +389,7 @@ export const COACHING_QUESTIONS: Question[] = [
   },
   // Nous deux
   {
-    id: "photos", chapter: "Nous deux", title: "Tes photos de départ", note: "Ton coach est le seul à les voir. Tu seras contente de les avoir dans 3 mois.", optional: true,
+    id: "photos", chapter: "Nous deux", title: "Tes photos de départ", note: "Ton coach est le seul à les voir. Ça fait plaisir de les avoir dans 3 mois.", optional: true,
     fields: [{ id: "face", type: "photo", label: "Face" }, { id: "profil", type: "photo", label: "Profil" }, { id: "dos", type: "photo", label: "Dos" }],
   },
   {
@@ -402,6 +422,12 @@ export function visibleFields(q: Question, a: Answers): Field[] {
 }
 
 /** Une réponse donnée, et possible (« 1 650 cm » ne l'est pas). */
+/** La phrase sous une réponse : fixe, ou choisie selon ce qui a été répondu. */
+export function saidFor(f: Field, a: Answers): string | null {
+  if (!f.said || many(a, f.id).length === 0) return null;
+  return typeof f.said === "function" ? f.said(a) : f.said;
+}
+
 export function answered(f: Field, a: Answers): boolean {
   if (f.type === "photo") return true;
   const v = a[f.id];
@@ -416,6 +442,8 @@ export function canContinue(q: Question, a: Answers): boolean {
   const fields = visibleFields(q, a);
   // « Dans trois mois » : des choix ou des mots, au moins l'un des deux.
   if (q.id === "obj3") return fields.some((f) => answered(f, a));
+  // Écran qu'on peut passer : une seule réponse suffit, elle ne reste pas coincée. Un nombre impossible, lui, se corrige.
+  if (q.optional && fields.some((f) => answered(f, a))) return fields.every((f) => answered(f, a) || !many(a, f.id).some((v) => v.trim()));
   return fields.every((f) => f.optional || answered(f, a));
 }
 

@@ -3,6 +3,8 @@
 // question, ou un cas à résoudre), de quelques points à développer à l'oral,
 // et d'un appel à l'action. Fichier pur, client et serveur, testé.
 
+import { commentAsks } from "@/lib/reel-caption";
+
 export interface ScriptBullets {
   /** Idée principale, question à laquelle répondre, ou cas pratique. */
   main: string;
@@ -60,6 +62,31 @@ export function sanitizeBullets(raw: unknown): ScriptBullets | null {
   return out.main || out.points.length || out.cta || out.opening ? out : null;
 }
 
+// Mots qui ne montrent rien : le cadre, la posture, le ton. Ce qui reste est
+// ce qu'on voit (un objet, un geste, un lieu précis).
+const NOTHING_TO_SEE = new Set(
+  ("face camera assis assise debout pres parles parle dis dit commences commence phrase premiere premier mots bonjour sans dire direct directement chiffre tout suite " +
+    "serieux serieuse serieusement calme doucement agace enerve convaincu sourire souris air ton prof excuser avance regardes regarde regardant regard fixe leves " +
+    "tete fais non oui laisses seconde secondes silence pause salle banc chez entree cote tres peu avec comme pour dans une des les est ouvre bouche").split(" "),
+);
+
+/**
+ * L'image décide avant la phrase (25/12/2026, transcription lue en entier) :
+ * une ouverture qui dit seulement « face caméra, très sérieux » ne montre
+ * rien. Une remarque, jamais un blocage.
+ */
+export function openingNote(platform: string, bullets: ScriptBullets | null): string | null {
+  if (platform !== "reel" || !bullets?.opening) return null;
+  const seen = bullets.opening
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((w) => (w.length > 2 || /\d/.test(w)) && !NOTHING_TO_SEE.has(w));
+  if (seen.length) return null;
+  return `Rien à regarder à la première seconde (« ${bullets.opening} ») : mets un objet ou un geste de l'histoire dans l'image, l'œil décide avant la phrase.`;
+}
+
 /** Une ligne par point, tirets acceptés : ce que le coach tape dans la zone des points. */
 export function pointsFromText(text: string): string[] {
   return text
@@ -69,6 +96,15 @@ export function pointsFromText(text: string): string[] {
     .slice(0, MAX_BULLET_POINTS);
 }
 
+/**
+ * Le numéro à commenter, à poser au montage après l'accroche et à laisser
+ * jusqu'à la fin : celle qui part avant la fin l'a quand même vu.
+ */
+export function pinnedAsk(cta: string | null | undefined): string | null {
+  const word = commentAsks(cta)[0];
+  return word ? `Commente ${word}` : null;
+}
+
 /** Texte à copier ou à lire au prompteur. */
 export function bulletsToText(b: ScriptBullets): string {
   return [
@@ -76,6 +112,7 @@ export function bulletsToText(b: ScriptBullets): string {
     b.main,
     ...b.points.map((p, i) => (b.screens?.[i] ? `- ${p} (à l'écran : ${b.screens[i]})` : `- ${p}`)),
     b.cta ? `→ ${b.cta}` : "",
+    pinnedAsk(b.cta) ? `À l'écran après 3 secondes, jusqu'à la fin : ${pinnedAsk(b.cta)}` : "",
   ]
     .filter(Boolean)
     .join("\n");

@@ -184,7 +184,7 @@ export async function POST(request: Request) {
     // peut pas parser, et qui s'affichait comme "vérifie ta connexion".
     console.error("import-logbook error:", err);
     return NextResponse.json(
-      { error: "Erreur lors de l'import. Réessaie, ou contacte ton coach si ça persiste." },
+      { error: "Erreur lors de l'import. Réessaie dans un moment." },
       { status: 500 }
     );
   }

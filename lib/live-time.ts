@@ -84,11 +84,6 @@ export function daysBetweenDateStr(from: string, to: string): number {
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
 }
 
-/** Lundi (date Paris) de la semaine qui contient dateStr. */
-export function mondayOfDateStr(dateStr: string): string {
-  return addDaysToDateStr(dateStr, 1 - isoWeekdayOfDateStr(dateStr));
-}
-
 /** "04:00:00" ou "04:00" vers un nombre de minutes depuis minuit. */
 export function hhmmToMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);

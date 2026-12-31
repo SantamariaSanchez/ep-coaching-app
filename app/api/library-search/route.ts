@@ -2,16 +2,20 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-guards";
 import { getAllFoods } from "@/utils/nutrition";
 import { getExerciseLibrary } from "@/utils/exercise-library";
-import { getGymsWithReviews } from "@/utils/gyms";
 import { getScienceArticles } from "@/utils/science";
+import { articleHeadline } from "@/utils/science-types";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
+import { questionsFor, questionText } from "@/lib/member-questions";
+import { getClientIntake } from "@/utils/client-intake";
 import { RECIPES } from "@/lib/recipes-data";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { cleanText, LIMITS } from "@/lib/sanitize";
 import { enforceRateLimit, PRESETS } from "@/lib/rate-limit";
-import { fuzzyMatch } from "@/lib/fuzzy-search";
+import { fuzzyMatch, fuzzyMatchAny } from "@/lib/fuzzy-search";
 
 // Item 38 (chantier 50 idées) : recherche unique à travers les bibliothèques
-// de contenu déjà existantes mais séparées (aliments, exercices, salles,
+// de contenu déjà existantes mais séparées (aliments, exercices,
 // science, ressources) — appelée depuis la palette de commande (item 5). Les
 // 4 premières lectures passent déjà par unstable_cache (item 1/4), donc
 // filtrer ici ne recharge rien : c'est la même donnée déjà en mémoire, juste
@@ -21,7 +25,7 @@ import { fuzzyMatch } from "@/lib/fuzzy-search";
 export interface LibrarySearchResult {
   key: string;
   label: string;
-  category: "Aliment" | "Exercice" | "Salle" | "Science" | "Recette";
+  category: "Aliment" | "Exercice" | "Question" | "Étude" | "Recette";
 }
 
 export async function GET(req: Request) {
@@ -35,16 +39,18 @@ export async function GET(req: Request) {
   );
   if (limited) return limited;
 
+  const isCoach = guard.role === "coach";
   const { searchParams } = new URL(req.url);
   const q = cleanText(searchParams.get("q"), LIMITS.searchQuery)?.toLowerCase().trim();
   if (!q || q.length < 2) return NextResponse.json({ results: [] });
 
-  const [foods, exercises, gyms, articles, communityRecipes] = await Promise.all([
+  const [foods, exercises, articles, communityRecipes, intake, eating] = await Promise.all([
     getAllFoods(),
     getExerciseLibrary(),
-    getGymsWithReviews(),
-    getScienceArticles(),
+    isCoach ? getScienceArticles() : [],
     getCommunityRecipes(),
+    isCoach ? null : getClientIntake(guard.userId).catch(() => null),
+    isCoach ? null : getEatingRelation(guard.userId),
   ]);
   // Recettes (item 38 étendu, 2026-09-18) : RECIPES (bibliothèque figée,
   // lib/recipes-data.ts) + les recettes communauté déjà chargées via
@@ -70,14 +76,14 @@ export async function GET(req: Request) {
       .filter((e) => fuzzyMatch(e.name, q))
       .slice(0, 5)
       .map((e) => ({ key: `ex-${e.id}`, label: e.name, category: "Exercice" as const })),
-    ...gyms
-      .filter((g) => fuzzyMatch(g.name, q))
-      .slice(0, 5)
-      .map((g) => ({ key: `gym-${g.id}`, label: g.name, category: "Salle" as const })),
-    ...articles
-      .filter((a) => fuzzyMatch(a.title_fr ?? a.title, q))
-      .slice(0, 5)
-      .map((a) => ({ key: `sci-${a.id}`, label: a.title_fr ?? a.title, category: "Science" as const })),
+    ...(isCoach
+      ? articles
+          .filter((a) => a.summary_fr && fuzzyMatchAny([a.title_fr, a.summary_fr, a.title], q))
+          .slice(0, 5)
+          .map((a) => ({ key: `sci-${a.id}`, label: articleHeadline(a), category: "Étude" as const }))
+      : questionsFor(intake?.gender, eatingSafetyLevel(eating) === "stop").filter((x) => fuzzyMatchAny(questionText(x), q))
+          .slice(0, 5)
+          .map((x) => ({ key: `q-${x.id}`, label: x.q, category: "Question" as const }))),
     ...recipes
       .filter((r) => fuzzyMatch(r.name, q))
       .slice(0, 5)

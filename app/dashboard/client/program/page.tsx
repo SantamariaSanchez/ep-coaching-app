@@ -7,8 +7,10 @@ import { getClientCorrections } from "@/utils/corrections";
 import ClientCorrectionsSection from "@/components/ui/ClientCorrectionsSection";
 import ProgramWeekView from "@/components/ui/ProgramWeekView";
 import { getProgramWeekContext } from "@/utils/program-week";
-import { getProgramFit } from "@/utils/program-fit";
+import { getProgramFit, getProgramPain } from "@/utils/program-fit";
 import ProgramFitCard from "@/components/ui/ProgramFitCard";
+import ProgramChanges from "@/components/ui/ProgramChanges";
+import ProgramPainCard from "@/components/ui/ProgramPainCard";
 import Link from "next/link";
 import Pic from "@/components/ui/Pic";
 import PageLinks from "@/components/ui/PageLinks";
@@ -41,6 +43,7 @@ export default async function ClientProgramPage() {
   // getAccessType() est la seule source de vérité du statut (voir
   // utils/auth-client.ts) : le coach est déjà redirigé juste au-dessus.
   if (getAccessType(profile) === "membre_gratuit") {
+    const pain = hasProgram ? await getProgramPain(user.id, program) : null;
     return (
       <div className="px-4 pt-5 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
         {program && weekCtx ? (
@@ -54,7 +57,7 @@ export default async function ClientProgramPage() {
               canMove
               editHref="/dashboard/client/program/creer"
               eyebrow={t("Training")}
-              topCard={<ProgramFitCard program={program} fit={fit} own />}
+              topCard={<><ProgramFitCard program={program} fit={fit} own editHref="/dashboard/client/program/creer" answersHref="/dashboard/client/science?q=flemme-ou-fatigue" gazeHref="/dashboard/client/science?q=regard" />{pain && <ProgramPainCard program={program} zones={pain.zones} beforeId={pain.beforeId} />}</>}
             />
           </>
         ) : (
@@ -76,6 +79,7 @@ export default async function ClientProgramPage() {
           {/* Refonte 2026-10-20 : semaine en un coup d'œil, séance du jour en
               héros (jour, heure, salle, matériel, exos, dernière perf et
               objectif), séries par muscle, voir components/ui/ProgramWeekView. */}
+          <ProgramChanges program={program} />
           <ProgramWeekView
             program={program}
             ctx={weekCtx}
@@ -84,7 +88,7 @@ export default async function ClientProgramPage() {
             agendaHref="/dashboard/client/agenda"
             canMove
             eyebrow={t("Entraînement")}
-            topCard={<ProgramFitCard program={program} fit={fit} own={false} messagesHref="/dashboard/client/messages" />}
+            topCard={<ProgramFitCard program={program} fit={fit} own={false} messagesHref="/dashboard/client/messages" gazeHref="/dashboard/client/science?q=regard" />}
           />
         </>
       )}

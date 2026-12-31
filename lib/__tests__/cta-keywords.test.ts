@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ctaGuideRecap, ctaKeywordWarning, extractCtaKeywords, findUnknownCtaKeywords, isCoachOrientedGuide } from "../cta-keywords";
+import { asksForApp, ctaGuideRecap, ctaKeywordWarning, extractCtaKeywords, findUnknownCtaKeywords, isCoachOrientedGuide } from "../cta-keywords";
 
 test("extractCtaKeywords reconnaît les numéros de guide et les mots en capitales", () => {
   assert.deepEqual(extractCtaKeywords("Si tu veux la checklist, commente 088 et je te l'envoie."), ["088"]);
@@ -55,4 +55,32 @@ test("ctaGuideRecap garde l'alerte des numéros inconnus et ignore APPLI", async
 test("isCoachOrientedGuide ne confond pas coach et coaching", () => {
   assert.equal(isCoachOrientedGuide("Le syndrome de l'imposteur du coach qui débute"), true);
   assert.equal(isCoachOrientedGuide("Ce qu'il faut savoir avant ta toute première séance de coaching"), false);
+});
+
+test("un guide qui aide à choisir ou à quitter un coach s'adresse bien à elle", () => {
+  for (const title of [
+    "Les signaux qui doivent t'alerter chez un coach",
+    "Changer de coach n'est pas un échec, rester par loyauté peut en être un",
+    "As-tu besoin d'un coach, ou juste d'un plan clair pour commencer ?",
+    "Le glossaire des mots que ton coach utilise sans jamais te les expliquer",
+    "Ce qu'il faut vérifier avant de signer avec un coach, au-delà de son physique",
+    "Coach en ligne ou en présentiel : comment choisir selon ta situation",
+    "Auto corriger ta technique sans coach en face de toi",
+    "Coach ou apprendre seule au début : comment vraiment trancher selon ta situation",
+    "Pourquoi payer un coach quand tout semble gratuit sur YouTube et Instagram",
+  ]) assert.equal(isCoachOrientedGuide(title), false, title);
+  for (const title of [
+    "Les signes de burnout chez un coach sportif indépendant, avant qu'il ne soit trop tard",
+    "Automatiser une partie de ton administratif de coach sans perdre le contact client",
+    "Te différencier des autres coachs sans changer de discours à chaque tendance",
+    "Quiz coach : ton client a-t-il vraiment besoin d'un plan repas strict ?",
+    "TVA et franchise en base : ce qu'un coach en micro-entreprise doit savoir",
+  ]) assert.equal(isCoachOrientedGuide(title), true, title);
+});
+
+test("« commente APPLI » donne le lien de l'appli à envoyer, un guide ou COACHING non", () => {
+  assert.equal(asksForApp("Si tu la veux, commente APPLI et je t'envoie le lien."), true);
+  assert.equal(asksForApp("Ouvre l'appli ce soir, et commente 797."), false);
+  assert.equal(asksForApp("Commente COACHING, on s'écrit."), false);
+  assert.equal(asksForApp(null), false);
 });

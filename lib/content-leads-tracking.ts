@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
-import { extractLeadMagnetKeywords, getLeadMagnetSlugByAnyKeyword, getLeadMagnetTitleByAnyKeyword } from "@/lib/lead-magnets";
-import { extractCtaKeywords } from "@/lib/cta-keywords";
+import { extractLeadMagnetKeywords, getLeadMagnetSlugByAnyKeyword } from "@/lib/lead-magnets";
+import { asksForApp, extractCtaKeywords } from "@/lib/cta-keywords";
+import { guideDmLink } from "@/lib/guide-access";
 import type { CoachScript } from "@/lib/coach-ideation";
 import { LEAD_ORIGIN_PLATFORMS } from "@/lib/lead-origin";
 
@@ -32,6 +33,8 @@ export interface SlugLeadCounts {
 /** Lien suivi par script (numéro → slug) et leads réellement amenés par ce lien. */
 export interface LeadTracking {
   slugByScriptId: Record<string, string>;
+  /** Lien à envoyer en DM : le guide du script (lib/guide-access.ts), ou l'appli. */
+  dmLinkByScriptId: Record<string, string>;
   trackedByScriptId: Record<string, SlugLeadCounts>;
   /** Guide cité en fin de script (« commente 797 ») : numéro, titre, clics sur /g/797 sur 30 jours. */
   guideByScriptId?: Record<string, { code: string; title: string; clicks30d: number }>;
@@ -230,6 +233,23 @@ export async function getLeadMagnetSlugByScriptId(scripts: CoachScript[]): Promi
   return out;
 }
 
+/** Le lien à envoyer en DM, par script : le premier guide demandé, sinon l'appli (« commente APPLI »). */
+export async function getDmLinkByScriptId(scripts: CoachScript[], appUrl: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const cache = new Map<string, string | null>();
+  for (const script of scripts) {
+    for (const keyword of scriptGuideKeywords(script)) {
+      if (!cache.has(keyword)) cache.set(keyword, await getLeadMagnetSlugByAnyKeyword(keyword));
+      const slug = cache.get(keyword);
+      if (!slug) continue;
+      out[script.id] = guideDmLink(appUrl, slug, keyword);
+      break;
+    }
+    if (!out[script.id] && asksForApp(`${script.cta ?? ""}\n${script.content ?? ""}`)) out[script.id] = appUrl;
+  }
+  return out;
+}
+
 // Leads réellement amenés par le lien suivi de chaque script (attribution exacte).
 export async function getTrackedLeadsByScriptId(scriptIds: string[]): Promise<Record<string, SlugLeadCounts>> {
   if (scriptIds.length === 0) return {};
@@ -241,48 +261,6 @@ export async function getTrackedLeadsByScriptId(scriptIds: string[]): Promise<Re
     const e = (out[row.origin_script_id] ??= { total: 0, last30Days: 0 });
     e.total += 1;
     if (now - new Date(row.created_at).getTime() < 30 * 24 * 60 * 60 * 1000) e.last30Days += 1;
-  }
-  return out;
-}
-
-// Guide cité par chaque script (numéro du CTA) et clics sur son lien court
-// /g/NNN des 30 derniers jours (comptés par app/g/[code]/route.ts).
-export async function getGuideByScriptId(
-  scripts: CoachScript[]
-): Promise<Record<string, { code: string; title: string; clicks30d: number }>> {
-  const out: Record<string, { code: string; title: string; clicks30d: number }> = {};
-  // Un titre par numéro, cherchés en parallèle (26/11 : ~75 numéros
-  // différents dans le Studio, attendus l'un après l'autre à chaque ouverture).
-  const codeByScript = new Map<string, string>();
-  for (const script of scripts) {
-    const code = extractCtaKeywords(`${script.cta ?? ""}\n${script.content ?? ""}`).find((k) => /^\d+$/.test(k));
-    if (code) codeByScript.set(script.id, code);
-  }
-  const uniqueCodes = [...new Set(codeByScript.values())];
-  const titles = await Promise.all(uniqueCodes.map((c) => getLeadMagnetTitleByAnyKeyword(c).catch(() => null)));
-  const titleCache = new Map(uniqueCodes.map((c, i) => [c, titles[i]] as const));
-  for (const [scriptId, code] of codeByScript) {
-    const title = titleCache.get(code);
-    if (title) out[scriptId] = { code, title, clicks30d: 0 };
-  }
-  const codes = [...new Set(Object.values(out).map((g) => g.code))];
-  if (codes.length === 0) return out;
-  try {
-    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const { data } = await createAdminClient()
-      .from("page_visits")
-      .select("path")
-      .in("path", codes.map((c) => `/g/${c}`))
-      .gte("created_at", since)
-      .limit(5000);
-    const clicks = new Map<string, number>();
-    for (const row of (data ?? []) as { path: string }[]) {
-      const c = row.path.slice(3);
-      clicks.set(c, (clicks.get(c) ?? 0) + 1);
-    }
-    for (const g of Object.values(out)) g.clicks30d = clicks.get(g.code) ?? 0;
-  } catch {
-    // les clics sont un bonus : sans eux, la réponse DM reste disponible
   }
   return out;
 }

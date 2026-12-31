@@ -28,7 +28,6 @@ interface DayRow {
 function revalidateAll() {
   for (const p of [
     "/dashboard/client/program",
-    "/dashboard/client/aujourdhui",
     "/dashboard/client/agenda",
     "/dashboard/client",
     "/dashboard/coach/moi/programme",

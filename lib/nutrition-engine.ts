@@ -12,6 +12,7 @@
 //   reste à manger se recalculent pour retomber sur les macros du jour ;
 // - la recherche d'aliments classée (plan, récents, plus mangés).
 
+import { commonFoodScore } from "@/lib/common-foods";
 import type { DietPlanMeal, DietPlanWithMeals, Food } from "@/utils/nutrition";
 import { fuzzyScore } from "@/lib/fuzzy-search";
 
@@ -182,22 +183,6 @@ export type Family =
   | "plat"
   | "autre";
 
-export const FAMILY_LABELS: Record<Family, string> = {
-  proteine: "Viandes, poissons, œufs",
-  poudre: "Protéines en poudre",
-  laitier: "Laitiers",
-  feculent: "Féculents",
-  legumineuse: "Légumineuses",
-  legume: "Légumes",
-  fruit: "Fruits",
-  gras: "Matières grasses",
-  sucre: "Sucré",
-  sauce: "Sauces, épices",
-  boisson: "Boissons",
-  plat: "Plats, fast food",
-  autre: "Autres",
-};
-
 export function normalize(s: string): string {
   return s
     .normalize("NFD")
@@ -313,7 +298,9 @@ export function similarFoods(food: Food, grams: number, foods: Food[], limit = 8
     scored.push({ food: f, score });
   }
   scored.sort((a, b) => a.score - b.score);
-  return scored.slice(0, limit).map(({ food: f }) => {
+  const twin = twinFilter();
+  twin(food);
+  return scored.filter((s) => !twin(s.food)).slice(0, limit).map(({ food: f }) => {
     const g = equivalentGrams(food, grams, f);
     return { food: f, grams: g, macros: macrosFor(f, g) };
   });
@@ -462,6 +449,8 @@ export interface SearchContext {
   counts: Map<string, number>;
   /** Nombre de fois où chaque aliment a été logué à CE repas (habitudes du créneau). */
   slotCounts?: Map<string, number>;
+  /** Le repas en cours : sans recherche ni habitude, les aliments courants de ce moment d'abord. */
+  slot?: string;
 }
 
 export type SearchFilter = "tout" | "plan" | "recents" | Family;
@@ -500,6 +489,7 @@ export function searchFoods(foods: Food[], query: string, ctx: SearchContext, fi
       // Les noms courts et génériques ("Banane") avant les variantes longues.
       score -= Math.min(15, name.length / 4);
     }
+    else if (ctx.slot) score += commonFoodScore(f.name, ctx.slot);
     if (ctx.slotPlanIds?.has(f.id)) score += 45;
     if (ctx.planIds.has(f.id)) score += 30;
     const r = recentRank.get(f.id);
@@ -510,7 +500,26 @@ export function searchFoods(foods: Food[], query: string, ctx: SearchContext, fi
     scored.push({ food: f, score });
   }
   scored.sort((a, b) => b.score - a.score || a.food.name.localeCompare(b.food.name, "fr"));
-  return scored.slice(0, limit).map((s) => s.food);
+  const twin = twinFilter();
+  const out: Food[] = [];
+  for (const { food } of scored) {
+    if (twin(food) && !ctx.planIds.has(food.id) && !recentRank.has(food.id)) continue;
+    out.push(food);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** La base a des doublons (« Beurre cacahuete », « Beurre de cacahuète ») : vrai quand cet aliment, au nom et aux calories près, a déjà été vu. */
+function twinFilter(): (f: Food) => boolean {
+  const seen = new Map<string, number[]>();
+  return (f) => {
+    const words = normalize(f.name).replace(/[^a-z0-9%]+/g, " ").split(" ").filter((w) => w && !/^(de|du|des|d|l|la|le|les|a|au|aux|en)$/.test(w)).map((w) => (w.length > 3 ? w.replace(/[sx]$/, "") : w)).sort().join(" ");
+    const kcals = seen.get(words) ?? [];
+    if (kcals.some((k) => Math.abs(k - f.calories_per_100) <= Math.max(3, k * 0.08))) return true;
+    seen.set(words, [...kcals, f.calories_per_100]);
+    return false;
+  };
 }
 
 function escapeRe(s: string): string {

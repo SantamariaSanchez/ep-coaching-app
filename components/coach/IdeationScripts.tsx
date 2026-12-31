@@ -3,21 +3,24 @@
 import Select from "@/components/ui/Select";
 import Sheet from "@/components/ui/Sheet";
 import Pic from "@/components/ui/Pic";
-import type { PicName } from "@/lib/pics";
-import { reelSeriesOf } from "@/lib/reel-series";
+import { REEL_SERIES } from "@/lib/reel-series";
 import { AnimatePresence, motion } from "framer-motion";
-import ScriptTrash from "@/components/coach/ScriptTrash";
 import CopyButton from "@/components/ui/CopyButton";
-import { STUDIO_GROUPS, groupLabel, groupOf } from "@/lib/content-themes";
-import { SCRIPT_STALE_DAYS } from "@/lib/script-staleness";
-import { bulletsToText } from "@/lib/script-bullets";
+import { CONTENT_THEMES, groupLabel, groupOf } from "@/lib/content-themes";
+import { CatChips, FileSheet, PickBar } from "@/components/coach/StudioCats";
+import type { BinItem } from "@/lib/script-bin";
+import { inCat, isAutoCat, type StudioChange, type StudioPrefs } from "@/lib/studio-cats";
 import { BulletsPanel, DraftPanel, type ScriptVersionMode } from "@/components/coach/ScriptVersions";
 import { useT } from "@/components/i18n/I18nProvider";
+import { frenchSpaces } from "@/lib/i18n";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlignLeft, Check, ChevronDown, Copy, ListChecks, StickyNote, Pencil, Plus, Search, Sparkles, Wand2, X, RotateCcw, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { AlignLeft, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, MoreHorizontal, ListChecks, StickyNote, Pencil, Search, Send, FolderPlus, CircleCheck, Sparkles, Wand2, RotateCcw, Trash2 } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
-import { createScript, updateScript, deleteScript, publishScript, reopenScript, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
+import SwipeRow from "@/components/ui/SwipeRow";
+import LiveText from "@/components/coach/LiveText";
+import { networkName, sendToNetwork } from "@/lib/post-to";
+import { createScript, updateScript, deleteScripts, publishScript, reopenScript, restoreScripts, type ScriptDeletionReason } from "@/app/dashboard/coach/studio/actions";
 import { saveMontageProcessAction } from "@/app/actions/app-setup";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
 import { CONTENT_PROMPTS, HOOK_BANK, CTA_EXAMPLES, TECHNICAL_SHEETS } from "@/lib/content-library";
@@ -27,29 +30,17 @@ import type { BusinessCanvas } from "@/lib/coach-business-canvas";
 import type { LeadTracking, SlugLeadCounts } from "@/lib/content-leads-tracking";
 import Link from "next/link";
 import { safeAction } from "@/lib/safe-action";
-import { REEL_MIN_WORDS, spokenSeconds, spokenWordCount } from "@/lib/claude-writing-policy";
 import YoutubeStudio from "@/components/coach/YoutubeStudio";
 import { CONTENT_FORMATS, DEFAULT_CONTENT_FORMAT, buildFormatScriptPrompt, getContentFormat } from "@/lib/content-formats";
 import { ContentFormatPicker, FormatGuide, ScriptBody } from "@/components/coach/ScriptFormatView";
-import { daysLeftToFilm, seasonFirst, seasonLabel } from "@/lib/reel-season";
+import { daysLeftToFilm, daysLeftToPost, seasonLabel } from "@/lib/reel-season";
+import { studioOrder } from "@/lib/shooting-session";
+import { filmedAtGym } from "@/lib/shoot-place";
+import { COMMENT_SENT_REPLY, commentFollowUp, postedReelCaption } from "@/lib/reel-caption";
 import { defaultFormatFor, formatsForPlatform, isWrittenPlatform, writtenPromptRules } from "@/lib/written-content";
 
-const STATUS_LABELS: Record<ScriptStatus, { label: string; color: string }> = {
-  a_tourner: { label: "À tourner", color: "var(--ep-yellow)" },
-  tourne: { label: "Tourné", color: "var(--ep-info)" },
-  publie: { label: "Publié", color: "var(--ep-ok)" },
-};
-// Cycle : à tourner, tourné, posté. Posté, le script part à la corbeille.
+// Cycle : à tourner, tourné, posté.
 const STATUS_CYCLE: Record<ScriptStatus, ScriptStatus> = { a_tourner: "tourne", tourne: "publie", publie: "tourne" };
-const STATUS_ACTIONS: Record<ScriptStatus, string> = { a_tourner: "J'ai tourné", tourne: "J'ai posté", publie: "Récupérer" };
-
-function formatDuration(seconds: number | null): string | null {
-  if (!seconds) return null;
-  if (seconds < 60) return `${seconds}s`;
-  const min = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-  return rest ? `${min}min${rest}` : `${min}min`;
-}
 
 // Plateformes affichables — objet plutôt qu'un simple texte brut, pour que
 // "youtube" (et tout futur "linkedin"/"tiktok") ait son propre badge visible
@@ -109,11 +100,6 @@ export const PLATFORM_LABELS: Record<string, { label: string; color: string }> =
 // « à publier » (statut a_tourner) et part dans l'onglet Posts à publier :
 // le créer en « publié » faussait le compte des contenus publiés.
 const WRITTEN_PLATFORMS = { has: (p: string) => isWrittenPlatform(p) };
-// Ce qu'on peut créer : le reel (format court, tous réseaux, Instagram
-// compris), la vidéo YouTube longue, et les posts écrits.
-const CREATABLE = ["reel", "youtube", "post_insta", "story_insta", "linkedin", "threads"];
-// Posts et stories Insta : proposés dès que le coach publie sur Instagram.
-const PLATFORM_SETTING: Record<string, string> = { post_insta: "instagram", story_insta: "instagram" };
 
 // Rien à filmer : post écrit (LinkedIn, Threads) ou format sans vidéo
 // (carrousel, voir lib/content-formats.ts). Une seule étape, « J'ai posté ».
@@ -124,40 +110,11 @@ function isNotFilmed(script: Pick<CoachScript, "platform" | "content_format">): 
 
 // ── Copie presse-papier générique ──────────────────────────────────────
 
-const TRACKED_LINK_BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
-// L'image d'un script dit son format d'un coup d'œil.
-const SERIES_PIC: Record<string, PicName> = { sous_tes_yeux: "loupe", on_te_le_vend: "portefeuille", histoire_vraie: "livre", ca_t_est_arrive: "question", on_fait_le_point: "cible" };
-/** Une couleur par format, la même sur la pastille, la carte et la ligne. */
-const SERIES_HUE: Record<string, string> = { sous_tes_yeux: "glu", on_te_le_vend: "kcal", histoire_vraie: "lip", ca_t_est_arrive: "prot", on_fait_le_point: "seance" };
-const hueOf = (pillar: string | null) => SERIES_HUE[reelSeriesOf(pillar)?.id ?? ""] ?? "sommeil";
-/** Durée dite, comme sur une vidéo : 1:20. */
-const spokenTime = (content: string | null): string | null => {
-  const sec = spokenSeconds(spokenWordCount(content ?? ""));
-  return sec < 5 ? null : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-};
-/** Trois reels de formats différents, ceux qui tiennent déjà 1 à 2 minutes d'abord. */
-function pickThree(list: CoachScript[]): CoachScript[] {
-  const reels = list.filter((s) => s.platform === "reel");
-  const full = reels.filter((s) => spokenWordCount(s.content ?? "") >= REEL_MIN_WORDS);
-  const out: CoachScript[] = [];
-  for (const s of [...full, ...reels]) {
-    if (out.length === 3) break;
-    if (!out.some((o) => o.id === s.id || o.pillar === s.pillar)) out.push(s);
-  }
-  return out;
-}
-const scriptPic = (s: Pick<CoachScript, "pillar" | "platform">): PicName =>
-  SERIES_PIC[reelSeriesOf(s.pillar)?.id ?? ""] ?? (s.platform === "youtube" ? "video" : s.platform === "reel" ? "clap" : "telephone");
+/** Ajouté depuis moins de 3 jours : « Nouveaux ». Une retouche ne le rend pas nouveau. */
+const NEW_DAYS = 3;
 
-/** La première phrase dite, pour reconnaître le script sans l'ouvrir. */
-/** Sous le titre : la première phrase du script qui dit autre chose que lui. */
-const subLine = (s: CoachScript) => {
-  const flat = (x: string) => x.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, " ").trim().toLowerCase();
-  const title = flat(s.title);
-  const parts = (s.content ?? "").trim().split(/(?<=[.!?])\s|\n+/).filter(Boolean);
-  return parts.find((x) => { const f = flat(x); return f && !f.startsWith(title) && !title.startsWith(f); }) ?? "";
-};
+const toggled = (set: Set<string>, id: string) => { const next = new Set(set); if (!next.delete(id)) next.add(id); return next; };
 
 // ── Mes scripts (workspace) ──────────────────────────────────────────────
 
@@ -185,10 +142,28 @@ const selectStyle: React.CSSProperties = {
   cursor: "pointer",
 };
 
-// Une étape à la fois (24/12/2026) : « À tourner » ou « À poster ». Une ligne
-// par script, le script s'ouvre en grand dans une fiche.
+export type VideoKind = "reel" | "youtube";
+export type VideoStage = "a_tourner" | "tourne";
+export type VideoCounts = Record<VideoKind, Record<ScriptStatus, number>>;
+/** Posté : le script est dans la corbeille du Studio (lib/script-bin.ts). */
+export const postedItem = (s: Pick<CoachScript, "id" | "title" | "platform">): BinItem => ({ id: s.id, title: s.title, platform: s.platform, deletedAt: new Date().toISOString(), posted: true });
+/** Une vidéo longue ou un format court : toutes les plateformes courtes sont des reels. */
+export const videoKind = (s: Pick<CoachScript, "platform">): VideoKind => (s.platform === "youtube" ? "youtube" : "reel");
+export function countVideos(list: CoachScript[]): VideoCounts {
+  const out: VideoCounts = { reel: { a_tourner: 0, tourne: 0, publie: 0 }, youtube: { a_tourner: 0, tourne: 0, publie: 0 } };
+  for (const s of list) out[videoKind(s)][s.status]++;
+  return out;
+}
+
+// Une sorte de vidéo et une étape à la fois (29/12/2026) : à tourner, tournés.
+// Posté, il part à la corbeille. Une ligne par script, le script s'ouvre en grand dans une fiche.
 export default function MyScripts({
+  kind,
   stage,
+  studio,
+  onStudio,
+  onManageCats,
+  onBin,
   searching = false,
   creating = false,
   onCreateClose,
@@ -197,24 +172,30 @@ export default function MyScripts({
   focusScriptId,
   realLeadsByScriptId,
   leadTracking,
-  platforms,
+  captionIntro,
 }: {
-  stage: "a_tourner" | "tourne";
+  kind: VideoKind;
+  stage: VideoStage;
+  /** Les catégories du coach (lib/studio-cats.ts). */
+  studio: StudioPrefs;
+  onStudio: (c: StudioChange) => void;
+  onManageCats: () => void;
+  /** Un script part à la corbeille, ou en revient (« Annuler »). */
+  onBin: (added: BinItem[], back?: boolean) => void;
   /** La loupe est dans la rangée du haut (IdeationHub). */
   searching?: boolean;
-  /** « Nouveau script » se lance depuis le menu du Studio. */
+  /** Le bouton flottant du Studio crée un script de la sorte ouverte. */
   creating?: boolean;
   onCreateClose?: () => void;
-  onCounts?: (n: { a_tourner: number; tourne: number }) => void;
+  onCounts?: (n: VideoCounts) => void;
   initialScripts: CoachScript[];
   focusScriptId?: string;
   realLeadsByScriptId: Record<string, SlugLeadCounts>;
   leadTracking?: LeadTracking;
-  platforms?: string[];
+  /** Qui parle, ajouté en bas de la description d'un reel (lib/reel-caption.ts). */
+  captionIntro?: string | null;
 }) {
   const tr = useT();
-  // Seules les plateformes où le coach publie (réglage "Mon appli").
-  const platformOptions = Object.entries(PLATFORM_LABELS).filter(([id]) => CREATABLE.includes(id) && (id === "reel" || !platforms?.length || platforms.includes(PLATFORM_SETTING[id] ?? id)));
   const toast = useToast();
   const [allScripts, setScripts] = useState(initialScripts);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -227,11 +208,9 @@ export default function MyScripts({
 
 
   const [title, setTitle] = useState("");
-  const [format, setFormat] = useState<ScriptFormat>("court");
-  // Plateforme par défaut à la création. Facebook pendant le ban Instagram
-  // (2026-09-22), Instagram de nouveau depuis le 2026-09-29 : nouveau compte
-  // @santamariasanchezep_ (2026-10-13). Elle ne se change plus après la création.
-  const [newPlatform, setNewPlatform] = useState("reel");
+  // On crée ce qu'on regarde : un reel dans « Reels », une vidéo dans « YouTube ».
+  const newPlatform: string = kind;
+  const format: ScriptFormat = kind === "youtube" ? "long" : "court";
   // Format de contenu (2026-10-21) : face caméra, B-roll, clone, tier list...
   const [newContentFormat, setNewContentFormat] = useState(DEFAULT_CONTENT_FORMAT);
   const [error, setError] = useState<string | null>(null);
@@ -249,12 +228,10 @@ export default function MyScripts({
     setDraftOpenId(null);
     setDeleteTarget(null);
   }
-  const [draft, setDraft] = useState("");
   // Retour direct 2026-09-11 ("on peut copier mais je veux pouvoir
   // modifier") : même schéma openId/draft que pour le script, appliqué à
   // la description (instagram_caption) — jusque-là copiable seulement.
   const [captionOpenId, setCaptionOpenId] = useState<string | null>(null);
-  const [captionDraft, setCaptionDraft] = useState("");
   // Recherche multi-mots, tolérante aux accents et aux fautes de frappe.
   const [searchQuery, setSearchQuery] = useState("");
   if (!searching && searchQuery) setSearchQuery("");
@@ -262,8 +239,24 @@ export default function MyScripts({
     return fuzzyMatchAny([script.title, script.content, script.hook, script.pillar], searchQuery);
   }
 
-  const [platformFilter, setPlatformFilter] = useState<string | "all">("all");
-  const [themeFilter, setThemeFilter] = useState<string | "all">("all");
+  // Une catégorie ouverte à la fois, comme un dossier. « Tous » revient à la liste.
+  const [cat, setCat] = useState<string | null>(null);
+  /** Les scripts qu'on range (un seul, ou la sélection). */
+  const [filing, setFiling] = useState<string[] | null>(null);
+  /** Plusieurs à la fois, comme dans Photos. */
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const place = `${kind}/${stage}`;
+  const [seenPlace, setSeenPlace] = useState(place);
+  if (place !== seenPlace) {
+    setSeenPlace(place);
+    setPicked(null);
+  }
+  const [seenKind, setSeenKind] = useState(kind);
+  if (kind !== seenKind) {
+    setSeenKind(kind);
+    setCat(null);
+    setShown(30);
+  }
   // Lien depuis la recherche globale (?script=) : le script visé doit être
   // visible, donc on lève recherche et filtres en cours, puis on fait
   // défiler jusqu'à lui.
@@ -272,35 +265,11 @@ export default function MyScripts({
     setSeenFocusId(focusScriptId);
     if (focusScriptId) {
       setSearchQuery("");
-      setPlatformFilter("all");
-      setThemeFilter("all");
+      setCat(null);
       setExpandedId(focusScriptId);
     }
   }
-  const toMake = useMemo(() => scripts.filter((s) => s.status !== "publie"), [scripts]);
-  const nShoot = toMake.filter((x) => x.status === "a_tourner").length;
-  const nPost = toMake.length - nShoot;
-  useEffect(() => { onCounts?.({ a_tourner: nShoot, tourne: nPost }); }, [nShoot, nPost, onCounts]);
-  const trashed = useMemo(() => scripts.filter((s) => s.status === "publie"), [scripts]);
-  const themes = useMemo(() => STUDIO_GROUPS.filter((th) => toMake.some((s) => groupOf(s.pillar) === th.id)), [toMake]);
-  const usedPlatforms = useMemo(() => Object.entries(PLATFORM_LABELS).filter(([id]) => toMake.some((s) => s.platform === id)), [toMake]);
-  function matchesFilters(script: CoachScript): boolean {
-    if (script.status !== stage) return false;
-    if (platformFilter !== "all" && script.platform !== platformFilter) return false;
-    if (themeFilter !== "all" && groupOf(script.pillar) !== themeFilter) return false;
-    return true;
-  }
-
-  // Retour direct 2026-09-11 ("si un script est là depuis trop longtemps
-  // faut le faire remonter pour que je le tourne et post, ou si un
-  // tournage est toujours pas posté") : un script qui traîne dans une
-  // étape est un vrai problème de production (le pipeline s'engorge), pas
-  // juste une info secondaire — donc remonté en premier dans la liste, pas
-  // seulement signalé par une couleur. `updated_at` avance à chaque
-  // changement de statut (cycleStatus), donc c'est bien "depuis combien de
-  // temps dans CETTE étape", pas depuis la création du script.
-  // À tourner : règle d'Emmanuel (15/12/2026), pas tourné en 4 jours = à corriger.
-  const STALE_DAYS: Record<ScriptStatus, number> = { a_tourner: SCRIPT_STALE_DAYS, tourne: 2, publie: Infinity };
+  useEffect(() => { onCounts?.(countVideos(scripts)); }, [scripts, onCounts]);
   // Initialiseur paresseux (calculé une seule fois, au montage) plutôt que
   // Date.now() directement pendant le rendu : appel impur, fait échouer
   // react-hooks/purity (même correctif déjà utilisé ailleurs dans ce
@@ -308,12 +277,29 @@ export default function MyScripts({
   // suffit très largement ici, une dérive de quelques minutes sur un
   // décompte en jours ne change rien.
   const [now] = useState(() => Date.now());
-  function daysInStage(script: CoachScript): number {
-    return (now - new Date(script.updated_at).getTime()) / 86400000;
+  const inStage = scripts.filter((s) => videoKind(s) === kind && s.status === stage);
+  const daysLeft = (s: CoachScript) => (s.platform !== "reel" ? null : (s.status === "tourne" ? daysLeftToPost : daysLeftToFilm)(s.title, new Date(now), s.content));
+  // Ce que l'appli range toute seule ; la main du coach gagne (lib/studio-cats.ts).
+  function autoIn(s: CoachScript, id: string): boolean {
+    if (id === "new") return now - new Date(s.created_at).getTime() < NEW_DAYS * 86400000;
+    if (id === "soon") { const left = daysLeft(s); return left !== null && left >= 0; }
+    if (id === "gym") return s.status === "a_tourner" && filmedAtGym(s.bullets); // lib/shoot-place.ts
+    return isAutoCat(id) && groupOf(s.pillar) === id;
   }
-  const filtered = toMake.filter(matchesSearch).filter(matchesFilters);
-  // Les reels liés à une date passent devant tant qu'il est temps (lib/reel-season.ts).
-  const activeScripts = seasonFirst(filtered.slice().sort((a, b) => daysInStage(b) - daysInStage(a)), new Date(now));
+  const isIn = (s: CoachScript, id: string) => inCat(studio, s.id, id, autoIn(s, id));
+  // Une automatique ne se montre que si elle change la liste, les siennes toujours.
+  const chips = studio.cats
+    .filter((c) => !c.off)
+    .map((c) => ({ id: c.id, label: c.label, n: inStage.filter((s) => isIn(s, c.id)).length }))
+    .filter((c) => !isAutoCat(c.id) || c.id === cat || (c.n > 0 && c.n < inStage.length));
+  const openCat = studio.show.includes("cats") && chips.some((c) => c.id === cat) ? cat : null;
+  // L'ordre du Studio (lib/shooting-session.ts), calculé une fois : cocher un
+  // script ne fait pas bouger les autres. Un script arrivé depuis passe en haut.
+  const [rank] = useState(() => new Map((["a_tourner", "tourne"] as const).flatMap((st) => studioOrder(scripts.filter((s) => s.status === st), new Date(now))).map((s, i) => [s.id, i])));
+  // La recherche regarde les 2 étapes : on cherche un script, pas l'endroit où il est.
+  const looking = !!searchQuery.trim();
+  const activeScripts = (looking ? scripts.filter((s) => s.status !== "publie" && videoKind(s) === kind && matchesSearch(s)) : inStage.filter((s) => !openCat || isIn(s, openCat)))
+    .sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
 
   function submitNew() {
     setError(null);
@@ -336,7 +322,8 @@ export default function MyScripts({
         title: t,
         format,
         platform: newPlatform,
-        content: null,
+        // La bonne forme du format (répliques A/B, plans, tiers) est déjà posée.
+        content: getContentFormat(newContentFormat).template,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         duration_seconds: null,
@@ -358,39 +345,15 @@ export default function MyScripts({
       onCreateClose?.();
       setExpandedId(newScript.id);
       setOpenId(newScript.id);
-      // Le modèle du format est déjà posé dans l'éditeur : la bonne forme
-      // (répliques A/B, plans B-roll, tiers S/A/B/C...) sans la deviner.
-      setDraft(getContentFormat(newContentFormat).template);
     });
   }
 
-  // MASTERCLASS.md Axe B (rattrapé le 2026-08-19) : résultat jamais
-  // vérifié — un échec serveur laissait l'écran afficher un état faux
-  // sans retour en arrière, jusqu'au prochain rechargement complet.
-  function saveContent(id: string) {
-    const backup = allScripts;
-    setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, content: draft || null } : s)));
-    setOpenId(null);
-    startTransition(async () => {
-      const result = await safeAction(() => updateScript(id, { content: draft }));
-      if (result.error) {
-        setScripts(backup);
-        setError(result.error);
-      }
-    });
-  }
-
-  function saveCaption(id: string) {
-    const backup = allScripts;
-    setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, instagram_caption: captionDraft || null } : s)));
-    setCaptionOpenId(null);
-    startTransition(async () => {
-      const result = await safeAction(() => updateScript(id, { caption: captionDraft }));
-      if (result.error) {
-        setScripts(backup);
-        setError(result.error);
-      }
-    });
+  // Enregistré pendant qu'on écrit (LiveText) : l'écran suit tout de suite,
+  // l'erreur revient sous le texte et rien de ce qui est tapé ne se perd.
+  async function saveText(id: string, field: "content" | "caption", text: string): Promise<string | null> {
+    setScripts((prev) => prev.map((x) => (x.id === id ? { ...x, [field === "content" ? "content" : "instagram_caption"]: text || null } : x)));
+    const result = await safeAction(() => updateScript(id, field === "content" ? { content: text } : { caption: text }));
+    return result.error ?? null;
   }
 
   function changeContentFormat(id: string, contentFormat: string) {
@@ -414,16 +377,29 @@ export default function MyScripts({
       }
       const back = result.status;
       setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: back, updated_at: new Date().toISOString() } : s)));
-      toast(back === "tourne" ? tr("De retour dans « Tourné ».") : tr("De retour dans ta liste."));
+      const again = allScripts.find((s) => s.id === id);
+      if (again) onBin([postedItem(again)], true);
+      toast(back === "tourne" ? tr("De retour dans « Tournés ».") : tr("De retour dans « À tourner »."));
     });
   }
 
-  function cycleStatus(id: string, current: ScriptStatus) {
-    if (expandedId === id) closeSheet();
+  /** Copie, ouvre le réseau, range : un seul geste (lib/post-to.ts). */
+  function publish(script: CoachScript) {
+    sendToNetwork(script.platform, copyText(script));
+    cycleStatus(script.id, "tourne", `${tr("Copié")}. ${networkName(script.platform)}`);
+  }
+
+  function cycleStatus(id: string, current: ScriptStatus, said?: string) {
+    // Fiche ouverte : le script suivant prend sa place, sans repasser par la liste.
+    if (expandedId === id) {
+      const at = activeScripts.findIndex((x) => x.id === id);
+      const following = activeScripts[at + 1] ?? activeScripts[at - 1];
+      closeSheet();
+      if (at >= 0 && following) setExpandedId(following.id);
+    }
     const next = STATUS_CYCLE[current];
     const backup = allScripts;
-    // Posté : le script quitte la liste et part à la corbeille, d'où il se
-    // récupère cinq jours (lib/script-trash.ts). Le message permet d'annuler.
+    // Posté : le script part à la corbeille. Le message permet d'annuler.
     if (next === "publie") {
       const before = backup.find((s) => s.id === id)?.status === "a_tourner" ? "a_tourner" : "tourne";
       setScripts((prev) => prev.map((s) => (s.id === id ? { ...s, status: "publie", updated_at: new Date().toISOString() } : s)));
@@ -434,7 +410,9 @@ export default function MyScripts({
           toast(tr(result.error), { error: true });
           return;
         }
-        toast(tr("Publié. Récupérable 5 jours dans la corbeille."), { onAction: () => reopen(id, before) });
+        const sent = backup.find((s) => s.id === id);
+        if (sent) onBin([postedItem(sent)]);
+        toast(said ?? tr("Posté, il part à la corbeille."), { onAction: () => reopen(id, before) });
       });
       return;
     }
@@ -444,53 +422,69 @@ export default function MyScripts({
       if (result.error) {
         setScripts(backup);
         setError(result.error);
+        return;
       }
+      if (current === "a_tourner" && next === "tourne") toast(tr("Rangé dans « Tournés »."), { onAction: () => reopen(id, "a_tourner") });
     });
   }
 
   // Ce qu'on copie dépend de l'étape : le script pour filmer, la description
   // pour poster (un post écrit se poste avec son texte).
   function copyText(script: CoachScript): string {
-    return (script.status === "tourne" && !isNotFilmed(script) ? script.instagram_caption : script.content) ?? "";
+    return (script.status !== "a_tourner" && !isNotFilmed(script) ? postedReelCaption(script, captionIntro) : script.content) ?? "";
   }
-  /** Copié : l'étape d'après est à un toucher, sans jamais l'imposer. */
-  function offerDone(script: CoachScript) {
-    const written = isNotFilmed(script) && script.status === "a_tourner";
-    toast(tr("Copié"), { actionLabel: tr(written ? STATUS_ACTIONS.tourne : STATUS_ACTIONS[script.status]), onAction: () => cycleStatus(script.id, written ? "tourne" : script.status) });
-  }
-
-  // Supprimé à l'écran tout de suite, en base quand « Annuler » a disparu.
-  const pendingDeletes = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>());
-  useEffect(() => {
-    const waiting = pendingDeletes.current;
-    return () => {
-      for (const { timer, run } of waiting.values()) {
-        clearTimeout(timer);
-        run();
-      }
-      waiting.clear();
-    };
-  }, []);
-
-  function remove(id: string, reason: ScriptDeletionReason, detail?: string) {
-    setHidden((h) => new Set(h).add(id));
-    const show = () => setHidden((h) => new Set([...h].filter((x) => x !== id)));
+  // Supprimé : à la corbeille du Studio, d'où tout se remet (lib/script-bin.ts).
+  function remove(ids: string[], reason: ScriptDeletionReason) {
+    setHidden((h) => new Set([...h, ...ids]));
+    const show = () => setHidden((h) => new Set([...h].filter((x) => !ids.includes(x))));
     closeSheet();
-    const run = () => {
-      pendingDeletes.current.delete(id);
-      void safeAction(() => deleteScript(id, reason, detail)).then((result) => {
-        if (!result.error) return;
+    setPicked(null);
+    void safeAction(() => deleteScripts(ids, reason)).then((result) => {
+      const bin = result.bin;
+      if (result.error || !bin) {
         show();
-        toast(tr(result.error), { error: true });
+        toast(tr(result.error ?? "Suppression impossible, réessaie."), { error: true });
+        return;
+      }
+      onBin(bin);
+      toast(tr("À la corbeille."), {
+        onAction: () => void safeAction(() => restoreScripts(bin.map((x) => x.id))).then((res) => {
+          if (res.error) { toast(tr(res.error), { error: true }); return; }
+          show();
+          onBin(bin, true);
+        }),
       });
-    };
-    pendingDeletes.current.set(id, { timer: setTimeout(run, 8000), run });
-    toast(tr("Script supprimé."), {
-      onAction: () => {
-        clearTimeout(pendingDeletes.current.get(id)?.timer);
-        pendingDeletes.current.delete(id);
-        show();
-      },
+    });
+  }
+
+  /** « Ranger dans » un format du compte : c'est le format du script qui change. */
+  function setGroup(ids: string[], group: string) {
+    const label = groupLabel(group);
+    const backup = allScripts;
+    setScripts((prev) => prev.map((s) => (ids.includes(s.id) ? { ...s, pillar: label } : s)));
+    startTransition(async () => {
+      for (const id of ids) {
+        const result = await safeAction(() => updateScript(id, { group }));
+        if (result.error) { setScripts(backup); toast(tr(result.error), { error: true }); return; }
+      }
+    });
+  }
+
+  /** La sélection avance d'une étape : tournés, ou postés (à la corbeille). */
+  function pickedOn() {
+    const ids = [...(picked ?? [])];
+    const next: ScriptStatus = stage === "a_tourner" ? "tourne" : "publie";
+    const at = new Date().toISOString();
+    setPicked(null);
+    const backup = allScripts;
+    setScripts((prev) => prev.map((s) => (ids.includes(s.id) ? { ...s, status: next, updated_at: at } : s)));
+    startTransition(async () => {
+      for (const id of ids) {
+        const result = await safeAction(async (): Promise<{ error?: string }> => (next === "publie" ? publishScript(id) : updateScript(id, { status: next })));
+        if (result.error) { setScripts(backup); toast(tr(result.error), { error: true }); return; }
+      }
+      if (next === "publie") onBin(backup.filter((s) => ids.includes(s.id)).map(postedItem));
+      toast(tr(next === "publie" ? "Posté, il part à la corbeille." : "Rangé dans « Tournés »."));
     });
   }
 
@@ -501,30 +495,26 @@ export default function MyScripts({
   // deleteScript) pour repérer plus tard les piliers/angles les plus
   // souvent rejetés, un vrai signal pour la stratégie de contenu.
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
-  const [hold, holdMenu] = useHoldMenu<CoachScript>((s) => {
+  const [hold, holdMenu, openMenu] = useHoldMenu<CoachScript>((s) => {
     const written = isNotFilmed(s) && s.status === "a_tourner";
     const text = copyText(s);
     return {
       title: s.title,
       actions: [
-        !!text && { label: s.status === "tourne" && !isNotFilmed(s) ? "Copier la description" : "Copier le script", icon: Copy, run: () => void navigator.clipboard.writeText(text).then(() => toast(tr("Copié"))).catch(() => toast(tr("Impossible de copier."), { error: true })) },
-        { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); setDraft(s.content ?? ""); } },
-        { label: written || s.status === "tourne" ? "Posté" : "Tourné", icon: Check, run: () => cycleStatus(s.id, written ? "tourne" : s.status) },
+        { label: "Ranger dans…", icon: FolderPlus, run: () => setFiling([s.id]) },
+        s.status === "a_tourner" && !written && { label: "Tourné", icon: Check, run: () => cycleStatus(s.id, s.status) },
+        { label: "Posté", icon: Send, run: () => cycleStatus(s.id, "tourne") },
         s.status === "tourne" && !isNotFilmed(s) && { label: "Remettre à tourner", icon: RotateCcw, run: () => reopen(s.id, "a_tourner") },
-        { label: "Supprimer", icon: Trash2, danger: true, run: () => remove(s.id, "autre") },
+        !!text && { label: s.status !== "a_tourner" && !isNotFilmed(s) ? "Copier la description" : "Copier le script", icon: Copy, run: () => void navigator.clipboard.writeText(text).then(() => toast(tr("Copié"))).catch(() => toast(tr("Impossible de copier."), { error: true })) },
+        { label: "Modifier", icon: Pencil, run: () => { setExpandedId(s.id); setOpenId(s.id); } },
+        { label: "Sélectionner", icon: CircleCheck, run: () => setPicked(new Set([s.id])) },
+        { label: "Supprimer", icon: Trash2, danger: true, run: () => { setExpandedId(s.id); setDeleteTarget({ id: s.id, title: s.title }); } },
       ],
     };
   });
-  const activeFilters = (platformFilter !== "all" ? 1 : 0) + (themeFilter !== "all" ? 1 : 0);
-  // Les formats en pastilles, comme les stories : on touche, la liste suit.
-  const bubbles = [
-    ...themes.map((th) => ({ id: th.id, label: th.label, pic: SERIES_PIC[th.id] ?? "etoile", hue: SERIES_HUE[th.id] ?? "sommeil", on: themeFilter === th.id, toggle: () => { setPlatformFilter("all"); setThemeFilter(themeFilter === th.id ? "all" : th.id); } })),
-    ...(usedPlatforms.some(([id]) => id === "youtube") ? [{ id: "youtube", label: "YouTube", pic: "video" as PicName, hue: "kcal", on: platformFilter === "youtube", toggle: () => { setThemeFilter("all"); setPlatformFilter(platformFilter === "youtube" ? "all" : "youtube"); } }] : []),
-  ];
-  const urgencyOf = (s: CoachScript) => (s.status === "a_tourner" && s.platform === "reel" ? seasonLabel(daysLeftToFilm(s.title, new Date(now), s.content)) : null);
-  // Trois scripts choisis pour maintenant : l'appli tranche, la liste reste dessous.
-  const picks = stage === "a_tourner" && !searchQuery.trim() && !activeFilters ? pickThree(activeScripts) : [];
-  const rest = activeScripts.filter((s) => !picks.includes(s));
+  const toFile = filing ? scripts.filter((s) => filing.includes(s.id)) : [];
+  const groups = kind === "youtube" ? CONTENT_THEMES.map(({ id, label }) => ({ id, label })) : REEL_SERIES.map(({ id, label }) => ({ id, label }));
+  const STAGE_NAME: Record<ScriptStatus, string> = { a_tourner: "À tourner", tourne: "Tourné", publie: "Posté" };
   const openScript = expandedId ? scripts.find((s) => s.id === expandedId) ?? null : null;
 
   return (
@@ -536,73 +526,47 @@ export default function MyScripts({
         </label>
       )}
 
-      {bubbles.length > 1 && (
-        <div className="ep-bubbles" role="group" aria-label={tr("Filtres")}>
-          {bubbles.map((b) => (
-            <button key={b.id} type="button" data-hue={b.hue} aria-pressed={b.on} onClick={b.toggle}>
-              <Pic name={b.pic} size={58} round />
-              <span>{tr(b.label)}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {!searching && studio.show.includes("cats") && <CatChips chips={chips} open={openCat} onOpen={setCat} onManage={onManageCats} />}
 
       {activeScripts.length === 0 ? (
         <div className="ep-empty" style={{ marginTop: 16 }}>
-          <Pic name="clap" size={120} />
-          <strong>{searchQuery.trim() || activeFilters ? tr("Aucun résultat") : stage === "tourne" ? tr("Rien à poster") : tr("Rien à tourner")}</strong>
+          <Pic name="clap" size={88} />
+          <strong>{looking ? tr("Aucun résultat") : openCat ? tr("Rien dans cette catégorie") : stage === "tourne" ? tr("Rien de tourné") : tr("Rien à tourner")}</strong>
+          {!looking && <p>{openCat ? tr("Reste appuyé sur un script, puis « Ranger dans ».") : stage === "tourne" ? tr("Quand t'as filmé, glisse le script vers la droite. Il arrive ici, prêt à poster.") : tr("Touche + pour en écrire un.")}</p>}
         </div>
       ) : (
-        <>
-          {picks.length > 0 && (
-            <ul className="ep-takes">
-              {picks.map((script) => (
-                <li key={script.id} data-hue={hueOf(script.pillar)}>
-                  <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)}>
-                    <Pic name={scriptPic(script)} size={46} round />
-                    <strong>{script.title}</strong>
-                    <span>{subLine(script)}</span>
-                  </button>
-                  <footer>
-                    <small>{urgencyOf(script) ? tr(urgencyOf(script)!) : spokenTime(script.content)}</small>
-                    {copyText(script) && <CopyButton text={copyText(script)} label="Copier" onCopied={() => offerDone(script)} />}
-                  </footer>
-                </li>
-              ))}
-            </ul>
-          )}
-          <ul className="ep-script-list">
-            <AnimatePresence initial={false}>
-              {rest.slice(0, shown).map((script) => (
-                <motion.li key={script.id} data-hue={hueOf(script.pillar)} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
-                  <button type="button" {...hold(script)} onClick={() => setExpandedId(script.id)} className="ep-script-open">
-                    <strong>{script.title}</strong>
-                    <span>{subLine(script)}</span>
-                    <small>{[urgencyOf(script) ? tr(urgencyOf(script)!) : null, script.platform === "youtube" ? "YouTube" : null, spokenTime(script.content)].filter(Boolean).join(", ")}</small>
-                  </button>
-                  {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="round" label={script.status === "tourne" ? "Copier la description" : "Copier le script"} onCopied={() => offerDone(script)} />}
+        <ul className="ep-shots" data-pick={picked ? "" : undefined}>
+          <AnimatePresence initial={false}>
+            {activeScripts.slice(0, shown).map((script) => {
+              const soon = seasonLabel(daysLeft(script));
+              const on = !!picked?.has(script.id);
+              const line = (
+                <button type="button" className="ep-shot" {...(picked ? { "aria-pressed": on, onClick: () => setPicked(toggled(picked, script.id)) } : { ...hold(script), onClick: () => setExpandedId(script.id) })}>
+                  {picked && <i className="ep-pick" data-on={on || undefined} aria-hidden>{on && <Check size={14} strokeWidth={3} />}</i>}
+                  <strong>{frenchSpaces(script.title)}</strong>
+                  {(looking || soon) && <small>{looking ? tr(STAGE_NAME[script.status]) : soon && <i>{tr(soon)}</i>}</small>}
+                </button>
+              );
+              return (
+                <motion.li key={script.id} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
+                  {picked ? <div className="ep-swipe-row">{line}</div> : (
+                    <SwipeRow icon={script.status === "tourne" ? ArrowUpRight : Check} label={tr(script.status === "tourne" ? "Publier" : "Tourné")} onDone={() => (script.status === "tourne" ? publish(script) : cycleStatus(script.id, script.status))}>
+                      {line}
+                    </SwipeRow>
+                  )}
                 </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-        </>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
       )}
-      {rest.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
-      {stage === "tourne" && <ScriptTrash items={trashed} onRestore={(s) => reopen(s.id)} />}
+      {activeScripts.length > shown && <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 14 }} onClick={() => setShown((n) => n + 40)}>{tr("Voir la suite")}</button>}
 
       {creating && (
-        <Sheet label={tr("Nouveau script")} onClose={() => onCreateClose?.()} footer={<button type="button" onClick={submitNew} disabled={isPending || !title.trim()} className="ep-btn-primary w-full">{tr("Créer")}</button>}>
-          <h2 className="ep-sheet-title" style={{ margin: "8px 0 22px" }}>{tr("Nouveau script")}</h2>
+        <Sheet label={tr(kind === "youtube" ? "Nouvelle vidéo YouTube" : "Nouveau reel")} onClose={() => onCreateClose?.()} footer={<button type="button" onClick={submitNew} disabled={isPending || !title.trim()} className="ep-btn-primary w-full">{tr("Créer")}</button>}>
+          <h2 className="ep-sheet-title" style={{ margin: "8px 0 22px" }}>{tr(kind === "youtube" ? "Nouvelle vidéo YouTube" : "Nouveau reel")}</h2>
           <div className="ep-form">
             <label className="ep-field"><span>{tr("Titre")}</span><input value={title} onChange={(e) => setTitle(e.target.value)} className="ep-input" autoFocus enterKeyHint="done" /></label>
-            <fieldset className="ep-field">
-              <legend>{tr("Réseau")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {(platformOptions.length ? platformOptions : Object.entries(PLATFORM_LABELS)).map(([id, { label }]) => (
-                  <button key={id} type="button" className="ep-chip ep-chip-field" aria-pressed={newPlatform === id} onClick={() => { setNewPlatform(id); setFormat(id === "youtube" ? "long" : "court"); setNewContentFormat((cur) => defaultFormatFor(id, cur)); }}>{label}</button>
-                ))}
-              </div>
-            </fieldset>
             <label className="ep-field">
               <span>{tr("Format")}</span>
               <Select value={newContentFormat} onChange={(e) => setNewContentFormat(e.target.value)} aria-label={tr("Format")} className="ep-input">
@@ -616,14 +580,26 @@ export default function MyScripts({
 
       {openScript && renderSheet(openScript)}
       {holdMenu}
-
+      {toFile.length > 0 && (
+        <FileSheet
+          scripts={toFile.map((s) => s.id)}
+          title={toFile.length === 1 ? toFile[0].title : tr("{n} scripts", { n: toFile.length })}
+          prefs={studio}
+          groups={groups}
+          group={toFile.every((s) => groupOf(s.pillar) === groupOf(toFile[0].pillar)) ? groupOf(toFile[0].pillar) : null}
+          onGroup={(id) => setGroup(toFile.map((s) => s.id), id)}
+          isIn={(id) => toFile.every((s) => isIn(s, id))}
+          onChange={onStudio}
+          onClose={() => { setFiling(null); setPicked(null); }}
+        />
+      )}
+      {picked && !filing && <PickBar n={picked.size} onFile={() => setFiling([...picked])} onDone={pickedOn} doneLabel={stage === "a_tourner" ? "Tournés" : "Posté"} onDelete={() => remove([...picked], "autre")} onClose={() => setPicked(null)} />}
     </div>
   );
 
   function renderSheet(script: CoachScript) {
     const written = isNotFilmed(script) && script.status === "a_tourner";
-    const theme = groupLabel(groupOf(script.pillar));
-    const duration = formatDuration(script.duration_seconds);
+    const posting = script.status === "tourne";
     const mode = versionMode[script.id] ?? "script";
     const view = draftOpenId === script.id ? "brouillon" : mode;
     const setView = (v: "script" | "points" | "brouillon") => {
@@ -631,7 +607,9 @@ export default function MyScripts({
       if (v !== "brouillon") setVersionMode((cur) => ({ ...cur, [script.id]: v }));
     };
     const slug = leadTracking?.slugByScriptId[script.id];
-    const link = slug ? `${TRACKED_LINK_BASE}/ressources/${encodeURIComponent(slug)}` : null;
+    const link = leadTracking?.dmLinkByScriptId[script.id] ?? null;
+    const at = activeScripts.findIndex((x) => x.id === script.id);
+    const goTo = (i: number) => { const to = activeScripts[i]; if (!to) return; closeSheet(); setExpandedId(to.id); };
     const leads = (slug ? leadTracking?.trackedByScriptId[script.id]?.total : 0) || realLeadsByScriptId[script.id]?.total || 0;
     return (
       <Sheet
@@ -639,15 +617,15 @@ export default function MyScripts({
         label={script.title}
         onClose={closeSheet}
         footer={
-          deleteTarget ? undefined : openId === script.id ? (
-            <div className="flex gap-2">
-              <button type="button" onClick={() => setOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
-              <button type="button" onClick={() => saveContent(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
-            </div>
-          ) : (
+          deleteTarget ? undefined : (
             <div className="ep-script-bar">
-              {copyText(script) && <CopyButton key={script.status} text={copyText(script)} variant="main" label={script.status === "tourne" && !isNotFilmed(script) ? "Copier la description" : "Copier"} />}
-              <button type="button" onClick={() => cycleStatus(script.id, written ? "tourne" : script.status)} className="ep-btn-secondary">{tr(written || script.status === "tourne" ? "Posté" : script.status === "a_tourner" ? "Tourné" : "Récupérer")}</button>
+              <button type="button" className="ep-round-btn" disabled={at <= 0} onClick={() => goTo(at - 1)} aria-label={tr("Précédent")}><ChevronLeft size={22} aria-hidden /></button>
+              {at >= 0 && <small>{at + 1}<i>/{activeScripts.length}</i></small>}
+              <button type="button" className="ep-round-btn" disabled={at < 0 || at >= activeScripts.length - 1} onClick={() => goTo(at + 1)} aria-label={tr("Suivant")}><ChevronRight size={22} aria-hidden /></button>
+              <button type="button" className="ep-round-btn" data-push onClick={() => openMenu(script)} aria-label={tr("Plus")}><MoreHorizontal size={22} aria-hidden /></button>
+              {script.status === "tourne" || written
+                ? <button type="button" className="ep-script-do" onClick={() => publish(script)}>{tr("Publier")}<ArrowUpRight size={18} aria-hidden /></button>
+                : script.status === "a_tourner" && <button type="button" className="ep-script-do" onClick={() => cycleStatus(script.id, script.status)}><Check size={17} strokeWidth={2.4} aria-hidden />{tr("Tourné")}</button>}
             </div>
           )
         }
@@ -657,7 +635,7 @@ export default function MyScripts({
             <h2 className="ep-sheet-title" style={{ margin: "8px 0 20px" }}>{tr("Pourquoi tu le supprimes ?")}</h2>
             <div className="ep-group">
               {([["info_fausse", "L'info est fausse"], ["sujet_nul", "Le sujet n'intéresse pas"], ["autre", "Autre raison"]] as const).map(([id, label]) => (
-                <button key={id} type="button" onClick={() => remove(script.id, id)} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong>{tr(label)}</strong></span></button>
+                <button key={id} type="button" onClick={() => remove([script.id], id)} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong>{tr(label)}</strong></span></button>
               ))}
             </div>
             <button type="button" className="ep-btn-secondary w-full" style={{ marginTop: 18 }} onClick={() => setDeleteTarget(null)}>{tr("Annuler")}</button>
@@ -665,11 +643,8 @@ export default function MyScripts({
         ) : (
           <>
             <header className="ep-script-head">
-              <Pic name={scriptPic(script)} size={46} />
-              <span>
-                <h2>{script.title}</h2>
-                <small>{[theme ? tr(theme) : PLATFORM_LABELS[script.platform]?.label ?? script.platform, duration, leads ? `${leads} lead${leads > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}</small>
-              </span>
+              <h2>{frenchSpaces(script.title)}</h2>
+              {leads > 0 && <small>{leads} lead{leads > 1 ? "s" : ""}</small>}
             </header>
             <div className="ep-script-tools">
               <div className="ep-seg" role="tablist">
@@ -677,7 +652,6 @@ export default function MyScripts({
                   <button key={id} type="button" role="tab" aria-selected={view === id} aria-label={tr(label)} title={tr(label)} onClick={() => setView(id)}><Icon size={19} aria-hidden /></button>
                 ))}
               </div>
-              {view === "script" && openId !== script.id && <button type="button" className="ep-round-btn" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }} aria-label={tr("Modifier")} title={tr("Modifier")}><Pencil size={18} aria-hidden /></button>}
             </div>
 
             {view === "brouillon" ? (
@@ -685,36 +659,19 @@ export default function MyScripts({
             ) : view === "points" ? (
               <BulletsPanel scriptId={script.id} bullets={script.bullets ?? null} onSaved={(b) => setScripts((list) => list.map((x) => (x.id === script.id ? { ...x, bullets: b } : x)))} />
             ) : openId === script.id ? (
-              <>
-                <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={14} aria-label={tr("Contenu du script")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.55 }} autoFocus />
-                {(() => {
-                  const f = getContentFormat(script.content_format);
-                  if (f.shape === "texte" || draft.includes(f.template.split("\n")[0])) return null;
-                  return <button type="button" onClick={() => setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${f.template}` : f.template))} className="ep-pill-btn" style={{ marginTop: 10 }}>{tr("Insérer le modèle")}</button>;
-                })()}
-              </>
+              <LiveText key="script" value={script.content ?? ""} label={tr("Contenu du script")} autoFocus onSave={(v) => saveText(script.id, "content", v)} onDone={() => setOpenId(null)} />
             ) : (
-              <>
-                <div className="ep-script-text" onClick={() => { setOpenId(script.id); setDraft(script.content ?? ""); }}>
-                  {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
-                </div>
-              </>
+              <div className="ep-script-text" role="button" tabIndex={0} aria-label={tr("Modifier")} onClick={() => setOpenId(script.id)} onKeyDown={(e) => { if (e.key === "Enter") setOpenId(script.id); }}>
+                {script.content ? <ScriptBody formatId={script.content_format} content={script.content} /> : <p style={{ color: "var(--ep-muted)" }}>{tr("Touche pour écrire")}</p>}
+              </div>
             )}
 
             {!WRITTEN_PLATFORMS.has(script.platform) && (
               <section className="ep-sec">
-                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={script.instagram_caption} />}</div>
-                {captionOpenId === script.id ? (
-                  <>
-                    <textarea value={captionDraft} onChange={(e) => setCaptionDraft(e.target.value)} rows={8} aria-label={tr("Description")} className="ep-input" style={{ width: "100%", resize: "vertical", fontSize: 16, lineHeight: 1.5 }} autoFocus />
-                    <div className="flex gap-2" style={{ marginTop: 10 }}>
-                      <button type="button" onClick={() => setCaptionOpenId(null)} className="ep-btn-secondary flex-1">{tr("Annuler")}</button>
-                      <button type="button" onClick={() => saveCaption(script.id)} className="ep-btn-primary flex-1">{tr("Enregistrer")}</button>
-                    </div>
-                  </>
-                ) : (
-                  <button type="button" onClick={() => { setCaptionOpenId(script.id); setCaptionDraft(script.instagram_caption ?? ""); }} className="ep-clamp">{script.instagram_caption || tr("Touche pour écrire")}</button>
-                )}
+                <div className="ep-sec-head"><h2>{tr("Description")}</h2>{script.instagram_caption && captionOpenId !== script.id && <CopyButton text={postedReelCaption(script, captionIntro)} variant="round" label="Copier la description" />}</div>
+                {captionOpenId === script.id
+                  ? <LiveText key="description" className="petit" value={script.instagram_caption ?? ""} label={tr("Description")} autoFocus onSave={(v) => saveText(script.id, "caption", v)} onDone={() => setCaptionOpenId(null)} />
+                  : <button type="button" onClick={() => setCaptionOpenId(script.id)} className="ep-clamp">{postedReelCaption(script, captionIntro) || tr("Touche pour écrire")}</button>}
               </section>
             )}
 
@@ -722,7 +679,7 @@ export default function MyScripts({
               <section className="ep-sec">
                 <div className="ep-sec-head"><h2>{tr("Autres débuts")}</h2></div>
                 <ul className="ep-group">
-                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{h}</strong></span><CopyButton text={h} variant="round" /></li>)}
+                  {script.hook_variants.map((h, i) => <li key={i} className="ep-group-row"><span className="ep-group-text"><strong style={{ fontWeight: 450 }}>{frenchSpaces(h)}</strong></span><CopyButton text={h} variant="round" /></li>)}
                 </ul>
               </section>
             )}
@@ -730,7 +687,9 @@ export default function MyScripts({
             {script.platform === "youtube" && <YoutubeStudio script={script} onPatch={(patch) => setScripts((prev) => prev.map((x) => (x.id === script.id ? { ...x, ...patch } : x)))} />}
 
             <div className="ep-group" style={{ marginTop: 28 }}>
-              {link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Lien du guide")}</strong></span><CopyButton text={link} /></div>}
+              {posting && link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr(link.includes("/g/") ? "Lien du guide, à envoyer en DM" : "Lien de l'appli, à envoyer en DM")}</strong></span><CopyButton text={link} /></div>}
+              {posting && link && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Réponse sous son commentaire")}</strong></span><CopyButton text={COMMENT_SENT_REPLY} /></div>}
+              {posting && script.platform === "reel" && <div className="ep-group-row"><span className="ep-group-text"><strong>{tr("Relancer un commentaire")}</strong><small>{commentFollowUp(script.pillar)}</small></span><CopyButton text={commentFollowUp(script.pillar)} /></div>}
               <div className="ep-group-row">
                 <span className="ep-group-text"><strong>{tr("Format")}</strong></span>
                 <Select value={getContentFormat(script.content_format).id} onChange={(e) => changeContentFormat(script.id, e.target.value)} aria-label={tr("Format du contenu")} className="ep-pill-btn">
@@ -742,7 +701,6 @@ export default function MyScripts({
                   })()}
                 </Select>
               </div>
-              <button type="button" onClick={() => setDeleteTarget({ id: script.id, title: script.title })} className="ep-group-row w-full text-left"><span className="ep-group-text"><strong style={{ color: "var(--ep-bad)" }}>{tr("Supprimer")}</strong></span></button>
             </div>
           </>
         )}
@@ -803,8 +761,8 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
       {context ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(var(--ep-ok-rgb),0.06)", border: "1px solid rgba(var(--ep-ok-rgb),0.2)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
           <Sparkles size={13} style={{ color: "var(--ep-ok)", flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.5 }}>
-            {tr("Ces prompts sont personnalisés avec ton Business Model Canvas : le contexte sur ton activité est automatiquement ajouté quand tu cliques Copier.")}
+          <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5 }}>
+            {tr("Ton modèle économique est ajouté tout seul quand tu copies un prompt.")}
           </p>
         </div>
       ) : (
@@ -813,9 +771,9 @@ export function PromptLibrary({ canvas }: { canvas: BusinessCanvas | null }) {
           <p style={{ margin: 0, fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.5, flex: 1 }}>
             {tr("Remplis ton")}{" "}
             <Link href="/dashboard/coach/business" style={{ color: "var(--ep-accent)", fontWeight: 600, textDecoration: "underline" }}>
-              {tr("Business Model Canvas")}
+              {tr("modèle économique")}
             </Link>{" "}
-            {tr("(au moins ta clientèle cible et ta proposition de valeur) pour que ces prompts se personnalisent automatiquement à ta situation au lieu de rester génériques.")}
+            {tr("et ces prompts parleront de ton activité.")}
           </p>
         </div>
       )}
@@ -1071,7 +1029,7 @@ export function TechnicalLibrary({ initial }: { initial: Record<string, string> 
                   {tr("Ajouter")}
                 </button>
               </div>
-              <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12, color: "rgba(var(--ep-ink-rgb),0.6)", lineHeight: 1.6 }}>
+              <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12, color: "var(--ep-muted)", lineHeight: 1.6 }}>
                 {sheet.steps.map((x) => <li key={x}>{x}</li>)}
               </ol>
             </div>

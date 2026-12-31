@@ -8,8 +8,8 @@ import { getRoleCard } from "@/lib/staff-roles";
 import { STAFF_CONTRACT_VERSION, STAFF_TERMS_VERSION } from "@/lib/staff-contract";
 import { fetchSubmission, fetchSubmissionPdf, jotformEnabled } from "@/lib/jotform";
 import { storeSignedContract } from "@/lib/staff-contract-files";
+import { APP_URL } from "@/lib/app-url";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 function normalizeName(value: string): string {
   return value
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
       `<strong>${escapeHtml(member.full_name)}</strong> (${escapeHtml(member.email)})`,
       `Poste : ${escapeHtml(getRoleCard(member.role_key)?.role.title ?? member.role_key)}`,
       pdfStored ? "Le PDF signé est rangé dans Administration > Équipe > Documents." : "Le PDF signé n'a pas pu être récupéré automatiquement : la soumission reste consultable dans JotForm.",
-      `<a href="${APP_URL}/dashboard/coach/admin/equipe/${member.user_id}" style="color:#E01E1E">Ouvrir sa fiche</a>`,
+      `<a href="${APP_URL}/dashboard/coach/admin/equipe/${member.user_id}" style="color:#C43D6E">Ouvrir sa fiche</a>`,
     ]);
     await notifyUser(member.owner_id, {
       type: "staff",

@@ -9,6 +9,7 @@ import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { insertNotification } from "@/utils/insert-notification";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Déclenché par Supabase pg_cron les 1er et 15 de chaque mois, voir
 // supabase/migrations/20260809_coach_upsell_notifications.sql.
@@ -21,21 +22,21 @@ import { escapeHtml } from "@/lib/sanitize";
 // qu'ils connaissent déjà. Garde-fou à 28 jours via last_upsell_notified_at :
 // même si le cron tourne 2x/mois, personne ne reçoit ce nudge plus d'une fois
 // par mois.
-const TITLE = "🚀 Passe la vitesse supérieure";
-const BODY = "Tu utilises déjà l'appli, un coach peut te construire un programme et un suivi sur mesure, avec un vrai humain derrière.";
+const TITLE = "Tu préfères ne pas le faire toute seule ?";
+const BODY = "Un coach regarde ta semaine avec toi et adapte tes séances et tes repas à ce que t'arrives à faire.";
 const URL = "/dashboard/client/abonnement";
 
 // Même habillage de marque que les autres emails de l'appli (logo, carte
 // rouge sombre, pied de page) : celui-ci partait en <div> brut, sans logo
 // ni cadre, donc visuellement étranger au reste.
 function emailBody(firstName: string) {
-  const url = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const url = APP_URL;
   return wrapBrandedEmail(`
-    <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${TITLE}</h2>
+    <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${TITLE}</h2>
     <p style="margin:0 0 12px;">Salut ${escapeHtml(firstName)},</p>
     <p style="margin:0 0 16px;">${BODY}</p>
-    <a href="${url}${URL}" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
-      Découvrir le coaching
+    <a href="${url}${URL}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
+      Voir comment ça se passe
     </a>
   `);
 }
@@ -55,7 +56,8 @@ export async function GET(req: Request) {
     .select("id, full_name, email")
     .eq("role", "client")
     .neq("subscription_status", "active")
-    .not("onboarding_completed_at", "is", null)
+    // 14 jours dans l'appli au moins : le lendemain de l'inscription, c'est trop tôt.
+    .lt("onboarding_completed_at", fourteenDaysAgo)
     .or(`last_upsell_notified_at.is.null,last_upsell_notified_at.lt.${twentyEightDaysAgo}`);
 
   if (!candidates || candidates.length === 0) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceArea, ReferenceLine,
@@ -11,10 +12,11 @@ import {
 import type { BiometricLog, BiometricInsight } from "@/utils/biometrics";
 import type { LogBiometricsInput } from "@/app/dashboard/client/tracking/actions";
 import { todayInParis } from "@/lib/dates";
+import { addDaysToDateStr } from "@/lib/live-time";
 
 const TOOLTIP_STYLE = {
   contentStyle: { backgroundColor: "var(--ep-s1)", border: "1px solid rgba(var(--ep-line-rgb),0.4)", borderRadius: 8, color: "var(--ep-ink)", fontSize: 11 },
-  labelStyle: { color: "rgba(var(--ep-ink-rgb),0.6)", fontSize: 11 },
+  labelStyle: { color: "var(--ep-muted)", fontSize: 11 },
 };
 const TICK_STYLE = { fill: "rgba(var(--ep-ink-rgb),0.35)", fontSize: 11 };
 
@@ -23,10 +25,6 @@ const SEVERITY_STYLES = {
   warning: { icon: AlertTriangle, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25" },
   critical: { icon: AlertTriangle, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/25" },
 } as const;
-
-function formatDay(dateStr: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(dateStr + "T12:00:00"));
-}
 
 function avgOf(values: (number | null | undefined)[]): number | null {
   const v = values.filter((x): x is number => x != null);
@@ -40,15 +38,11 @@ function computeSleepStreak(logs: BiometricLog[], today: string, threshold = 7):
   if (logs.length === 0) return 0;
   const map = new Map(logs.map((l) => [l.log_date, l.sleep_hours]));
   const earliest = [...logs].map((l) => l.log_date).sort()[0];
-  const cursor = new Date(earliest + "T12:00:00");
-  const end = new Date(today + "T12:00:00");
   let run = 0;
-  while (cursor.getTime() <= end.getTime()) {
-    const iso = cursor.toISOString().split("T")[0];
-    const v = map.get(iso);
+  for (let day = earliest; day <= today; day = addDaysToDateStr(day, 1)) {
+    const v = map.get(day);
     if (v != null && v >= threshold) run++;
     else run = 0;
-    cursor.setDate(cursor.getDate() + 1);
   }
   return run;
 }
@@ -156,6 +150,8 @@ function MetricChart({ title, icon: Icon, data, unit, color, referenceBand, base
   baseline?: number | null;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const formatDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   const hasData = data.some((d) => d.value != null);
   const chartData = withRollingAverage(data);
   return (
@@ -227,6 +223,8 @@ export default function TrackingClient({
   compact?: boolean;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
+  const formatDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   // MASTERCLASS.md Axe L : new Date().toISOString() rend la date en UTC,
   // pas celle de Paris — entre minuit et 1h/2h du matin, todayLog matchait
   // encore la ligne biometric_logs de LA VEILLE (déjà complète), et toute
@@ -336,9 +334,9 @@ export default function TrackingClient({
     ouraStatus === "not_configured"
       ? isCoachView
         ? "Connexion Oura pas encore activée : il manque OURA_CLIENT_ID / OURA_CLIENT_SECRET dans les variables d'environnement Vercel (voir cloud.ouraring.com/oauth/applications)."
-        : "La connexion à ta bague Oura n'est pas encore activée sur l'app. Ton coach est prévenu, réessaie un peu plus tard."
+        : "La connexion à ta bague Oura n'est pas encore activée. En attendant, note ton sommeil à la main."
       : ouraStatus === "error"
-      ? "La connexion à Oura a échoué. Réessaie, et si ça persiste, préviens ton coach."
+      ? "La connexion à Oura a échoué. Réessaie dans un moment."
       : ouraStatus === "locked"
       ? "La bague Oura est réservée aux membres en coaching."
       : null;
@@ -357,8 +355,8 @@ export default function TrackingClient({
       {ouraConnected ? (
         <div className="bg-(--ep-s2) border border-green-500/20 rounded-xl px-4 py-3 flex items-center gap-2.5">
           <Watch size={15} className="text-green-400 flex-shrink-0" />
-          <p className="text-[11px] text-(--ep-ink)/60 leading-relaxed flex-1">
-            {t("Bague Oura connectée : sommeil, récupération, HRV et FC repos se remplissent automatiquement chaque matin.")}
+          <p className="text-[11px] text-(--ep-muted) leading-relaxed flex-1">
+            {t("Bague Oura connectée : sommeil, récupération et cœur se remplissent tout seuls chaque matin.")}
           </p>
           {!readOnly && disconnectOura && (
             <button
@@ -411,8 +409,8 @@ export default function TrackingClient({
           <div className="grid grid-cols-2 gap-3 mb-4">
             <NumberField label={t("Sommeil (h)")} value={sleepHours} onChange={setSleepHours} step={0.25} placeholder="7.5" />
             <NumberField label={t("Récupération (0-100)")} value={readiness} onChange={setReadiness} step={1} placeholder="80" />
-            <NumberField label={t("HRV (ms)")} value={hrv} onChange={setHrv} step={1} placeholder="55" />
-            <NumberField label={t("FC repos (bpm)")} value={restingHr} onChange={setRestingHr} step={1} placeholder="58" />
+            <NumberField label={t("Variabilité du cœur (ms)")} value={hrv} onChange={setHrv} step={1} placeholder="55" />
+            <NumberField label={t("Cœur au repos (bpm)")} value={restingHr} onChange={setRestingHr} step={1} placeholder="58" />
           </div>
           <button
             onClick={handleSave}
@@ -473,7 +471,7 @@ export default function TrackingClient({
                     <Icon size={15} className={`${s.color} flex-shrink-0 mt-0.5`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-(--ep-strong)">{insight.message}</p>
-                      <p className="text-xs text-(--ep-ink)/60 mt-1">{insight.suggestion}</p>
+                      <p className="text-xs text-(--ep-muted) mt-1">{insight.suggestion}</p>
                       <p className="text-[11px] text-(--ep-muted) mt-1.5">{formatDay(insight.log_date)}</p>
                     </div>
                     {!readOnly && acknowledgeBiometricInsight && (
@@ -500,8 +498,8 @@ export default function TrackingClient({
       <div className="grid md:grid-cols-2 gap-4">
         <MetricChart title={t("Sommeil")} icon={Moon} data={sleepData} unit="h" color="#818cf8" referenceBand={[7, 9]} />
         <MetricChart title={t("Récupération")} icon={Gauge} data={readinessData} unit="" color="var(--ep-ok)" baseline={readinessBaseline} />
-        <MetricChart title={t("HRV")} icon={Activity} data={hrvData} unit="ms" color="var(--ep-accent)" baseline={hrvBaseline} />
-        <MetricChart title={t("FC au repos")} icon={HeartPulse} data={rhrData} unit="bpm" color="var(--ep-warn)" baseline={rhrBaseline} />
+        <MetricChart title={t("Variabilité du cœur")} icon={Activity} data={hrvData} unit="ms" color="var(--ep-accent)" baseline={hrvBaseline} />
+        <MetricChart title={t("Cœur au repos")} icon={HeartPulse} data={rhrData} unit="bpm" color="var(--ep-warn)" baseline={rhrBaseline} />
         {hasTemperatureData && (
           <MetricChart title={t("Écart de température")} icon={Thermometer} data={tempData} unit="°C" color="var(--ep-orange)" />
         )}

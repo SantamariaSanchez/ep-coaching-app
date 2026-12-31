@@ -1,20 +1,25 @@
 "use client";
 
 import Pic from "@/components/ui/Pic";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { foodPic } from "@/lib/pics";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useT, useLocale } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useMemo, useState } from "react";
-import { Mic, Plus, Search, ScanBarcode, X } from "lucide-react";
+import { Mic, Plus, Search, ScanBarcode, Trash2, X } from "lucide-react";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
+import QuantityField from "@/components/nutrition/QuantityField";
 import Sheet from "@/components/nutrition/Sheet";
 import BarcodeScannerModal from "@/components/ui/BarcodeScannerModal";
-import { macrosFor, normalize, planTotals, searchFoods, slotLabel, type PlanItem, type SearchContext } from "@/lib/nutrition-engine";
+import { macrosFor, normalize, planTotals, searchFoods, similarFoods, slotLabel, type PlanItem, type SearchContext } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
 import type { SavedMeal } from "@/utils/saved-meals";
 import { fuzzyMatchAny } from "@/lib/fuzzy-search";
-import { parseMeal, type ParsedItem } from "@/lib/meal-text";
-import { simpleEquivalent } from "@/lib/diet-day";
+import { isMealSentence, parseMeal, type ParsedItem } from "@/lib/meal-text";
+import { countUnit, sayQuantity } from "@/lib/diet-day";
 import { brandFood, type BrandFood } from "@/lib/open-food-facts";
 import { useDictation } from "@/components/nutrition/useDictation";
+import { frNumber } from "@/lib/fr-number";
 
 export interface TrackerRecipe {
   id: string;
@@ -70,8 +75,6 @@ const RECIPE_MEALS = [
 
 const input = "w-full min-h-[52px] rounded-2xl border-0 bg-(--ep-field) px-4 text-[16px] text-(--ep-strong) placeholder:text-(--ep-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--ep-accent)/60";
 
-/** Une phrase (plusieurs aliments ou une quantité) plutôt qu'une recherche. */
-const isSentence = (q: string) => /\d|[,;\n+]|\s(et|avec|puis)\s|^\s*(une?|deux|trois|quatre|cinq|six|demie?)\s/i.test(q);
 type Fix = { food?: Food; grams?: string; off?: boolean };
 
 export default function AddFoodSheet({
@@ -92,8 +95,17 @@ export default function AddFoodSheet({
   onAddFoods,
   onAddPortion,
   onCreateFood,
+  onForgetMeal,
+  warn,
+  fits,
   onClose,
 }: {
+  /** Retirer un de « mes repas » (appui long). */
+  onForgetMeal?: (meal: SavedMeal) => void;
+  /** Allergie, régime ou aliment pas aimé : la raison, sinon rien. */
+  warn?: (food: Food) => string[];
+  /** Dans son régime : un plat écrit d'un mot s'ouvre sans ce qu'elle ne mange pas. */
+  fits?: (food: Food) => boolean;
   slot: string;
   date: string;
   foods: Food[];
@@ -117,6 +129,8 @@ export default function AddFoodSheet({
   onClose: () => void;
 }) {
   const tr = useT();
+  const quiet = useQuietFood();
+  const locale = useLocale();
   const hasPlan = planMealsToday.length + planMealsOther.length > 0;
   const [tab, setTab] = useState<Tab>("aliments");
   const [query, setQuery] = useState("");
@@ -149,13 +163,23 @@ export default function AddFoodSheet({
     });
   }
 
-  const results = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 15), [foods, query, ctx]);
+  const [hold, holdMenu] = useHoldMenu<SavedMeal>((meal) => ({ title: meal.name, actions: [{ label: "Supprimer", icon: Trash2, danger: true, run: () => onForgetMeal?.(meal) }] }));
+  /** Sous un aliment : la raison d'y faire attention, sinon ses calories. */
+  const under = (f: Food) => {
+    const why = warn?.(f) ?? [];
+    return why.length > 0 ? <small data-warn>{why.join(", ")}</small> : quiet ? null : <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>;
+  };
 
-  const sentence = isSentence(query);
+  // Sans recherche, on ne propose pas ce qu'elle ne mange pas (régime, allergie, pas aimé).
+  const known = (f: Food) => ctx.recentIds.includes(f.id) || ctx.planIds.has(f.id);
+  const found = useMemo(() => searchFoods(foods, query, ctx, "tout", query.trim() ? 30 : 45), [foods, query, ctx]);
+  const results = query.trim() ? found : found.filter((f) => known(f) || !warn?.(f).length).slice(0, 15);
+
+  const sentence = isMealSentence(query);
   const parsed: (ParsedItem & { qty: string; off: boolean })[] = useMemo(
     () =>
       sentence
-        ? parseMeal(query, foods, ctx, defaultGrams).map((i) => {
+        ? parseMeal(query, foods, ctx, defaultGrams, fits).map((i) => {
             const fix = fixes[i.text] ?? {};
             return { ...i, food: fix.food ?? i.food, qty: fix.grams ?? String(fix.food && !i.sure ? defaultGrams(fix.food) : i.grams || ""), off: !!fix.off };
           })
@@ -209,8 +233,8 @@ export default function AddFoodSheet({
       const data = await res.json();
       const found = data?.status === 1 ? brandFood(data.product) : null;
       if (!found) {
-        setScanMsg("Produit introuvable. Note juste ses calories.");
-        setTab("rapide");
+        setScanMsg(quiet ? "Produit introuvable." : "Produit introuvable. Note juste ses calories.");
+        if (!quiet) setTab("rapide");
         return;
       }
       const created = await onCreateFood(found);
@@ -228,14 +252,13 @@ export default function AddFoodSheet({
     ...(hasPlan ? [{ key: "plan" as Tab, label: tr("Mon plan") }] : []),
     ...(savedMeals.length ? [{ key: "repas" as Tab, label: tr("Mes repas") }] : []),
     { key: "recettes", label: tr("Recettes") },
-    { key: "rapide", label: tr("Juste les calories") },
+    ...(quiet ? [] : [{ key: "rapide" as Tab, label: tr("Juste les calories") }]),
   ];
 
-  const dayLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
+  const dayLabel = new Intl.DateTimeFormat(intlLocale(locale), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00`));
 
   // Étape 2 d'un aliment : la quantité.
   if (picked) {
-    const m = macrosFor(picked, g);
     return (
       <Sheet
         title={picked.name}
@@ -244,31 +267,19 @@ export default function AddFoodSheet({
         footer={
           <div className="flex gap-2">
             <button type="button" onClick={() => setPicked(null)} className="ep-btn-secondary">{tr("Retour")}</button>
-            <button type="button" disabled={busy || g <= 0} onClick={() => addOne(picked, g)} className="ep-btn-primary flex-1">{`${tr("Ajouter")} ${g} g`}</button>
+            <button type="button" disabled={busy || g <= 0} onClick={() => addOne(picked, g)} className="ep-btn-primary flex-1">{tr("Ajouter")}</button>
           </div>
         }
       >
-        <input
-          value={qty}
-          onChange={(e) => setQty(e.target.value)}
-          onFocus={(e) => e.currentTarget.select()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && g > 0) addOne(picked, g);
-          }}
-          enterKeyHint="done"
-          inputMode="decimal"
+        <QuantityField
+          key={picked.id}
+          food={picked}
+          grams={defaultGrams(picked)}
+          suggestions={[defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200]}
           autoFocus
-          aria-label={tr("Quantité en grammes")}
-          className="w-full bg-transparent border-0 outline-none text-center text-[56px] leading-none font-semibold tracking-[-0.05em] text-(--ep-strong) py-3"
+          onGrams={(v) => setQty(String(v))}
+          onEnter={() => addOne(picked, g)}
         />
-        <p className="text-center text-[15px] text-(--ep-muted) mb-5">
-          {[simpleEquivalent(picked, g), `${Math.round(m.calories)} ${tr("kcal")}`, `${Math.round(m.proteins)} g ${tr("de protéines")}`].filter(Boolean).join(", ")}
-        </p>
-        <div className="ep-chips">
-          {[...new Set([defaultGrams(picked), ...(usualGrams?.(picked) ?? []), 50, 100, 150, 200])].slice(0, 6).map((v) => (
-            <button key={v} type="button" onClick={() => setQty(String(v))} aria-pressed={g === v} className="ep-chip">{v} g</button>
-          ))}
-        </div>
         {error && <p role="alert" className="text-[15px] text-(--ep-bad) mt-3">{tr(error)}</p>}
       </Sheet>
     );
@@ -277,13 +288,13 @@ export default function AddFoodSheet({
   const choice = parsed.find((i) => i.text === choosing);
   if (choosing && choice) {
     return (
-      <Sheet title={`« ${choice.text} »`} subtitle={tr("C'est lequel ?")} onClose={() => setChoosing(null)}>
+      <Sheet title={choice.dish && choice.food ? choice.food.name : `« ${choice.text} »`} subtitle={tr("C'est lequel ?")} onClose={() => setChoosing(null)}>
         <ul className="ep-group">
-          {choice.options.map((f) => (
+          {(choice.dish && choice.food ? [choice.food, ...similarFoods(choice.food, toNum(choice.qty), foods, 7).map((x) => x.food).filter((f) => !fits || fits(f))] : choice.options).map((f) => (
             <li key={f.id}>
               <button type="button" className="ep-food-pick" onClick={() => { fix(choice.text, { food: f }); setChoosing(null); }}>
                 <Pic name={foodPic(f.name, f.category)} size={48} />
-                <span className="ep-group-text"><strong>{f.name}</strong><small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small></span>
+                <span className="ep-group-text"><strong>{f.name}</strong>{under(f)}</span>
               </button>
             </li>
           ))}
@@ -292,6 +303,35 @@ export default function AddFoodSheet({
     );
   }
 
+  const shown = parsed.filter((i) => !i.off);
+  // Les aliments d'un même plat restent ensemble, sous son nom.
+  const groups = shown.reduce<(typeof shown)[]>((all, i) => {
+    const last = all.at(-1);
+    if (last && last[0].dish === i.dish) last.push(i);
+    else all.push([i]);
+    return all;
+  }, []);
+  const sentenceRow = (i: (typeof parsed)[number]) => (
+    <li key={i.text} className="ep-food-line">
+      {i.food ? (
+        <>
+          <Pic name={foodPic(i.food.name, i.food.category)} size={48} />
+          <button type="button" onClick={() => setChoosing(i.text)} className="ep-group-text text-left">
+            <strong>{i.food.name}</strong>
+            <small>{[countUnit(i.food) && sayQuantity(i.food, toNum(i.qty)), !quiet && `${Math.round(macrosFor(i.food, toNum(i.qty)).calories)} ${tr("kcal")}`].filter(Boolean).join(", ")}</small>
+            {(warn?.(i.food) ?? []).length > 0 && <small data-warn>{warn!(i.food).join(", ")}</small>}
+          </button>
+          <label className="ep-food-qty">
+            <input inputMode="decimal" value={i.qty} onFocus={(e) => e.currentTarget.select()} onChange={(e) => fix(i.text, { grams: e.target.value })} aria-label={`${tr("Grammes de")} ${i.food.name}`} />
+            <span>g</span>
+          </label>
+        </>
+      ) : (
+        <span className="ep-group-text"><strong>{i.text}</strong><small>{tr("Pas trouvé. Écris-le autrement, ou cherche-le seul.")}</small></span>
+      )}
+      <button type="button" aria-label={`${tr("Retirer")} ${i.text}`} onClick={() => fix(i.text, { off: true })} className="ep-food-x"><X size={18} /></button>
+    </li>
+  );
   const showSentence = tab === "aliments" && sentence && parsed.length > 0;
   return (
     <Sheet
@@ -301,7 +341,7 @@ export default function AddFoodSheet({
       footer={
         showSentence ? (
           <button type="button" disabled={busy || ready.length === 0} onClick={() => onAddFoods(ready)} className="ep-btn-primary w-full">
-            {ready.length ? `${tr("Ajouter")}, ${readyKcal} ${tr("kcal")}` : tr("Ajouter")}
+            {ready.length && !quiet ? `${tr("Ajouter")}, ${frNumber(readyKcal)} ${tr("kcal")}` : tr("Ajouter")}
           </button>
         ) : added.length > 0 ? (
           <button type="button" onClick={onClose} className="ep-btn-primary w-full">{tr("Terminé")}</button>
@@ -351,28 +391,15 @@ export default function AddFoodSheet({
       )}
 
       {showSentence && (
-        <ul className="ep-group">
-          {parsed.filter((i) => !i.off).map((i) => (
-            <li key={i.text} className="ep-food-line">
-              {i.food ? (
-                <>
-                  <Pic name={foodPic(i.food.name, i.food.category)} size={48} />
-                  <button type="button" onClick={() => setChoosing(i.text)} className="ep-group-text text-left">
-                    <strong>{i.food.name}</strong>
-                    <small>{Math.round(macrosFor(i.food, toNum(i.qty)).calories)} {tr("kcal")}{!i.sure && fixes[i.text]?.grams == null ? `, ${tr("quantité à vérifier")}` : ""}</small>
-                  </button>
-                  <label className="ep-food-qty">
-                    <input inputMode="decimal" value={i.qty} onFocus={(e) => e.currentTarget.select()} onChange={(e) => fix(i.text, { grams: e.target.value })} aria-label={`${tr("Grammes de")} ${i.food.name}`} />
-                    <span>g</span>
-                  </label>
-                </>
-              ) : (
-                <span className="ep-group-text"><strong>{i.text}</strong><small>{tr("Pas trouvé. Écris-le autrement, ou cherche-le seul.")}</small></span>
-              )}
-              <button type="button" aria-label={`${tr("Retirer")} ${i.text}`} onClick={() => fix(i.text, { off: true })} className="ep-food-x"><X size={18} /></button>
-            </li>
+        <>
+          {shown.some((i) => i.food && !i.sure && fixes[i.text]?.grams == null) && <p className="text-[15px] text-(--ep-muted) mb-3">{tr("Vérifie les quantités, elles sont estimées.")}</p>}
+          {groups.map((g) => (
+            <section key={g[0].text} className="mb-5">
+              {g[0].dish && <h3 className="ep-food-h first-letter:uppercase">{g[0].dish}</h3>}
+              <ul className="ep-group">{g.map(sentenceRow)}</ul>
+            </section>
           ))}
-        </ul>
+        </>
       )}
 
       {tab === "aliments" && !sentence && (
@@ -387,7 +414,7 @@ export default function AddFoodSheet({
                       <Pic name={foodPic(m.items[0]?.food.name, m.items[0]?.food.category)} size={48} />
                       <span className="ep-group-text">
                         <strong>{m.items.map((i) => i.food.name).join(", ")}</strong>
-                        <small className="first-letter:uppercase">{m.label}, {Math.round(m.items.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} {tr("kcal")}</small>
+                        <small className="first-letter:uppercase">{m.label}{!quiet && `, ${Math.round(m.items.reduce((t, i) => t + macrosFor(i.food, i.grams).calories, 0))} ${tr("kcal")}`}</small>
                       </span>
                       <Plus size={20} aria-hidden className="text-(--ep-accent) flex-shrink-0" />
                     </button>
@@ -396,7 +423,8 @@ export default function AddFoodSheet({
               </ul>
             </section>
           )}
-          {!query && <h3 className="ep-food-h">{tr("Tes aliments")}</h3>}
+          {!query && <h3 className="ep-food-h">{tr(results.some(known) ? "Tes aliments" : "Aliments courants")}</h3>}
+          {foods.length === 0 && <div className="ep-skeleton" style={{ height: 240, borderRadius: 24 }} />}
           {results.length > 0 && (
             <ul className="ep-group">
               {results.map((f) => (
@@ -404,7 +432,7 @@ export default function AddFoodSheet({
                   <Pic name={foodPic(f.name, f.category)} size={48} />
                   <button type="button" onClick={() => pick(f)} className="ep-group-text text-left">
                     <strong>{f.name}</strong>
-                    <small>{Math.round(f.calories_per_100)} {tr("kcal/100 g")}</small>
+                    {under(f)}
                   </button>
                   {/* Ajout en un tap avec la quantité habituelle (plan, sinon dernière fois). */}
                   <button type="button" disabled={busy} onClick={() => addOne(f, defaultGrams(f))} aria-label={`${tr("Ajouter")} ${f.name} ${defaultGrams(f)} g`} className="ep-pill-btn">
@@ -416,7 +444,7 @@ export default function AddFoodSheet({
           )}
           {query.trim().length >= 3 && (
             <section className={results.length ? "mt-5" : ""}>
-              {results.length === 0 && <p className="text-[15px] text-(--ep-muted) mb-3">{tr("Rien de ce nom chez toi.")}</p>}
+              {results.length === 0 && foods.length > 0 && <p className="text-[15px] text-(--ep-muted) mb-3">{tr("Rien de ce nom chez toi.")}</p>}
               {brands?.q !== query.trim() ? (
                 <button type="button" onClick={searchBrands} className="ep-btn-secondary w-full">{tr("Chercher dans les marques")}</button>
               ) : brands.state === "loading" ? (
@@ -429,7 +457,7 @@ export default function AddFoodSheet({
                       <li key={f.name}>
                         <button type="button" onClick={() => pickBrand(f)} className="ep-food-pick">
                           <Pic name={foodPic(f.name, f.category)} size={48} />
-                          <span className="ep-group-text"><strong>{f.name}</strong><small>{f.calories_per_100} {tr("kcal/100 g")}, {f.proteins_per_100} g {tr("de protéines")}</small></span>
+                          <span className="ep-group-text"><strong>{f.name}</strong>{!quiet && <small>{f.calories_per_100} {tr("kcal/100 g")}, {f.proteins_per_100} g {tr("de protéines")}</small>}</span>
                         </button>
                       </li>
                     ))}
@@ -438,7 +466,7 @@ export default function AddFoodSheet({
               ) : (
                 <div>
                   <p className="text-[15px] text-(--ep-muted) mb-3">{brands.state === "error" ? tr("La recherche n'a pas répondu.") : tr("Rien trouvé dans les marques.")}</p>
-                  <button type="button" onClick={() => { setQuick((q) => ({ ...q, name: query })); setQuery(""); setTab("rapide"); }} className="ep-btn-secondary w-full">{tr("Noter juste les calories")}</button>
+                  {!quiet && <button type="button" onClick={() => { setQuick((q) => ({ ...q, name: query })); setQuery(""); setTab("rapide"); }} className="ep-btn-secondary w-full">{tr("Noter juste les calories")}</button>}
                 </div>
               )}
             </section>
@@ -468,9 +496,9 @@ export default function AddFoodSheet({
                     >
                       <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{meal.label}</p>
                       <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5 line-clamp-2">{meal.items.map((i) => `${i.food.name} ${i.grams} g`).join(", ")}</p>
-                      <p className="text-[14px] text-(--ep-ink) mt-1">
+                      {!quiet && <p className="text-[14px] text-(--ep-ink) mt-1">
                         {Math.round(t.calories)}{" "}{tr("kcal · P")}{" "}{Math.round(t.proteins)} · G {Math.round(t.carbs)} · L {Math.round(t.fats)}
-                      </p>
+                      </p>}
                     </button>
                   );
                 })}
@@ -483,9 +511,9 @@ export default function AddFoodSheet({
         (recipe ? (
           <div>
             <p className="text-[20px] font-semibold tracking-tight text-(--ep-strong)">{recipe.name}</p>
-            <p className="text-[15px] text-(--ep-muted) mt-1">
+            {!quiet && <p className="text-[15px] text-(--ep-muted) mt-1">
               {tr("Par portion :")}{" "}{recipe.kcal}{" "}{tr("kcal · P")}{" "}{recipe.protein} · G {recipe.carbs} · L {recipe.fat}
-            </p>
+            </p>}
             <p className="ep-food-h mt-5">{tr("Portions")}</p>
             <div className="flex gap-1.5">
               {[0.5, 1, 1.5, 2].map((v) => (
@@ -528,9 +556,9 @@ export default function AddFoodSheet({
                     {r.name}
                     {r.source === "communaute" && <span className="ml-2 text-[13px] text-(--ep-muted)">{tr("Communauté")}</span>}
                   </p>
-                  <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5">
+                  {!quiet && <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5">
                     {r.kcal}{" "}{tr("kcal · P")}{" "}{r.protein} · G {r.carbs} · L {r.fat}
-                  </p>
+                  </p>}
                 </button>
               ))}
               {recipeResults.length === 0 && <p className="text-sm text-(--ep-muted) py-4 text-center">{tr("Aucune recette.")}</p>}
@@ -539,26 +567,23 @@ export default function AddFoodSheet({
         ))}
 
       {tab === "repas" && (
-        <div className="space-y-1.5">
+        <ul className="ep-group">
           {savedMeals.map((meal) => {
             const items = meal.saved_meal_items.filter((i) => i.foods);
             const kcal = items.reduce((s, i) => s + macrosFor(i.foods!, i.quantity_g).calories, 0);
             return (
-              <button
-                key={meal.id}
-                type="button"
-                disabled={busy || items.length === 0}
-                onClick={() => onAddFoods(items.map((i) => ({ food: i.foods!, grams: i.quantity_g })))}
-                className="ep-tile disabled:opacity-50"
-              >
-                <p className="text-[17px] font-semibold tracking-tight text-(--ep-strong)">{meal.name}</p>
-                <p className="text-[14px] leading-snug text-(--ep-muted) mt-0.5 line-clamp-2">{items.map((i) => `${i.foods!.name} ${i.quantity_g} g`).join(", ")}</p>
-                <p className="text-[14px] text-(--ep-ink) mt-1">{Math.round(kcal)}{" "}{tr("kcal")}</p>
-              </button>
+              <li key={meal.id} {...(onForgetMeal ? hold(meal) : {})}>
+                <button type="button" disabled={busy || items.length === 0} onClick={() => onAddFoods(items.map((i) => ({ food: i.foods!, grams: i.quantity_g })))} className="ep-food-pick">
+                  <Pic name={foodPic(items[0]?.foods?.name ?? meal.name, items[0]?.foods?.category)} size={48} />
+                  <span className="ep-group-text"><strong>{meal.name}</strong><small>{items.length}{" "}{tr(items.length > 1 ? "aliments" : "aliment")}{!quiet && `, ${Math.round(kcal)} ${tr("kcal")}`}</small></span>
+                  <Plus size={20} aria-hidden className="text-(--ep-accent) flex-shrink-0" />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
+      {holdMenu}
 
       {tab === "rapide" && (
         <div className="space-y-2.5">

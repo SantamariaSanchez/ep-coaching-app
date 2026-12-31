@@ -14,22 +14,25 @@ import {
   applyAgendaOps,
   saveAgendaWindow,
   saveAgendaPrefs,
-  saveDayTemplates,
   setScheduleBlockTasks,
-  placeColumnBlocks,
 } from "./actions";
 import PageLinks from "@/components/ui/PageLinks";
+import AwayRow from "@/components/settings/AwayRow";
+import { awayUntil } from "@/lib/away";
+import { createServerSupabase } from "@/lib/supabase-server";
 
 export default async function ClientAgendaPage() {
   const user = await getUser();
   if (!user) redirect("/");
 
   const today = todayInParis();
-  const [blocks, completedTaskKeys, agendaSettings, agendaContext] = await Promise.all([
+  const supabase = await createServerSupabase();
+  const [blocks, completedTaskKeys, agendaSettings, agendaContext, { data: row }] = await Promise.all([
     getScheduleBlocks(user.id),
     getScheduleBlockTaskLog(user.id, today),
     getAgendaSettings(user.id),
     getAgendaContext(user.id),
+    supabase.from("profiles").select("notification_preferences").eq("id", user.id).maybeSingle(),
   ]);
 
   return (
@@ -49,14 +52,13 @@ export default async function ClientAgendaPage() {
         applyAgendaOps={applyAgendaOps}
         saveAgendaWindow={saveAgendaWindow}
         saveAgendaPrefs={saveAgendaPrefs}
-        saveDayTemplates={saveDayTemplates}
         setScheduleBlockTasks={setScheduleBlockTasks}
-        placeColumnBlocks={placeColumnBlocks}
         settings={agendaSettings}
         context={agendaContext}
+        menuExtra={<AwayRow initial={awayUntil(row?.notification_preferences, today)} today={today} />}
       />
       <div style={{ marginTop: 20 }}>
-        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
+        <PageLinks links={[{ kind: "roadmap", label: "Roadmap", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
       </div>
     </div>
   );

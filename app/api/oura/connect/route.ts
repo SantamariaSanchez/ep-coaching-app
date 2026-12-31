@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-guards";
 import { getProfile, isSubscribed } from "@/utils/auth";
 import { getOuraAuthUrl, isOuraConfigured } from "@/lib/oura";
+import { APP_URL } from "@/lib/app-url";
 
 export async function GET() {
   const guard = await requireAuth();
-  if (!guard.ok) return NextResponse.redirect(new URL("/", process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"));
+  if (!guard.ok) return NextResponse.redirect(new URL("/", APP_URL));
 
   const profile = await getProfile(guard.userId);
   const homePath = profile?.role === "coach" ? "/dashboard/coach/moi/tracking" : "/dashboard/client/tracking";
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const base = APP_URL;
 
   // Un membre gratuit ne peut pas connecter sa bague — elle ne lui a pas été
   // offerte. On ne bloque que côté client : le coach a toujours le droit

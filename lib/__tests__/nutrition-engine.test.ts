@@ -90,3 +90,15 @@ test("recherche : ce qu'elle mange d'habitude à ce repas passe devant", async (
   assert.equal(searchFoods(foods, "", ctx)[0].id, "a");
   assert.equal(searchFoods(foods, "", { ...ctx, slotCounts: new Map([["b", 3]]) })[0].id, "b");
 });
+
+test("sans rien de noté, les aliments courants du repas d'abord, jamais avant les siens", async () => {
+  const { searchFoods } = await import("../nutrition-engine");
+  const mk = (id: string, name: string) => ({ id, name, category: "Divers", calories_per_100: 100, proteins_per_100: 10, carbs_per_100: 10, fats_per_100: 1, fibers_per_100: 0 }) as import("../../utils/nutrition").Food;
+  const foods = ["Abricot", "Açaï (pulpe surgelée)", "Riz blanc cuit", "Poulet blanc cuit", "Œuf entier", "Pain complet"].map((n) => mk(n, n));
+  const ctx = { planIds: new Set<string>(), recentIds: [] as string[], counts: new Map<string, number>() };
+  const names = (slot: string, more = {}) => searchFoods(foods, "", { ...ctx, slot, ...more }).map((f) => f.name);
+  assert.deepEqual(names("lunch").slice(0, 2), ["Poulet blanc cuit", "Riz blanc cuit"]);
+  assert.deepEqual(names("breakfast").slice(0, 2), ["Œuf entier", "Pain complet"]);
+  assert.equal(names("lunch", { recentIds: ["Abricot"] })[0], "Abricot");
+  assert.equal(searchFoods(foods, "abricot", { ...ctx, slot: "lunch" })[0].name, "Abricot");
+});

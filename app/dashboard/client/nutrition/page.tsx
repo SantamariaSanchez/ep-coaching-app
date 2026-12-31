@@ -5,30 +5,24 @@ import {
   getNutritionProfile,
   getTodayLogs,
   getLast30DaysLogs,
-  getAllFoods,
   getActiveDietPlan,
-  getMostLoggedFoodsGlobal,
 } from "@/utils/nutrition";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
 import { getClientIntake } from "@/utils/client-intake";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { isMaternity } from "@/lib/maternity";
 import { getFoodFlame } from "@/lib/food-streak-server";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
 import { getClientSupplements } from "@/utils/supplements";
-import { getScheduleBlocks } from "@/utils/agenda";
+import { getDayWindow, getScheduleBlocks } from "@/utils/agenda";
 import { getTrainingDays } from "@/utils/training-days";
-import { mealTimesForDate } from "@/lib/meal-times";
+import { mealTimesForDate, usualTimes } from "@/lib/meal-times";
 import ClientNutritionView from "@/components/ui/ClientNutritionView";
 import SupplementsSection from "@/components/ui/SupplementsSection";
 import {
-  addFoodLog,
-  removeFoodLog,
   createCustomFood,
   updateOwnDietPlanMode,
-  createSavedMeal,
-  deleteSavedMeal,
-  importPlanMealsAsSavedMeals,
-  logMealItems,
   addOwnSupplement,
   setOwnSupplementStatus,
   deleteOwnSupplement,
@@ -59,25 +53,25 @@ export default async function ClientNutritionPage() {
   const agendaAndTraining = Promise.all([
     getScheduleBlocks(user.id).then((blocks) => mealTimesForDate(blocks, today)).catch(() => ({}) as Record<string, string>),
     getTrainingDays(user.id),
+    getDayWindow(user.id).then(usualTimes).catch(() => undefined),
   ]);
 
   // Espace gratuit — calculateur TDEE + journal alimentaire (aujourd'hui /
   // historique) et plans perso, comme les clients coachés : seule la
   // provenance du plan change (auto-géré, pas de coach).
   if (!isSubscribed(profile)) {
-    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, mostUsedGlobal, intake, supplements, [agendaMealTimes, trainingDays]] =
+    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays, usual], setup] =
       await Promise.all([
         getNutritionProfile(user.id),
         getTodayLogs(user.id, today),
         getLast30DaysLogs(user.id),
-        getAllFoods(),
         getActiveDietPlan(user.id),
         getCommunityRecipes(),
         getSavedMeals(user.id),
-        getMostLoggedFoodsGlobal(),
         getClientIntake(user.id),
         getClientSupplements(user.id),
         agendaAndTraining,
+        getAppSetup(user.id),
       ]);
     const lowAdherence = await lowAdherenceP;
 
@@ -88,7 +82,6 @@ export default async function ClientNutritionPage() {
           nutritionProfile={nutritionProfile}
           initialTodayLogs={todayLogs}
           historyLogs={historyLogs}
-          initialFoods={foods}
           recipes={recipes}
           dietMode={activePlan?.mode ?? "flexible"}
           activePlan={activePlan}
@@ -96,18 +89,13 @@ export default async function ClientNutritionPage() {
           isOwnPlan
           intake={intake}
           savedMeals={savedMeals}
-          mostUsedGlobal={mostUsedGlobal}
-          addFoodLog={addFoodLog}
-          removeFoodLog={removeFoodLog}
           createCustomFood={createCustomFood}
-          createSavedMeal={createSavedMeal}
-          deleteSavedMeal={deleteSavedMeal}
-          importPlanMealsAsSavedMeals={importPlanMealsAsSavedMeals}
-          logMealItems={logMealItems}
           updatePlanMode={updateOwnDietPlanMode}
           agendaMealTimes={agendaMealTimes}
+        usualTimes={usual}
           trainingDays={trainingDays}
           planHref="/dashboard/client/nutrition/creer"
+          maternity={isMaternity(setup.answers)}
           lowAdherence={lowAdherence}
           flame={await flameP}
         />
@@ -124,16 +112,14 @@ export default async function ClientNutritionPage() {
     );
   }
 
-  const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, mostUsedGlobal, intake, supplements, [agendaMealTimes, trainingDays]] =
+  const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, intake, supplements, [agendaMealTimes, trainingDays, usual]] =
     await Promise.all([
       getNutritionProfile(user.id),
       getTodayLogs(user.id, today),
       getLast30DaysLogs(user.id),
-      getAllFoods(),
       getActiveDietPlan(user.id),
       getCommunityRecipes(),
       getSavedMeals(user.id),
-      getMostLoggedFoodsGlobal(),
       getClientIntake(user.id),
       getClientSupplements(user.id),
       agendaAndTraining,
@@ -147,25 +133,18 @@ export default async function ClientNutritionPage() {
         nutritionProfile={nutritionProfile}
         initialTodayLogs={todayLogs}
         historyLogs={historyLogs}
-        initialFoods={foods}
         recipes={recipes}
         dietMode={activePlan?.mode ?? "flexible"}
         activePlan={activePlan}
         seasonMode={profile?.season_mode}
         intake={intake}
         savedMeals={savedMeals}
-        mostUsedGlobal={mostUsedGlobal}
-        addFoodLog={addFoodLog}
-        removeFoodLog={removeFoodLog}
         createCustomFood={createCustomFood}
-        createSavedMeal={createSavedMeal}
-        deleteSavedMeal={deleteSavedMeal}
-        importPlanMealsAsSavedMeals={importPlanMealsAsSavedMeals}
-        logMealItems={logMealItems}
         agendaMealTimes={agendaMealTimes}
+        usualTimes={usual}
         trainingDays={trainingDays}
         lowAdherence={lowAdherence}
-          flame={await flameP}
+        flame={await flameP}
       />
       <div className="px-4 ep-page-medium mt-6">
         <SupplementsSection

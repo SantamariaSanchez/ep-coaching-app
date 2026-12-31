@@ -10,7 +10,6 @@ import type { ScheduleBlock } from "@/utils/agenda";
 
 export const WEEKDAY_SHORT = ["", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 export const WEEKDAY_LONG = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-export const WEEKDAY_LETTER = ["", "L", "M", "M", "J", "V", "S", "D"];
 
 // Même repère que le constructeur de programme (ClientContextPanel.SPORT_BLOCK) :
 // un créneau d'agenda qui ressemble à de l'entraînement.
@@ -41,6 +40,90 @@ export function addDaysIso(iso: string, days: number): string {
 export function isoWeekday(iso: string): number {
   const dow = new Date(`${iso}T12:00:00Z`).getUTCDay();
   return dow === 0 ? 7 : dow;
+}
+
+const sessionKey = (v: string) => v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^seance\s*:?\s*/, "").trim();
+type PlacedDay = Pick<ProgramDay, "id" | "day_label" | "weekday" | "position">;
+
+/**
+ * Les séances du programme déjà faites cette semaine, avec leur date. Une même séance peut
+ * revenir plusieurs jours : une séance faite coche d'abord son propre jour,
+ * sinon le premier jour qui porte ce nom.
+ */
+export function doneDates(days: PlacedDay[], done: { day_label: string; session_date: string }[]): Map<string, string> {
+  const ids = new Map<string, string>();
+  const order = [...days].sort((a, b) => (a.weekday ?? 9) - (b.weekday ?? 9) || a.position - b.position);
+  const left = done.filter((s) => {
+    const own = order.find((d) => !ids.has(d.id) && d.weekday === isoWeekday(s.session_date) && sessionKey(d.day_label) === sessionKey(s.day_label));
+    if (own) ids.set(own.id, s.session_date);
+    return !own;
+  });
+  for (const s of left) {
+    const first = order.find((d) => !ids.has(d.id) && sessionKey(d.day_label) === sessionKey(s.day_label));
+    if (first) ids.set(first.id, s.session_date);
+  }
+  return ids;
+}
+
+/**
+ * La séance à proposer un jour d'entraînement. Prévue aujourd'hui mais déjà
+ * faite plus tôt dans la semaine ? On propose celle qui reste : d'abord celle
+ * qu'elle a sautée, sinon la suivante. null : aucune séance placée ce jour-là.
+ */
+export function sessionOfDay<D extends PlacedDay>(days: D[], done: { day_label: string; session_date: string }[], today: string): D | null {
+  const dow = isoWeekday(today);
+  const doneToday = done.filter((s) => s.session_date === today).map((s) => sessionKey(s.day_label));
+  const made = days.filter((d) => doneToday.includes(sessionKey(d.day_label)));
+  if (made.length) return made.find((d) => d.weekday === dow) ?? made[0];
+  const planned = days.find((d) => d.weekday === dow) ?? null;
+  const ids = doneDates(days, done);
+  if (!planned || !ids.has(planned.id)) return planned;
+  const left = days.filter((d) => d.weekday && !ids.has(d.id)).sort((a, b) => a.weekday! - b.weekday!);
+  return left[0] ?? planned;
+}
+
+/** Le jour d'une séance cette semaine. Avant la création du programme, elle n'existait pas : c'est la semaine d'après. */
+export function plannedDate(weekday: number, today: string, since?: string | null): string {
+  const date = addDaysIso(weekStartOf(today), weekday - 1);
+  return since && date < since.slice(0, 10) ? addDaysIso(date, 7) : date;
+}
+
+/**
+ * Jour sans séance prévue : celle de cette semaine qui n'est pas encore faite.
+ * Proposée seulement si elle ne colle pas deux séances de suite (rien hier,
+ * rien aujourd'hui, rien de prévu demain).
+ */
+export function catchUpSession<D extends PlacedDay>(days: D[], done: { day_label: string; session_date: string }[], today: string, since?: string | null): D | null {
+  const dow = isoWeekday(today);
+  const near = [today, addDaysIso(today, -1)];
+  if (done.some((s) => near.includes(s.session_date)) || days.some((d) => d.weekday === dow || d.weekday === (dow % 7) + 1)) return null;
+  const ids = doneDates(days, done);
+  return days.filter((d) => d.weekday && !ids.has(d.id) && plannedDate(d.weekday, today, since) < today).sort((a, b) => a.weekday! - b.weekday!)[0] ?? null;
+}
+
+/**
+ * Les jours du premier programme : la première séance tombe le jour où elle
+ * s'inscrit (ou le premier de ses jours possibles), les autres suivent, bien
+ * espacées. Le week-end seulement s'il le faut.
+ */
+export function firstWeekdays(n: number, start: number, own: number[] = []): number[] {
+  const pool = own.length >= n ? [...new Set(own)] : [1, 2, 3, 4, 5, 6, 7];
+  const from = (d: number) => (d - start + 7) % 7;
+  const first = [...pool].sort((a, b) => from(a) - from(b))[0];
+  const rest = pool.filter((d) => d !== first).sort((a, b) => from(a) - from(b));
+  let best: number[] = [first, ...rest].slice(0, n);
+  let score = -1;
+  const walk = (i: number, acc: number[]) => {
+    if (acc.length === n) {
+      const gap = Math.min(...acc.map((d, k) => (k + 1 < n ? from(acc[k + 1]) - from(d) : from(acc[0]) + 7 - from(d))));
+      const value = gap * 100 - acc.filter((d) => d === 6).length - acc.filter((d) => d === 7).length * 3;
+      if (value > score) [best, score] = [acc, value];
+      return;
+    }
+    for (let k = i; k < rest.length; k++) walk(k + 1, [...acc, rest[k]]);
+  };
+  walk(0, [first]);
+  return best;
 }
 
 export interface DaySlot {
@@ -113,13 +196,18 @@ export function shortHour(hhmm: string): string {
  */
 export function estimateMinutes(exercises: Exercise[]): number | null {
   if (exercises.length === 0) return null;
+  return minutesOf(exercises.map((ex, i) => ({
+    sets: ex.sets ?? 3,
+    rest: ex.rest_seconds ?? restSecondsFor("compound"),
+    chained: !!ex.superset_group && exercises[i + 1]?.superset_group === ex.superset_group,
+  })));
+}
+
+/** Le même calcul partout : accueil, programme, agenda et éditeur affichent la même durée. */
+export function minutesOf(list: { sets: number; rest: number; chained?: boolean; work?: number }[]): number {
   let seconds = 0;
-  exercises.forEach((ex, i) => {
-    const sets = ex.sets ?? 3;
-    const next = exercises[i + 1];
-    const chained = !!ex.superset_group && next?.superset_group === ex.superset_group;
-    const rest = chained ? 15 : ex.rest_seconds ?? restSecondsFor("compound");
-    seconds += 120 + sets * 50 + Math.max(0, sets - (i === exercises.length - 1 ? 1 : 0)) * rest;
+  list.forEach(({ sets, rest, chained, work = 50 }, i) => {
+    seconds += 120 + sets * work + Math.max(0, sets - (i === list.length - 1 ? 1 : 0)) * (chained ? 15 : rest);
   });
   return Math.max(5, Math.round(seconds / 60 / 5) * 5);
 }

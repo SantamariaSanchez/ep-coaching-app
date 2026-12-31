@@ -2,7 +2,6 @@
 
 import { requireCoach } from "@/lib/auth-guards";
 import { createServerSupabase } from "@/lib/supabase-server";
-import { createAdminClient } from "@/lib/supabase-admin";
 import { revalidatePath } from "next/cache";
 import { checkRateLimit, PRESETS } from "@/lib/rate-limit";
 
@@ -92,56 +91,4 @@ export async function deletePersonalFile(id: string, storagePath: string): Promi
     console.error("deletePersonalFile error:", e);
     return { error: "Erreur inattendue." };
   }
-}
-
-// ── Notes perso ──────────────────────────────────────────────────────────
-export async function createPersonalNote(content: string): Promise<{ error?: string }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const trimmed = content.trim();
-  if (!trimmed) return { error: "Note vide." };
-  if (trimmed.length > 2000) return { error: "Note trop longue (2000 caractères max)." };
-
-  const admin = createAdminClient();
-  const { error } = await admin.from("coach_personal_notes").insert({
-    coach_id: guard.userId,
-    content: trimmed,
-  });
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/documents");
-  return {};
-}
-
-export async function toggleNoteDone(id: string, done: boolean): Promise<{ error?: string }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("coach_personal_notes")
-    .update({ done, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/documents");
-  return {};
-}
-
-export async function deletePersonalNote(id: string): Promise<{ error?: string }> {
-  const guard = await requireCoach();
-  if (!guard.ok) return { error: guard.error };
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("coach_personal_notes")
-    .delete()
-    .eq("id", id)
-    .eq("coach_id", guard.userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/dashboard/coach/documents");
-  return {};
 }

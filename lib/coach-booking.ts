@@ -1,9 +1,13 @@
 // Lien « réserver un appel » d'une cliente : celui de SON coach s'il l'a
-// réglé (Paramètres), sinon la préqualification EP Coaching. L'appli sert à
+// réglé (Paramètres), sinon l'audit EP Coaching, sur Calendly. 24/12/2026 : le
+// formulaire de préqualification (15 questions, 0 réponse en 50 jours) n'est plus
+// sur le chemin, comme sur le site. L'appli sert à
 // plusieurs coachs : aucun lien de coach codé en dur côté cliente.
 // Fichier pur, testé dans lib/__tests__/coach-booking.test.ts.
 
-export const DEFAULT_BOOKING_URL = "https://ep-coaching-formulaires.vercel.app/prequalification";
+import { trackedAuditUrl } from "./source-links";
+
+export const DEFAULT_BOOKING_URL = trackedAuditUrl("app");
 
 /** Lien valide (https, 500 caractères max) ou null. */
 export function cleanBookingUrl(raw: unknown): string | null {
@@ -27,6 +31,6 @@ export function resolveBooking(coach: BookingCoach | null | undefined): { url: s
   if (!coach || coach.is_ai_coach) return { url: DEFAULT_BOOKING_URL, withWho: "l'équipe EP Coaching" };
   if (own) return { url: own, withWho: first ? first : "ton coach" };
   if (coach.is_platform_owner) return { url: DEFAULT_BOOKING_URL, withWho: first || "le fondateur" };
-  // Coach sans lien réglé : la préqualification EP Coaching reste le défaut.
+  // Coach sans lien réglé : l'audit EP Coaching reste le défaut.
   return { url: DEFAULT_BOOKING_URL, withWho: "l'équipe EP Coaching" };
 }

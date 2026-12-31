@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayAdherence, fmtGrams, matchRecipe, pickFocusMeal, rawEquivalent, roundUpForShopping, simpleEquivalent } from "../diet-day";
+import { countOf, countUnit, dayAdherence, fmtGrams, matchRecipe, pickFocusMeal, rawEquivalent, roundUpForShopping, sayQuantity, simpleEquivalent } from "../diet-day";
 
 test("pickFocusMeal : prochain repas ouvert, en cours à 45 min, en retard sinon", () => {
   const slots = ["dinner", "breakfast", "lunch"];
@@ -43,6 +43,19 @@ test("rawEquivalent : seulement pour un féculent pesé cuit", () => {
 test("simpleEquivalent : rien d'inventé hors des cas fiables", () => {
   assert.equal(simpleEquivalent({ name: "Riz", category: null }, 0), null);
   assert.equal(simpleEquivalent({ name: "Riz", category: null }, NaN), null);
+});
+
+test("sayQuantity : on compte comme on mange, en grammes quand ça ne tombe pas juste", () => {
+  const f = (name: string, category: string | null = null) => ({ name, category });
+  assert.equal(sayQuantity(f("Œuf entier", "Œufs"), 120), "2 œufs");
+  assert.equal(sayQuantity(f("Banane", "Fruits"), 60), "½ banane");
+  assert.equal(sayQuantity(f("Banane", "Fruits"), 180), "1 ½ banane");
+  assert.equal(sayQuantity(f("Banane", "Fruits"), 137), "137 g");
+  assert.equal(sayQuantity(f("Huile d'olive", "Matières grasses"), 10), "1 c. à soupe");
+  assert.equal(sayQuantity(f("Riz basmati cuit", "Féculents"), 150), "150 g");
+  assert.equal(countUnit(f("Riz basmati cuit", "Féculents")), null);
+  // Un blanc d'œuf arrondi à 35 g reste 1 blanc.
+  assert.equal(countOf(countUnit(f("Blanc d'œuf", "Œufs"))!, 35), 1);
 });
 
 test("matchRecipe : au moins deux aliments en commun", () => {

@@ -6,6 +6,7 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
 
 // Item 43 (chantier 50 idées) : repasse automatiquement en gratuit les
 // essais coaching arrivés à échéance (trial_ends_at dépassé). Tourne une
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
     after(() => endCoachingPhaseTracking(client.id, client.id).catch(() => {}));
 
     const title = "Ton essai coaching est terminé";
-    const body = "Tu es repassé en accès gratuit. Active un vrai coaching pour continuer avec un suivi personnalisé.";
+    const body = "Tes séances et tes repas restent dans l'appli. Si tu veux continuer avec ton coach, choisis ton accompagnement.";
     await notifyUser(client.id, { type: "trial_ended", title, body, url: "/dashboard/client/abonnement" }).catch(() => {});
     const email = client.email;
     if (email) {
@@ -64,12 +65,12 @@ export async function GET(req: Request) {
         // Même habillage de marque que les autres emails de l'appli : ce
         // message partait en <div> brut, sans logo ni cadre.
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${title}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${title}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(client.full_name?.split(" ")[0] ?? "")},</p>
           <p style="margin:0 0 16px;">${body}</p>
-          <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app"}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
-            Activer le coaching
+          <a href="${APP_URL}/dashboard/client/abonnement"
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
+            Continuer avec mon coach
           </a>
         `),
       }).catch(() => {}));

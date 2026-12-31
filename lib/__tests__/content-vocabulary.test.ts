@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkVocabulary, usesVous, SCRIPT_VOICE_NOTES, VOCABULARY_PROMPT_BLOCK, DICTIONARY_HOOKS } from "../content-vocabulary";
 
-test("vocabulaire : adhésion, Road map, jamais de chapitre ni de timecode", () => {
+test("vocabulaire : adhésion, Roadmap, jamais de chapitre ni de timecode", () => {
   const found = (txt: string) => checkVocabulary(txt).map((i) => i.found.toLowerCase());
   assert.ok(found("Ton adhérence au plan").includes("adhérence"));
   assert.ok(found("Ta Trajectoire commence lundi").includes("trajectoire"));
   assert.ok(found("[CHAPITRE 2 : le déficit]").length > 0);
   assert.ok(found("Ajoute des timecodes dans la description").includes("timecodes"));
-  assert.deepEqual(found("Ton adhésion au plan et ta Road map décident."), []);
+  assert.deepEqual(found("Ton adhésion au plan et ta Roadmap décident."), []);
 });
 
 test("vocabulaire : les mots bannis du dictionnaire sont signalés", () => {
@@ -56,19 +56,16 @@ test("bibliothèque du Studio : revue hebdomadaire et matrice sans rien inventer
   assert.match(byTitle("Matrice sujet, angle, format et appel à l'action"), /aucun témoignage ni aucun résultat inventé/);
 });
 
-test("règles d'écriture : rétention d'un reel (relance, liste annoncée, précision, une seule action à la fin)", () => {
-  assert.match(VOCABULARY_PROMPT_BLOCK, /4 à 7 secondes/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /annonce son nombre/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /situation exacte/);
-  // 23/12 : objectif abonnés, « abonne-toi » passe dans la phrase du guide (avant : interdit en fin de reel).
-  assert.match(VOCABULARY_PROMPT_BLOCK, /abonne-toi, commente \[numéro\]/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /aucune phrase signature recopiée/);
-  assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, /Voilà, ce soir tu te couches moins bête/);
-});
-
-test("règles d'écriture : exemple, geste applicable et longueur de phrases variée", () => {
-  assert.match(VOCABULARY_PROMPT_BLOCK, /appliquer au moins un geste/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /phrase longue qui explique et une phrase courte/);
+// 24/12/2026 : 27 consignes empilées se contredisaient. Le bloc reprend les règles
+// des reels telles quelles, sans les recopier, et n'ajoute que le vocabulaire.
+test("règles du prompt : apprendre des transcriptions sans les recopier, et les règles des reels telles quelles", async () => {
+  const policy = await import("../claude-writing-policy");
+  for (const rule of [policy.REAL_SOURCE_RULE, policy.REEL_OPENING_RULE, policy.REEL_VOICE_RULE, policy.REEL_LENGTH_RULE, policy.REEL_STAKES_RULE, policy.REEL_VALUES_RULE]) {
+    assert.ok(VOCABULARY_PROMPT_BLOCK.includes(rule), rule.slice(0, 40));
+  }
+  for (const re of [/refais-le avec ton idée à toi/, /est-ce que quelqu'un d'autre l'a déjà dite comme ça/, /ont déjà marché, ne cherche pas leurs vues/, /7 vrais reels sur 10 finissent sur leur dernière phrase/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
+  // Les anciens moules qui donnaient toujours le même reel.
+  for (const re of [/Moule qui marche/, /plus de vues que le compte/, /23 h/, /récapituler/, /Fille de 12 ans/i]) assert.doesNotMatch(VOCABULARY_PROMPT_BLOCK, re);
 });
 
 test("shorts viraux : transition qui casse le rythme signalée, ICP et règles dans le prompt", () => {
@@ -76,9 +73,7 @@ test("shorts viraux : transition qui casse le rythme signalée, ICP et règles d
   assert.ok(found.includes("c'est parti"));
   assert.ok(found.includes("sans plus attendre"));
   assert.deepEqual(checkVocabulary("Du coup j'ai pris le poulet"), []);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /CLIENTE IDÉALE/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /annonce ce qu'elle verra à la fin/);
-  assert.match(VOCABULARY_PROMPT_BLOCK, /fait débat/);
+  assert.match(VOCABULARY_PROMPT_BLOCK, /À QUI ON PARLE/);
 });
 
 test("YouTube : critères d'acceptation, hook qui lève le doute, miniatures testées dans le fil", async () => {
@@ -100,17 +95,12 @@ test("prise de parole : on ne s'excuse pas avant de parler, mais un personnage p
   assert.ok(!excuse("Tu sais pas si c'est du gras ou de l'eau"));
 });
 
-test("prompt du Studio : problème d'abord, miroir, phrase à retenir, déroulé d'une partie YouTube", () => {
-  for (const re of [/Le problème avant la solution/, /Le miroir/, /La phrase à retenir : dix mots/]) assert.match(VOCABULARY_PROMPT_BLOCK, re);
+test("façon d'écrire une vidéo YouTube : l'erreur la plus commune a sa place dans une partie", () => {
   assert.match(SCRIPT_VOICE_NOTES, /l'erreur la plus commune/);
 });
 
-test("les structures des vraies vidéos arrivent dans la règle d'écriture", () => {
-  const source = VOCABULARY_PROMPT_BLOCK;
-  for (const s of ["au lieu de X, dis Y", "un petit twist", "quoi répondre mot pour mot"]) assert.ok(source.includes(s), s);
-});
-
-test("on parle à une femme : le masculin est signalé, le féminin passe", () => {
-  assert.equal(checkVocabulary("Quand t'es vraiment fatigué le soir").some((i) => i.why === "Parlé au masculin"), true);
-  assert.equal(checkVocabulary("Quand t'es vraiment fatiguée, tu te sens perdue").some((i) => i.why === "Parlé au masculin"), false);
+test("le marché est large : ni le masculin ni le féminin n'est signalé", () => {
+  for (const t of ["Quand t'es vraiment fatigué le soir", "Quand t'es vraiment fatiguée, tu te sens perdue"]) {
+    assert.equal(checkVocabulary(t).some((i) => /masculin|féminin/.test(i.why)), false);
+  }
 });

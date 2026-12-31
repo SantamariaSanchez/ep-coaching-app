@@ -1,5 +1,6 @@
 "use server";
 
+import { APP_URL } from "@/lib/app-url";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { requireAuth } from "@/lib/auth-guards";
@@ -11,8 +12,11 @@ import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
 import { eatingSafetyLevel, parseEatingRelation, type EatingSafetyLevel } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
-import { cleanAnswers, COACHING_QUESTIONS, one } from "@/lib/onboarding-questions";
+import { recordMaternity } from "@/lib/maternity-server";
+import { hideModule } from "@/lib/app-setup-server";
+import { cleanAnswers, COACHING_QUESTIONS, one, saysMaternity } from "@/lib/onboarding-questions";
 import { coachingIntakeFrom, num } from "@/lib/onboarding-map";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 // Masterclass Axe P : aucun contrôle de type ni de taille avant ce fix — un
 // fichier arbitraire (n'importe quelle extension, n'importe quelle taille)
@@ -95,7 +99,7 @@ export async function submitOnboardingIntake(
 
   // Le coach reçoit la fiche tout de suite (cloche + push + e-mail), avec un
   // lien direct vers l'onglet Fiche du client : c'est le moment où il
-  // commence à concevoir le programme, la diète et la road map.
+  // commence à concevoir le programme, la diète et la roadmap.
   const clientId = guard.userId;
   const clientName = [prenom, nom].filter(Boolean).join(" ") || "Ton nouveau client";
 
@@ -104,6 +108,9 @@ export async function submitOnboardingIntake(
   // est prévenue tout de suite si la réponse l'exige (lib/eating-safety.ts).
   const eating = parseEatingRelation(one(answers, "relation"));
   const safety = eatingSafetyLevel(eating);
+  if (saysMaternity(answers)) await recordMaternity(clientId).catch(() => undefined);
+  // Ménopausée : le suivi du cycle disparaît de son appli.
+  if (one(answers, "cycle") === "menopause") await hideModule(clientId, "cycle").catch(() => undefined);
   if (eating) {
     await recordEatingRelation(clientId, eating, clientName).catch(() => undefined);
   }
@@ -123,7 +130,7 @@ export async function submitOnboardingIntake(
         ? sendBrevoEmail({
             to: coach.email,
             subject: `${clientName} a rempli son questionnaire de coaching`,
-            htmlContent: `<div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;"><h2 style="color:#E01E1E;margin-top:0;">Nouvelle fiche client</h2><p>${escapeHtml(clientName)} vient de remplir son questionnaire de coaching. Sa fiche complète t'attend dans l'appli.</p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}${url}" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:bold;">Voir sa fiche</a></div>`,
+            htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Nouvelle fiche client</h2><p>${escapeHtml(clientName)} vient de remplir son questionnaire de coaching. Sa fiche complète t'attend dans l'appli.</p><a href="${APP_URL}${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Voir sa fiche</a>`),
           })
         : Promise.resolve(),
     ]);

@@ -1,29 +1,28 @@
+import { recentWeighs } from "@/lib/weigh-up";
+import { isMaternity } from "@/lib/maternity";
 import { getT } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { getClientDailyLogs } from "@/utils/daily-logs";
-import { getTodayLogs, getActiveDietPlan } from "@/utils/nutrition";
+import { getActiveDietPlan } from "@/utils/nutrition";
 import BilanDayPicker from "@/components/ui/BilanDayPicker";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { isWithinBilanBackfillWindow } from "@/lib/dates";
 import { getTodayStepsActual } from "@/utils/steps";
-import DailyBilanForm from "@/components/ui/DailyBilanForm";
 import QuickBilan from "@/components/tracking/QuickBilan";
 import BilanCollapse from "@/components/tracking/BilanCollapse";
 import { ensureOuraNightSynced } from "@/lib/oura-sync";
 import { isBilanDone } from "@/lib/bilan-quick";
 import TrackingLevelPicker from "@/components/tracking/TrackingLevelPicker";
 import WearableToggle from "@/components/tracking/WearableToggle";
-import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { getTrackingProfile } from "@/lib/tracking-profile-server";
-import { bilanLayout, describeTracking, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
+import { bilanLayout, isWeighDay, nextWeighDayLabel } from "@/lib/tracking-profile";
 import { setTrackingLevelAction, setWearableAction } from "@/app/actions/tracking";
 import { nowInParis } from "@/lib/dates";
 import BilanProgressView from "@/components/ui/BilanProgressLazy";
-import { computeLogStreak } from "@/lib/daily-logs-helpers";
 import { upsertCoachDailyLog } from "./actions";
 import { todayInParis } from "@/lib/dates";
 
@@ -34,7 +33,7 @@ function fmt(d: string) {
   return capitalize(new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(d + "T12:00:00")));
 }
 
-export default async function CoachMonBilanPage({ searchParams }: { searchParams: Promise<{ jour?: string; complet?: string }> }) {
+export default async function CoachMonBilanPage({ searchParams }: { searchParams: Promise<{ jour?: string }> }) {
   const t = await getT();
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -50,61 +49,38 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
   const today = todayInParis();
   // Bilan d'un jour passé (?jour=AAAA-MM-JJ, 30 jours max) : rattraper un
   // oubli avec exactement le même formulaire.
-  const { jour, complet } = await searchParams;
+  const { jour } = await searchParams;
   const date = jour && /^\d{4}-\d{2}-\d{2}$/.test(jour) && isWithinBilanBackfillWindow(jour) ? jour : today;
   // Bague Oura connectée : la nuit arrive toute seule dans le bilan.
   await ensureOuraNightSynced(user.id, date);
-  const [allLogs, dayFoodLogs, autoSteps, activePlan, appSetup, tracking] = await Promise.all([
+  const [allLogs, autoSteps, activePlan, appSetup, tracking] = await Promise.all([
     getClientDailyLogs(user.id, 90),
-    getTodayLogs(user.id, date),
     date === today ? getTodayStepsActual(user.id) : Promise.resolve(null),
     getActiveDietPlan(user.id),
     getAppSetup(user.id),
     getTrackingProfile(user.id),
   ]);
   const todayLog = allLogs.find((l) => l.log_date === date) ?? null;
-  const todayFoodLogs = dayFoodLogs;
-
-  // Retour direct 2026-09-09 : "onglet par onglet, masterclass" — le bilan
-  // client pré-remplit calories/macros depuis ce qui est déjà loggé dans
-  // Nutrition (voir app/dashboard/client/bilan/page.tsx), mais ce
-  // pré-remplissage n'existait pas ici : le coach devait retaper à la main
-  // des macros qu'il avait déjà loggées précisément dans Moi > Nutrition.
-  const nutritionTotals = todayFoodLogs.length > 0
-    ? todayFoodLogs.reduce(
-        (acc, l) => ({
-          calories: acc.calories + (l.calories ?? 0),
-          proteins: acc.proteins + (l.proteins ?? 0),
-          carbs: acc.carbs + (l.carbs ?? 0),
-          fats: acc.fats + (l.fats ?? 0),
-        }),
-        { calories: 0, proteins: 0, carbs: 0, fats: 0 }
-      )
-    : null;
 
   const layout = bilanLayout(tracking, appSetup.modules);
   const { isoDow } = nowInParis();
   const lastWeight = allLogs.find((l) => l.log_date < date && l.weight_morning != null)?.weight_morning ?? null;
+  const weighs = isMaternity(appSetup.answers) ? [] : recentWeighs(allLogs, date);
   const lastSleep = allLogs.find((l) => l.log_date < date && l.sleep_hours != null)?.sleep_hours ?? null;
 
-  const streakDays = computeLogStreak(allLogs, today);
   // Fait = infos essentielles présentes (pas une simple ligne avec le poids).
   const doneToday = date === today && isBilanDone(todayLog, layout.minimum, isWeighDay(tracking, isoDow));
 
-  const formBlock = complet !== "1" ? (
+  const formBlock = (
     <div className="animate-scale-in">
       <QuickBilan
         key={date} today={date} existing={todayLog} action={upsertCoachDailyLog}
         fields={layout.fields} extraFields={layout.extraFields}
         isWeighDay={date !== today || isWeighDay(tracking, isoDow)} nextWeighLabel={nextWeighDayLabel(tracking, isoDow)}
-        lastWeight={lastWeight} lastSleep={lastSleep} autoSteps={autoSteps} hasPlan={!!activePlan}
+        lastWeight={lastWeight} weighs={weighs} lastSleep={lastSleep} autoSteps={autoSteps} hasPlan={!!activePlan}
         trackerHref={date === today ? "/dashboard/coach/moi/nutrition" : `/dashboard/coach/moi/nutrition?jour=${date}`}
         tone={tracking.tone}
       />
-    </div>
-  ) : (
-    <div className="ep-card animate-scale-in" style={{ padding: "20px 16px" }}>
-      <DailyBilanForm key={date} today={date} existing={todayLog} action={upsertCoachDailyLog} nutritionTotals={nutritionTotals} autoSteps={autoSteps} plan={activePlan ? { name: activePlan.name, mode: activePlan.mode } : null} trackerHref={date === today ? "/dashboard/coach/moi/nutrition" : `/dashboard/coach/moi/nutrition?jour=${date}`} setup={appSetup} wearable={tracking.wearable} />
     </div>
   );
 
@@ -133,7 +109,6 @@ export default async function CoachMonBilanPage({ searchParams }: { searchParams
             onPick={setTrackingLevelAction}
           />
           <WearableToggle value={tracking.wearable} onSet={setWearableAction} />
-          <Link href={date === today ? "?complet=1" : `?jour=${date}&complet=1`} className="ep-tile-link">{t("Formulaire complet")}</Link>
             </div>
           </details>
         </div>

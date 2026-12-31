@@ -1,74 +1,39 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import Select from "@/components/ui/Select";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useActionState } from "react";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { updateCheckinDay } from "@/app/dashboard/coach/clients/[id]/checkins/actions";
 
-const DAYS = [
-  { value: 1, label: "Lundi" },
-  { value: 2, label: "Mardi" },
-  { value: 3, label: "Mercredi" },
-  { value: 4, label: "Jeudi" },
-  { value: 5, label: "Vendredi" },
-  { value: 6, label: "Samedi" },
-  { value: 7, label: "Dimanche" },
-];
+const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
-export default function CheckinDaySettings({
-  clientId,
-  currentDay,
-}: {
-  clientId: string;
-  currentDay: number;
-}) {
+/** Le jour choisi s'enregistre tout seul. */
+export default function CheckinDaySettings({ clientId, currentDay }: { clientId: string; currentDay: number }) {
   const t = useT();
-  const bound = updateCheckinDay.bind(null, clientId);
-  const [state, action, isPending] = useActionState(bound, null);
+  const toast = useToast();
+  const [day, setDay] = useState(currentDay);
+  const [pending, start] = useTransition();
+
+  function save(next: number) {
+    const before = day;
+    setDay(next);
+    start(async () => {
+      const fd = new FormData();
+      fd.set("checkin_day", String(next));
+      const res = await updateCheckinDay(clientId, null, fd).catch(() => ({ error: t("Pas enregistré, réessaie.") }));
+      if (res && "error" in res) { setDay(before); toast(t(res.error), { error: true }); }
+    });
+  }
 
   return (
-    <div style={{
-      display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-      background: "rgba(var(--ep-s1-rgb),0.6)", border: "1px solid rgba(var(--ep-line-rgb),0.25)",
-      borderRadius: 10, padding: "10px 14px", marginBottom: 20,
-    }}>
-      <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ep-muted)" }}>
-        {t("Jour de check-in fixe")}
-      </span>
-      <form action={action} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <Select
-          key={currentDay}
-          name="checkin_day"
-          defaultValue={currentDay}
-          disabled={isPending}
-          aria-label={t("Jour de check-in fixe")}
-          style={{
-            background: "rgba(var(--ep-shade-rgb),0.4)", border: "1px solid rgba(var(--ep-line-rgb),0.3)",
-            borderRadius: 8, padding: "6px 10px", fontSize: 12, color: "var(--ep-ink)", outline: "none",
-          }}
-        >
-          {DAYS.map((d) => (
-            <option key={d.value} value={d.value}>{d.label}</option>
-          ))}
+    <div className="ep-group">
+      <label className="ep-group-row">
+        <span className="ep-group-text"><strong>{t("Jour du check-in")}</strong></span>
+        <Select value={String(day)} disabled={pending} onChange={(e) => save(Number(e.target.value))} aria-label={t("Jour du check-in")} className="ep-pill-btn" style={{ border: 0 }}>
+          {DAYS.map((d, i) => <option key={d} value={i + 1}>{t(d)}</option>)}
         </Select>
-        <button
-          type="submit"
-          disabled={isPending}
-          style={{
-            background: "var(--ep-accent)", color: "var(--ep-on-accent)", border: "none", borderRadius: 8,
-            padding: "6px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase",
-            cursor: isPending ? "wait" : "pointer", opacity: isPending ? 0.6 : 1,
-          }}
-        >
-          {isPending ? "…" : t("Enregistrer")}
-        </button>
-      </form>
-      {state && "success" in state && (
-        <span style={{ fontSize: 11, color: "var(--ep-ok)" }}>{t("✓ Enregistré")}</span>
-      )}
-      {state && "error" in state && (
-        <span style={{ fontSize: 11, color: "var(--ep-pink)" }}>{state.error}</span>
-      )}
+      </label>
     </div>
   );
 }

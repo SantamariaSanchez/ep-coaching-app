@@ -42,7 +42,7 @@ export async function addRoadmapMilestone(
   if (!isValidHorizon(horizon)) return { error: "Horizon invalide." };
 
   const clean = cleanText(label, LIMITS.shortText);
-  if (!clean) return { error: "Jalon vide." };
+  if (!clean) return { error: "Étape vide." };
 
   const admin = createAdminClient();
   const { count } = await admin
@@ -79,6 +79,20 @@ export async function toggleRoadmapMilestone(
 
   revalidatePath("/dashboard/coach/business");
   return { success: true };
+}
+
+export async function renameRoadmapMilestone(id: string, label: string): Promise<{ error?: string }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const clean = cleanText(label, LIMITS.shortText);
+  if (!clean) return { error: "Étape vide." };
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("coach_roadmap_milestones").update({ label: clean }).eq("id", id).eq("coach_id", guard.userId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/coach/business");
+  return {};
 }
 
 export async function deleteRoadmapMilestone(id: string): Promise<{ error?: string; success?: boolean }> {

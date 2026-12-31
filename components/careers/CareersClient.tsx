@@ -136,7 +136,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
       </div>
       {QUALIFYING_QUESTIONS.map((q) => (
         <div key={q.key}>
-          <label className="block text-[11px] font-semibold text-(--ep-ink)/60 mb-1">
+          <label className="block text-[11px] font-semibold text-(--ep-muted) mb-1">
             {q.label}
             {!q.required && <span className="text-(--ep-muted)"> (optionnel)</span>}
           </label>
@@ -154,7 +154,7 @@ function ApplyForm({ roleKey, roleTitle }: { roleKey: string; roleTitle: string 
       {/* CV obligatoire (demande directe 2026-09-25), en plus des questions
           de qualification. */}
       <div>
-        <label className="block text-[11px] font-semibold text-(--ep-ink)/60 mb-1" htmlFor={`cv-${roleKey}`}>
+        <label className="block text-[11px] font-semibold text-(--ep-muted) mb-1" htmlFor={`cv-${roleKey}`}>
           Ton CV (PDF, 5 Mo max)
         </label>
         <label

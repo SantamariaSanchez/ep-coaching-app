@@ -12,8 +12,9 @@ rebelytics/one-skill-to-rule-them-all Jakeschincariol/instagram-agent-skill emil
 leonxlnx/taste-skill Jakeschincariol/day-trader-skill alexyc9381/hiring-panel-skill
 Vibha-Ramprakash/claude-video-effects mimurchison/claude-chief-of-staff wheresryan22/anatomy
 HaydenLundin/marketing-psychology mvanhorn/last30days-skill Panniantong/agent-reach
-lemomo-ai/lemo-opuscar dietrichgebert/ponytail NVIDIA/SkillSpector
-atomcut/soundexpert Leonxlnx/earshot""".split()
+lemomo-ai/lemo-opuscar dietrichgebert/ponytail NVIDIA/SkillSpector mankidev/antialgorithm
+heydamir/unslop Melvynx/video-agent-skills Melvynx/shared-skills coreyhaines31/marketingskills
+mattpocock/skills atomcut/soundexpert Leonxlnx/earshot""".split()
 
 # Catalogues trop gros : on ne garde que ce qui sert au business (contenu, vidéo, design, vente).
 ALLOW = {
@@ -22,6 +23,19 @@ ALLOW = {
         "motion-advanced", "motion-foundations", "motion-patterns", "remotion-video-creation", "research-ops",
         "seo", "short-video-distribution", "social-publisher", "taste-distillation", "tasteforge-video",
         "video-editing", "ui-demo", "liquid-glass-design"},
+    # Une seule version de chaque : le reste du catalogue alourdit chaque session sans servir.
+    "leonxlnx/taste-skill": {"taste-skill"},
+    "thedotmack/claude-mem": {"mem-search", "make-plan", "do", "smart-explore", "learn-codebase"},
+    "21st-dev/magic-mcp": {"21st", "21st-ui"},
+    # Écartés : ceux qui installent un outil par « curl | sh », ceux qui vendent la formation de l'auteur.
+    "Melvynx/video-agent-skills": {"studio-script", "short-editing", "steal", "broll", "clips", "vox"},
+    "Melvynx/shared-skills": {"ameliore-systeme", "anti-vibecode"},
+    # Vendre et garder un membre. Écartés : prospection à froid, pages en série, tout ce qui vise les entreprises.
+    "coreyhaines31/marketingskills": {"offers", "copywriting", "copy-editing", "customer-research",
+        "content-strategy", "social", "cro", "lead-magnets", "pricing", "emails", "onboarding", "paywalls",
+        "churn-prevention", "signup", "aso", "ai-seo", "schema", "launch", "marketing-council"},
+    # Écartés : ceux qui posent des questions sans fin (grill-me) et ceux qui publient des tickets.
+    "mattpocock/skills": {"retro", "writing-for-agents", "diagnosing-bugs"},
     "googleworkspace/cli": {"gws-shared", "gws-gmail", "gws-calendar", "gws-drive", "gws-docs", "gws-sheets"},
 }
 CMD_REPOS = {"mimurchison/claude-chief-of-staff", "thedotmack/claude-mem"}

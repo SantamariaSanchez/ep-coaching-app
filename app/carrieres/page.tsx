@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareCard } from "@/lib/share-card";
 import Link from "next/link";
 import BackButton from "@/components/ui/BackButton";
 import { Check, Users, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
@@ -27,8 +28,7 @@ export const metadata: Metadata = {
   // Hors du parcours public B2C (décision Notion 15/12/2026) : la page reste
   // accessible par lien direct, mais n'est plus indexée ni dans le sitemap.
   robots: { index: false, follow: true },
-  openGraph: { url: "/carrieres", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...shareCard({ url: "/carrieres", title: TITLE, description: DESCRIPTION }),
 };
 
 // Page publique de candidature (demande explicite 2026-08-16 : "recrutement
@@ -82,7 +82,7 @@ export default async function CarrieresPage() {
         <p className="ep-tagline mb-3">Tu gagnes un outil. On gagne tes retours.</p>
         <p className="text-sm text-(--ep-muted) leading-relaxed max-w-md mx-auto">
           On ne recrute pas pour l&apos;instant. On cherche des coachs qui suivent leurs propres
-          clients dans EP Coaching et qui nous disent ce qui marche et ce qui coince.
+          clients dans EP Coaching et qui nous disent ce qui marche et ce qui bloque.
         </p>
       </div>
 
@@ -102,7 +102,7 @@ export default async function CarrieresPage() {
             "Programmes, diètes au gramme près, logbook",
             "Bilans, check-ins, photos et mesures de tes clients au même endroit",
             "Messagerie, agenda avec rappels, lives",
-            "Plus de 1000 guides gratuits à envoyer à tes clients",
+            "Plus de 1000 guides à envoyer à tes clients",
             "Ton espace business : scripts de contenu, notes, ventes",
           ].map((item) => (
             <li key={item} className="flex gap-2.5 text-[13px] text-(--ep-ink)/80 leading-snug">

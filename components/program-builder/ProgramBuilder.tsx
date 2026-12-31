@@ -93,6 +93,7 @@ export default function ProgramBuilder({
   program,
   intake = null,
   recovery: recoveryProp = null,
+  priorityMuscles = [],
   experienceLevel = "intermediaire",
   templates = [],
   scheduleBlocks = [],
@@ -102,6 +103,7 @@ export default function ProgramBuilder({
   saveAsTemplate,
   removeProgram,
   presets = [],
+  rhythm = null,
   startDay = 0,
   mode = "client",
   simple = false,
@@ -114,6 +116,8 @@ export default function ProgramBuilder({
   intake?: ClientIntake | null;
   /** Récupération calculée sur les bilans récents ; absente : on retombe sur la fiche d'onboarding. */
   recovery?: RecoveryStatus | null;
+  /** Muscles choisis en priorité à l'arrivée. */
+  priorityMuscles?: string[];
   /** Niveau d'entraînement du client (quiz d'onboarding), pour le volume de départ et le choix des exercices. */
   experienceLevel?: TrainingLevel;
   templates?: ProgramTemplateWithDays[];
@@ -127,6 +131,8 @@ export default function ProgramBuilder({
   removeProgram?: (restore?: boolean) => Promise<{ error?: string }>;
   /** Programmes tout prêts, proposés comme modèles. */
   presets?: { id: string; name: string; input: ProgramInput }[];
+  /** Ses séances des 4 dernières semaines, pour proposer un nombre qui rentre dans sa vraie semaine. */
+  rhythm?: { done28d: number; since28d: boolean } | null;
   /** Séance ouverte à l'arrivée. */
   startDay?: number;
   /** "self" : le coach programme pour lui-même (pas de fiche client ni de notif). */
@@ -339,11 +345,12 @@ export default function ProgramBuilder({
     sessions: sessionCount || suggestedCount || 3,
     level: experienceLevel,
     access: intake?.training_access ?? "salle",
-    minutes: [45, 60, 75, 90].reduce((a, b) => (Math.abs(b - (parseMinutes(intake?.session_duration) ?? 60)) < Math.abs(a - (parseMinutes(intake?.session_duration) ?? 60)) ? b : a)),
+    muscles: priorityMuscles,
+    minutes: [30, 45, 60, 75, 90].reduce((a, b) => (Math.abs(b - (parseMinutes(intake?.session_duration) ?? 60)) < Math.abs(a - (parseMinutes(intake?.session_duration) ?? 60)) ? b : a)),
   };
   // Salle par défaut pour la base automatique : celle de la première séance qui en a une, sinon la première salle.
   const defaultGym = gyms.find((g) => g.id === state.days.find((d) => d.gym_id)?.gym_id) ?? gyms[0] ?? null;
-  function generateBase({ sessions: n, level, access, minutes }: QuickAnswers) {
+  function generateBase({ sessions: n, level, access, minutes, muscles }: QuickAnswers) {
     setTemplateMenu(false);
     if (library.length === 0) {
       setError(tr("La bibliothèque d'exercices charge encore, réessaie dans une seconde."));
@@ -356,7 +363,7 @@ export default function ProgramBuilder({
       intake?.exercises_problematic ?? null,
       access,
       intake?.injuries ?? null,
-      { level, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: minutes, gymEquipment: access === "salle" ? equipmentFilterFor(defaultGym) : null, keepText: intake?.exercises_that_work ?? null }
+      { level, recovery: recoveryProp ?? recoveryFromIntake(intake), sessionMinutes: minutes, priorityGroups: muscles, gymEquipment: access === "salle" ? equipmentFilterFor(defaultGym) : null, keepText: intake?.exercises_that_work ?? null }
     );
     const draft = plan.days;
     setPlanNotes(plan.notes);
@@ -594,8 +601,9 @@ export default function ProgramBuilder({
         onClose={() => router.push(programHref)}
         error={error}
         volume={liveVolume}
+        priority={priorityMuscles}
         volumeBefore={program ? previousVolume : {}}
-        quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self" }}
+        quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self", rhythm }}
         onCreate={generateBase}
         onBlank={addSession}
         templates={models}
@@ -730,6 +738,7 @@ export default function ProgramBuilder({
               initial={quickInitial}
               self={mode === "self"}
               busy={library.length === 0}
+              rhythm={rhythm}
               onCreate={(a) => { setTemplateMenu(false); generateBase(a); }}
             />
 {templateList}
@@ -744,6 +753,7 @@ export default function ProgramBuilder({
             initial={quickInitial}
             self={mode === "self"}
             busy={library.length === 0}
+            rhythm={rhythm}
             onCreate={generateBase}
           />
 {templateList}
@@ -942,7 +952,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
           <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Muscle")}
             <Select value={row.muscle_group} onChange={(e) => onChange({ muscle_group: e.target.value, muscle_subgroup: "" })} className={`${field} mt-1`}>
-              <option value="">—</option>
+              <option value="">-</option>
               {MUSCLE_GROUPS.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}
@@ -951,7 +961,7 @@ function RowDetailsDialog({ row, onChange, onClose }: { row: SheetRow; onChange:
           <label className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">
             {tr("Partie")}
             <Select value={row.muscle_subgroup} onChange={(e) => onChange({ muscle_subgroup: e.target.value })} disabled={subgroups.length === 0} className={`${field} mt-1 disabled:opacity-40`}>
-              <option value="">—</option>
+              <option value="">-</option>
               {subgroups.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}

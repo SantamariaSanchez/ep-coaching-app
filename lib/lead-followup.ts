@@ -1,3 +1,5 @@
+import { answerFromNote } from "./guide-answer";
+
 // CRM (chantier « Suite intégrée », 16/12/2026) : un lead contacté ou
 // intéressé qui n'a plus bougé depuis quelques jours se perd. On le remonte
 // « à relancer », sans nouvelle colonne : la date du dernier changement de
@@ -33,12 +35,16 @@ export const FORM_LEAD_SLUG = "formulaire";
 /** Slug des leads venus d'une réservation d'Audit Stratégique sur Calendly. */
 export const AUDIT_LEAD_SLUG = "audit";
 
+/** Slug des leads venus du diagnostic (/diagnostic). */
+export const DIAGNOSTIC_LEAD_SLUG = "diagnostic";
+
 /** Libellés des points d'entrée qui ne sont pas des guides (page Leads). */
 export const NON_GUIDE_LEAD_LABELS: Record<string, string> = {
   [NEWSLETTER_LEAD_SLUG]: "Newsletter",
   [APP_SIGNUP_LEAD_SLUG]: "Inscription à l'appli",
   [FORM_LEAD_SLUG]: "Formulaire de candidature",
   [AUDIT_LEAD_SLUG]: "Réservation d'Audit Stratégique",
+  [DIAGNOSTIC_LEAD_SLUG]: "Diagnostic",
 };
 
 /** Leads qui ne viennent pas d'un guide : pas de séquence « après un guide », pas de titre de guide dans la relance. */
@@ -71,7 +77,7 @@ export function followUpMessage(opts: { coachName?: string | null; guideTitle?: 
   const who = (opts.coachName ?? "").trim().split(" ")[0];
   const hi = `Salut, c'est ${who || "l'équipe"} d'EP Coaching.`;
   const guide = (opts.guideTitle ?? "").trim();
-  const ctx = guide ? `Tu avais pris le guide « ${guide} ». Tu as pu le lire ?` : "On avait échangé il y a quelques jours. Tu en es où ?";
+  const ctx = guide ? `Tu avais pris le guide « ${guide} ». Quelle question t'est venue en le lisant ?` : "On avait échangé il y a quelques jours. Tu en es où ?";
   return {
     subject: guide ? `Ton guide « ${guide} »` : "On en est où ?",
     body: `${hi}\n\n${ctx}\n\nSi tu veux qu'on regarde ta situation ensemble, l'Audit Stratégique dure 30 minutes et il est sans frais :\n${opts.bookingUrl}\n\nEt si ce n'est pas le moment, dis-le-moi simplement, aucun souci.`,
@@ -91,12 +97,12 @@ export function isDueForFirstMessage(l: FollowUpLead & { lead_magnet_slug: strin
 }
 
 /** Message de premier contact : une seule question, aucune offre. Le coach le relit et l'envoie. */
-export function firstMessage(opts: { coachName?: string | null; guideTitle?: string | null }): { subject: string; body: string } {
+export function firstMessage(opts: { coachName?: string | null; guideTitle?: string | null; note?: string | null }): { subject: string; body: string } {
   const who = (opts.coachName ?? "").trim().split(" ")[0];
   const guide = (opts.guideTitle ?? "").trim();
   return {
     subject: guide ? `Ton guide « ${guide} »` : "Bienvenue",
-    body: `Salut, c'est ${who || "l'équipe"} d'EP Coaching.\n\n${guide ? `J'ai vu que tu avais pris le guide « ${guide} ».` : "J'ai vu que tu venais de t'inscrire."} Qu'est-ce qui te bloque le plus en ce moment ?\n\nRéponds directement à ce mail, c'est moi qui lis.`,
+    body: `Salut, c'est ${who || "l'équipe"} d'EP Coaching.\n\n${guide ? `J'ai vu que tu avais pris le guide « ${guide} ».` : "J'ai vu que tu venais de t'inscrire."} ${answerFromNote(opts.note)?.opener ?? "Qu'est-ce qui te bloque le plus en ce moment ?"}\n\nRéponds directement à ce mail, c'est moi qui lis.`,
   };
 }
 

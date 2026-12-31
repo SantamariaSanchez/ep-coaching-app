@@ -33,7 +33,7 @@ export const INTENTS: Intent[] = [
   { id: "seance", label: "Ma séance", icon: "dumbbell", keywords: "séance seance entraînement training programme muscu quand salle", href: { client: `${C}/program`, coach: `${K}/moi/programme` }, segment: { client: "program", coach: "moi/programme" } },
   { id: "bilan", label: "Mon bilan du jour", icon: "clipboard", keywords: "bilan poids pesée sommeil ressenti journée noter", href: { client: `${C}/bilan`, coach: `${K}/moi/bilan` }, segment: { client: "bilan", coach: "moi/bilan" } },
   { id: "pas", label: "Mes pas", icon: "footprints", keywords: "pas marche steps neat podomètre", href: { client: `${C}/steps`, coach: `${K}/moi/steps` }, segment: { client: "steps", coach: "moi/steps" } },
-  { id: "courses", label: "Ma liste de courses", icon: "basket", keywords: "courses stock inventaire acheter liste frigo", href: { client: `${C}/nutrition?vue=courses`, coach: `${K}/moi/nutrition?vue=courses` }, segment: { client: "nutrition", coach: "moi/nutrition" } },
+  { id: "courses", label: "Ma liste de courses", icon: "basket", keywords: "courses acheter liste frigo supermarché", href: { client: `${C}/nutrition?vue=courses`, coach: `${K}/moi/nutrition?vue=courses` }, segment: { client: "nutrition", coach: "moi/nutrition" } },
   { id: "comprendre", label: "Comprendre comment ça marche", icon: "lightbulb", keywords: "comprendre perdre gras maigrir sèche prise de muscle débuter comment ça marche apprendre", href: { client: `${C}/comprendre`, coach: `${K}/moi/comprendre` } },
   { id: "records", label: "Mes records", icon: "trophy", keywords: "records performances pr 1rm chrono allure", href: { client: `${C}/performances`, coach: `${K}/moi/performances` }, segment: { client: "performances", coach: "moi/performances" } },
   { id: "prepa", label: "Ma prépa compétition", icon: "medal", keywords: "prépa compétition posing peak week sèche scène pro card", href: { client: `${C}/performances?d=prepa`, coach: `${K}/moi/performances?d=prepa` }, segment: { client: "performances", coach: "moi/performances" } },
@@ -63,29 +63,3 @@ export const INTENTS: Intent[] = [
 ];
 
 export const INTENT_BY_ID = Object.fromEntries(INTENTS.map((i) => [i.id, i])) as Record<string, Intent>;
-
-/** Intentions accessibles à cette personne (rubriques coupées exclues). */
-export function availableIntents(space: IntentSpace, hidden: Set<string>): Intent[] {
-  return INTENTS.filter((i) => {
-    if (!i.href[space]) return false;
-    const seg = i.segment?.[space];
-    if (seg && (hidden.has(seg) || (hidden.has("moi/*") && seg.startsWith("moi/")))) return false;
-    return true;
-  });
-}
-
-/**
- * Ordre d'affichage : les priorités du profil d'abord, puis l'usage réel
- * (un geste fréquent finit par passer devant), le reste ensuite.
- */
-export function rankIntents(intents: Intent[], focus: string[], usage: Record<string, { n: number; last: number }>, now: number): Intent[] {
-  const score = (i: Intent) => {
-    const f = focus.indexOf(i.id);
-    const base = f === -1 ? 0 : (focus.length - f) * 3;
-    const u = usage[i.id];
-    // L'usage compte avec une demi-vie de deux semaines.
-    const used = u ? Math.min(u.n, 30) * Math.pow(0.5, (now - u.last) / (14 * 86400000)) : 0;
-    return base + used * 2;
-  };
-  return [...intents].sort((a, b) => score(b) - score(a));
-}

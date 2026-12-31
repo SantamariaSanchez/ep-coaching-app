@@ -1,38 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeCadence } from "../content-cadence";
-import { CONTENT_TARGET_KEYS, cleanProductionTime, cleanTargets, progressByTarget, reelsFromTime, targetsFromAnswers, targetsSummary } from "../content-targets";
+import { CONTENT_TARGET_KEYS, cleanTargets, progressByTarget, targetsFromAnswers, targetsSummary } from "../content-targets";
 
-// Exemple : la journée qu'Emmanuel a décrite le 15/11 (pas un défaut du code).
-const PRODUCTION_DAY = {
-  filmingMinutes: 240, editingMinutes: 240, reelMinutes: 5, youtubeMinutes: 120, youtubePerDay: 1,
-  youtubeClipsPerDay: 30, shortVideoPlatforms: ["Instagram Reels", "TikTok", "YouTube Shorts", "Facebook Reels", "Threads"],
-};
-const WRITTEN_DAILY_TARGETS = { story_insta: 50, story_facebook: 50, post_insta: 25, relais: 50, linkedin: 50, mails: 10 };
-import { CONTENT_FORMATS, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
+import { CONTENT_FORMATS, getContentFormat, VIDEO_CONTENT_FORMATS, parseScript, parseSticker } from "../content-formats";
 import {
   checkWrittenPost, copyText, countByPlatform, defaultFormatFor, effectiveFormat, foldPreview,
-  formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, writtenPromptRules, WRITTEN_PLATFORMS,
+  formatsForPlatform, isFormatAllowed, isWrittenPlatform, storyFrames, LINKEDIN_FORMS, writtenPromptRules, WRITTEN_PLATFORMS,
 } from "../written-content";
-
-// ── Cadence ─────────────────────────────────────────────────────────────
-
-test("cadence : 8 h de production, YouTube 2 h, reel 5 min → 72 reels par jour", () => {
-  const c = computeCadence(PRODUCTION_DAY, WRITTEN_DAILY_TARGETS);
-  assert.equal(c.reelsPerDay, 72);
-  assert.equal(c.shortVideosPerDay, 72 + PRODUCTION_DAY.youtubeClipsPerDay);
-  assert.equal(c.shortPostsPerDay, (72 + PRODUCTION_DAY.youtubeClipsPerDay) * 5);
-  const written = Object.values(WRITTEN_DAILY_TARGETS).reduce((a, b) => a + b, 0);
-  assert.equal(c.writtenPerDay, written);
-  assert.equal(c.totalPerDay, c.shortPostsPerDay + 1 + written);
-  assert.equal(c.totalPer30Days, c.totalPerDay * 30);
-});
-
-test("cadence : jamais négative ni infinie", () => {
-  const c = computeCadence({ ...PRODUCTION_DAY, filmingMinutes: 30, editingMinutes: 30 }, {});
-  assert.equal(c.reelsPerDay, 0);
-  assert.equal(computeCadence({ ...PRODUCTION_DAY, reelMinutes: 0 }, {}).reelsPerDay, 0);
-});
 
 // ── Formats par plateforme ──────────────────────────────────────────────
 
@@ -138,10 +112,13 @@ test("LinkedIn : tiret cadratin, lien en bio, puces et longueur signalés", () =
 });
 
 test("LinkedIn : un post court et propre passe", () => {
-  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nLe guide est là :\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }), []);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client" }).some((m) => m.message.includes("Mets plutôt le guide")));
-  assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/ressources\//);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }).some((m) => m.message.includes("Pas de lien suivi")));
+  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nTa semaine s'écrit là :\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client" }), []);
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }).some((m) => m.message.includes("Lien vers un guide")));
+  assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/auth\/client/);
+  assert.doesNotMatch(writtenPromptRules("linkedin") ?? "", /\/ressources\//);
+  // Un post qui fait répondre n'a pas besoin de lien (29/12/2026).
+  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }), []);
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine" }).some((m) => m.message.includes("Lien pas suivi")));
 });
 
 test("post Insta : légende manquante et slide trop chargée signalées", () => {
@@ -196,13 +173,6 @@ test("objectifs : aucun défaut, clés inconnues et valeurs absurdes écartées"
   assert.ok(CONTENT_TARGET_KEYS.includes("story_insta"));
 });
 
-test("temps de production : calcul des reels proposés", () => {
-  const t = cleanProductionTime({ filmingMinutes: 240, editingMinutes: 240, reelMinutes: 5, youtubeMinutes: 120, youtubePerDay: 1 })!;
-  assert.equal(reelsFromTime(t), 72);
-  assert.equal(cleanProductionTime({}), null);
-  assert.equal(reelsFromTime({ ...t, reelMinutes: 0 }), 0);
-});
-
 test("progression : un reel posté depuis l'ancienne plateforme instagram compte comme reel", () => {
   const p = progressByTarget({ reel: 3, instagram: 1, linkedin: 2 });
   assert.equal(p.reel, 4);
@@ -232,6 +202,14 @@ test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", ()
   assert.ok(long.some((c) => /plus de 12 mots/.test(c.message)));
   const court = checkWrittenPost({ platform: "threads", content_format: "post_texte", content: "Manger le soir ne fait pas grossir.\nEt pourtant tu continues de sauter le dîner." });
   assert.ok(!court.some((c) => /plus de 12 mots/.test(c.message)));
-  assert.match(writtenPromptRules("linkedin") ?? "", /8 mots au plus/);
-  assert.match(writtenPromptRules("linkedin") ?? "", /un geste précis qu'elle peut faire/);
+  assert.match(writtenPromptRules("threads") ?? "", /8 mots au plus/);
+});
+
+test("LinkedIn : 6 formes, 20 posts par jour, 1 but par post", () => {
+  const rules = writtenPromptRules("linkedin") ?? "";
+  assert.equal(LINKEDIN_FORMS.reduce((n, f) => n + f.perDay, 0), 20);
+  assert.ok(LINKEDIN_FORMS.filter((f) => f.link).reduce((n, f) => n + f.perDay, 0) <= 6);
+  for (const f of LINKEDIN_FORMS) assert.ok(rules.includes(f.label), f.label);
+  assert.match(rules, /1 seul but/);
+  assert.doesNotMatch(getContentFormat("post_texte").template ?? "", /vrai problème/i);
 });

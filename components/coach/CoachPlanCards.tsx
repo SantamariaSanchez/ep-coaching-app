@@ -92,7 +92,7 @@ export default function CoachPlanCards({
             <h3 style={{ fontSize: compact ? 21 : 24, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1, color: "var(--ep-strong)", margin: 0 }}>
               {t(d.offerName)}
             </h3>
-            <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "8px 0 0" }}>
+            <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--ep-muted)", margin: "8px 0 0" }}>
               {t(d.forWho)}
             </p>
 
@@ -215,7 +215,7 @@ export function CoachPlanReassurance() {
   return (
     <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
       {COACH_PLAN_REASSURANCE.map((line) => (
-        <li key={line} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.65)" }}>
+        <li key={line} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
           <ShieldCheck size={16} style={{ color: "var(--ep-ok)", flexShrink: 0, marginTop: 1 }} />
           <span>{t(line)}</span>
         </li>

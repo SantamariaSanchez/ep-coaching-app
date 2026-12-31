@@ -4,12 +4,16 @@ import { Suspense, useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { requestPasswordReset } from "@/app/auth/password-reset-action";
+import FirstSession from "@/components/auth/FirstSession";
+import AuthError from "@/components/auth/AuthError";
 import NextField from "@/components/auth/NextField";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import { useT } from "@/components/i18n/I18nProvider";
 import Satin from "@/components/landing/Satin";
 import { EPLogo } from "@/components/ui/EPLogo";
 import PasswordInput from "@/components/ui/PasswordInput";
+import type { SessionLine } from "@/lib/first-session";
+import { ARRIVAL_DRAFT, loadDraft } from "@/lib/onboarding-draft";
 import { loginClient } from "./actions";
 import SignupFlow from "./SignupFlow";
 
@@ -50,7 +54,7 @@ function Login({ onSignup }: { onSignup: () => void }) {
               <span>{t("Mot de passe")}</span>
               <PasswordInput name="password" required placeholder="••••••••" inputStyle={BARE} autoComplete="current-password" />
             </label>
-            {state?.error && <p className="ep-auth-error" role="alert">{state.error}</p>}
+            {state?.error && <AuthError attempt={state}>{state.error}</AuthError>}
             <button type="submit" disabled={pending} className="ep-btn-primary">{pending ? t("Connexion…") : t("Me connecter")}</button>
           </>
         )}
@@ -61,21 +65,25 @@ function Login({ onSignup }: { onSignup: () => void }) {
   );
 }
 
-export default function ClientAuth({ login }: { login: boolean }) {
+export default function ClientAuth({ login, sample }: { login: boolean; sample: { salle: SessionLine[]; maison: SessionLine[] } }) {
   const t = useT();
   const [tab, setTab] = useState<"inscription" | "connexion">(login ? "connexion" : "inscription");
   const [created, setCreated] = useState(false);
+  // Programme composé sur l'accueil (components/landing/TryProgram.tsx) : ses choix l'attendent ici.
+  const [kept, setKept] = useState<string | null>(null);
 
   // Un appareil qui s'est déjà connecté ouvre la connexion.
   useEffect(() => {
+    const { seances, lieu } = loadDraft(ARRIVAL_DRAFT)?.answers ?? {};
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique du stockage local au montage
+    if (typeof seances === "string" && lieu) setKept(seances);
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique du stockage local au montage
       if (localStorage.getItem(HAS_ACCOUNT) === "1") setTab("connexion");
     } catch { /* navigation privée */ }
   }, []);
 
-  const title = created ? t("Ton espace est prêt.") : tab === "connexion" ? t("Te revoilà.") : t("Crée ton compte.");
-  const sub = created ? t("Tu commences seule, ou avec quelqu'un ?") : tab === "connexion" ? null : t("60 jours gratuits, sans carte bancaire.");
+  const title = created ? t("Ton espace est prêt.") : tab === "connexion" ? t("Te revoilà.") : kept ? t("Ton programme est gardé.") : t("Ta première séance ressemble à ça.");
+  const sub = created ? t("Tu commences solo, ou avec quelqu'un ?") : tab === "connexion" ? null : kept ? t("{n} séances par semaine. Crée ton compte, et il t'attend dedans. 60 jours gratuits, sans carte bancaire.").replace("{n}", kept) : t("Quelques questions et l'appli la règle sur toi. 60 jours gratuits, sans carte bancaire.");
 
   return (
     <div className="ep-auth">
@@ -85,6 +93,7 @@ export default function ClientAuth({ login }: { login: boolean }) {
         <div style={{ width: "fit-content" }}><EPLogo size="md" showCoaching={false} /></div>
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
+        {!created && tab === "inscription" && !kept && <FirstSession sample={sample} />}
       </div>
       <main className="ep-auth-body">
         {!created && (

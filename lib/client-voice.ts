@@ -111,9 +111,9 @@ export function voiceMarkdown(themes: VoiceTheme[], days: number, total: number,
     ? "\n\n### Pourquoi elles t'ont choisi (fiche d'onboarding)\nÀ mettre en avant dans le marketing : c'est ce qui fait la différence pour elles.\n" + reasons.map((r) => `- « ${r.text} » (${r.kind})`).join("\n")
     : "";
   if (!themes.length) {
-    return `Aucune phrase exploitable sur les ${days} derniers jours (${total} lue(s)). Rien à transformer en contenu pour l'instant : ne pas inventer de question de cliente.${why}`;
+    return `Aucune phrase exploitable sur les ${days} derniers jours (${total} lue(s)). Rien à transformer en contenu pour l'instant : ne pas inventer de question de client.${why}`;
   }
-  const head = [`Ce que les clientes et prospectes ont écrit sur ${days} jours (${total} phrase(s) lue(s)), regroupé par thème :`, "", "Règles :", ...VOICE_RULES.map((r) => `- ${r}`), ""];
+  const head = [`Ce que les clients et prospects ont écrit sur ${days} jours (${total} phrase(s) lue(s)), regroupé par thème :`, "", "Règles :", ...VOICE_RULES.map((r) => `- ${r}`), ""];
   const body = themes.map((t) => [
     `### ${t.label} (${t.count})`,
     `Angle : ${t.angle}`,

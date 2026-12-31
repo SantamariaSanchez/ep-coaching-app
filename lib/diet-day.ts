@@ -11,12 +11,73 @@
 import { MEAL_SLOT_TIMES, timeToMinutes } from "@/lib/meal-slots";
 import { SLOT_END, dowOf, foodFamily, normalize, planItemsFor, planTotals, slotRank, type VariantChoice } from "@/lib/nutrition-engine";
 import type { DietPlanWithMeals, Food } from "@/utils/nutrition";
+import { frNumber } from "./fr-number";
 
 // ── Équivalents simples ──────────────────────────────────────────────────
 
 // [mot-clé normalisé, grammes d'une pièce, singulier, pluriel]. Le premier
 // mot-clé trouvé dans le nom gagne : les plus précis d'abord.
 const PIECES: [string, number, string, string][] = [
+  // Plats et desserts d'abord : « une pizza » pèse une pizza, pas 100 g
+  // (25/12/2026), et « Tarte aux pommes » n'est pas une pomme. Repères de
+  // saisie courants, corrigeables à l'écran.
+  ["pate a pizza", 230, "pâte", "pâtes"],
+  ["burger vegetal", 100, "steak", "steaks"],
+  ["pizza", 350, "pizza", "pizzas"],
+  ["burger", 220, "burger", "burgers"],
+  ["hot dog", 150, "hot dog", "hot dogs"],
+  ["kebab", 350, "kebab", "kebabs"],
+  ["burrito", 300, "burrito", "burritos"],
+  ["tacos", 350, "tacos", "tacos"],
+  ["wraps poulet", 200, "wrap", "wraps"],
+  ["sandwich", 200, "sandwich", "sandwichs"],
+  ["croque monsieur", 150, "croque-monsieur", "croque-monsieur"],
+  ["cordon bleu", 100, "cordon bleu", "cordons bleus"],
+  ["nuggets", 18, "nugget", "nuggets"],
+  ["sushi", 30, "sushi", "sushis"],
+  ["gyoza", 20, "gyoza", "gyozas"],
+  ["nem", 60, "nem", "nems"],
+  ["poke bowl", 400, "bol", "bols"],
+  ["ramen", 500, "bol", "bols"],
+  ["lasagne", 300, "assiette", "assiettes"],
+  ["hachis parmentier", 300, "assiette", "assiettes"],
+  ["pad thai", 350, "assiette", "assiettes"],
+  ["quiche", 150, "part", "parts"],
+  ["tarte", 120, "part", "parts"],
+  ["clafoutis", 130, "part", "parts"],
+  ["tiramisu", 120, "part", "parts"],
+  ["fondant au chocolat", 90, "part", "parts"],
+  ["brownie", 60, "part", "parts"],
+  ["panna cotta", 110, "verrine", "verrines"],
+  ["creme brulee", 110, "ramequin", "ramequins"],
+  ["crepe suzette", 100, "crêpe", "crêpes"],
+  ["crepe", 50, "crêpe", "crêpes"],
+  ["pancake", 40, "pancake", "pancakes"],
+  ["gaufre", 70, "gaufre", "gaufres"],
+  ["cookie", 50, "cookie", "cookies"],
+  ["donut", 60, "donut", "donuts"],
+  ["eclair au chocolat", 80, "éclair", "éclairs"],
+  ["madeleine", 25, "madeleine", "madeleines"],
+  ["macaron", 15, "macaron", "macarons"],
+  ["speculoos", 8, "spéculoos", "spéculoos"],
+  ["croissant", 55, "croissant", "croissants"],
+  ["pain au chocolat", 65, "pain au chocolat", "pains au chocolat"],
+  ["barre de cereales", 25, "barre", "barres"],
+  ["glace vanille", 50, "boule", "boules"],
+  ["sorbet", 50, "boule", "boules"],
+  // « Jus d'orange » n'est pas une orange, « Sauce tomate » n'est pas une tomate.
+  ["jus ", 200, "verre", "verres"],
+  ["smoothie", 250, "verre", "verres"],
+  ["compote", 100, "gourde", "gourdes"],
+  ["confiture", 20, "c. à soupe", "c. à soupe"],
+  ["puree de pomme de terre", 200, "portion", "portions"],
+  ["concentre de tomate", 15, "c. à soupe", "c. à soupe"],
+  ["sauce tomate", 60, "portion", "portions"],
+  ["coulis de tomate", 60, "portion", "portions"],
+  ["puree de tomate", 60, "portion", "portions"],
+  ["tomates sechees", 10, "tomate séchée", "tomates séchées"],
+  ["abricots secs", 8, "abricot sec", "abricots secs"],
+  ["abricot seche", 8, "abricot sec", "abricots secs"],
   ["oeuf de caille", 10, "œuf de caille", "œufs de caille"],
   ["blanc d oeuf", 33, "blanc d'œuf", "blancs d'œuf"],
   ["blanc doeuf", 33, "blanc d'œuf", "blancs d'œuf"],
@@ -39,9 +100,9 @@ const PIECES: [string, number, string, string][] = [
   ["tomate", 100, "tomate", "tomates"],
   ["carotte", 80, "carotte", "carottes"],
   ["courgette", 250, "courgette", "courgettes"],
+  ["petit suisse", 60, "petit-suisse", "petits-suisses"],
   ["yaourt", 125, "pot", "pots"],
   ["skyr", 150, "pot", "pots"],
-  ["compote", 100, "gourde", "gourdes"],
   ["tranche de pain", 35, "tranche", "tranches"],
   ["pain de mie", 25, "tranche", "tranches"],
   ["galette de riz", 8, "galette", "galettes"],
@@ -93,10 +154,89 @@ export function pieceGrams(food: Pick<Food, "name">): number | null {
   return PIECES.find(([key]) => hasWord(n, key))?.[1] ?? null;
 }
 
+/** Comment se compte cet aliment (« part », « bol », « pot »), null s'il ne se compte pas. */
+export function pieceWord(food: Pick<Food, "name">): string | null {
+  const n = pieceKey(food);
+  const word = PIECES.find(([key]) => hasWord(n, key))?.[2];
+  return word ? normalize(word) : null;
+}
+
 /** Poids d'une cuillère à soupe, null si inconnu. */
 export function spoonGrams(food: Pick<Food, "name">): number | null {
   const n = pieceKey(food);
   return SPOONS.find(([key]) => hasWord(n, key))?.[1] ?? null;
+}
+
+// Portion courante quand rien n'a été dit : [mots du nom, grammes]. Le premier trouvé gagne.
+const PORTIONS: [RegExp, number][] = [
+  [/\b(whey|caseine|isolat|proteine .*poudre|gainer|proteine vegetale)/, 30],
+  [/\b(creatine|collagene|bcaa|glutamine|carnitine|spiruline)/, 5],
+  [/\bomega/, 2],
+  [/\bbarres? /, 45],
+  [/\b(whisky|vodka|gin|rhum|tequila|pastis|liqueur)/, 40],
+  [/\b(vin |porto|champagne)/, 125],
+  [/\b(biere|soda|cidre|boisson energisante)/, 330],
+  [/\b(cafe avec lait|cappuccino|chocolat chaud|lait chocolate)/, 200],
+  [/\b(cafe|expresso)/, 100],
+  [/\b(jus de citron|vinaigre|sirop)/, 15],
+  [/\b(noix de coco|cacao|graines|goji)/, 15],
+  [/\b(granola|muesli|corn flakes|cereales muesli|flocons|avoine)/, 50],
+  [/\b(chocolat|nougat|caramel|bonbon|reglisse|marshmallow)/, 20],
+  [/\b(chips|popcorn|crackers|biscotte|biscuit|melange noix)/, 30],
+  [/\bfrites/, 150],
+  [/\b(brioche|baguette|naan|bagel|pita)/, 60],
+  [/^pain/, 50],
+  [/\b(houmous|guacamole|tarama|tapenade|tzatziki|rillettes|pate de campagne|terrine|foie gras)/, 40],
+  [/\bsaumon fume/, 60],
+  [/\b(lardons|bacon|chorizo|saucisson|salami|coppa|pancetta|jambon cru|jambon de|jambon sec|bresaola|mortadelle|kabanos)/, 40],
+  [/\b(ail|basilic|persil|menthe|coriandre|ciboulette|gingembre|cornichons|olives)/, 15],
+];
+
+/** Une portion courante, quand la personne n'a pas dit combien : une pièce, une cuillère, ou ce qu'on met d'habitude dans l'assiette. */
+export function usualPortion(food: Pick<Food, "name" | "category" | "calories_per_100">): number {
+  const piece = pieceGrams(food);
+  if (piece) return piece;
+  const n = pieceKey(food);
+  const known = PORTIONS.find(([re]) => re.test(n));
+  if (known) return known[1];
+  const fam = foodFamily(food);
+  const spoon = fam === "gras" || fam === "sauce" || fam === "sucre" ? spoonGrams(food) : null;
+  if (spoon) return spoon;
+  const kcal = food.calories_per_100;
+  if (fam === "plat") return kcal > 100 && /sauce/.test(n) ? 100 : 300;
+  if (fam === "laitier") return kcal > 200 ? 30 : /lait|kefir|babeurre/.test(n) ? 200 : 100;
+  if (fam === "boisson") return 200;
+  if (fam === "feculent") return kcal > 300 ? 50 : 150;
+  if (fam === "legumineuse") return kcal > 250 ? 80 : 150;
+  if (fam === "legume") return 150;
+  if (fam === "fruit") return kcal > 200 ? 30 : 100;
+  if (fam === "gras") return 30;
+  if (fam === "sauce") return kcal < 60 ? 60 : 15;
+  if (fam === "proteine") return 120;
+  return 100;
+}
+
+export type CountUnit = { grams: number; one: string; many: string };
+
+/**
+ * Comment on compte cet aliment sans balance : des œufs, des tranches, des
+ * pots, ou des cuillères à soupe pour l'huile et le beurre de cacahuète.
+ * null quand il ne se compte pas : on reste en grammes.
+ */
+export function countUnit(food: Pick<Food, "name" | "category">): CountUnit | null {
+  const n = pieceKey(food);
+  const piece = PIECES.find(([key]) => hasWord(n, key));
+  if (piece) return { grams: piece[1], one: piece[2], many: piece[3] };
+  const fam = foodFamily(food);
+  const spoon = fam === "gras" || fam === "sauce" || fam === "sucre" || fam === "autre" ? spoonGrams(food) : null;
+  return spoon ? { grams: spoon, one: "c. à soupe", many: "c. à soupe" } : null;
+}
+
+/** Le nombre d'unités, à la demie près. null quand la quantité ne tombe pas juste (137 g de banane). */
+export function countOf(unit: CountUnit, grams: number): number | null {
+  const count = grams / unit.grams;
+  const half = Math.round(count * 2) / 2;
+  return half > 0 && Math.abs(count - half) * unit.grams <= Math.max(2, unit.grams * 0.08) ? half : null;
 }
 
 function fmtHalf(n: number): string {
@@ -105,6 +245,13 @@ function fmtHalf(n: number): string {
   const half = r - whole >= 0.5;
   if (whole === 0 && half) return "½";
   return half ? `${whole} ½` : String(whole);
+}
+
+/** « 2 œufs », « 1 ½ banane » : la quantité comme on la dit, en grammes sinon. */
+export function sayQuantity(food: Pick<Food, "name" | "category">, grams: number): string {
+  const unit = countUnit(food);
+  const n = unit && countOf(unit, grams);
+  return unit && n ? `${fmtHalf(n)} ${n >= 2 ? unit.many : unit.one}` : fmtGrams(grams);
 }
 
 /**
@@ -173,7 +320,7 @@ export function rawEquivalent(food: Pick<Food, "name">, grams: number): string |
 
 /** Grammes lisibles : « 150 g », « 1,2 kg ». */
 export function fmtGrams(g: number): string {
-  if (g >= 1000) return `${(Math.round(g / 100) / 10).toLocaleString("fr-FR")} kg`;
+  if (g >= 1000) return `${frNumber(Math.round(g / 100) / 10)} kg`;
   return `${Math.round(g)} g`;
 }
 
@@ -181,6 +328,27 @@ export function fmtGrams(g: number): string {
 
 export function slotTime(slot: string): string {
   return MEAL_SLOT_TIMES[slot] ?? "12:00";
+}
+
+/** L'heure de chaque repas pour cette personne (son agenda, sa journée). */
+export type MealClock = Record<string, string>;
+
+/** Jusqu'à quand un repas est encore à venir : autant de marge qu'à l'heure habituelle. */
+export function slotEnd(slot: string, clock?: MealClock): string {
+  const end = SLOT_END[slot] ?? "23:59", own = clock?.[slot], usual = MEAL_SLOT_TIMES[slot];
+  if (!own || !usual || own === usual) return end;
+  const m = timeToMinutes(own) + timeToMinutes(end) - timeToMinutes(usual);
+  return m >= 1439 ? "23:59" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** Le repas qu'on est en train de noter, à cette heure. */
+export function slotAt(hhmm: string, clock?: MealClock): string {
+  const usual = hhmm < "10:30" ? "breakfast" : hhmm < "15:00" ? "lunch" : hhmm < "18:30" ? "afternoon" : "dinner";
+  if (!clock || !clock.breakfast || !clock.dinner || clock.breakfast < clock.dinner) return usual;
+  // Sa journée passe minuit : le repas le plus proche sur l'horloge.
+  const now = timeToMinutes(hhmm);
+  const far = (s: string) => { const d = Math.abs(timeToMinutes(clock[s] ?? slotTime(s)) - now); return Math.min(d, 1440 - d); };
+  return ["breakfast", "lunch", "afternoon", "dinner"].sort((a, b) => far(a) - far(b))[0];
 }
 
 export type MealStatus = "mange" | "remplace" | "ecart" | "saute";
@@ -205,14 +373,15 @@ export interface FocusMeal {
  * cours si son heure approche à 45 min près), sinon le premier repas passé
  * resté sans réponse. null quand toute la journée est cochée.
  */
-export function pickFocusMeal(slots: string[], status: Record<string, MealStatus | undefined>, hhmm: string): FocusMeal | null {
-  const ordered = [...slots].sort((a, b) => slotRank(a) - slotRank(b));
+export function pickFocusMeal(slots: string[], status: Record<string, MealStatus | undefined>, hhmm: string, clock?: MealClock): FocusMeal | null {
+  const at = (s: string) => clock?.[s] ?? slotTime(s);
+  const ordered = [...slots].sort((a, b) => (clock ? at(a).localeCompare(at(b)) : 0) || slotRank(a) - slotRank(b));
   const open = ordered.filter((s) => !status[s]);
   if (open.length === 0) return null;
   const now = timeToMinutes(hhmm);
-  const upcoming = open.find((s) => hhmm < (SLOT_END[s] ?? "23:59"));
+  const upcoming = open.find((s) => hhmm < slotEnd(s, clock));
   if (upcoming) {
-    return { slot: upcoming, when: now >= timeToMinutes(slotTime(upcoming)) - 45 ? "now" : "next" };
+    return { slot: upcoming, when: now >= timeToMinutes(at(upcoming)) - 45 ? "now" : "next" };
   }
   return { slot: open[0], when: "late" };
 }
@@ -372,7 +541,9 @@ export function aggregatePlan(
   plan: DietPlanWithMeals | null,
   start: string,
   days: number,
-  choiceFor: (date: string) => VariantChoice = () => ({})
+  choiceFor: (date: string) => VariantChoice = () => ({}),
+  /** Un seul repas de la journée ; null pour tous. */
+  slot: string | null = null
 ): ShoppingLine[] {
   if (!plan) return [];
   const map = new Map<string, ShoppingLine>();
@@ -380,6 +551,7 @@ export function aggregatePlan(
     const date = addDays(start, i);
     const seenToday = new Set<string>();
     for (const item of planItemsFor(plan, date, choiceFor(date))) {
+      if (slot && item.slot !== slot) continue;
       const line = map.get(item.food.id) ?? { foodId: item.food.id, food: item.food, grams: 0, rayon: rayonOf(item.food), days: 0 };
       line.grams += item.grams;
       if (!seenToday.has(item.food.id)) {

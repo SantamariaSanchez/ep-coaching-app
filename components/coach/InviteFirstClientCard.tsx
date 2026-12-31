@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Link2, Mail, MessageCircle, Send, Share2, Smartphone, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { ensureInviteCode } from "@/app/dashboard/coach/profile/actions";
+import { APP_URL } from "@/lib/app-url";
 
 // « Invite ton premier client » (retour direct 2026-10-20 : « c'est encore moi
 // qui ai dû lui dire qu'il fallait envoyer le lien de coaching à son client,
@@ -12,7 +13,6 @@ import { ensureInviteCode } from "@/app/dashboard/coach/profile/actions";
 // l'onboarding tant que le coach a peu de clients, avec un message tout prêt
 // et ce que le client verra en l'ouvrant.
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
 
 export function inviteLinkFor(code: string): string {
   return `${APP_URL}/auth/client?coach=${code}`;
@@ -22,7 +22,7 @@ export function inviteMessage(link: string, coachFirstName: string | null): stri
   const signature = coachFirstName ? `\n\n${coachFirstName}` : "";
   return (
     "Salut ! Pour ton coaching, tout va se passer sur l'appli EP Coaching : ton programme, ta diète, tes bilans et nos messages.\n\n" +
-    `Crée ton compte avec ce lien (30 secondes), tu seras directement rattaché(e) à moi :\n${link}\n\n` +
+    `Crée ton compte avec ce lien (30 secondes), ton compte sera directement relié au mien :\n${link}\n\n` +
     "Ensuite remplis ta fiche de départ, je prépare ton programme dès que je la reçois." +
     signature
   );
@@ -194,7 +194,7 @@ export default function InviteFirstClientCard({
             </>
           )}
           {showSteps && (
-            <ol style={{ margin: "10px 0 0", paddingLeft: 18, listStyle: "decimal", display: "grid", gap: 4, fontSize: 11.5, lineHeight: 1.5, color: "rgba(var(--ep-ink-rgb),0.6)" }}>
+            <ol style={{ margin: "10px 0 0", paddingLeft: 18, listStyle: "decimal", display: "grid", gap: 4, fontSize: 11.5, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               <li>{t("Il crée son compte avec ton lien (30 secondes) et apparaît dans tes Clients.")}</li>
               <li>{t("Tu ouvres sa fiche et cliques « Activer le coaching ».")}</li>
               <li>{t("Il remplit sa fiche de départ, puis retrouve programme, diète, bilans et messages.")}</li>

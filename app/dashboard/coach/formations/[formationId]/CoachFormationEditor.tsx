@@ -210,9 +210,9 @@ function AddItemButton({
               alignItems: "center",
               gap: dashed ? 5 : 6,
               background: "none",
-              border: `1px dashed rgba(224,30,30,${dashed ? 0.14 : 0.18})`,
+              border: `1px dashed rgba(var(--ep-ink-rgb),${dashed ? 0.16 : 0.22})`,
               borderRadius: dashed ? 6 : 8,
-              color: `rgba(224,30,30,${dashed ? 0.4 : 0.5})`,
+              color: `var(--ep-muted)`,
               fontSize: dashed ? 10 : 11,
               fontWeight: 600,
               padding: dashed ? "5px 10px" : "7px 14px",
@@ -610,7 +610,7 @@ export default function CoachFormationEditor({ formation }: { formation: Formati
                         <EditableTitle
                           value={sec.title}
                           onSave={(title) => renameSection(sec.id, title)}
-                          textStyle={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", color: "rgba(var(--ep-ink-rgb),0.65)" }}
+                          textStyle={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", color: "var(--ep-muted)" }}
                         />
                         <span style={{ fontSize: 11, color: "var(--ep-muted)", fontWeight: 600, flexShrink: 0 }}>
                           ({sec.lessons.length})

@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getUser } from "@/utils/auth";
+import { EN } from "@/lib/i18n-en";
 import { isLocale, LOCALE_COOKIE, makeT, type Locale, type Translator } from "@/lib/i18n";
 
 /**
@@ -31,7 +32,7 @@ export async function getT(): Promise<Translator> {
   try {
     userId = (await getUser())?.id;
   } catch {}
-  return makeT(await getLocale(userId));
+  return makeT(await getLocale(userId), EN);
 }
 
 /**

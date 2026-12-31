@@ -12,7 +12,6 @@ import { ClipboardCheck, Dumbbell, Camera, ChevronRight } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 import ClientsHubBar from "@/components/coach/ClientsHubBar";
 import { getCoachInbox } from "@/lib/coach-inbox";
-import { createServerSupabase } from "@/lib/supabase-server";
 
 const TYPE_ICON = { checkin: ClipboardCheck, correction: Dumbbell, photo: Camera } as const;
 
@@ -31,11 +30,9 @@ export default async function ClientsPage() {
   const clients = allClients.filter((c) => c.id !== user.id);
   const clientIds = clients.map((c) => c.id);
   const t = await getT();
-  const supabase = await createServerSupabase();
   // Boîte de réception et signaux clients lus ensemble (perf 2026-11-14).
-  const [inbox, unread, pointsMap, phaseOverview, activity, intakeComplete] = await Promise.all([
+  const [inbox, pointsMap, phaseOverview, activity, intakeComplete] = await Promise.all([
     getCoachInbox(user.id),
-    supabase.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", user.id).eq("is_read", false),
     getPointsMap(clientIds),
     // Coach exclusivement — repère qui décroche ou est prêt à changer de
     // phase sans avoir à ouvrir chaque fiche (voir ClientCard alerts).
@@ -52,7 +49,7 @@ export default async function ClientsPage() {
 
   return (
     <div className="page-transition ep-page-wide" style={{ padding: "16px 16px 48px" }}>
-      <ClientsHubBar inviteCode={profile?.invite_code ?? null} coachFirstName={profile?.full_name?.split(" ")[0] ?? null} unread={unread.count ?? 0} />
+      <ClientsHubBar inviteCode={profile?.invite_code ?? null} coachFirstName={profile?.full_name?.split(" ")[0] ?? null} />
 
       {/* À traiter : bilans, corrections et photos en attente (ex-Boîte de réception). */}
       {inbox.length > 0 && (

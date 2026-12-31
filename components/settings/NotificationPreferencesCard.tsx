@@ -12,7 +12,7 @@ import { safeAction } from "@/lib/safe-action";
 const ICONS: Partial<Record<NotificationCategory, LucideIcon>> = { coaching: HeartHandshake, communaute: MessagesSquare };
 
 /** Ce qui passe dans les notifications. L'autorisation du téléphone est dans PermissionsCard. */
-export default function NotificationPreferencesCard({ initialMuted }: { initialMuted: NotificationCategory[] }) {
+export default function NotificationPreferencesCard({ initialMuted, coach = false }: { initialMuted: NotificationCategory[]; coach?: boolean }) {
   const t = useT();
   const toast = useToast();
   const [muted, setMuted] = useState<ReadonlySet<NotificationCategory>>(new Set(initialMuted));
@@ -26,7 +26,7 @@ export default function NotificationPreferencesCard({ initialMuted }: { initialM
 
   return (
     <Group>
-      {MUTABLE_CATEGORIES.map((c) => <SwitchRow key={c} icon={ICONS[c] ?? MessagesSquare} title={t(CATEGORY_META[c].label)} hint={t(CATEGORY_META[c].description)} on={!muted.has(c)} onChange={(v) => void change(c, v)} />)}
+      {MUTABLE_CATEGORIES.map((c) => <SwitchRow key={c} icon={ICONS[c] ?? MessagesSquare} title={t(CATEGORY_META[c].label)} hint={t((coach && CATEGORY_META[c].coachDescription) || CATEGORY_META[c].description)} on={!muted.has(c)} onChange={(v) => void change(c, v)} />)}
     </Group>
   );
 }

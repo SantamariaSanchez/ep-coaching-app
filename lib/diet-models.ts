@@ -192,15 +192,15 @@ export function buildDietFramework(input: DietFrameworkInput): DietFramework | n
     `${PLAN_STRUCTURE_RULES.sourcesPerDay.min} à ${PLAN_STRUCTURE_RULES.sourcesPerDay.max} sources de protéines différentes dans la journée, et autant pour les lipides, pour garder de la variété sans compliquer.`
   );
   tips.push(
-    `Ajoute des options de fruits, de féculents et de protéines à chaque repas, et ${NUTRITION_RULES.fruitPortions.min} à ${NUTRITION_RULES.fruitPortions.max} portions de fruits et ${NUTRITION_RULES.vegPortions.min} à ${NUTRITION_RULES.vegPortions.max} de légumes par jour.`
+    `Ajoute des options de fruits, de glucides et de protéines à chaque repas, et ${NUTRITION_RULES.fruitPortions.min} à ${NUTRITION_RULES.fruitPortions.max} portions de fruits et ${NUTRITION_RULES.vegPortions.min} à ${NUTRITION_RULES.vegPortions.max} de légumes par jour.`
   );
   if (budget === "serre") {
-    tips.push("Budget serré : œufs, fromage blanc, légumineuses, conserves de poisson, féculents et légumes surgelés couvrent tout sans saumon ni produits chers à chaque repas.");
+    tips.push("Budget serré : œufs, fromage blanc, légumineuses, conserves de poisson, riz, pâtes et légumes surgelés couvrent tout sans saumon ni produits chers à chaque repas.");
   } else {
     tips.push("Évite les aliments chers à tous les repas (le saumon, par exemple) : alterne avec des options plus économiques.");
   }
   if (input.practical) {
-    tips.push("Repas pratiques : prépare 2 à 3 bases à l'avance (féculent, protéine cuite, légumes), emporte des repas qui se mangent froids ou se réchauffent vite, garde une collation sans préparation.");
+    tips.push("Repas pratiques : prépare 2 à 3 bases à l'avance (riz ou pâtes, protéine cuite, légumes), emporte des repas qui se mangent froids ou se réchauffent vite, garde une collation sans préparation.");
   }
   if (input.planPreference === "flexible" || safety === "watch") {
     tips.push(

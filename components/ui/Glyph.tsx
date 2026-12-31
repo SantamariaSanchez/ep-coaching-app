@@ -17,10 +17,6 @@ const ICONS: Record<string, LucideIcon> = {
   "😞": Angry, "😕": Frown, "😐": Meh, "🙂": Smile, "😄": Laugh,
 };
 
-export function hasGlyph(value: string | null | undefined): boolean {
-  return !!value && value.replace(/\uFE0F/g, "").trim() in ICONS;
-}
-
 export default function Glyph({
   value,
   size = "1.15em",

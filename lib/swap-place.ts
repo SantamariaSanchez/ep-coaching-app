@@ -10,10 +10,10 @@ export const SWAP_PLACE_STORAGE_KEY = "ep-swap-place";
 
 export type SwapPlace = "habituelle" | "maison" | "sans_materiel" | `gym:${string}`;
 
-export const FIXED_SWAP_PLACES: { key: SwapPlace; label: string; hint: string }[] = [
-  { key: "habituelle", label: "Ma salle habituelle", hint: "Tout le matériel de la bibliothèque" },
-  { key: "maison", label: "Maison ou hôtel", hint: "Haltères, banc, élastiques, barre de traction" },
-  { key: "sans_materiel", label: "Sans matériel", hint: "Poids du corps seulement" },
+export const FIXED_SWAP_PLACES: { key: SwapPlace; label: string }[] = [
+  { key: "habituelle", label: "Ma salle" },
+  { key: "maison", label: "Maison ou hôtel" },
+  { key: "sans_materiel", label: "Sans matériel" },
 ];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

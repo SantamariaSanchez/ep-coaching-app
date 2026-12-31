@@ -31,6 +31,18 @@ export async function createDietTemplateAction(
   return result;
 }
 
+/** Modifier un modèle : la nouvelle version est écrite d'abord, l'ancienne part ensuite. */
+export async function replaceDietTemplateAction(templateId: string, name: string, mode: DietMode, meals: DietPlanMealInput[], structure: DietStructure = "daily"): Promise<{ error?: string; id?: string }> {
+  const guard = await requireCoach();
+  if (!guard.ok) return { error: guard.error };
+  const old = await getDietPlanTemplateById(templateId, guard.userId, createAdminClient());
+  if (!old) return { error: "Modèle introuvable." };
+  const made = await createDietTemplateAction(name, mode, meals, structure, old.objective ?? undefined, old.notes ?? undefined);
+  if (made.error) return made;
+  const gone = await deleteDietTemplate(templateId);
+  return gone.error ? { error: gone.error } : made;
+}
+
 export async function deleteDietTemplate(templateId: string): Promise<{ error?: string }> {
   const guard = await requireCoach();
   if (!guard.ok) return { error: guard.error };

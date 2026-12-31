@@ -6,7 +6,8 @@ import type { NutritionPhase, TrainingLevel } from "@/lib/coaching-knowledge";
 import type { EatingRelation } from "@/lib/eating-safety";
 import { parseEatingRelation } from "@/lib/eating-safety";
 import { computeNutritionTargets, type GeneratedNutritionTargets } from "@/lib/plan-generator";
-import { DAYS, DEFAULT_STEPS, many, one, type Answers } from "@/lib/onboarding-questions";
+import { DAYS, DEFAULT_STEPS, many, one, saysMaternity, type Answers } from "@/lib/onboarding-questions";
+import { MATERNITY } from "@/lib/maternity";
 
 export const num = (a: Answers, id: string): number | null => {
   const n = Number(one(a, id).replace(",", "."));
@@ -32,7 +33,7 @@ export function preferencesFrom(a: Answers): Partial<MemberPreferences> {
 export function appAnswersFrom(a: Answers): Record<string, unknown> {
   const goal = one(a, "objectif");
   return {
-    pratique: goal === "perte_poids" ? ["musculation", "perte_gras"] : ["musculation"],
+    pratique: saysMaternity(a) ? ["musculation", MATERNITY] : goal === "perte_poids" ? ["musculation", "perte_gras"] : ["musculation"],
     ...(one(a, "annees") ? { annees: one(a, "annees") } : {}),
     ...(many(a, "muscles").length ? { muscles_prioritaires: many(a, "muscles") } : {}),
   };
@@ -48,6 +49,8 @@ const levelFrom = (a: Answers): TrainingLevel => (one(a, "annees") === "plus_3" 
 export function targetsFrom(a: Answers): (GeneratedNutritionTargets & { relation: EatingRelation }) | null {
   const age = num(a, "age"), h = num(a, "taille"), w = num(a, "poids");
   const relation = parseEatingRelation(one(a, "relation"));
+  // Ses besoins changent chaque mois : un chiffre calculé ici serait trop bas.
+  if (saysMaternity(a)) return null;
   if (!age || !h || !w || !relation) return null;
   const target = computeNutritionTargets({
     gender: one(a, "sexe") === "Homme" ? "Homme" : "Femme", weightKg: w, heightCm: h, age,
@@ -58,19 +61,27 @@ export function targetsFrom(a: Answers): (GeneratedNutritionTargets & { relation
   return { ...target, calories: Math.round(target.calories / 10) * 10, relation };
 }
 
-const PAIN_TEXT: Record<string, string> = {
+export const PAIN_ZONES = {
   genou: "douleur au genou", dos: "douleur en bas du dos", epaule: "douleur à l'épaule", hanche: "douleur à la hanche",
-  poignet: "douleur au poignet", coude: "douleur au coude", cheville: "douleur à la cheville",
-};
+  poignet: "douleur au poignet", coude: "douleur au coude", cheville: "douleur à la cheville", nuque: "douleur à la nuque",
+} as const;
 export function painText(a: Answers): string | null {
   const zones = many(a, "douleurs");
   if (!zones.length) return null;
   if (zones.includes("aucune")) return "Aucune";
   const plus = text(a, "douleurs_plus");
-  return zones.map((z) => PAIN_TEXT[z] ?? z).join(", ") + (plus ? `\n${plus}` : "");
+  return zones.map((z) => (PAIN_ZONES as Record<string, string>)[z] ?? z).join(", ") + (plus ? `\n${plus}` : "");
 }
 
 export const programLevel = levelFrom;
+
+/** Sa journée dans l'agenda : du réveil (8 h après le coucher) au coucher, nuit de travail comprise. */
+export function dayWindowFrom(a: Answers): { agenda_day_start: number; agenda_day_end: number } | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(one(a, "coucher"));
+  if (!m) return null;
+  const bed = Number(m[1]) * 60 + Number(m[2]);
+  return { agenda_day_start: (bed + 8 * 60) % 1440, agenda_day_end: bed === 0 ? 1440 : bed };
+}
 
 /** Colonnes de client_intake connues dès l'arrivée dans l'appli. */
 export function basicIntakeFrom(a: Answers): Record<string, unknown> {
@@ -82,6 +93,7 @@ export function basicIntakeFrom(a: Answers): Record<string, unknown> {
   put("session_duration", one(a, "duree") ? `${one(a, "duree")} min` : null);
   put("training_access", one(a, "lieu"));
   put("injuries", painText(a));
+  if (many(a, "souci").includes("oui")) put("health_issues", "Souci de santé signalé à l'arrivée");
   put("diet_type", one(a, "regime"));
   put("allergens", many(a, "allergies"));
   put("avg_daily_steps", num(a, "pas"));
@@ -135,7 +147,7 @@ export function coachingIntakeFrom(a: Answers): Record<string, unknown> {
   // Ce qui n'a pas de colonne à lui, une ligne par sujet pour que le coach lise vite.
   const notes = [
     ["Déjà essayé", list(a, "essais")], ["A arrêté parce que", list(a, "arret")],
-    ["Cycle", { regulier: "régulier", irregulier: "irrégulier", absent: "plus de règles depuis 3 mois ou plus, à orienter vers son médecin" }[one(a, "cycle")] ?? null],
+    ["Cycle", { regulier: "régulier", irregulier: "irrégulier", absent: "plus de règles depuis 3 mois ou plus, à orienter vers son médecin", menopause: "ménopausée", enceinte: "enceinte ou jeune maman, accord de sa sage-femme avant le programme" }[one(a, "cycle")] ?? null],
     ["Temps pour cuisiner", one(a, "cuisine") || null], ["Veut", { calories: "gérer ses calories", coach: "que tu choisisses sa diète" }[one(a, "plan")] ?? null],
     ["À la salle", one(a, "aise") || null], ["Si elle décroche", one(a, "relance") || null], ["À savoir", text(a, "autre")],
   ].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`);
@@ -165,8 +177,14 @@ export function knownAnswers(input: {
   put("taille", i.height_cm);
   put("pas", i.avg_daily_steps);
   put("seances", i.sessions_desired);
-  put("duree", String(i.session_duration ?? "").match(/^(45|60|75|90) min$/)?.[1]);
+  put("duree", String(i.session_duration ?? "").match(/^(30|45|60|75|90) min$/)?.[1]);
   put("lieu", i.training_access);
   put("regime", i.diet_type);
   return out;
+}
+
+/** Les muscles choisis en priorité, gardés dans « Mon appli ». */
+export function priorityMusclesFrom(answers: Record<string, unknown> | null | undefined): string[] {
+  const v = answers?.muscles_prioritaires;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 2) : [];
 }

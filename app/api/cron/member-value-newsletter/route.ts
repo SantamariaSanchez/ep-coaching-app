@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendCoachCampaign, wrapBrandedEmail } from "@/lib/brevo-mailing";
 import { cronBearer } from "@/lib/cron-auth";
+import { APP_URL } from "@/lib/app-url";
 
 // Newsletter quotidienne "valeur app" pour tous les membres EP Coaching
 // (demande explicite 2026-08-30 : "que le mailing des membres soit
@@ -12,16 +13,15 @@ import { cronBearer } from "@/lib/cron-auth";
 // Réutilise l'infra mailing déjà existante (lib/brevo-mailing.ts,
 // sendCoachCampaign avec audience "tous_les_membres") : elle crée/gère déjà
 // la liste Brevo "Tous les membres EP Coaching", synchronise les vrais
-// membres (profiles role=client) et habille le mail avec l'identité rouge
-// sombre de l'appli (wrapBrandedEmail). Rien à reconstruire, juste à
+// membres (profiles role=client) et habille le mail aux couleurs de
+// l'appli (wrapBrandedEmail). Rien à reconstruire, juste à
 // automatiser avec du contenu qui tourne.
 //
 // Angle du jour : rotation déterministe par jour de l'année (aucun état à
-// stocker) sur 7 jours : une fonction de l'appli par jour, une relance
-// coaching douce tous les 7 jours seulement (valeur d'abord, vente rare).
+// stocker) : une fonction de l'appli par jour, puis une relance coaching
+// douce une fois toutes passées (valeur d'abord, vente rare).
 // Aucun guide : être inscrit n'ouvre pas les lead magnets (23/12/2026).
 
-const APP_URL = "https://ep-coaching.vercel.app";
 const OWNER_ID = "845b826a-0e2f-4c44-8130-a8fe1e925351";
 const OWNER_NAME = "Emmanuel";
 
@@ -31,7 +31,7 @@ function dayOfYear(d: Date): number {
 }
 
 function ctaButton(label: string, url: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px auto 4px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${url}" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">${label}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 4px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${url}" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a></td></tr></table>`;
 }
 
 interface FeatureSpot {
@@ -43,81 +43,81 @@ interface FeatureSpot {
   cta: string;
 }
 
-// Ton Hormozi (retour fondateur 2026-10-09 : « faut plus charbonner ») :
-// phrases courtes, le vrai problème, ce qu'il coûte, une seule action.
+// On parle à toute personne qui va à la salle (29/12/2026), sans reproche ni
+// chiffre inventé, avec une seule chose à faire (24/12/2026).
 const FEATURES: FeatureSpot[] = [
   {
     path: "/dashboard/client/nutrition",
-    subject: "Tu ne grossis pas. Tu ne sèches pas. Voilà pourquoi.",
+    subject: "Note juste un repas aujourd'hui",
     eyebrow: "Ta nutrition",
-    hook: "La plupart des gens pensent qu'ils mangent bien. Ils ne savent pas. Ils devinent.",
-    body: "Et deviner, ça coûte des mois. Ouvre ta nutrition, valide tes repas en un tap ou scanne le code-barres. 2 minutes par repas. Tu sais enfin où tu en es, et ton coach aussi.",
-    cta: "Ouvrir ma nutrition",
+    hook: "Pas toute la journée, un seul. Celui que tu manges le plus souvent, par exemple.",
+    body: "Tu l'écris en une phrase comme tu le dirais à un pote, et l'appli retrouve les aliments. Au bout de quelques jours, tu vois ce qui te manque, souvent c'est les protéines.",
+    cta: "Noter un repas",
   },
   {
     path: "/dashboard/client/program",
-    subject: "Arrête d'improviser tes séances",
+    subject: "Ta séance t'attend déjà",
     eyebrow: "Ton programme",
-    hook: "Tu arrives à la salle, tu fais ce qui est libre, tu repars. C'est pour ça que rien ne bouge.",
-    body: "Ta séance est déjà écrite : exercices, séries, reps, technique. Tu n'as plus qu'à exécuter. Le gars qui exécute un plan moyen bat toujours le gars qui improvise un plan parfait.",
+    hook: "Le plus dur en arrivant à la salle, c'est de savoir par quoi commencer.",
+    body: "Ouvre ta séance dans les vestiaires : les exercices, les séries et le temps de repos sont dans l'ordre. Et si la machine est prise, tu changes d'exercice en 2 touches.",
     cta: "Voir ma séance",
   },
   {
     path: "/dashboard/client/recettes",
-    subject: "Manger bien sans manger triste",
+    subject: "Tu peux manger bon et avancer quand même",
     eyebrow: "Les recettes",
-    hook: "Si ta diète est fade, tu vas craquer. Pas parce que tu es faible. Parce que personne ne tient en mangeant du riz poulet brocoli.",
-    body: "Filtre les recettes par macros, par temps, par ingrédients. Tu choisis un plat qui te fait envie et qui rentre dans ton plan. Ce que tu aimes, tu le tiens.",
+    hook: "Le riz poulet brocoli tous les jours, personne ne tient. Et tu n'en as pas besoin.",
+    body: "Choisis une recette qui te fait envie, regarde si elle rentre dans ta journée, et cuisine-la ce week-end. Ce que tu aimes manger, tu le gardes longtemps.",
     cta: "Trouver une recette",
   },
   {
     path: "/dashboard/client/steps",
-    subject: "Le levier que tout le monde oublie",
+    subject: "Marcher, ça compte déjà",
     eyebrow: "Tes pas",
-    hook: "Une séance, c'est une heure. Il t'en reste 23. C'est là que se joue ta dépense de la semaine.",
-    body: "Les pas, c'est le levier le plus simple et le plus ignoré. Un objectif clair, tu le suis, et tu vois la différence sur la balance sans toucher à ton assiette.",
-    cta: "Suivre mes pas",
+    hook: "Les jours sans salle, tu peux avancer sans enfiler tes baskets de sport.",
+    body: "Un arrêt de bus plus tôt, un appel en marchant, le tour du quartier après manger. Ton objectif monte petit à petit, à partir de ce que tu fais déjà.",
+    cta: "Voir mes pas",
   },
   {
     path: "/dashboard/client/science",
-    subject: "Arrête de croire tout ce que tu lis sur les réseaux",
-    eyebrow: "La bibliothèque",
-    hook: "Un conseil par vidéo, 10 vidéos par jour, et elles se contredisent toutes. Tu ne manques pas d'infos. Tu en as trop.",
-    body: "La bibliothèque te donne ce que disent vraiment les études, en clair. Tu arrêtes de changer de méthode toutes les semaines.",
-    cta: "Ouvrir la bibliothèque",
+    subject: "Quand 2 vidéos se contredisent",
+    eyebrow: "Tes questions",
+    hook: "Une te dit de sauter le petit-déj, l'autre te dit que c'est le repas le plus important.",
+    body: "Dans l'appli, les questions que tout le monde se pose à la salle ont une réponse en 3 lignes, et ce que tu peux faire dès aujourd'hui. Et si la tienne n'y est pas, tu la poses.",
+    cta: "Voir les réponses",
   },
   {
     path: "/dashboard/client/communaute",
-    subject: "Ceux qui réussissent ne le font pas seuls",
+    subject: "Raconte ta petite victoire de la semaine",
     eyebrow: "La communauté",
-    hook: "Seul, tu lâches le jour où la motivation tombe. Entouré, tu continues parce que les autres continuent.",
-    body: "Poste une victoire, même petite. Pose ta question. Regarde où en sont les autres. Ça prend 30 secondes et ça te tient des mois.",
+    hook: "Ta première séance sans personne avec toi, 1 kilo de plus sur une machine, un dessert mangé tranquille : tout compte.",
+    body: "Écris-la en une ligne. Ça fait du bien à quelqu'un qui la lit et qui n'a pas encore osé.",
     cta: "Voir la communauté",
   },
   {
     path: "/dashboard/client/mindset",
-    subject: "Tu sais quoi faire, et tu ne le fais pas",
+    subject: "Les jours où t'as zéro envie",
     eyebrow: "Le mental",
-    hook: "Tu sais quoi faire. Tu ne le fais pas. Le blocage est dans ta tête.",
-    body: "La section mental est là pour ça : discipline, rechutes, motivation qui disparaît. Règle ça et le reste suit.",
-    cta: "Travailler mon mental",
+    hook: "Tout le monde en a, même les gens qui s'entraînent depuis 10 ans.",
+    body: "Ces jours-là, fais la version courte : la moitié de ta séance, ou juste une marche. Et pour que ça tienne, garde une seule petite habitude pendant 14 jours. Tu la choisis dans Mental.",
+    cta: "Choisir mon habitude",
   },
 ];
 
 function featureEmailBody(f: FeatureSpot): string {
-  return `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${f.eyebrow}</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">${f.subject}</h1>
+  return `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">${f.eyebrow}</p>
+<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">${f.subject}</h1>
 <p style="margin:0 0 12px;">${f.hook}</p>
-<p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">${f.body}</p>
-<div style="text-align:center;">${ctaButton(f.cta, `${APP_URL}${f.path}`)}</div>`;
+<p style="margin:0 0 4px;color:#3B2530;">${f.body}</p>
+<div>${ctaButton(f.cta, `${APP_URL}${f.path}`)}</div>`;
 }
 
 function coachingNudgeBody(): string {
-  return `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">Aller plus loin</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-weight:800;color:#ffffff;line-height:1.3;">L'appli te donne les outils. Pas le plan.</h1>
-<p style="margin:0 0 12px;">Tu peux tout faire seul. Ça marche. Mais ça prend 2 fois plus de temps, parce que personne ne te dit quand tu te trompes.</p>
-<p style="margin:0 0 12px;">En accompagnement, je regarde tes chiffres chaque semaine et j'ajuste avant que tu stagnes. Tu exécutes, je pilote.</p>
-<p style="margin:0 0 4px;color:rgba(245,237,237,0.75);">Si tu veux savoir si c'est pour toi, réponds juste « plan » à ce mail. Pas de pression, pas de discours.</p>`;
+  return `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">Le coaching</p>
+<h1 style="margin:0 0 16px;font-size:20px;font-weight:600;color:#29141E;line-height:1.3;">Si t'as pas envie de faire ça tout de ton côté</h1>
+<p style="margin:0 0 12px;">L'appli te donne ta séance, tes repas et ton suivi. Tu peux très bien avancer comme ça.</p>
+<p style="margin:0 0 12px;">En coaching, je regarde ta semaine avec toi et j'adapte : les séances que tu n'as pas eu le temps de faire, ce que tu n'aimes pas manger, l'exercice qui te fait peur.</p>
+<p style="margin:0;color:#3B2530;">Si t'as envie d'en parler, réponds « plan » à ce mail et je te dis comment ça se passe.</p>`;
 }
 
 export async function GET(req: Request) {
@@ -128,18 +128,18 @@ export async function GET(req: Request) {
 
   const now = new Date();
   const doy = dayOfYear(now);
-  // 7 jours de rotation, 1 seule relance coaching (index 6) : valeur
-  // largement dominante, vente rare et jamais insistante.
-  const slot = doy % 7;
+  // Toutes les fonctions, puis 1 relance coaching. Sur 7 jours pour 7
+  // fonctions, la relance prenait la place de la dernière : elle ne partait jamais.
+  const slot = doy % (FEATURES.length + 1);
 
   let subject: string;
   let bodyHtml: string;
 
-  if (slot === 6) {
-    subject = "L'appli te donne les outils. Pas le plan.";
+  if (slot === FEATURES.length) {
+    subject = "Si t'as pas envie de faire ça tout de ton côté";
     bodyHtml = coachingNudgeBody();
   } else {
-    const f = FEATURES[doy % FEATURES.length];
+    const f = FEATURES[slot];
     subject = f.subject;
     bodyHtml = featureEmailBody(f);
   }

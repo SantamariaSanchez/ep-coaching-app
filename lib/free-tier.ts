@@ -30,12 +30,39 @@ export const INACTIVITY_WARN_DAYS = [40, 55] as const;
  */
 export const EXPIRY_WARN_DAYS = [FREE_TIER_DAYS - 7, FREE_TIER_DAYS - 1] as const;
 
+/** Entre le dernier avertissement et la suppression, au moins ce délai. */
+export const INACTIVITY_LAST_CHANCE_DAYS = INACTIVITY_DELETE_DAYS - INACTIVITY_WARN_DAYS[1];
+
+/** Rangés dans app_metadata du compte (écrit par le serveur seul). */
+export interface InactivityWarning {
+  /** 1 : premier avertissement parti, 2 : le dernier aussi. */
+  n: 1 | 2;
+  le: string;
+}
+
 /**
- * Générations de recettes autorisées par mois pour un membre gratuit.
- * L'outil reste utilisable pour se faire une idée, sans devenir un générateur
- * illimité qui remplace complètement l'accompagnement.
+ * Ce qu'il faut faire d'un compte gratuit qui n'ouvre plus l'appli. Un
+ * avertissement envoyé avant la dernière ouverture ne compte plus : revenir
+ * une fois remet tout à zéro. Jamais de suppression sans les 2 avertissements,
+ * même si un envoi a échoué ou si la tâche n'a pas tourné pendant des semaines.
  */
-export const FREE_RECIPE_GENERATIONS_PER_MONTH = 3;
+export function inactivityStep(
+  lastOpened: string | null | undefined,
+  warning: InactivityWarning | null | undefined,
+  now: Date = new Date()
+): { step: "premier" | "dernier" | "supprimer" | null; days: number } {
+  const opened = lastOpened ? new Date(lastOpened) : null;
+  if (!opened || Number.isNaN(opened.getTime())) return { step: null, days: 0 };
+  const days = Math.max(0, daysBetween(opened, now));
+  const warnedAt = warning ? new Date(warning.le) : null;
+  const sent = warnedAt && warnedAt > opened ? warning!.n : 0;
+  const waited = sent > 0 && daysBetween(warnedAt!, now) >= INACTIVITY_LAST_CHANCE_DAYS;
+
+  if (sent === 0) return { step: days >= INACTIVITY_WARN_DAYS[0] ? "premier" : null, days };
+  if (!waited) return { step: null, days };
+  if (sent === 1) return { step: days >= INACTIVITY_WARN_DAYS[1] ? "dernier" : null, days };
+  return { step: days >= INACTIVITY_DELETE_DAYS ? "supprimer" : null, days };
+}
 
 export interface FreeTierProfile {
   free_tier_started_at?: string | null;
@@ -95,6 +122,18 @@ export function freeTierStatus(
     // sinon un compte échu resterait ouvert jusqu'au prochain passage du cron.
     locked: expired || !!profile.locked_at,
   };
+}
+
+/**
+ * L'email à envoyer avant le verrou : un seul par palier (7 jours, puis 1 jour).
+ * Répété tous les 3 jours, « il te reste 7 jours » partait encore à 4 jours.
+ */
+export function expiryStep(status: FreeTierStatus, warnedAt: string | null | undefined, now: Date = new Date()): "premier" | "dernier" | null {
+  if (!status.applies || status.expired) return null;
+  const warnedOn = warnedAt ? status.daysUsed - Math.max(0, daysBetween(new Date(warnedAt), now)) : -1;
+  if (status.daysUsed >= EXPIRY_WARN_DAYS[1]) return warnedOn >= EXPIRY_WARN_DAYS[1] ? null : "dernier";
+  if (status.daysUsed >= EXPIRY_WARN_DAYS[0]) return warnedOn >= EXPIRY_WARN_DAYS[0] ? null : "premier";
+  return null;
 }
 
 /** Message d'échéance affiché au membre, calibré selon ce qu'il lui reste. */

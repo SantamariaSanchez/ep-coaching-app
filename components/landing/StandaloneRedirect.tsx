@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { openedFromOurApp } from "@/lib/visit-tracking";
 
 // Appli installée (écran d'accueil, Play Store) : on n'affiche jamais la page
 // de présentation, mais directement la connexion (ou l'espace si la session
@@ -11,9 +12,8 @@ export default function StandaloneRedirect() {
     try {
       const standalone =
         window.matchMedia?.("(display-mode: standalone)").matches ||
-        (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
-        document.referrer.startsWith("android-app://");
-      if (standalone) window.location.replace("/launch");
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      if (openedFromOurApp(document.referrer, standalone)) window.location.replace("/launch");
     } catch {
       /* page de présentation affichée */
     }

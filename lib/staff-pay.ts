@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getRoleCard } from "@/lib/staff-roles";
 import { currentMonthKey, stageDate, type StaffRecord } from "@/lib/staff-kpis";
+import { frNumber } from "./fr-number";
 
 // Paie de l'équipe (2026-09-30) : combien payer chaque membre ce mois-ci,
 // à partir de sa rémunération (fixe + variable) et de ses vraies ventes ou
@@ -15,14 +16,6 @@ export interface PayConfig {
   base?: PayBase;
   piece_eur?: number | null;
 }
-
-export const PAY_BASE_LABELS: Record<PayBase, string> = {
-  aucun: "Fixe uniquement",
-  ventes_perso: "% de ses ventes encaissées",
-  ventes_equipe: "% des ventes de toute l'équipe sales",
-  setter: "4 % lead fourni, 7 % prospection",
-  piece: "Forfait par livrable",
-};
 
 /** Règle par défaut de chaque poste (grille de rémunération). */
 export function defaultPayConfig(roleKey: string): PayConfig {
@@ -52,7 +45,7 @@ export interface PayLine {
   detail: string;
 }
 
-const eur = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
+const eur = (n: number) => `${frNumber(Math.round(n))} €`;
 const SALES_ROLES = ["closer", "head-of-sales"];
 
 function inMonth(date: string | null | undefined, month: string): boolean {

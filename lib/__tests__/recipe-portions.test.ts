@@ -10,10 +10,21 @@ test("grammes et millilitres multipliés et arrondis", () => {
 });
 
 test("pièces et cuillères en quarts", () => {
-  assert.equal(scaleIngredient("1 oignon", 2), "2 oignon");
+  assert.equal(scaleIngredient("1 oignon", 2), "2 oignons");
   assert.equal(scaleIngredient("1/2 poivron", 3), "1 1/2 poivron");
   assert.equal(scaleIngredient("1 c. à café de miel", 2), "2 c. à café de miel");
-  assert.equal(scaleIngredient("1,5 banane", 2), "3 banane");
+  assert.equal(scaleIngredient("1,5 banane", 2), "3 bananes");
+});
+
+test("à partir de 2, le nom et son adjectif s'accordent, pas la suite", () => {
+  assert.equal(scaleIngredient("1 pomme", 5), "5 pommes");
+  assert.equal(scaleIngredient("1 pomme râpée", 2), "2 pommes râpées");
+  assert.equal(scaleIngredient("1 tranche de pain complet", 4), "4 tranches de pain complet");
+  assert.equal(scaleIngredient("1 fruit de la passion", 2), "2 fruits de la passion");
+  assert.equal(scaleIngredient("1 poireau", 3), "3 poireaux");
+  assert.equal(scaleIngredient("2 œufs", 3), "6 œufs");
+  assert.equal(scaleIngredient("1/2 avocat", 3), "1 1/2 avocat");
+  assert.equal(scaleIngredient("1 c. à soupe d'huile", 4), "4 c. à soupe d'huile");
 });
 
 test("sans quantité en tête : inchangé", () => {

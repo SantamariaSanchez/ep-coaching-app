@@ -12,5 +12,9 @@ export const PAIN_RED_FLAGS =
 export const PAIN_GUIDANCE =
   "Une douleur qui augmente, qui dure ou qui change ta façon de bouger n'est pas une courbature : ne force pas. Arrête cet exercice pour aujourd'hui ; ton coach décidera de la suite, et si elle persiste, parles-en à un professionnel de santé.";
 
+/** La même chose pour qui s'entraîne sans coach. */
+export const PAIN_GUIDANCE_SOLO =
+  "Une douleur qui augmente, qui dure ou qui change ta façon de bouger n'est pas une courbature : ne force pas, et montre-la à un médecin ou à un kiné.";
+
 /** Note ajoutée à l'exercice, visible par le coach dans l'historique de séance. */
 export const PAIN_NOTE = "⚠️ Gêne ou douleur signalée pendant cet exercice.";

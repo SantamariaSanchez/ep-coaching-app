@@ -13,15 +13,24 @@ import type { MemberPreferences } from "@/lib/personalization";
 import { getAccessType } from "@/utils/auth-client";
 import { getExerciseLibrary } from "@/utils/exercise-library";
 import { saveOwnProgram } from "@/app/dashboard/client/program/actions";
-import { saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
-import { generateProgramPlan, type TrainingAccess } from "@/lib/plan-generator";
-import { spreadWeekdays } from "@/lib/lighter-program";
-import { MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
-import { parseEatingRelation } from "@/lib/eating-safety";
+import { createOwnDietPlan, saveOwnNutritionProfile } from "@/app/dashboard/client/nutrition/actions";
+import { nowInParis } from "@/lib/dates";
+import { firstWeekdays } from "@/lib/program-week";
+import { firstDietMeals, FIRST_DIET_MEALS } from "@/lib/first-plans";
+import { firstProgramDays, sessionLines, type SessionLine } from "@/lib/first-session";
+import { getAllFoods } from "@/utils/nutrition";
+import { isOn, MEMBER_QUESTIONS, modulesFromAnswers } from "@/lib/app-setup";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { isMaternity } from "@/lib/maternity";
+import { getTrackingProfiles } from "@/lib/tracking-profile-server";
+import { welcomeSteps } from "@/lib/welcome-mail";
+import type { DietType } from "@/lib/diet-models";
+import { deficitAllowed, eatingSafetyLevel, parseEatingRelation } from "@/lib/eating-safety";
 import { recordEatingRelation } from "@/lib/eating-safety-server";
-import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, type Answers } from "@/lib/onboarding-questions";
-import { appAnswersFrom, basicIntakeFrom, num, painText, preferencesFrom, programLevel, targetsFrom } from "@/lib/onboarding-map";
+import { APP_QUESTIONS, cleanAnswers, DEFAULT_STEPS, many, one, PRIORITY_QUESTIONS, saysMaternity, type Answers } from "@/lib/onboarding-questions";
+import { appAnswersFrom, basicIntakeFrom, dayWindowFrom, num, preferencesFrom, targetsFrom } from "@/lib/onboarding-map";
 import { stripProtected } from "@/lib/safe-row";
+import { APP_URL } from "@/lib/app-url";
 
 // Labels historiques utilisés côté fiche client coach (profiles.goal /
 // profiles.level), conservés tels quels pour ne rien casser à l'affichage.
@@ -145,6 +154,8 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
     if (num(a, "poids")) own.weight_start = num(a, "poids");
     if (one(a, "coucher")) own.target_bedtime = one(a, "coucher");
     if (Object.keys(own).length) await admin.from("profiles").update(own).eq("id", id);
+    const hours = dayWindowFrom(a);
+    if (hours) await admin.from("user_settings").upsert({ user_id: id, ...hours, updated_at: now }, { onConflict: "user_id" });
 
     const relation = parseEatingRelation(one(a, "relation"));
     if (relation) await recordEatingRelation(id, relation, profile.full_name as string | null);
@@ -158,8 +169,13 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
           gender: one(a, "sexe") || "Femme", height: num(a, "taille")!, age: num(a, "age")!, training_type: "Musculation",
           sessions_per_week: num(a, "seances") ?? 3, session_duration: num(a, "duree") ?? 60, steps_per_day: num(a, "pas") ?? DEFAULT_STEPS, activity_level: 0,
         });
+        // « Je veux un plan à suivre » : ses repas sont prêts en arrivant. Un raté ne bloque pas l'arrivée.
+        if (one(a, "nourriture") === "plan" && one(a, "regime") && deficitAllowed(eatingSafetyLevel(relation))) {
+          await createFirstDiet(id, a, target).catch((e) => console.error("createFirstDiet:", e));
+        }
       }
-      await createFirstProgram(id, a);
+      // Enceinte ou jeune maman : pas de programme automatique avant l'accord de sa sage-femme.
+      if (!saysMaternity(a)) await createFirstProgram(id, a);
     }
     return completeOnboarding();
   } catch (e) {
@@ -168,20 +184,35 @@ export async function finishAppOnboarding(raw: Answers): Promise<{ error?: strin
   }
 }
 
+/** Sa première séance, montrée à la fin des questions, avant de l'enregistrer. */
+export async function previewFirstSession(raw: Answers): Promise<SessionLine[]> {
+  const guard = await requireAuth();
+  if (!guard.ok) return [];
+  const a = cleanAnswers(raw, [...APP_QUESTIONS, ...PRIORITY_QUESTIONS]);
+  if (saysMaternity(a)) return [];
+  return sessionLines(firstProgramDays(a, await getExerciseLibrary())[0]);
+}
+
+/** Ses premiers repas, sur ses calories, sans ce qu'elle ne mange pas. Jamais à la place d'un plan déjà actif. */
+async function createFirstDiet(id: string, a: Answers, targets: { calories: number; proteins: number; carbs: number; fats: number }): Promise<void> {
+  const { data: active, error } = await createAdminClient().from("diet_plans").select("id").eq("client_id", id).eq("is_active", true).limit(1);
+  if (error || active?.length) return;
+  const meals = firstDietMeals({ foods: await getAllFoods(), targets, diet: one(a, "regime") as DietType, allergens: many(a, "allergies"), meals: FIRST_DIET_MEALS });
+  // Plan souple : un repas se change ou se saute sans rien casser.
+  if (meals.length) await createOwnDietPlan("Mon plan", "flexible", meals);
+}
+
 /** Le premier programme, fait avec ses réponses. Jamais à la place d'un programme déjà actif. */
 async function createFirstProgram(id: string, a: Answers): Promise<void> {
   const admin = createAdminClient();
   const { data: active, error } = await admin.from("programs").select("id").eq("client_id", id).eq("is_active", true).limit(1);
   if (error || active?.length) return;
-  const n = num(a, "seances") ?? 3;
-  const access = (one(a, "lieu") || "salle") as TrainingAccess;
-  const plan = generateProgramPlan(n, await getExerciseLibrary(), null, null, access, painText(a), {
-    level: programLevel(a), sessionMinutes: num(a, "duree") ?? 60, priorityGroups: many(a, "muscles"),
-  });
-  const days = plan.days.filter((d) => d.exercises.length > 0);
+  const days = firstProgramDays(a, await getExerciseLibrary());
   if (!days.length) return;
   const own = many(a, "jours").map(Number);
-  const weekdays = spreadWeekdays(own.length >= days.length ? own : [1, 2, 3, 4, 5, 6], days.length);
+  // Prête aujourd'hui : elle peut commencer aujourd'hui. Inscrite le soir, c'est demain.
+  const { isoDow, hhmm } = nowInParis();
+  const weekdays = firstWeekdays(days.length, hhmm < "20:00" ? isoDow : (isoDow % 7) + 1, own);
   await saveOwnProgram(id, {
     name: "Mon programme", type: "Custom", frequency: days.length,
     days: days.map((d, i) => ({
@@ -214,7 +245,7 @@ async function announceOnboardingDone(userId: string): Promise<void> {
   const goal = GOAL_LABELS[(prefs?.primary_goal as string | null) ?? ""] ?? null;
   const level = LEVEL_LABELS[(prefs?.experience_level as string | null) ?? ""] ?? null;
   const details = [goal ? `Objectif : ${goal}` : null, level ? `niveau ${level.toLowerCase()}` : null].filter(Boolean).join(" · ");
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   // Le check-in hebdo et le coach qui ajuste n'existent que pour une cliente
   // accompagnée : ne pas les promettre à un membre gratuit.
   const accompanied = getAccessType(profile as Parameters<typeof getAccessType>[0]) === "client_accompagne";
@@ -229,6 +260,22 @@ async function announceOnboardingDone(userId: string): Promise<void> {
   const coachFirst = !coach || coach.is_ai_coach ? null : (((coach.full_name as string | null) ?? "").trim().split(/\s+/)[0] || null);
   const signature = coachFirst ?? "L'équipe EP Coaching";
 
+  // Ses 3 choses à elle : pas de pesée si elle est coupée, pas de séance annoncée si elle n'existe pas.
+  const [tracking, setup, programs, diets] = await Promise.all([
+    getTrackingProfiles([userId]).then((m) => m.get(userId) ?? null).catch(() => null),
+    getAppSetup(userId).catch(() => null),
+    admin.from("programs").select("id").eq("client_id", userId).eq("is_active", true).limit(1),
+    admin.from("diet_plans").select("id").eq("client_id", userId).eq("is_active", true).limit(1),
+  ]);
+  const steps = welcomeSteps({
+    weighs: isOn(setup, "poids") && !!tracking && tracking.weighIn.mode !== "off",
+    quiet: tracking?.eatingSafety === "stop",
+    maternity: isMaternity(setup?.answers),
+    hasProgram: !!programs.data?.length,
+    hasDiet: !!diets.data?.length,
+    coached: accompanied,
+  });
+
   const tasks: Promise<unknown>[] = [];
   if (profile.email) {
     tasks.push(sendBrevoEmail({
@@ -237,12 +284,10 @@ async function announceOnboardingDone(userId: string): Promise<void> {
       htmlContent: wrapBrandedEmail(`
         <p style="margin:0 0 14px;">${escapeHtml(first)}, ton espace EP Coaching est prêt${goal ? ` pour ton objectif : <strong>${escapeHtml(goal.toLowerCase())}</strong>` : ""}.</p>
         <p style="margin:0 0 10px;">Pour les 7 prochains jours, garde juste 3 choses en tête :</p>
-        <p style="margin:0 0 8px;"><strong>1. Ton bilan du matin.</strong> Poids et sommeil, 20 secondes. C'est ce qui permet d'ajuster ta diète au bon moment.</p>
-        <p style="margin:0 0 8px;"><strong>2. Ta séance du jour.</strong> Elle est déjà dans l'onglet Training : tu ouvres, tu suis.</p>
-        <p style="margin:0 0 14px;"><strong>3. Tes repas.</strong> Tu valides en un tap ce que tu as mangé.</p>
+        ${steps.map((x, i) => `<p style="margin:0 0 ${i === 2 ? 14 : 8}px;"><strong>${i + 1}. ${escapeHtml(x.title)}</strong> ${escapeHtml(x.text)}</p>`).join("\n        ")}
         ${checkinDay ? `<p style="margin:0 0 14px;">Et chaque ${checkinDay}, ton check-in de la semaine : 5 minutes pour faire le point, ton coach s'en sert pour ajuster la suite.</p>` : ""}
         <p style="margin:0 0 18px;">Le meilleur plan, c'est celui que tu suis. Une séance ratée, ça arrive : tu reprends à la suivante.</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:10px;background:#E01E1E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:10px;">Ouvrir mon espace</a></td></tr></table>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="border-radius:999px;background:#C43D6E;"><a href="${appUrl}/dashboard/client" style="display:inline-block;padding:13px 30px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Ouvrir mon espace</a></td></tr></table>
         <p style="margin:0;">${escapeHtml(signature)}</p>
       `),
     }));

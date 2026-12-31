@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDaysIso, buildExerciseHistory, estimateMinutes, isoWeekday, musclesForDay, pickSessionBlock, plannedSetsByMuscle, shortHour, weekStartOf, type LoggedSet } from "../program-week";
+import { addDaysIso, buildExerciseHistory, doneDates, estimateMinutes, isoWeekday, musclesForDay, pickSessionBlock, plannedSetsByMuscle, sessionOfDay, shortHour, weekStartOf, type LoggedSet } from "../program-week";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const block = (id: string, label: string, dow: number, start: string, extra: Record<string, unknown> = {}) =>
@@ -74,4 +74,28 @@ test("séries par muscle", () => {
   const days = [{ exercises: [ex("A", { muscle_group: "Pecs", sets: 4 }), ex("B", { muscle_group: "Pecs", sets: 3, is_direct: false }), ex("C", { muscle_group: "Dos", sets: 5 })] }] as any;
   assert.deepEqual(plannedSetsByMuscle(days), { Pecs: 4, Dos: 5 });
   assert.deepEqual(musclesForDay(days[0].exercises), [{ group: "Pecs", sets: 7 }, { group: "Dos", sets: 5 }]);
+});
+
+const day = (id: string, label: string, weekday: number | null, position = 0) => ({ id, day_label: label, weekday, position });
+const did = (label: string, date: string) => ({ day_label: label, session_date: date });
+
+test("faite dans un autre ordre : on propose celle qui reste, jamais une séance déjà faite", () => {
+  // Lundi 9, mercredi 11, vendredi 13 novembre 2026.
+  const days = [day("a", "Bas du corps", 1), day("b", "Fessiers", 3), day("c", "Corps entier", 5)];
+  const swapped = [did("Corps entier", "2026-11-09"), did("Bas du corps", "2026-11-11")];
+  assert.equal(sessionOfDay(days, swapped, "2026-11-13")!.id, "b");
+  assert.equal(sessionOfDay(days, [], "2026-11-13")!.id, "c");
+  assert.equal(sessionOfDay(days, swapped, "2026-11-12"), null);
+  assert.deepEqual([...doneDates(days, swapped)].sort(), [["a", "2026-11-11"], ["c", "2026-11-09"]]);
+  // Tout est fait : la séance prévue s'affiche comme faite.
+  assert.equal(sessionOfDay(days, [...swapped, did("Fessiers", "2026-11-12")], "2026-11-13")!.id, "c");
+  // Faite aujourd'hui : c'est elle qu'on montre.
+  assert.equal(sessionOfDay(days, [did("Fessiers", "2026-11-13")], "2026-11-13")!.id, "b");
+});
+
+test("la même séance 2 fois par semaine : chaque jour a la sienne", () => {
+  const days = [day("a", "Full body", 1), day("b", "Full body", 5)];
+  assert.equal(sessionOfDay(days, [did("Full body", "2026-11-09")], "2026-11-13")!.id, "b");
+  assert.equal(doneDates(days, [did("Full body", "2026-11-13")]).has("b"), true);
+  assert.equal(doneDates(days, [did("Full body", "2026-11-13")]).has("a"), false);
 });

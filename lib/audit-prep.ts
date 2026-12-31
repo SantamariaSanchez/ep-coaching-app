@@ -11,44 +11,64 @@ export interface PrepQuestion {
 }
 
 export const PREP_QUESTIONS: PrepQuestion[] = [
-  { key: "objectif", label: "Ton objectif, en une phrase", placeholder: "Ex. : perdre du gras et me sentir bien dans mes jeans", max: 300 },
+  { key: "objectif", label: "Tu voudrais quoi ?", placeholder: "Ex. : perdre du gras, prendre du muscle, tenir plus de 3 semaines", max: 300 },
   // Le déclencheur (Audit Live 100k→300k : « on peut demander dans le
   // formulaire c'est quoi votre déclencheur ») : sans raison d'agir
   // maintenant, l'appel close rarement. Sert aussi de hook de contenu.
-  { key: "declencheur", label: "Pourquoi maintenant ?", placeholder: "Ce qui t'a décidée à réserver cette semaine plutôt que dans 6 mois", max: 400 },
-  { key: "semaine", label: "Ta semaine type", placeholder: "Cours ou travail, horaires, sommeil, sport déjà fait…", max: 600 },
-  { key: "salle", label: "Où tu t'entraînes (ou voudrais t'entraîner)", placeholder: "Nom de la salle, ou à la maison avec quel matériel", max: 300 },
-  { key: "deja_essaye", label: "Ce que tu as déjà essayé", placeholder: "Programmes, régimes, applis… et ce qui a coincé", max: 600 },
-  { key: "hesitation", label: "Ce qui te fait hésiter", placeholder: "Le prix, le temps, la peur de ne pas tenir… tout se dit", max: 400 },
+  { key: "declencheur", label: "Pourquoi maintenant ?", placeholder: "Pourquoi tu réserves cette semaine, et pas dans 6 mois", max: 400 },
+  { key: "semaine", label: "Elle ressemble à quoi, ta semaine ?", placeholder: "Cours ou travail, horaires, sommeil, sport déjà fait…", max: 600 },
+  { key: "salle", label: "Tu t'entraînes où ?", placeholder: "Nom de la salle, ou à la maison avec quel matériel", max: 300 },
+  { key: "deja_essaye", label: "Tu as déjà essayé quoi ?", placeholder: "Programmes, régimes, applis… et ce qui a coincé", max: 600 },
+  { key: "hesitation", label: "Qu'est-ce qui te fait hésiter ?", placeholder: "Le prix, le temps, la peur de ne pas tenir… tout se dit", max: 400 },
   // Quel contenu amène des appels : sert à refaire ce qui marche (Hamza Skali,
   // « pourquoi moi et quelle vidéo t'a donné envie »).
-  { key: "declic", label: "La vidéo ou le post qui t'a donné envie de réserver", placeholder: "Le sujet, ou ce qui t'a parlé", max: 300 },
+  { key: "declic", label: "Quelle vidéo t'a donné envie de réserver ?", placeholder: "Le sujet, ou ce qui t'a parlé", max: 300 },
 ];
 
 /** Ce que comprend le coaching de six mois. Seule source : la page d'accueil
  * et la page « Ton audit » l'affichent toutes les deux (Audit Live : donner les
  * composantes de l'offre pour que la prospecte se projette, sans le prix). */
 export const COACHING_INCLUDES: string[] = [
-  "Programme, diète et roadmap faits pour toi",
-  "Un check-in chaque semaine, photos et corrections vidéo",
-  "Tes questions à ton coach dans l'appli",
+  "Ton programme et ta diète, faits pour toi",
+  "Un point chaque semaine, avec tes photos et tes vidéos corrigées",
+  "Tes questions, et c'est moi qui réponds",
   "Les formations dès leur sortie",
   "Toute l'appli EP Coaching",
 ];
 
-/** Ce qui se passe pendant les 30 minutes, dit simplement. */
-export const AUDIT_STEPS_TEXT: string[] = [
-  "On regarde où tu en es vraiment : ta semaine, ce que tu as déjà fait, ce qui coince.",
-  "On fixe ce que tu veux, et en combien de temps c'est réaliste.",
-  "Je te dis honnêtement si le coaching peut t'aider. Si ce n'est pas le cas, je te le dis aussi, et tu repars avec des pistes.",
+/** Ce qui change au fil des 6 mois. Dire « 6 mois » tout seul fait long, les
+ * étapes donnent envie sans rien promettre. Repères : calibrage de 3 semaines
+ * et dernier bloc de bilan (lib/engagement.ts), 3 à 4 mois avant que ça se voie
+ * (lib/member-questions.ts, « quand-ca-se-voit »). */
+export const COACHING_STAGES: { when: string; what: string }[] = [
+  { when: "Les 3 premières semaines", what: "On cale ton plan dans ta vraie semaine, et je corrige tes mouvements." },
+  { when: "Ensuite", what: "Tu mets plus lourd, et on change ce qui bloque au fur et à mesure." },
+  { when: "Vers 3 à 4 mois", what: "En général, c'est là que ça commence à se voir. Ça dépend de toi et de ton point de départ." },
+  { when: "Le dernier mois", what: "On fait le bilan, et tu sais continuer sans moi." },
 ];
 
-/** Questions posées en appel, répondues avant l'appel (page « Ton audit »). */
+/** Ce qui se passe pendant les 30 minutes, dit simplement (script Audit, lib/call-scripts.ts). */
+export const AUDIT_STEPS_TEXT: string[] = [
+  "Tu me racontes ta semaine, et on trouve ce qui bloque.",
+  "J'écris ton plan avec toi : une priorité, et ce que tu fais la première semaine.",
+  "On met ta première séance dans l'appli. Elle est à toi, coaching ou pas.",
+];
+
+/** Ses doutes, répondus avant l'appel (page « Ton audit »), du plus fréquent au
+ * moins fréquent. Aucune garantie de résultat : la dernière réponse reprend les
+ * CGV (articles 8 et 9), et « je démarre » se dit tant que c'est vrai. */
 export const AUDIT_FAQ: { q: string; a: string }[] = [
-  { q: "C'est vraiment fait pour moi ?", a: "Ton programme, ta diète et ta roadmap partent de ta semaine et de ce que tu as déjà essayé. On les ajuste à chaque check-in." },
-  { q: "Je n'ai jamais fait de muscu, c'est un souci ?", a: "Non. On part de ce que tu sais faire aujourd'hui." },
-  { q: "Et si je ne suis pas prête à la fin de l'appel ?", a: "Tu repars avec des pistes, sans rien payer. Tu peux réfléchir, et en parler à tes parents si tu as moins de 18 ans." },
-  { q: "Qu'est-ce qui se passe si on travaille ensemble ?", a: "On cale un appel de lancement pour construire ton plan, puis on fait le point chaque semaine dans l'appli." },
+  { q: "Je m'entraîne déjà, ça sert à quoi ?", a: "Si tu vas à la salle et que t'as pas ce que tu veux, c'est justement pour ça. On regarde ton programme, ce que tu manges et ta semaine, et on trouve ce qui bloque." },
+  { q: "Et si je débute complètement ?", a: "On part de ce que tu sais faire aujourd'hui, et si je dis un mot que tu ne connais pas, tu m'arrêtes. Tu n'as rien à réviser avant l'appel." },
+  { q: "Il faut que je prépare quelque chose ?", a: "Non. Ta chambre, ta cuisine en bazar, ta pause au travail, je m'en fiche complètement. Je ne suis pas là pour juger, je suis là pour comprendre ta semaine et trouver ce qui bloque." },
+  { q: "C'est vraiment fait pour moi ?", a: "Ton plan part de ta semaine et de ce que tu as déjà essayé, et on l'ajuste à chaque point de la semaine. Si je ne peux pas t'aider, je te le dis pendant l'appel." },
+  { q: "Je devrais y arriver sans aide, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
+  { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },
+  { q: "C'est quoi la différence avec tes vidéos ?", a: "Mes vidéos parlent à tout le monde. En coaching, on part de ta semaine, de ta salle et de ce que tu manges déjà. Et ton plan change quand ta vie change." },
+  { q: "Tu as déjà suivi des gens ?", a: "Je démarre, tu serais dans les premières personnes que je suis. Regarde mes vidéos, teste l'appli, et prends ton temps." },
+  { q: "Tu me garantis un résultat ?", a: "Non, ça dépend aussi de ta vie et de ton corps. Ce que je te dois, c'est de lire ton point, de te répondre, et de changer le plan quand il ne tient pas dans ta semaine." },
+  { q: "Et si j'hésite encore à la fin de l'appel ?", a: "Tu repars avec ton plan, sans rien payer. Tu peux réfléchir et en parler à qui tu veux." },
+  { q: "Et si ça ne me va pas ?", a: "Tu m'écris et on arrête. Les 14 premiers jours, je te rembourse tout. Après, le mois commencé reste dû, pas les suivants." },
 ];
 
 /** Réponses bornées et nettoyées ; les clés inconnues sont ignorées. */
@@ -100,5 +120,5 @@ export function matchBooking<T extends { email: string | null; starts_at: string
  * bilans) ne sont pas des prospects : ils ne doivent ni entrer dans
  * prospect_bookings ni compter comme nouveaux leads. */
 export function isProspectEvent(name: string | null | undefined): boolean {
-  return !/lancement|onboarding|kick ?off|bilan|cliente/i.test(name ?? "");
+  return !/lancement|onboarding|kick ?off|bilan|clients?\b|cliente/i.test(name ?? "");
 }

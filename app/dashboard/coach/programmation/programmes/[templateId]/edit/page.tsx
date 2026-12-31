@@ -1,11 +1,10 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
 import { getUser, getProfile } from "@/utils/auth";
 import { getProgramTemplateById } from "@/utils/program-templates";
 import { saveProgramTemplate } from "../../actions";
 import TemplateSheetEditor from "@/components/program-builder/TemplateSheetEditor";
-import { ChevronLeft } from "lucide-react";
+import BackLink from "@/components/ui/BackLink";
 
 export default async function EditProgramTemplatePage({
   params,
@@ -26,17 +25,8 @@ export default async function EditProgramTemplatePage({
 
   return (
     <div className="px-3 sm:px-6 py-6 max-w-6xl mx-auto page-transition">
-      <Link
-        href="/dashboard/coach/programmation"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-(--ep-muted) hover:text-(--ep-ink)/70 transition-colors mb-6"
-      >
-        <ChevronLeft size={14} />
-        {t("Bibliothèque de modèles")}
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="ep-page-title">{template.name}</h1>
-      </div>
+      <BackLink fallback="/dashboard/coach/programmation" label={t("Modèles")} />
+      <h1 className="ep-page-title">{template.name}</h1>
 
       <TemplateSheetEditor templateId={templateId} template={template} saveProgramTemplate={saveProgramTemplate} />
     </div>

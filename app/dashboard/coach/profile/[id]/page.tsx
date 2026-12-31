@@ -49,7 +49,7 @@ export default async function CoachPublicProfilePage({
       {/* Seul le coach assigné gère l'abonnement — couvre aussi un profil
           role="coach" qui est le client personnel de ce coach (double rôle). */}
       {profile.coach_id === user.id && (
-        <div className="mt-4">
+        <div className="ep-group ep-settings mt-4">
           <SubscriptionToggle
             clientId={profile.id}
             currentStatus={profile.subscription_status}

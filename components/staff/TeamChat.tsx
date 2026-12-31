@@ -52,11 +52,14 @@ export default function TeamChat({
   const activePerson = others.find((p) => p.id === active);
 
   // Nouveaux messages sans recharger la page : rafraîchissement léger
-  // toutes les 15 secondes tant que la conversation est ouverte.
+  // toutes les 15 secondes tant que la conversation est à l'écran. Onglet
+  // caché : rien ne part, et on relit dès qu'il revient.
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => router.refresh(), 15_000);
-    return () => clearInterval(t);
+    const read = () => { if (!document.hidden) router.refresh(); };
+    const t = setInterval(read, 15_000);
+    document.addEventListener("visibilitychange", read);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", read); };
   }, [active, router]);
 
   useEffect(() => {

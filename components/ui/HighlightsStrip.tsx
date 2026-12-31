@@ -1,36 +1,15 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import type { PersonalRecord } from "@/utils/sessions";
+import { frNumber } from "@/lib/fr-number";
+import { realRecords } from "@/lib/real-records";
 
-function fmtDate(dateStr: string) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(
+function fmtDate(dateStr: string, lang: string) {
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(
     new Date(dateStr + "T12:00:00")
   );
-}
-
-// Ne garde que les records qui battent vraiment le meilleur précédent du
-// même exercice. personal_records contient des doublons historiques (ex.
-// Crunch poulie haute 35 kg enregistré après 37,5 kg le même jour, Tirage
-// horizontal marqué deux fois à 60 kg) : ils polluaient le bandeau. Filtre
-// d'affichage uniquement, rien n'est modifié en base. Dans une même
-// journée, le plus lourd passe en premier : un record plus léger du même
-// jour n'en est pas un.
-function trueRecords(records: PersonalRecord[]): PersonalRecord[] {
-  const chronological = [...records].sort((a, b) => {
-    const byDate = a.achieved_at.localeCompare(b.achieved_at);
-    return byDate !== 0 ? byDate : b.weight_kg - a.weight_kg;
-  });
-  const bestByExercise = new Map<string, number>();
-  const kept: PersonalRecord[] = [];
-  for (const r of chronological) {
-    const key = r.exercise_name.toLowerCase();
-    const best = bestByExercise.get(key);
-    if (best != null && r.weight_kg <= best) continue;
-    bestByExercise.set(key, r.weight_kg);
-    kept.push(r);
-  }
-  return kept;
 }
 
 // Item 26 : chronologie de progression "highlight" — les records personnels
@@ -41,7 +20,8 @@ function trueRecords(records: PersonalRecord[]): PersonalRecord[] {
 // pour l'instant consultables dans leur propre onglet Photos.
 export default function HighlightsStrip({ records }: { records: PersonalRecord[] }) {
   const t = useT();
-  const recent = trueRecords(records)
+  const lang = intlLocale(useLocale());
+  const recent = realRecords(records)
     .sort((a, b) => b.achieved_at.localeCompare(a.achieved_at))
     .slice(0, 12);
 
@@ -50,12 +30,12 @@ export default function HighlightsStrip({ records }: { records: PersonalRecord[]
   return (
     <section className="ep-sec mb-8">
       <div className="ep-sec-head"><h2>{t("Records récents")}</h2></div>
-      <div className="ep-scroller no-scrollbar">
+      <div className="ep-scroller no-scrollbar" tabIndex={0} role="group" aria-label={t("Records récents")}>
         {recent.map((r) => (
           <div key={r.id} className="ep-record">
-            <strong>{r.weight_kg.toLocaleString("fr-FR")}<small> kg</small></strong>
+            <strong>{frNumber(r.weight_kg)}<small> kg</small></strong>
             <span>{r.exercise_name}</span>
-            <small>{fmtDate(r.achieved_at)}</small>
+            <small>{fmtDate(r.achieved_at, lang)}</small>
           </div>
         ))}
       </div>

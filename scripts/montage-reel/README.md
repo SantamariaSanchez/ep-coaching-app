@@ -1,9 +1,28 @@
-# Montage des reels et des vidéos YouTube
+# Motion design des reels
+
+## Le plateau : ce qu'on utilise
+
+`plateau/` rejoue les mises en page de vrais reels, avec la vidéo, la voix et les mots d'Emmanuel. Il passe avant tout ce qui est plus bas (`render.ts`), gardé pour refaire un ancien reel.
+
+1. `plateau/installer.sh`, 1 fois par machine.
+2. Les mots : `transcrire.py` donne 1 temps par mot. Corriger à la main d'après le script du Studio.
+3. `~/.cache/ep-montage/venv/bin/python scripts/montage-reel/plateau/preparer.py rush.mp4 dossier` : les images, sa silhouette, le son tel quel.
+4. Écrire `film.js` à côté de la vidéo (jamais dans le dépôt : il contient ses mots). Le plus court possible, sur le modèle de `plateau/exemple.js`.
+5. `node scripts/montage-reel/plateau/rendu.cjs film.js dossier vue.jpg --images 0 3 8 …` : regarder, corriger, regarder encore.
+6. La même commande vers `reel.mp4`, sans `--images` : environ 4 minutes pour 1 minute de reel. `--de 0 --a 6` pour n'en rendre qu'un bout.
+
+Le dessin à la craie, les 2 réponses au-dessus de la tête et les gros mots du début sont dans `craie.js` (31/12/2026) : exemple dans `.claude/skills/monter-un-reel/SKILL.md`. La musique et les bruitages se posent ensuite avec `bande_son.py`, sous sa voix.
+
+Les 9 mises en page sont dans `exemple.js`, chacune à sa seconde. `STYLES` (`plateau.js`) donne les sous-titres, `pieces.js` ce qu'on peut poser.
+
+## L'ancien moteur
+
+Il sert encore aux vidéos YouTube couchées, à la miniature et à la bande son. Un reel se monte avec le plateau.
 
 Emmanuel envoie une vidéo face caméra, déjà coupé, avec sa voix. On pose l'image (motion design et sous-titres) et, sous sa voix, une musique et des bruitages (`bande_son.py`).
 Sa voix n'est jamais retraitée, aucune coupe sauf demande (`gardes` n'existe plus : la durée ne change jamais), aucun reel fabriqué sans lui.
 Le format se règle tout seul : une vidéo debout sort en 1080 × 1920, une vidéo couchée en 1920 × 1080.
-Le déroulé est dans `.claude/skills/monter-un-reel/SKILL.md`, le goût en détail dans `STYLE.md`. Ici : les commandes et les réglages.
+Le goût de l'époque est dans `STYLE.md`. Ici : les commandes et les réglages.
 
 ```bash
 scripts/montage-reel/installer.sh                                    # 1 fois par machine, 2 minutes environ
@@ -17,17 +36,17 @@ $R montage.json                                                      # le reel e
 
 `render.ts` ouvre `scene.html` (dessin déterministe à l'instant t), `composer.py` pose les calques, détoure la personne et recadre. `visage.py` trouve le visage et les coupes. Les règles vérifiées sont dans `lib/reel-montage.ts`.
 
-## `serie/` : les reels de tous les jours (à prendre d'abord)
+### `serie/` : l'ancien moteur des reels
 
 1 passage : la vidéo est lue, la personne détourée (RobustVideoMatting, 1 image sur 2), les textes et dessins posés avec Skia, le tout encodé, en 4 morceaux à la fois. `monter.py` (commandes, caméra, sous-titres), `fiche.py` (lecture de la fiche, calage sur la voix), `scenes.py` (les formats), `scenes_chic.py` (les formats élégants et le style chic), `scenes_epure.py` (le style par défaut, dessins au trait), `scenes_studio.py` (écran coupé, tableau, plein écran, clips IA : voir `IA.md`), `scenes_cartes.py` (accroche empilée, mur qui change, collage, vitrine, carré), `scenes_textures.py` (papier, points, feutre, étiquettes, anneau), `outils.py` (textes, polices, mouvements). Mesuré sur 4 cœurs le 25/12/2026 : 45,8 s de vidéo rendues en 73 s, écoute 30 s, planche 4 s. Format debout seulement. Mode d'emploi : `.claude/skills/monter-un-reel/SKILL.md`.
 
 L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper réglé sur le français donne le texte. Sur 46 s, 3 mots à corriger au lieu d'une vingtaine.
 
-## `serie/youtube.py` : les vidéos YouTube
+### `serie/youtube.py` : les vidéos YouTube
 
 1 vidéo couchée à partir de plusieurs morceaux. `preparer`, `planche`, `rendre`, `son` : mode d'emploi en tête du fichier, scènes dans `serie/scenes_youtube.py`, calage des mots dans `recaler.py` (2 écoutes par petits blocs).
 
-## montage.json
+### montage.json
 
 `rush`, `sortie`, `mots` (liste ou fichier), `titre` et `titreJusqua` (5 s par défaut), `accent` (couleur, rose par défaut), `cles` (mots en gros dans les sous-titres), `forts` (temps forts calés sur la voix), `sommaire`, `scenes`.
 Une vidéo couchée accepte les scènes `jeu`, `libre`, `geant`, `fond`, `nom` et `plein`.
@@ -82,20 +101,20 @@ Une scène illisible, bavarde ou mal placée est refusée avec la raison. « À 
 `objets/` : images de l'appli détourées par `objets.py` (demande en plus `onnxruntime`, `pillow` et le modèle IS-Net, hors installation). `fessiers` et `biceps` ont un détourage sale : ne pas les utiliser.
 Polices (licence OFL) dans `fonts/` : Inter Tight, Playfair Display, Caveat.
 
-## `piece/` : la personne à l'image, les mots dans sa pièce (à prendre d'abord)
+### `piece/` : la personne à l'image, les mots dans sa pièce (à prendre d'abord)
 
 Le style des références du 24/12/2026. `detourer.py` découpe la personne sur toute la vidéo (0,6 s par image : le lancer dès réception). Une caméra virtuelle voyage dans la pièce ; mots en relief, objets 3D et textes sont posés sur le mur, derrière elle, avec leur ombre. `piece.js` ne change pas, `film.js` se réécrit à chaque reel (celui du dépôt est un modèle de 13 s). Le mur doit être assez uni ; il se prolonge tout seul au-dessus du cadre. Mode d'emploi en tête de `piece/rendu.cjs`.
 
 `objets.js` : le petit muscle (personnage qui parle, force, tombe), haltère, pile de poids, presse, hack squat, siège, téléphone, pot, guide. Les réutiliser, en ajouter à chaque reel. Repères appris sur le reel 2 : à droite du visage, 270 px de large au plus par ligne ; un bloc de texte disparaît avant que le suivant, au même endroit, commence ; tester une image sur fond de couleur, c'est là qu'un mauvais détourage se voit.
 
-## `film/` : le montage écrit à la main
+### `film/` : le montage écrit à la main
 
 Pour un reel où tout le dessin est créé pour lui (reel 1, 24/12/2026). Une page dessine l'instant demandé : vidéo, objets 3D, mots. Mode d'emploi en tête de `film/rendu.cjs`. Les mots de `BLOCS` doivent suivre la transcription dans l'ordre : au moindre mot différent, le rendu s'arrête. `anneau` demande en plus `f/cut/` (la personne détourée, en webp).
 
-## `pub/` : une pub Instagram sans voix
+### `pub/` : une pub Instagram sans voix
 
 Style envoyé le 24/12/2026 : le logo ne quitte pas le centre, le monde autour change à chaque temps, puis les vrais écrans de l'appli, puis la signature. `logo.json` est le tracé exact du logo, prêt pour la 3D. Tous les textes viennent de la page d'accueil du site : on n'en invente aucun, et on vérifie qu'ils y sont encore avant de refaire la pub (durée gratuite, bouton). `musique.py` fabrique la bande son à 120 battements par minute, calée sur `ORDRE` dans `film.js`.
 
-## `piece/soustitres.js` : les sous-titres
+### `piece/soustitres.js` : les sous-titres
 
 Dans `film.js` : `const st = sousTitres(TEXTE, mots, contour, { accent })`, puis `st.derriere(t)` dans `#mur`, `st.devant(t)` dans `#dev`, `st.cadre(t)` pour la caméra. `TEXTE` reprend tout ce qui est dit : 1 ligne = 1 bloc, `/` empile, `>` passe sur la poitrine, `_italique`, `#énorme`, `*mot coloré`, `!` en tête = changement de plan. `rendu.cjs video [de] [a]` compte en images (30 par seconde), pas en secondes. Exemple : `! ton / #muscle > _sait juste que / *c'est lourd`. Police Inter Tight et Playfair Display, licences libres dans `fonts/`.

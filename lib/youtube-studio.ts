@@ -15,11 +15,13 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
+import { APP_URL } from "@/lib/app-url";
+import { REEL_CAPTION_FOLLOW } from "@/lib/reel-caption";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
 
 /** Mots par seconde en voix off de vidéo longue (guide de production YouTube). */
-export const WORDS_PER_SECOND = 2.3;
+export const WORDS_PER_SECOND = 220 / 60;
 /** Moule des titres de référence d'Emmanuel (Notion, Prompts v2) : 60 à 85 caractères. */
 export const TITLE_MAX_CHARS = 85;
 
@@ -44,7 +46,7 @@ export const YT_STRUCTURES: YtStructure[] = [
   { id: "Y09", name: "Histoire vraie et mécanisme", steps: ["Histoire publique datée et vérifiée", "Le mécanisme qu'elle montre", "Comment l'appliquer à ton physique"], bestFor: "Une leçon qui se raconte. Jamais d'histoire inventée." },
   { id: "Y10", name: "2 situations", steps: ["Les 2 extrêmes", "À ton avis, lequel progresse le plus ?", "Le milieu qui marche"], bestFor: "Comparer 2 façons de faire." },
   { id: "Y11", name: "Étape par étape de zéro", steps: ["Situation de départ", "Je construis devant toi", "Étapes numérotées", "Plan complet"], bestFor: "Un plan complet à faire de A à Z." },
-  { id: "Y12", name: "La méthode nommée", steps: ["Le nom de la méthode (Road map)", "Une partie par phase", "Ce qu'on y fait", "Comment savoir qu'on en sort"], bestFor: "Expliquer le cycle prise de muscle, perte de gras, maintenance." },
+  { id: "Y12", name: "La méthode nommée", steps: ["Le nom de la méthode (Roadmap)", "Une partie par phase", "Ce qu'on y fait", "Comment savoir qu'on en sort"], bestFor: "Expliquer le cycle prise de muscle, perte de gras, maintenance." },
   { id: "Y13", name: "La contrainte principale", steps: ["Il y a que 3 raisons pour lesquelles...", "Le test pour trouver la tienne", "La solution pour chaque cas"], bestFor: "Un blocage (stagnation, motivation, ventre qui ne part pas) avec peu de causes." },
   { id: "Y14", name: "Copier ce qui marche ailleurs", steps: ["Ce que font ceux qui progressent", "Ce que tu peux copier dès demain"], bestFor: "Un sujet de méthode et d'organisation." },
   { id: "Y15", name: "Une semaine de prépa", steps: ["Ta vraie semaine de coach", "Chaque scène donne une leçon"], bestFor: "Preuve par l'exécution. Vécu documenté uniquement." },
@@ -120,7 +122,7 @@ export interface TitleScore {
 const TECH_WORDS = /\b(p[ée]riodisation|hypertrophie|catabolisme|anabolisme|m[ée]tabolique|biom[ée]canique|ost[ée]oporose|aminogramme|glycog[èe]ne|thermogen[èe]se|lipolyse|sarcopénie|myofibrill\w*|leucine|mTOR)\b/i;
 const CLICKBAIT = /\b(secret|incroyable|choquant|miracle|garanti[es]?|arnaque|gratuit|urgent|illimit[ée]|en 24 ?h|en 7 jours?|sans effort|magique|ultime)\b/i;
 const JARGON_BANNED = /\b(mindset|scaler|game[- ]?changer|high ticket|funnel|closer|setter)\b/i;
-const CONTRAST = /(\bmais\b|\bpourtant\b|\balors que\b|\bsans\b|\bpas\b|\bjamais\b|\bpersonne\b|\bvrai(?:e|s)?\b|\bfaux\b|\bvérité\b|\bpourquoi\b|\bpire\b|…|\.\.\.|\bet si\b|\bque\b.*\bne\b)/i;
+const CONTRAST = /(\bmais\b|\barr[êe]te\b|\boublie\b|\bpourtant\b|\balors que\b|\bsans\b|\bpas\b|\bjamais\b|\bpersonne\b|\bvrai(?:e|s)?\b|\bfaux\b|\bvérité\b|\bpourquoi\b|\bpire\b|…|\.\.\.|\bet si\b|\bque\b.*\bne\b)/i;
 
 function chars(s: string): number {
   return Array.from(s.trim()).length;
@@ -138,16 +140,16 @@ export function scoreTitle(raw: string): TitleScore {
   // formes : un seul moule donnait 14 titres « Tu… ? Voici… » sur 20.
   add(
     "mould",
-    "Une forme de vrai titre : problème, question, « sans », erreur ou duel",
-    (/^(tu|tes|ton|ta)\b/i.test(title) && /\?\s+\S/.test(title)) || /^(pourquoi|combien|comment|que faire|est-ce que|en combien|perdre|prendre|reprendre|commencer)\b/i.test(title) || /(?:\?|à cause de ça)$/i.test(title) || /\b(?:sans|ou|vs|contre)\b/i.test(title),
+    "Une forme de vrai titre : problème, question, avis, « sans » ou duel",
+    (/^(tu|tes|ton|ta)\b/i.test(title) && /\?\s+\S/.test(title)) || /\bd[ée]butes?\b/i.test(title) || /^(?:arr[êe]te|oublie|t'as pas besoin|les questions)\b/i.test(title) || /^(pourquoi|combien|comment|que faire|est-ce que|en combien|perdre|prendre|reprendre|commencer)\b/i.test(title) || /(?:\?|à cause de ça)$/i.test(title) || /\b(?:sans|ou|vs|contre)\b/i.test(title),
     15,
-    "Pars d'un vrai titre : « perdre du gras sans… », « tes fessiers ne poussent pas à cause de ça », « combien de séries pour… ? ».",
+    "Pars d'un vrai titre : « t'as pas besoin de… pour progresser », « si tu débutes la muscu, oublie… », « tu vas à la salle mais ton physique ne change pas ? ».",
   );
   add("not_short", "Assez précis (25 caractères ou plus)", len >= 25, 5, "Trop court pour porter une promesse.");
   add("sentence", "Vraie phrase ou vraie question, sans deux-points", !/:/.test(title) && /[a-zéèêàùç]{3,}\s+[a-zéèêàùç]{2,}/i.test(title), 15, "Pas de fragment coupé par deux-points : écris une phrase que tu dirais à voix haute.");
   add("you", "Parle à « tu » ou pose une question", /\b(tu|ton|ta|tes|t'|toi|te)\b/i.test(title) || /\?\s*$/.test(title), 15, "Le titre doit parler à une personne précise.");
   add("curiosity", "Un contraste ou un manque à combler", CONTRAST.test(title) || /\?\s*$/.test(title), 15, "Ajoute une tension : un « mais », un « pourquoi », un « pas X, mais Y ».");
-  add("specific", "Un élément concret (chiffre ou objet du quotidien)", /\d/.test(title) || /\b(assiette|ventre|week-end|logbook|fessiers?|faim|charges?|séance|séries?|protéines?|créatine|muscle|gras|poids|salle|diète|sèche|pas|repas|soir|matin)\b/i.test(title), 10, "Un chiffre ou un objet du quotidien rend le titre précis.");
+  add("specific", "Un élément concret (chiffre ou objet du quotidien)", /\d/.test(title) || /\b(assiette|ventre|week-end|logbook|fessiers?|faim|charges?|séance|séries?|protéines?|créatine|muscle|muscu|maison|haltères?|physique|gras|poids|salle|diète|sèche|pas|repas|soir|matin)\b/i.test(title), 10, "Un chiffre ou un objet du quotidien rend le titre précis.");
   add("simple_words", "Mots simples, aucun mot technique en tête", !TECH_WORDS.test(title) && !JARGON_BANNED.test(title), 10, "Remplace le mot technique par le mot du quotidien.");
   add("no_clickbait", "Aucune promesse mensongère ni mot d'appât", !CLICKBAIT.test(title), 10, "Retire les mots d'appât : le titre doit être tenu dans la vidéo.");
   const capsWords = (title.match(/\b[A-ZÉÈÀ]{2,}\b/g) ?? []).length;
@@ -217,59 +219,46 @@ export function generateTitles(input: TitleInput): TitleCandidate[] {
     if (t) out.push({ angle, text: t });
   };
 
-  // Moule des titres de référence : « Tu + situation, mais blocage ? + promesse courte ».
-  // Les fins tournent pour ne jamais répéter la même deux fois de suite.
+  // Formes des titres gardés par Emmanuel le 24/12/2026 : un avis, une question
+  // qu'elle se pose, « sans », « quand tu débutes ». Il a refusé les
+  // « Voici ce qui te bloque », « Voilà pourquoi » et « VRAIMENT ».
   if (pain) {
     const p = cap(pain);
-    push("curiosite", `${p} mais rien ne bouge ? Voici ce qui te bloque`);
-    push("curiosite", `${p} mais rien ne change ? Tout part de là…`);
-    push("curiosite", `${p} mais ça ne marche pas ? Voici ce qui te manque`);
+    push("curiosite", `${p} mais ton physique ne change pas ?`);
+    push("curiosite", `${p} et rien ne bouge ? Regarde d'abord ça`);
   }
-  if (pain && mistake) push("erreur", `${cap(pain)} ? Tu appliques probablement mal ${mistake.replace(/^(?:de |d')/, "")}`);
-  if (result) push("resultat", `Tu veux ${result} ? Voici comment faire VRAIMENT`);
-  if (result && n) push("resultat", `Tu veux ${result} ? Fais-le comme ça (${n} étapes)`);
-
-  // Curiosité
-  if (pain) push("curiosite", `${cap(pain)} et rien ne change ? Voilà pourquoi`);
-  if (pain && truth) push("curiosite", `${cap(pain)}, et pourtant ${truth}`);
-  if (subject) push("curiosite", `Ce qu'on te dit pas sur ${subject}`);
-  if (subject) push("curiosite", `Les nouvelles règles pour ${subject}`);
+  if (subject) push("curiosite", `Ce que personne te dit sur ${subject} quand tu débutes`);
   if (result) push("curiosite", `Pourquoi tu n'arrives pas à ${result.replace(/^(?:à )/, "")}`);
 
   // Résultat
   if (result) {
-    push("resultat", `La méthode la plus simple pour ${result}`);
-    push("resultat", `Comment ${result} sans te prendre la tête`);
-    push("resultat", `Donne-moi 10 minutes et tu sauras ${result}`);
+    push("resultat", `${cap(result)} quand tu débutes, c'est possible`);
+    push("resultat", `Comment ${result} sans y passer ta vie`);
   }
 
   // Erreur
   if (mistake) {
-    push("erreur", `Arrête de ${mistake}`);
-    push("erreur", `Ne fais surtout pas ça : ${mistake}`.replace(" : ", ", "));
+    push("erreur", `Tu vas à la salle ? Arrête de ${mistake}`);
+    push("erreur", result ? `T'as pas besoin de ${mistake} pour ${result}` : `T'as pas besoin de ${mistake} pour progresser`);
   }
-  if (n && subject) push("erreur", `Les ${n} erreurs qui bloquent ${subject}`);
+  if (n && subject) push("erreur", `Les ${n} erreurs que tout le monde fait avec ${subject}`);
 
-  // Contre-pied
+  // Contre-pied : un avis, dit à la première personne
   if (myth) {
-    push("contre_pied", `${cap(myth)} ? Voilà la vérité`);
-    push("contre_pied", `${cap(myth)}, c'est faux (et voilà pourquoi)`);
+    push("contre_pied", `${cap(myth)} ? Moi je pense pas`);
+    push("contre_pied", `Si tu vas à la salle, oublie « ${myth} »`);
   }
   if (mechanism && (result || subject)) push("contre_pied", `Si tu comprends pas ${mechanism}, tu comprends pas ${subject || result}`);
   if (myth && truth) push("contre_pied", `Tu penses que ${myth}. En vrai, ${truth}`);
-  if (pain && result) push("contre_pied", `Tu peux ${pain.replace(/^tu /i, "")}… et ne jamais ${result.replace(/^(?:à )/, "")}`);
 
   // Chiffre fermé
   if (n && subject) {
-    push("chiffre", `Il y a que ${n} raisons pour lesquelles ${subject}`);
-    push("chiffre", `${n} choses à savoir sur ${subject} (pas plus)`);
+    push("chiffre", `${n} questions sur ${subject} que t'oses pas poser`);
+    push("chiffre", `${n} choses à savoir sur ${subject} avant de commencer`);
   }
 
   // Filtre d'audience
-  if (audience) {
-    push("filtre", `${cap(audience)} ? Regarde ça`);
-    push("filtre", `Si ${audience}, cette vidéo est pour toi`);
-  }
+  if (audience) push("filtre", `Si ${audience}, commence par là`);
 
   const seen = new Set<string>();
   const scored: TitleCandidate[] = [];
@@ -414,7 +403,7 @@ export interface BlueprintSegment {
 
 export interface RetentionBeat {
   atSec: number;
-  kind: "relance" | "rappel_ressource" | "recap";
+  kind: "relance" | "rappel_ressource";
   idea: string;
 }
 
@@ -432,39 +421,41 @@ export function fmtTime(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
+/**
+ * Ce qui relance l'attention dans les vraies vidéos : quelque chose de neuf,
+ * jamais une formule (« retiens bien », « je m'explique », « ça change tout »).
+ */
 const RELANCE_IDEAS = [
-  "Regarde bien ce calcul.",
-  "Note ce chiffre, tu vas t'en resservir dans 2 minutes.",
-  "Et là, tu dois te dire : pourquoi ? Je m'explique.",
-  "Mets pause et fais-le maintenant, je t'attends.",
-  "Jusqu'ici on a parlé de A. Et là, le nerf de la guerre : B.",
-  "Et ça, ça change tout.",
-  "Dernière pièce du puzzle.",
+  "La question qu'elle se pose à cet endroit, dite avec ses mots.",
+  "Un exemple avec un vrai chiffre.",
+  "Ton avis, dit franchement.",
+  "Un moment de l'histoire où ça se passe mal.",
+  "Un cas où ton conseil ne marche pas.",
+  "Un geste qu'elle peut faire tout de suite.",
 ];
 
 /**
  * Chronologie d'une vidéo longue : hook 0-30 s, promesse, plan, N parties,
- * récap, une seule suite à la fin ; avec une relance toutes les 2 à 3 minutes, la
+ * une seule suite à la fin, sans récap ; avec du neuf toutes les 2 à 3 minutes, la
  * première chose utile avant une minute, et
- * la ressource donnée au premier tiers.
+ * l'appli montrée au premier tiers.
  */
 export function buildVideoBlueprint(input: { durationMin?: number; parts?: number }): VideoBlueprint {
-  const durationMin = Math.min(16, Math.max(8, input.durationMin ?? 12));
+  const durationMin = Math.min(16, Math.max(5, input.durationMin ?? 7));
   const parts = Math.min(6, Math.max(3, Math.round(input.parts ?? 4)));
   const durationSec = Math.round(durationMin * 60);
   const totalWords = Math.round(durationSec * WORDS_PER_SECOND);
   const hookEnd = 30;
   const promiseEnd = 60;
-  const recapLen = 60;
   const endLen = 45;
   const bodyStart = promiseEnd;
-  const bodyEnd = durationSec - recapLen - endLen;
+  const bodyEnd = durationSec - endLen;
   const partLen = (bodyEnd - bodyStart) / parts;
   const w = (a: number, b: number) => Math.round((b - a) * WORDS_PER_SECOND);
 
   const segments: BlueprintSegment[] = [
     { id: "hook", label: "Hook", startSec: 0, endSec: hookEnd, words: w(0, hookEnd), note: "Une douleur précise ou une question, avec les mots du spectateur. Jamais « aujourd'hui on va parler de », jamais « salut c'est » en première phrase. La promesse du titre est tenue dans les 5 premières secondes, dite et montrée à l'image (l'aperçu muet en survol doit déjà dire de quoi parle la vidéo). Le meilleur plan de la vidéo (résultat, démonstration) apparaît ici, pas seulement plus loin." },
-    { id: "promesse", label: "Présentation et première chose utile", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec, la ressource gratuite en description. Pas de plan récité ni de « reste jusqu'au bout » : dis ce qu'elle saura faire, et donne une première chose utile avant la fin de la première minute. Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Au moins une question laissée ouverte (une contradiction posée à voix haute, une réponse annoncée puis coupée). Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. Dis pour qui est la vidéo, et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »). L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
+    { id: "promesse", label: "Présentation et première chose utile", startSec: hookEnd, endSec: promiseEnd, words: w(hookEnd, promiseEnd), note: "Une phrase de présentation, ce que la personne repart avec. Pas de plan récité ni de « reste jusqu'au bout » : dis ce qu'elle saura faire, et donne une première chose utile avant la fin de la première minute. Juste assez de contexte pour qu'elle s'y intéresse, le reste plus tard. Ce qui rend cette vidéo différente des autres sur le sujet : le métier montré, le travail derrière, la preuve montrée tôt. Dis pour qui est la vidéo, et rassure celle qui doute (« même si t'as jamais mis un pied à la salle »). L'intro complète tient en 45 secondes au plus. Une nuance si besoin." },
   ];
   for (let i = 0; i < parts; i++) {
     const a = Math.round(bodyStart + i * partLen);
@@ -478,8 +469,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
       note: "Le problème, ce qui se passe vraiment, que faire. Un exemple chiffré vérifiable, une transition qui donne envie de la suite.",
     });
   }
-  segments.push({ id: "recap", label: "Récapitulatif", startSec: bodyEnd, endSec: bodyEnd + recapLen, words: w(bodyEnd, bodyEnd + recapLen), note: "« Donc si je devais récapituler » : une phrase par partie, puis la phrase règle." });
-  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd + recapLen, endSec: durationSec, words: w(bodyEnd + recapLen, durationSec), note: "Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, un geste à faire tout de suite. L'abonnement en une phrase au plus. La question va dans le commentaire épinglé." });
+  segments.push({ id: "fin", label: "Une seule suite", startSec: bodyEnd, endSec: durationSec, words: w(bodyEnd, durationSec), note: "Pas de récap de la vidéo : au plus 2 choses à faire, dans l'ordre, et la phrase du début redite. Une seule direction. Si la vidéo qui suit est déjà en ligne : « Aujourd'hui t'as réglé X. Il reste Y, et je te le montre dans cette vidéo juste ici. » Sinon, l'appli (lien dans la description). L'abonnement en une phrase au plus. La question va dans le commentaire épinglé, l'audit reste dans la description." });
 
   const beats: RetentionBeat[] = [];
   let ri = 0;
@@ -487,8 +477,7 @@ export function buildVideoBlueprint(input: { durationMin?: number; parts?: numbe
     beats.push({ atSec: t, kind: "relance", idea: RELANCE_IDEAS[ri % RELANCE_IDEAS.length] });
     ri++;
   }
-  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Au premier tiers, là où il reste du monde et où elle te fait déjà confiance, juste après un moment de forte valeur. Tu donnes la suite logique de ce que tu viens d'expliquer : où se trouve le guide et pourquoi il sert à cet endroit précis de la vidéo, dit avec des mots propres à ce sujet." });
-  beats.push({ atSec: bodyEnd, kind: "recap", idea: "Récap et phrase règle." });
+  beats.push({ atSec: Math.round(durationSec / 3), kind: "rappel_ressource", idea: "Montre l'appli au moment où elle se demande comment faire ça chez elle, une seule fois, avec des mots propres à ce sujet." });
   beats.sort((a, b) => a.atSec - b.atSec);
 
   return { durationSec, totalWords, segments, beats };
@@ -514,14 +503,14 @@ function wordCount(s: string): number {
 // réseaux du coach, jamais un guide ni un appel (Emmanuel, 26/12/2026).
 
 export const YT_LINKS = {
-  app: "https://ep-coaching.vercel.app",
+  app: APP_URL,
   instagram: "https://www.instagram.com/santamariasanchezep_/",
   tiktok: "https://www.tiktok.com/@santamariasanchez_",
   threads: "https://www.threads.com/@santamariasanchezep_",
 };
 
 export interface DescriptionInput {
-  /** La question de la débutante, avec les mots qu'elle tape. */
+  /** La question d'un débutant, avec les mots qu'il tape. */
   question: string;
   /** La réponse en une phrase, comme elle est dite dans la vidéo. */
   answer: string;
@@ -555,7 +544,7 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
     { id: "app_first", ok: /^https:\/\/ep-coaching\.vercel\.app\/?$/.test(lines[0] ?? ""), text: "La première ligne est le lien de l'appli." },
-    { id: "question", ok: /\?$/.test(lines[1] ?? ""), text: "La deuxième ligne est la question de la débutante." },
+    { id: "question", ok: /\?$/.test(lines[1] ?? ""), text: "La deuxième ligne est la question d'un débutant." },
     { id: "answer", ok: !!lines[2] && !/https?:\/\//.test(lines[2]), text: "La troisième ligne est ta réponse, comme dans la vidéo." },
     { id: "only_links", ok: links.every((l) => allowed.test(l)), text: "Les seuls liens sont l'appli et tes réseaux." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret long, de « lien en bio » ni de chapitres horodatés." },
@@ -598,12 +587,14 @@ const AUDIENCE = /(?:filles?|femmes?|celles?|gens|personnes?) qui (?:d[ée]but|c
 const END_ASKS: { label: string; re: RegExp }[] = [
   { label: "abonnement", re: /abonne[- ]toi|t'abonner/i },
   { label: "commentaire", re: /en commentaires?|dans les commentaires|laisse[- ]moi un commentaire/i },
-  { label: "guide", re: /(?:guide|quiz|test|checklist)[^.]*description|description[^.]*(?:guide|quiz|test|checklist)/i },
+  { label: "appli", re: /appli[^\n]*description/i },
   { label: "appel", re: /r[ée]server (?:un|ton|une) |audit (?:gratuit|strat[ée]gique)/i },
   { label: "partage", re: /envoie[- ]lui|partage cette vid[ée]o/i },
   { label: "vidéo suivante", re: /vid[ée]o (?:qui s'affiche|juste ici|juste l[àa])/i },
 ];
-const RELANCE = /regarde bien|retiens bien|retiens (?:ça|ces|celle|celui)|[ée]coute bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
+/** Du neuf : une question, un chiffre, un avis, un exemple, un geste ou l'histoire qui avance. Les formules de relance ne comptent plus. */
+const RELANCE = /\?|\d|\bmoi je\b|\bun jour\b|\bau bout de\b|à ce moment-là|\bet là\b|par exemple|imagine que|\bessaie\b|\bfais le test\b/i;
+const RELANCE_FORMULE = /regarde bien|retiens bien|retiens (?:ça|ces|celle|celui)|[ée]coute bien|mets pause|note-le|note ça|ça change tout|dernière pièce|nerf de la guerre|tu dois te dire|je m'explique|on change de|maintenant,? (?:passons|on passe)|jusqu'ici on a parl[ée]|avant ça|hyper important|ce passage est important|tu sais ce que je fais/i;
 
 interface Para {
   text: string;
@@ -635,6 +626,27 @@ export function titleKeywords(title: string): string[] {
 /** Un élément concret : un nombre, un exemple, une situation à imaginer. */
 const CONCRETE_RE = /\d|par exemple|imagine|prenons|concr[èe]tement|exemple :|\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|cent|mille)\s+(?:kilos?|grammes?|calories?|s[ée]ries?|s[ée]ances?|minutes?|pas|jours?|semaines?|mois|r[ée]p[ée]titions?|repas)/i;
 
+const plainWords = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").split(/[^a-z0-9]+/).filter(Boolean);
+
+/**
+ * La phrase de la vidéo : 7 mots d'affilée de l'ouverture, redits 2 fois après
+ * elle, dont une dans le dernier cinquième. C'est ce qu'elle retient. Rien si
+ * elle n'est pas redite.
+ */
+export function centralPhrase(content: string, size = 7): string | null {
+  const w = plainWords(content);
+  const opening = Math.round(w.length * 0.15);
+  const end = Math.round(w.length * 0.8);
+  const same = (i: number, j: number) => { for (let k = 0; k < size; k++) if (w[i + k] !== w[j + k]) return false; return true; };
+  for (let i = 0; i + size <= opening; i++) {
+    let again = 0;
+    let last = -1;
+    for (let j = opening; j + size <= w.length; j++) if (same(i, j)) { again++; last = j; }
+    if (again >= 2 && last >= end) return w.slice(i, i + size).join(" ");
+  }
+  return null;
+}
+
 export function analyzeYoutubeScript(input: { content: string | null | undefined; durationSec?: number | null; title?: string | null }): ScriptAnalysis {
   const content = (input.content ?? "").trim();
   const paras = toParas(content);
@@ -651,7 +663,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const openingPara = paras[0]?.text ?? "";
 
   // 1. Hook
-  add("hook_open", "Ouverture sur une douleur ou une question, pas sur une formule d'accueil", !BANNED_OPENINGS.test(openingPara), BANNED_OPENINGS.test(openingPara) ? "Ouvre sur la douleur du spectateur, jamais « salut », « aujourd'hui » ou ta présentation." : "", 12);
+  add("hook_open", "Ouverture sur ton avis, une question ou un fait, pas sur une formule d'accueil", !BANNED_OPENINGS.test(openingPara), BANNED_OPENINGS.test(openingPara) ? "Ouvre sur ce que tu penses ou sur ce qu'elle vit, jamais « salut », « aujourd'hui » ou ta présentation." : "", 12);
 
   // 1 bis. Le titre est confirmé tout de suite (doctrine créateur : la promesse
   // du titre et de la miniature doit être confirmée dès les premières secondes).
@@ -670,7 +682,7 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
 
   // 2. Promesse + plan dans les 90 premières secondes
   const early = textBetween(0, Math.round(90 * WORDS_PER_SECOND));
-  add("promise", "Promesse claire (« dans cette vidéo, je te montre... ») dans les 90 premières secondes", /dans cette vid[ée]o|l'objectif de cette vid[ée]o|voilà ce que tu vas|à la fin,? tu (?:sauras|auras)|je vais te (?:montrer|donner|dire|expliquer)|tu vas (?:comprendre|voir|repartir)/i.test(early), "Dis concrètement ce que la personne repart avec.", 10);
+  add("promise", "Elle sait avec quoi elle repart dans les 90 premières secondes", /dans cette vid[ée]o|je te (?:dis|donne|montre|r[ée]ponds)|je r[ée]ponds|l'objectif de cette vid[ée]o|voilà ce que tu vas|à la fin,? tu (?:sauras|auras)|je vais te (?:montrer|donner|dire|expliquer|raconter)|tu vas (?:comprendre|voir|repartir)/i.test(early), "Dis concrètement ce que la personne repart avec.", 10);
   // 2 ter. L'intro donne, elle n'annonce pas (méthode du 23/12) : ni plan récité,
   // ni « reste jusqu'au bout », ni demande d'abonnement avant la première minute.
   const intro = textBetween(0, Math.round(60 * WORDS_PER_SECOND));
@@ -684,11 +696,25 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const closeLoop = LOOP_CLOSE.test(textBetween(wordsAt(0.45), words));
   add("loop_close", "La boucle est refermée avant la fin", !openLoop || closeLoop, openLoop && !closeLoop ? "Tu as ouvert une boucle : referme-la (« le point que je t'avais annoncé »)." : "", 6);
 
-  // 4. L'appli proposée une seule fois, au milieu. Jamais un guide au centre.
-  const mid = textBetween(wordsAt(0.3), wordsAt(0.7));
-  add("resource_mid", "L'appli est proposée une fois, au milieu", /description/i.test(mid), "Juste après un moment de forte valeur, dis ce que l'appli fait pour elle à ce moment-là : « le lien est en description ».", 8);
+  // 4. L'appli est citée quand elle sert, une fois, jamais un guide (un guide ne s'ouvre qu'avec le lien envoyé en DM)
+  const linkAt = paras.filter((p) => /description/i.test(p.text)).length;
+  add("resource", "L'appli est citée 2 fois au plus, au moment où elle sert", linkAt <= 2, linkAt > 2 ? "Le lien en description revient trop souvent : une fois suffit." : "", 8);
 
-  // 5. Relances : pas plus de 3 minutes sans relance
+  // 4 ter. L'appli est proposée au milieu, juste après un conseil utile (26/12/2026) :
+  // à la toute fin, une bonne partie des gens est déjà partie.
+  if (words >= 600) {
+    const spots = paras.filter((p) => /appli[^\n]*description/i.test(p.text)).map((p) => (p.startWord + p.words / 2) / words);
+    const middle = spots.some((x) => x >= 0.25 && x <= 0.75);
+    add("app_middle", "L'appli est proposée au milieu de la vidéo, après un conseil utile", middle, middle ? "" : spots.length ? "L'appli n'arrive qu'au début ou à la fin : propose-la au milieu, juste après le conseil qu'elle règle, en 2 phrases, puis reprends la vidéo." : "La vidéo ne propose jamais l'appli : ajoute 2 phrases au milieu, juste après le conseil qu'elle règle, puis reprends la vidéo.", 8);
+  }
+
+  // 4 bis. La phrase de la vidéo revient mot pour mot : au début, au milieu, avant la fin.
+  if (words >= 600) {
+    const refrain = centralPhrase(content);
+    add("refrain", "La phrase de la vidéo est redite mot pour mot au milieu et avant la fin", !!refrain, refrain ? "" : "Choisis la phrase qu'elle doit garder, celle de ton ouverture, et redis-la telle quelle au milieu et juste avant la fin.", 8);
+  }
+
+  // 5. Du neuf : pas plus de 90 secondes sans question, chiffre, exemple ou avis
   const markers: number[] = [0];
   for (const p of paras) if (RELANCE.test(p.text) || MARKER_RE.test(p.text) || LOOP_OPEN.test(p.text) || RECAP_RE.test(p.text.slice(0, 120)) || /petite parenth[èe]se|description|si tu ne retiens qu'une chose|ton devoir/i.test(p.text)) markers.push(p.startWord);
   markers.push(words);
@@ -698,7 +724,10 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
     if (markers[i] - markers[i - 1] > longest) { longest = markers[i] - markers[i - 1]; longestAt = markers[i - 1]; }
   }
   const longestSec = Math.round(longest / WORDS_PER_SECOND);
-  add("relances", "Une relance au moins toutes les 3 minutes", longestSec <= 180, longestSec > 180 ? `Plus longue stretch sans relance : ${fmtTime(longestSec)}. Ajoute un « regarde bien », un « retiens ça » ou une transition qui donne envie.` : "", 14);
+  add("relances", "Du neuf au moins toutes les 90 secondes", longestSec <= 90, longestSec > 90 ? `${fmtTime(longestSec)} sans rien de neuf : ajoute une question qu'elle se pose, un exemple ou ton avis.` : "", 14);
+
+  const formules = content.match(new RegExp(RELANCE_FORMULE.source, "gi")) ?? [];
+  add("formules", "Aucune formule de relance toute faite", formules.length <= 1, formules.length > 1 ? `${formules.length} formules (« ${Array.from(new Set(formules.map((f) => f.toLowerCase()))).slice(0, 3).join(" », « ")} ») : enlève-les, dis directement la suite.` : "", 6);
 
   // 5 bis. Des exemples concrets dans chaque tiers de la vidéo (doctrine : détails observables).
   if (words >= 600) {
@@ -713,11 +742,12 @@ export function analyzeYoutubeScript(input: { content: string | null | undefined
   const prior = body.match(PRIOR_VIEWING);
   add("standalone", "La vidéo se comprend seule, sans avoir vu les précédentes", !prior, prior ? `« ${prior[0]} » suppose qu'elle a vu tes vidéos d'avant. Cette vidéo est peut-être la seule qu'elle verra : redonne le contexte en une phrase.` : "", 6);
 
-  // 6. Récap et fin
-  add("recap", "Récapitulatif (« donc si je devais récapituler »)", /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words)), "Une phrase par partie, puis la phrase règle.", 6);
+  // 6. Fin
+  const recap = /r[ée]capitul|si tu ne retiens qu'une chose|si tu dois retenir|en r[ée]sum[ée]/i.test(textBetween(wordsAt(0.7), words));
+  add("recap", "La fin ne répète pas la vidéo", !recap, recap ? "Enlève le récap : elle vient de l'entendre. Finis sur un geste à faire." : "", 6);
   const end = textBetween(wordsAt(0.88), words);
   const asks = END_ASKS.filter((a) => a.re.test(end)).map((a) => a.label);
-  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante, et l'abonnement en une phrase. La question va en commentaire épinglé.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou un geste à faire tout de suite." : "", 6);
+  add("end_asks", "Une seule suite en fin de vidéo (2 demandes au plus)", asks.length >= 1 && asks.length <= 2, asks.length > 2 ? `${asks.length} demandes à la suite (${asks.join(", ")}) : garde la vidéo suivante ou l'appli, et l'abonnement en une phrase. La question va en commentaire épinglé.` : asks.length === 0 ? "Donne une suite : la vidéo qui règle le problème d'après, ou l'appli." : "", 6);
 
   // 9. Règles de marque
   const issues = checkVocabulary(content).filter((i) => !i.why.startsWith("Interdit (sauf pour la dénoncer)"));
@@ -746,6 +776,8 @@ export interface ClipPlan {
   /** 4 titres hook (texte à l'écran), 3 à 7 mots, sans ponctuation. */
   hooks: string[];
   description: string;
+  /** Le début de la vidéo, à publier tel quel : rien à refilmer. */
+  intro?: true;
 }
 
 function sentences(text: string): string[] {
@@ -788,40 +820,49 @@ export function clipHooks(text: string): string[] {
   return out;
 }
 
-function clipDescription(text: string): string {
-  const short = sentences(text).map(stripPunct).filter((s) => { const n = s.split(/\s+/).length; return n >= 4 && n <= 12; });
-  const body = short.slice(0, 2).join("\n");
-  return ["Abonne toi", body, CLIP_CTA].filter(Boolean).join("\n");
+/** Les derniers mots d'un passage : l'endroit exact où couper au montage. */
+export function lastWords(text: string, n = 6): string {
+  return text.trim().replace(/[\s«»".!?…]+$/, "").split(/\s+/).slice(-n).join(" ").replace(/^[«»",;:]\s*/, "");
 }
 
-/** Passages de 30 à 60 secondes à sortir en reels, avec 4 titres hook et la description. */
+/** Une seule demande, puis la ligne d'abonnement de tous les reels. */
+const CLIP_DESCRIPTION = `${CLIP_CTA}\n\n${REEL_CAPTION_FOLLOW}`;
+
+/** Un reel dure entre 1 et 2 minutes (décision d'Emmanuel, 24/12/2026), un extrait aussi. */
+const CLIP_WORDS = { min: Math.round(60 * 2.6), max: Math.round(120 * 2.6) };
+
+/**
+ * Passages de 1 à 2 minutes à sortir en reels, avec 4 titres hook et la légende.
+ * Le premier est le début de la vidéo, coupé pendant qu'elle attend la suite.
+ */
 export function deriveClips(content: string | null | undefined, durationSec?: number | null, max = 6): ClipPlan[] {
   const paras = toParas((content ?? "").trim());
   const total = paras.reduce((n, p) => n + p.words, 0);
   if (total < 400) return [];
   const duration = durationSec && durationSec > 60 ? durationSec : Math.round(total / WORDS_PER_SECOND);
+  let introEnd = 0;
+  for (let words = 0; introEnd < paras.length && words < CLIP_WORDS.min; introEnd++) words += paras[introEnd].words;
   const candidates: { start: number; end: number; score: number }[] = [];
-  for (let i = 0; i < paras.length; i++) {
+  for (let i = introEnd; i < paras.length - 3; i++) { // la fin porte les demandes
     const p = paras[i];
-    if (i === 0 || i >= paras.length - 3) continue; // l'intro et la fin portent les demandes
-    if (/description|abonne|r[ée]capitul/i.test(p.text)) continue;
+    if (/description|abonne|r[ée]capitul|je suis coach/i.test(p.text)) continue; // ni les demandes ni la présentation
     let words = 0;
     let end = i;
-    while (end < paras.length && words < 90) {
+    while (end < paras.length && words < CLIP_WORDS.min) {
       if (/description|abonne|r[ée]capitul/i.test(paras[end].text)) break;
       words += paras[end].words;
       end++;
     }
-    if (words < 60 || words > 170) continue;
+    if (words < CLIP_WORDS.min || words > CLIP_WORDS.max) continue;
     const text = paras.slice(i, end).map((q) => q.text).join(" ");
     const sc = sentences(text).reduce((n, s) => n + punch(s), 0) + (MARKER_RE.test(p.text) ? 3 : 0);
     candidates.push({ start: i, end, score: sc });
   }
-  const chosen: { start: number; end: number }[] = [];
+  const chosen: { start: number; end: number }[] = [{ start: 0, end: introEnd }];
   for (const c of candidates.sort((a, b) => b.score - a.score)) {
+    if (chosen.length >= max) break;
     if (chosen.some((x) => c.start < x.end && c.end > x.start)) continue;
     chosen.push(c);
-    if (chosen.length === max) break;
   }
   chosen.sort((a, b) => a.start - b.start);
   return chosen.map((c, idx) => {
@@ -834,7 +875,8 @@ export function deriveClips(content: string | null | undefined, durationSec?: nu
       seconds: Math.round(w / 2.6),
       text,
       hooks: clipHooks(text),
-      description: clipDescription(text),
+      description: CLIP_DESCRIPTION,
+      ...(c.start === 0 ? { intro: true as const } : {}),
     };
   });
 }
@@ -847,14 +889,6 @@ export interface ChecklistItem {
   label: string;
 }
 
-export const CHECKLIST_GROUPS: { id: ChecklistItem["group"]; label: string }[] = [
-  { id: "avant", label: "Avant de tourner" },
-  { id: "tournage", label: "Tournage et montage" },
-  { id: "publication", label: "Publication" },
-  { id: "apres", label: "48 heures après" },
-  { id: "recyclage", label: "Recyclage" },
-];
-
 export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "filtre_offre", group: "avant", label: "Filtre avant tout : ce sujet la rapproche d'un pas de ce que le coaching lui apporte (perdre du gras, se muscler, être à l'aise à la salle). Sinon on ne tourne pas, même si l'idée est tendance" },
   { id: "rates_regardes", group: "avant", label: "Les vidéos ratées du même format regardées aussi, pas seulement celles qui ont percé : ce qui change entre les 2 est noté" },
@@ -863,15 +897,15 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "structure_choisie", group: "avant", label: "Structure Y choisie, différente des dernières vidéos (Journal de rotation)" },
   { id: "packaging_avant", group: "avant", label: "Titre et miniature décidés AVANT le script : c'est la promesse, la vidéo la tient" },
   { id: "criteres_acceptation", group: "avant", label: "Critères d'acceptation écrits : tout ce qui doit être vrai à la fin pour que le titre soit vrai (ils décident aussi du style de montage)" },
-  { id: "guide_existe", group: "avant", label: "Le guide gratuit existe et prolonge exactement la vidéo" },
+  { id: "guide_existe", group: "avant", label: "La fin mène à la vidéo suivante ou à l'appli, jamais à un guide" },
   { id: "miniature_ab", group: "avant", label: "2 miniatures A et B pensées (une seule variable qui change)" },
   { id: "brief_miniature", group: "avant", label: "Brief miniature écrit avant le tournage : les plans à prendre le jour J, plusieurs photos par concept (angles, expressions), jamais une capture choisie après coup" },
-  { id: "relances_filmees", group: "tournage", label: "Les relances sont dites (une toutes les 2 à 3 minutes) et la boucle est refermée" },
-  { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque relance" },
+  { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
+  { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque nouvelle idée" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
   { id: "description_collee", group: "publication", label: "Description collée : appli en première ligne, puis seulement tes réseaux" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
-  { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la ressource gratuite" },
+  { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
   { id: "journal_rotation", group: "publication", label: "Ligne ajoutée au Journal de rotation" },
   { id: "retention_lue", group: "apres", label: "Courbe de rétention regardée : à quel moment ça décroche, et pourquoi" },
@@ -886,6 +920,15 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "mailing", group: "recyclage", label: "Mentionnée dans le prochain mailing" },
 ];
 
+/** Les gestes du jour de mise en ligne, affichés dans la fiche du script. Mêmes ids que la liste complète. */
+export const PUBLISH_STEPS: { id: string; label: string }[] = [
+  { id: "miniature_posee", label: "Miniature posée" },
+  { id: "description_collee", label: "Description collée : appli en première ligne, puis seulement tes réseaux" },
+  { id: "commentaire_epingle", label: "Commentaire épinglé avec la question de la vidéo" },
+  { id: "playlist_fin", label: "Écran de fin vers une seule vidéo" },
+  { id: "clips_poses", label: "3 extraits sortis en reels" },
+];
+
 // ── Plan vidéo enregistré (colonne coach_scripts.video_plan) ─────────────
 
 export interface VideoPlan {
@@ -896,6 +939,8 @@ export interface VideoPlan {
   titles?: string[];
   thumbA?: string;
   thumbB?: string;
+  /** Phrases fortes du script, coupées pour passer en tout premier au montage. */
+  opening?: string[];
   checklist?: Record<string, boolean>;
 }
 
@@ -918,6 +963,10 @@ export function cleanVideoPlan(raw: unknown): VideoPlan {
   if (thumbA) plan.thumbA = thumbA;
   const thumbB = str(r.thumbB, 400);
   if (thumbB) plan.thumbB = thumbB;
+  if (Array.isArray(r.opening)) {
+    const opening = r.opening.filter((t): t is string => typeof t === "string").map((t) => t.trim().slice(0, 300)).filter(Boolean).slice(0, OPENING_MAX);
+    if (opening.length) plan.opening = opening;
+  }
   if (r.checklist && typeof r.checklist === "object") {
     const known = new Set(PUBLISH_CHECKLIST.map((c) => c.id));
     const list: Record<string, boolean> = {};
@@ -927,14 +976,31 @@ export function cleanVideoPlan(raw: unknown): VideoPlan {
   return plan;
 }
 
+/**
+ * L'ouverture au montage : 3 ou 4 phrases fortes prises plus loin dans la vidéo
+ * et passées avant tout le reste. Elles sont coupées dans la prise, donc elles
+ * doivent exister mot pour mot dans le script (25/12/2026).
+ */
+export const OPENING_MAX = 4;
+
+const flat = (t: string) => t.replace(/[’‘]/g, "'").replace(/[\s\u00a0\u202f]+/g, " ").trim().toLowerCase();
+
+/** Moment où chaque phrase est dite. Une phrase absente du script n'est pas rendue. */
+export function openingCuts(opening: string[] | undefined, content: string | null | undefined): { text: string; atSec: number }[] {
+  const body = flat(content ?? "");
+  return (opening ?? []).flatMap((text) => {
+    const at = body.indexOf(flat(text));
+    if (!flat(text) || at < 0) return [];
+    return [{ text, atSec: Math.round((body.slice(0, at).match(/\S+/g)?.length ?? 0) / WORDS_PER_SECOND) }];
+  });
+}
+
 /** Cases cochées automatiquement à partir de ce que le Studio sait déjà. */
 export function autoChecklist(input: { title: string; description: string | null | undefined; content: string | null | undefined; plan: VideoPlan }): Record<string, boolean> {
   const auto: Record<string, boolean> = {};
   if (scoreTitle(input.title).score >= 70) auto.titre_choisi = true;
   if (input.plan.structure) auto.structure_choisie = true;
   if (input.plan.thumbA && input.plan.thumbB) auto.miniature_ab = true;
-  const desc = checkDescription(input.description);
-  if (desc.filter((d) => d.id !== "hashtags").every((d) => d.ok)) auto.description_collee = true;
   const a = analyzeYoutubeScript({ content: input.content, title: input.title });
   if (a.checks.find((c) => c.id === "loop_close")?.ok && a.checks.find((c) => c.id === "relances")?.ok) auto.relances_filmees = true;
   return auto;
@@ -955,9 +1021,7 @@ export interface JournalRow {
   "Script id": string;
 }
 
-export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; sourceReference?: string | null; plan: VideoPlan }): JournalRow {
-  const ref = input.sourceReference ?? "";
-  const m = ref.match(/lead_magnets:(\d{3,4})/);
+export function journalRow(input: { id: string; title: string; pillar?: string | null; contentFormat?: string | null; plan: VideoPlan }): JournalRow {
   return {
     Sujet: input.title,
     Plateforme: "youtube",
@@ -967,7 +1031,7 @@ export function journalRow(input: { id: string; title: string; pillar?: string |
     "ID hook": input.plan.hookId ?? "",
     Pilier: input.pillar ?? "",
     "Source d'inspiration": "",
-    Appel: m ? m[1] : "description",
+    Appel: "description",
     "Script id": input.id,
   };
 }

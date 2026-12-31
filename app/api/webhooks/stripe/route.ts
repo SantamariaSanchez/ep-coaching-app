@@ -8,6 +8,8 @@ import { notifyUser } from "@/lib/notify";
 import { rewardReferrerForNewPayment, applyPendingRewardsFor } from "@/lib/referral-rewards";
 import { logStripeCoachingPayment, logStripeRenewalPayment } from "@/lib/coach-finance-stripe-import";
 import { recordPayment } from "@/lib/staff-automation";
+import { isGuideSession } from "@/lib/guide-sale";
+import { deliverPaidGuide } from "@/lib/guide-sale-server";
 import { STRIPE_PRICE_TO_PRODUCT, type ProductKey } from "@/lib/stripe-products";
 
 // Reconnaît le produit payé à partir de son Price ID (voir
@@ -54,15 +56,26 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
 
   switch (event.type) {
+    // Prélèvement : Stripe confirme la commande d'abord (« unpaid »), l'argent
+    // quelques jours après avec async_payment_succeeded. Même traitement.
+    case "checkout.session.async_payment_succeeded":
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
+
+      // Un guide à l'unité (lib/guide-sale.ts) : livré ici même si l'onglet a été
+      // fermé après le paiement. Ni accès à l'appli, ni suivi de cliente.
+      if (isGuideSession(session)) {
+        await deliverPaidGuide(session);
+        break;
+      }
 
       // Espace équipe (lib/staff-automation.ts) : vente closée chez le
       // closer et le setter, écriture en trésorerie, suivi des 30 premiers
       // jours. Vaut AUSSI pour un paiement fait via un lien envoyé à la main
       // par un closer, sans compte dans l'appli (pas de client_reference_id) :
       // avant, ce cas s'arrêtait juste en dessous sans rien enregistrer.
-      if (session.payment_status === "paid" || session.payment_status === "no_payment_required") {
+      const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+      if (paid) {
         await recordPayment({
           externalId: session.id,
           email: session.customer_details?.email ?? session.customer_email ?? null,
@@ -89,6 +102,19 @@ export async function POST(request: Request) {
         .select("role, full_name, email, coach_id")
         .eq("id", userId)
         .single();
+
+      // Pas encore payé : on relie le compte Stripe au profil, sans ouvrir
+      // l'accès. La confirmation du paiement repasse ici, ou par
+      // customer.subscription.updated.
+      if (!paid) {
+        await admin
+          .from("profiles")
+          .update(profile?.role === "coach"
+            ? { platform_stripe_customer_id: stripeCustomerId, platform_stripe_subscription_id: stripeSubscriptionId }
+            : { stripe_customer_id: stripeCustomerId, stripe_subscription_id: stripeSubscriptionId })
+          .eq("id", userId);
+        break;
+      }
 
       if (profile?.role === "coach") {
         // Formule payée (Standard 20 € ou Premium 200 €), lue sur le Price :

@@ -10,6 +10,8 @@ import { rescaleActiveDietPlanToTargets } from "./diet-plan-actions";
 import { after } from "next/server";
 import { getEatingRelation } from "@/lib/eating-safety-server";
 import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { MATERNITY_COACH_MESSAGE } from "@/lib/maternity";
+import { getMaternity } from "@/lib/maternity-server";
 import { applyCalorieDelta } from "@/lib/coaching-adjustments";
 import { ADJUSTMENT_RULES } from "@/lib/coaching-knowledge";
 import type { NutritionProfile } from "@/utils/nutrition";
@@ -154,6 +156,7 @@ export async function applyCalorieAdjustment(clientId: string, deltaKcal: number
     if (delta < 0) {
       const relation = await getEatingRelation(clientId);
       if (eatingSafetyLevel(relation) !== "clear") return { error: "Aucune baisse de calories pour ce profil." };
+      if (await getMaternity(clientId)) return { error: MATERNITY_COACH_MESSAGE };
     }
     if (p.height == null || p.age == null || p.tdee == null || p.bmr == null || !p.gender) {
       return { error: "Profil nutrition incomplet : ouvre le calculateur pour le compléter." };

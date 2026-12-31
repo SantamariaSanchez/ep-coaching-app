@@ -7,8 +7,9 @@ import { Target, Pencil, Save } from "lucide-react";
 import type { TargetDef } from "@/lib/staff-playbooks";
 import { setMyTargets } from "@/app/equipe/actions";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
-const fmt = (t: TargetDef, v: number) => (t.unit === "eur" ? `${Math.round(v).toLocaleString("fr-FR")} €` : Math.round(v).toLocaleString("fr-FR"));
+const fmt = (t: TargetDef, v: number) => (t.unit === "eur" ? `${frNumber(Math.round(v))} €` : frNumber(Math.round(v)));
 
 export default function TargetsCard({
   defs,

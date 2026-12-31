@@ -33,7 +33,7 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           padding: 24,
-          background: "#0D0000",
+          background: "#FDF5F6",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -43,28 +43,16 @@ export default function GlobalError({
             width: "100%",
             padding: "36px 28px",
             textAlign: "center",
-            background: "rgba(24,2,2,0.72)",
-            border: "1px solid rgba(224,30,30,0.2)",
-            borderRadius: 20,
+            background: "#FFFFFF",
+            border: "1px solid #F3D9E2",
+            borderRadius: 24,
           }}
         >
-          <p
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              color: "rgba(224,30,30,0.7)",
-              marginBottom: 10,
-            }}
-          >
-            {t("Un imprévu")}
-          </p>
           <h1
             style={{
               fontSize: 20,
-              fontWeight: 700,
-              color: "#F5EDED",
+              fontWeight: 600,
+              color: "#29141E",
               marginBottom: 10,
             }}
           >
@@ -72,8 +60,8 @@ export default function GlobalError({
           </h1>
           <p
             style={{
-              fontSize: 13.5,
-              color: "rgba(245,237,237,0.5)",
+              fontSize: 14.5,
+              color: "#7A5F6B",
               lineHeight: 1.6,
               marginBottom: 28,
             }}
@@ -88,10 +76,10 @@ export default function GlobalError({
               padding: "12px 20px",
               borderRadius: 999,
               border: "none",
-              background: "#E01E1E",
+              background: "#C43D6E",
               color: "#fff",
-              fontWeight: 700,
-              fontSize: 13,
+              fontWeight: 600,
+              fontSize: 15,
               cursor: "pointer",
             }}
           >

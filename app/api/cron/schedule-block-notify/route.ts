@@ -1,10 +1,12 @@
+import { PROGRAM_BLOCK_ICONS, awayUntil } from "@/lib/away";
 import { NextResponse } from "next/server";
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
-import { insertNotification } from "@/utils/insert-notification";
 import { parisDateStr, localParts, minutesBetween, safeTimeZone } from "@/lib/schedule-time";
 import { cronBearer } from "@/lib/cron-auth";
+import { blockTarget } from "@/lib/client-home";
+import { selfPath } from "@/lib/home-paths";
 
 // Notifie chaque propriétaire de bloc d'agenda (schedule_blocks) quand
 // l'heure du jour atteint le début d'un bloc marqué notify=true — même
@@ -19,6 +21,8 @@ interface ScheduleBlockRow {
   day_of_week: number; // 1 = lundi ... 7 = dimanche
   start_time: string; // "HH:MM:SS"
   label: string;
+  icon: string | null;
+  link_ref: string | null;
   notify: boolean;
   last_notified_at: string | null;
   alarm_ack_date: string | null;
@@ -56,43 +60,36 @@ export async function GET(req: Request) {
   }
 
   const now = new Date();
-  // Référence Paris seulement pour le nettoyage des blocs ponctuels passés
-  // (avec un jour de marge pour les fuseaux en retard sur Paris).
-  const parisToday = parisDateStr(now);
-  const yesterday = parisDateStr(new Date(now.getTime() - 86400000));
-
   const supabase = createAdminClient();
 
-  // Nettoyage : la migration 20260901c_schedule_blocks_specific_date
-  // prévoyait "un nettoyage quotidien (voir routine Sync Google Calendar)
-  // supprime tout bloc dont specific_date est dans le passé", mais cette
-  // routine n'a jamais existé — les blocs ponctuels (rendez-vous coiffeur,
-  // appels de vente...) s'accumulaient indéfiniment en base. Ce cron tourne
-  // déjà toutes les 5 min avec les bons accès, plutôt qu'une routine à
-  // part : retour direct 2026-09-09, "ya encore le rdv du coiffeur de la
-  // semaine derniere" — l'affichage (WeeklyAgenda.tsx) filtre maintenant
-  // aussi ces blocs, mais autant les supprimer réellement plutôt que de
-  // laisser la table grossir pour rien.
-  await supabase.from("schedule_blocks").delete().not("specific_date", "is", null).lt("specific_date", yesterday);
-  void parisToday;
+  // L'agenda se feuillette sur toute l'année (24/12/2026) : un rendez-vous passé
+  // reste à sa date. On n'enlève que ce qui a plus de 13 mois.
+  const old = parisDateStr(new Date(now.getTime() - 395 * 86400000));
+  await supabase.from("schedule_blocks").delete().not("specific_date", "is", null).lt("specific_date", old);
 
   // Tous les blocs à notifier, évalués chacun à l'heure locale de son
   // propriétaire (user_settings.timezone, Paris par défaut).
   const { data: blocks } = await supabase
     .from("schedule_blocks")
-    .select("id, owner_id, day_of_week, start_time, label, notify, last_notified_at, alarm_ack_date, specific_date, skipped_dates")
+    .select("id, owner_id, day_of_week, start_time, label, icon, link_ref, notify, last_notified_at, alarm_ack_date, specific_date, skipped_dates")
     .eq("notify", true);
   const rows = (blocks as ScheduleBlockRow[] | null) ?? [];
   const owners = [...new Set(rows.map((b) => b.owner_id))];
-  const { data: settings } = owners.length
-    ? await supabase.from("user_settings").select("user_id, timezone").in("user_id", owners)
-    : { data: [] };
+  const [{ data: settings }, { data: people }] = owners.length
+    ? await Promise.all([
+        supabase.from("user_settings").select("user_id, timezone").in("user_id", owners),
+        supabase.from("profiles").select("id, notification_preferences").in("id", owners),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const prefsOf = new Map(((people ?? []) as { id: string; notification_preferences: unknown }[]).map((p) => [p.id, p.notification_preferences]));
   const tzOf = new Map(((settings ?? []) as { user_id: string; timezone: string | null }[]).map((r) => [r.user_id, safeTimeZone(r.timezone)]));
   const localByOwner = new Map(owners.map((id) => [id, localParts(now, tzOf.get(id) ?? "Europe/Paris")]));
 
   const due = rows.filter((b) => {
     const local = localByOwner.get(b.owner_id)!;
     if (!isBlockOnDate(b, local.date, local.isoDow)) return false; // autre jour, ponctuel d'une autre date, ou sauté
+    // « Je pars » : séance, repas, pas et bilan se taisent. Un réveil ou un rendez-vous sonne toujours.
+    if (b.icon && PROGRAM_BLOCK_ICONS.has(b.icon) && awayUntil(prefsOf.get(b.owner_id), local.date)) return false;
     const late = minutesBetween(b.start_time, local.time);
     if (late < 0) return false; // pas encore l'heure
     const isAlarm = /r[ée]veil/i.test(b.label);
@@ -115,7 +112,9 @@ export async function GET(req: Request) {
       .select("role")
       .eq("id", block.owner_id)
       .maybeSingle();
-    const url = profile?.role === "coach" ? "/dashboard/coach/moi/agenda" : "/dashboard/client/agenda";
+    // Un rappel de repas ouvre ce repas, un rappel de séance ouvre la séance.
+    const target = blockTarget(block).href;
+    const url = profile?.role === "coach" ? selfPath(target) : target;
 
     // Un bloc "Réveil" doit vraiment sonner (voir components/ui/AlarmPlayer.tsx),
     // pas juste afficher une notif silencieuse qu'on peut rater en dormant.
@@ -131,32 +130,8 @@ export async function GET(req: Request) {
       isAlarm ? block.id : undefined
     );
 
-    // Retour direct 2026-09-09 ("les notif, corrige, yen a plus la") : ce
-    // cron n'appelait jamais insertNotification, donc AUCUN rappel d'agenda
-    // (repas, seance, steps, bilan...) n'atterrissait jamais dans la cloche
-    // in-app - alors que lib/push.ts documente explicitement que sendPushToUser
-    // gere le push seul et que "la notif in-app (cloche) est enregistree
-    // separement par notifyUser()". Confirme en base : table `notifications`
-    // vide pour ce compte malgre ~15-20 rappels d'agenda envoyes par jour.
-    // Consequence concrete : si le push OS est rate/repousse/coupe par le
-    // telephone (Doze, DND, notif balayee sans etre lue...), il n'existe
-    // AUCUNE trace consultable dans l'appli - la cloche ne peut jamais
-    // servir de filet de secours. Ecrit desormais la ligne in-app des que
-    // le bloc est traite (meme si le push echoue - la cloche est
-    // l'historique complet, meme principe que notifyUser), une seule fois
-    // par jour et par bloc : last_notified_at avance maintenant meme si le
-    // push echoue (sinon, un compte sans abonnement push ou en heures de
-    // silence redeclencherait ce meme bloc, et donc une nouvelle ligne en
-    // cloche, a chaque passage du cron - toutes les 5 min - pour le reste
-    // de la journee). Les reveils gardent leur propre re-essai du push
-    // (isAlarm, base sur alarm_ack_date, jamais sur last_notified_at) mais
-    // n'ecrivent, eux aussi, qu'une seule ligne en cloche par jour.
-    const ownerTz = tzOf.get(block.owner_id) ?? "Europe/Paris";
-    const alreadyNotifiedToday =
-      !!block.last_notified_at && localParts(new Date(block.last_notified_at), ownerTz).date === localByOwner.get(block.owner_id)!.date;
-    if (!alreadyNotifiedToday) {
-      await insertNotification({ userId: block.owner_id, type: "schedule_block", title, body, url });
-    }
+    // Rien dans la table `notifications` (25/12/2026) : la cloche a été retirée
+    // des écrans, et 1 777 « Montage commence maintenant » y noyaient le reste.
 
     if (result.ok) {
       sent++;

@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { isWithinQuietHours } from "@/lib/quiet-hours";
+import { sanitizeWindow } from "@/lib/agenda-engine";
 import { sendNativePush } from "@/lib/native-push";
 import { localizeForRecipient } from "@/lib/notification-i18n";
 import { stripEmoji } from "@/lib/human-voice";
@@ -56,16 +57,21 @@ export async function sendPushToUser(
     // client après un mois de cron hebdomadaire, alors que les emails de
     // vérification (même sendBrevoEmail) arrivent bien à tout le monde.
     // Tous les appareils de la personne (un abonnement par appareil).
-    const { data: subs } = await supabase
-      .from("push_subscriptions")
-      .select("id, subscription, quiet_hours_start, quiet_hours_end")
-      .eq("user_id", userId);
+    const [{ data: subs }, { data: own }] = await Promise.all([
+      supabase.from("push_subscriptions").select("id, subscription, quiet_hours_start, quiet_hours_end").eq("user_id", userId),
+      supabase.from("user_settings").select("timezone, agenda_day_start, agenda_day_end").eq("user_id", userId).maybeSingle(),
+    ]);
     const all = (subs ?? []) as { id: string; subscription: unknown; quiet_hours_start: number | null; quiet_hours_end: number | null }[];
     const data = all[0] ?? null;
 
     // Appli native (iOS/Android) : envoyée en plus du push web, en
     // respectant les mêmes heures de silence (sauf réveil).
-    const quiet = type !== "alarm" && !!data && isWithinQuietHours(data.quiet_hours_start, data.quiet_hours_end);
+    const quiet =
+      type !== "alarm" &&
+      isWithinQuietHours(data?.quiet_hours_start, data?.quiet_hours_end, new Date(), {
+        tz: own?.timezone,
+        awake: own?.agenda_day_start == null ? null : sanitizeWindow(own.agenda_day_start, own.agenda_day_end),
+      });
     const nativeSent = quiet ? 0 : await sendNativePush(userId, { title, body, url, type, blockId }).catch(() => 0);
 
     if (!data?.subscription) {
@@ -85,7 +91,7 @@ export async function sendPushToUser(
     // programmé à 6h avec des heures de silence couvrant 6h (ex. 22h-7h,
     // le défaut) ne partirait jamais — bug réel trouvé en creusant le
     // retour direct 2026-09-09 "je me suis pas reveiller".
-    if (type !== "alarm" && isWithinQuietHours(data.quiet_hours_start, data.quiet_hours_end)) {
+    if (quiet) {
       return { ok: false, reason: "quiet hours" };
     }
 

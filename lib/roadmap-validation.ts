@@ -1,4 +1,4 @@
-// Validation d'une road map avant écriture, partagée par l'éditeur
+// Validation d'une roadmap avant écriture, partagée par l'éditeur
 // (components/roadmap/RoadmapEditor.tsx, avant d'appeler l'API) et par la
 // route POST (app/api/roadmap/[clientId]/route.ts, qui ne fait jamais
 // confiance au client).
@@ -8,7 +8,7 @@
 // l'autre disparaissait silencieusement de la frise. Les erreurs bloquent
 // l'enregistrement, les avertissements s'affichent sans bloquer.
 //
-// On ne valide qu'à l'ÉCRITURE : une road map déjà en base qui ne passerait
+// On ne valide qu'à l'ÉCRITURE : une roadmap déjà en base qui ne passerait
 // pas ces règles reste lisible telle quelle.
 //
 // Module pur (aucun import serveur).
@@ -74,15 +74,15 @@ export function validateRoadmapInput(input: RoadmapValidationInput): RoadmapVali
   const periodOk = isValidIsoDate(start) && isValidIsoDate(end);
 
   if (!periodOk) {
-    errors.push("Renseigne des dates de début et de fin valides pour la road map.");
+    errors.push("Renseigne des dates de début et de fin valides pour la roadmap.");
   } else if (end < start) {
-    errors.push("La date de fin de la road map est avant sa date de début.");
+    errors.push("La date de fin de la roadmap est avant sa date de début.");
   } else if (countRoadmapWeeks(start, end) > MAX_ROADMAP_WEEKS) {
-    errors.push("La road map dépasse 10 ans : vérifie l'année de tes dates.");
+    errors.push("La roadmap dépasse 10 ans : vérifie l'année de tes dates.");
   }
 
-  if (phases.length > MAX_PHASES) errors.push(`Maximum ${MAX_PHASES} phases par road map.`);
-  if (objectives.length > MAX_OBJECTIVES) errors.push(`Maximum ${MAX_OBJECTIVES} objectifs par road map.`);
+  if (phases.length > MAX_PHASES) errors.push(`Maximum ${MAX_PHASES} phases par roadmap.`);
+  if (objectives.length > MAX_OBJECTIVES) errors.push(`Maximum ${MAX_OBJECTIVES} objectifs par roadmap.`);
 
   // ── Phases ────────────────────────────────────────────────────────────────
   const datedPhases: { p: RoadmapValidationPhase; index: number }[] = [];
@@ -100,7 +100,7 @@ export function validateRoadmapInput(input: RoadmapValidationInput): RoadmapVali
     }
     datedPhases.push({ p, index });
     if (periodOk && end >= start && (p.start_date < start || p.end_date > end)) {
-      warnings.push(`${capitalize(name)} déborde de la période globale de la road map.`);
+      warnings.push(`${capitalize(name)} déborde de la période globale de la roadmap.`);
     }
   });
 
@@ -134,7 +134,7 @@ export function validateRoadmapInput(input: RoadmapValidationInput): RoadmapVali
       return;
     }
     if (periodOk && end >= start && (o.target_date < start || o.target_date > end)) {
-      warnings.push(`${name} tombe hors de la période globale de la road map.`);
+      warnings.push(`${name} tombe hors de la période globale de la roadmap.`);
     }
   });
 

@@ -3,15 +3,19 @@ import { getUser, getProfile } from "@/utils/auth";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { coachPlatforms } from "@/lib/app-setup";
 import { getCoachScripts } from "@/lib/coach-ideation";
+import { listBin } from "@/lib/script-bin";
+import { cleanStudio } from "@/lib/studio-cats";
 import { getNotes } from "@/lib/notes";
 import { getBusinessCanvas } from "@/lib/coach-business-canvas";
-import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId } from "@/lib/content-leads-tracking";
+import { getRealLeadsByScriptId, getLeadMagnetSlugByScriptId, getTrackedLeadsByScriptId, getDmLinkByScriptId } from "@/lib/content-leads-tracking";
 import IdeationHub from "@/components/coach/IdeationHub";
 import { getClientVoice } from "@/lib/client-voice-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { startOfTodayInParis } from "@/lib/dates";
 import { countByPlatform } from "@/lib/written-content";
-import { cleanProductionTime, targetsFromAnswers } from "@/lib/content-targets";
+import { targetsFromAnswers } from "@/lib/content-targets";
+import { REEL_CAPTION_INTRO } from "@/lib/reel-caption";
+import { APP_URL } from "@/lib/app-url";
 
 // Studio de contenu du coach : scripts, posts écrits, notes et générateur.
 // Voir components/coach/IdeationHub.tsx.
@@ -29,7 +33,7 @@ export default async function CoachStudioPage({
   const profile = await getProfile(user.id);
   if (!profile || profile.role === "client") redirect("/dashboard/client");
 
-  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, voice] = await Promise.all([
+  const [{ notes, tags: noteTags }, scripts, canvas, appSetup, voice, bin] = await Promise.all([
     getNotes(user.id),
     getCoachScripts(user.id),
     // Personnalisation de l'onglet Prompts (retour direct 2026-09-10) : le
@@ -41,6 +45,7 @@ export default async function CoachStudioPage({
     // « Ce que tes clientes te demandent » (lib/client-voice.ts). Best-effort :
     // en cas de panne, le bouton s'affiche sans thème.
     getClientVoice(user.id, !!profile.is_platform_owner, 30).catch(() => ({ themes: [], total: 0, days: 30, reasons: [] })),
+    listBin(createAdminClient(), user.id).catch(() => []),
   ]);
   // Objectifs du jour : ce qui est déjà parti aujourd'hui (journal rempli
   // par publishScript). Lecture best-effort : sans elle, les compteurs
@@ -61,10 +66,11 @@ export default async function CoachStudioPage({
   // Promise.all ci-dessus plutôt que dans le même lot.
   // Lien suivi par script + leads qu'il a réellement amenés (voir
   // lib/lead-origin.ts) : l'attribution exacte, à côté de l'estimation par numéro.
-  const [realLeadsByScriptId, leadSlugByScriptId, trackedLeadsByScriptId] = await Promise.all([
+  const [realLeadsByScriptId, leadSlugByScriptId, trackedLeadsByScriptId, dmLinkByScriptId] = await Promise.all([
     getRealLeadsByScriptId(scripts),
     getLeadMagnetSlugByScriptId(scripts),
     getTrackedLeadsByScriptId(scripts.map((s) => s.id)),
+    getDmLinkByScriptId(scripts, APP_URL),
   ]);
 
   return (
@@ -76,14 +82,16 @@ export default async function CoachStudioPage({
         initialScripts={scripts}
         canvas={canvas}
         realLeadsByScriptId={realLeadsByScriptId}
-        leadTracking={{ slugByScriptId: leadSlugByScriptId, trackedByScriptId: trackedLeadsByScriptId }}
+        leadTracking={{ slugByScriptId: leadSlugByScriptId, trackedByScriptId: trackedLeadsByScriptId, dmLinkByScriptId }}
+        captionIntro={profile.is_platform_owner ? REEL_CAPTION_INTRO : null}
         platforms={appSetup.completed ? coachPlatforms(appSetup) : undefined}
         montageProcesses={(appSetup.answers.montage_processes as Record<string, string> | undefined) ?? {}}
+        studio={cleanStudio(appSetup.answers.studio)}
+        bin={bin}
         initialTab={onglet}
         focusScriptId={focusScriptId}
         publishedToday={publishedToday}
         contentTargets={targetsFromAnswers(appSetup.answers)}
-        productionTime={cleanProductionTime(appSetup.answers.production_time)}
       />
     </div>
   );

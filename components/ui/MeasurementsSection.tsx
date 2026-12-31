@@ -11,6 +11,7 @@ import type { Measurement } from "@/utils/measurements";
 import { todayInParis } from "@/lib/dates";
 import { safeAction } from "@/lib/safe-action";
 import { MEASURES, latestMeasures, type MeasureKey } from "@/lib/measures-view";
+import { frNumber } from "@/lib/fr-number";
 
 export type LogMeasurementInput = {
   measuredAt: string;
@@ -40,7 +41,7 @@ const num = (v?: string) => {
   return Number.isFinite(n) ? n : null;
 };
 const day = (d: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
-const show = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+const show = (n: number) => frNumber(n, { maximumFractionDigits: 1 });
 
 /** Une ligne : la dernière mesure. La fiche montre où elle en est depuis le début, et en ajoute une. */
 export default function MeasurementsSection({ measurements, logMeasurement, showCircumferences = true, showBodyFat = false }: {

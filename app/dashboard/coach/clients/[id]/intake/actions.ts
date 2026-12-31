@@ -47,7 +47,7 @@ export async function updateClientStepGoal(
     .from("step_settings")
     .upsert({ client_id: clientId, daily_goal: dailyGoal, updated_at: new Date().toISOString() });
 
-  if (error) return { error: "Impossible de supprimer ce cycle. Réessaie." };
+  if (error) return { error: "Impossible d'enregistrer l'objectif de pas. Réessaie." };
 
   revalidatePath(`/dashboard/coach/clients/${clientId}`);
   revalidatePath("/dashboard/client/steps");

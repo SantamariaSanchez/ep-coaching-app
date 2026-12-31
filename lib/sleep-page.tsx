@@ -2,7 +2,7 @@ import { getT } from "@/lib/i18n-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getBiometricLogs, getBiometricInsights, type BiometricLog } from "@/utils/biometrics";
 import { getClientDailyLogs } from "@/utils/daily-logs";
-import { getSleepSchedule } from "@/lib/daily-gate";
+import { getSleepSchedule } from "@/lib/sleep-schedule";
 import { BILAN_BACKFILL_DAYS, todayInParis } from "@/lib/dates";
 import { isOuraConfigured } from "@/lib/oura";
 import TrackingClient from "@/components/tracking/TrackingClient";
@@ -61,14 +61,12 @@ export async function SleepPage({ userId, canConnectOura, ouraStatus, isCoachVie
   const hasBiometrics = bio.some((b) => b.hrv_ms != null || b.readiness_score != null || b.resting_hr != null) || !!ouraConnection;
 
   return (
-    <div className="px-4 sm:px-6 py-6 max-w-3xl mx-auto pb-24 md:pb-8 page-transition space-y-5">
-      <div>
-        <h1 className="text-3xl font-black uppercase tracking-tight">{t("Sommeil")}</h1>
-      </div>
+    <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Sommeil")}</h1>
       <PageLinks
         links={[
-          { kind: "steps", label: "Steps", href: isCoachView ? "/dashboard/coach/moi/steps" : "/dashboard/client/steps" },
-          { kind: "mindset", label: "Mindset", href: isCoachView ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset" },
+          { kind: "steps", label: "Pas", href: isCoachView ? "/dashboard/coach/moi/steps" : "/dashboard/client/steps" },
+          { kind: "mindset", label: "Mental", href: isCoachView ? "/dashboard/coach/moi/mindset" : "/dashboard/client/mindset" },
         ]}
       />
 
@@ -86,8 +84,8 @@ export async function SleepPage({ userId, canConnectOura, ouraStatus, isCoachVie
       />
 
       {(hasBiometrics || (canConnectOura && isOuraConfigured())) && (
-        <section>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#F5EDED]/40 mb-2">{t("Récupération détaillée")}</p>
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{t("Récupération détaillée")}</h2></div>
           <TrackingClient
             logs={hasBiometrics ? merged : []}
             insights={insights}

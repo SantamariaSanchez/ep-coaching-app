@@ -1,64 +1,6 @@
-import { getT } from "@/lib/i18n-server";
-import BackButton from "@/components/ui/BackButton";
 import { redirect } from "next/navigation";
-import { getUser, getProfile } from "@/utils/auth";
-import { todayInParis } from "@/lib/dates";
-import {
-  getNonNegotiablesDay,
-  getWeekNonNegotiables,
-  getMonthlyObjectives,
-  getWeeklyBusinessStats,
-  currentNonNegotiablesStreak,
-} from "@/lib/business-non-negotiables";
-import NonNegotiablesTracker from "@/components/coach/NonNegotiablesTracker";
 
-// Pilotage business du coach (non-négociables quotidiens + les 5
-// catégories de données hebdo du Mastermind ThePrepDad) — demande directe
-// de Santamaria (2026-09-22), avec le contenu réel du Mastermind fourni
-// verbatim plutôt que reconstruit de mémoire. Vit sous /business comme
-// "Développer mon business" et "Publicité" (segment business/pilotage
-// dans DashboardNav), sa propre page autonome.
-//
-// Les 5 catégories ne sont PAS toutes ressaisies à la main : Audience &
-// visibilité, Contenu & création et Offres & ventes existent déjà ailleurs
-// dans l'appli (coach_scripts, leads, sales_calls) — voir
-// lib/business-non-negotiables.ts::getWeeklyBusinessStats, qui les agrège
-// plutôt que de redemander à Santamaria de les ressaisir. Seuls les
-// non-négociables quotidiens (lecture, pleine conscience, objectifs,
-// création, outreach) et les 5 objectifs du mois sont une vraie saisie
-// manuelle, faute d'exister ailleurs.
-export default async function BusinessPilotagePage() {
-  const t = await getT();
-  const user = await getUser();
-  if (!user) redirect("/");
-
-  const profile = await getProfile(user.id);
-  if (!profile || profile.role === "client") redirect("/dashboard/client");
-
-  const today = todayInParis();
-  const [todayLog, weekLogs, monthlyObjectives, weeklyStats] = await Promise.all([
-    getNonNegotiablesDay(user.id, today),
-    getWeekNonNegotiables(user.id, today),
-    getMonthlyObjectives(user.id, today),
-    getWeeklyBusinessStats(user.id, today),
-  ]);
-
-  const streak = currentNonNegotiablesStreak(weekLogs);
-
-  return (
-    <div className="px-6 py-8 max-w-4xl mx-auto pb-24 md:pb-8 page-transition">
-      <BackButton fallbackHref="/dashboard/coach/business" label={t("Retour")} />
-
-      <h1 className="sr-only">{t("Pilotage")}</h1>
-
-      <NonNegotiablesTracker
-        today={today}
-        todayLog={todayLog}
-        weekLogs={weekLogs}
-        streak={streak}
-        monthlyObjectives={monthlyObjectives}
-        weeklyStats={weeklyStats}
-      />
-    </div>
-  );
+/** Pilotage et Stratégie ne font plus qu'une page (24/12/2026). L'ancien lien y mène. */
+export default function BusinessPilotagePage() {
+  redirect("/dashboard/coach/business");
 }

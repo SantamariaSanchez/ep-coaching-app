@@ -24,7 +24,6 @@ test("Inès : Simple, peu de champs, rien de bloquant, repas cochés sans chiffr
   assert.equal(p.training.effort, "none");
   assert.equal(p.photos.cadence, "monthly");
   assert.equal(p.checkin.depth, "short");
-  assert.deepEqual(p.gate, { morning: false, meal: false, evening: false });
   assert.equal(p.reminders.maxPerDay, 1);
   assert.ok(p.bilan.fields.length <= 4);
   assert.equal(p.tone, "encourageant");
@@ -68,8 +67,6 @@ test("Intermédiaire qui a fait prise de muscle et déficit : Standard (profil c
   assert.equal(p.nutrition.detail, "calories");
   assert.equal(p.training.effort, "rir");
   assert.equal(p.weighIn.mode, "daily");
-  assert.equal(p.gate.morning, true);
-  assert.equal(p.gate.meal, false);
 });
 
 test("Composite : débutant mais compétiteur dans l'âme reste lisible (le score s'additionne)", () => {
@@ -87,12 +84,13 @@ test("Powerlifter confirmé : RPE par série", () => {
   assert.equal(p.photos.pose, false);
 });
 
-test("Relation à l'alimentation « actuellement » : aucun chiffre, pesée hebdomadaire, niveau Simple", () => {
+test("Relation à l'alimentation « actuellement » : aucun chiffre, aucune pesée, niveau Simple", () => {
   const p = deriveTrackingProfile({ ...competiteur, eatingRelation: "actuel" });
   assert.equal(p.level, "simple");
   assert.equal(p.nutrition.detail, "habits");
   assert.equal(p.nutrition.showNumbers, false);
-  assert.equal(p.weighIn.mode, "weekly");
+  assert.equal(p.weighIn.mode, "off");
+  assert.ok(!p.bilan.fields.includes("poids"));
   assert.ok(!p.bilan.fields.includes("faim"));
   assert.equal(p.cycle, "off");
   assert.ok(p.safeguards.length > 0);
@@ -101,7 +99,7 @@ test("Relation à l'alimentation « actuellement » : aucun chiffre, pesée hebd
 test("Le doute (« je ne sais pas ») protège comme « actuellement »", () => {
   const p = deriveTrackingProfile({ ...ines, eatingRelation: "incertain" });
   assert.equal(p.nutrition.showNumbers, false);
-  assert.equal(p.weighIn.mode, "weekly");
+  assert.equal(p.weighIn.mode, "off");
 });
 
 test("Passé de TCA : plafonné à Standard, pas de pesée quotidienne ni de macros, sauf décision du coach", () => {
@@ -243,4 +241,14 @@ test("repas peu notés : jamais contre un choix du coach", () => {
   const p = deriveTrackingProfile({ experience: "intermediaire", weeksSinceStart: 4, foodDays14: 0, override: { level: "avance", by: "coach" } });
   assert.equal(p.nutrition.detail, "macros");
   assert.equal(p.nutrition.lowAdherence, null);
+});
+
+test("rappels : coucher après minuit et travail de nuit", () => {
+  const at = (bedTime: string, wakeTime?: string) => deriveTrackingProfile({ experience: "confirme", years: "plus_3", history: ["peak_week"], bedTime, wakeTime }).reminders;
+  assert.equal(at("00:00").evening, "22:30");
+  assert.equal(at("01:00").evening, "22:30");
+  // Couchée à 8 h : réveil vers 16 h, rien ne sonne pendant qu'elle dort.
+  assert.equal(at("08:00").morning, "17:00");
+  assert.equal(at("08:00").evening, "20:00");
+  assert.equal(at("08:00", "14:00").morning, "15:00");
 });

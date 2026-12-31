@@ -1,4 +1,5 @@
 ﻿"use server";
+import { APP_URL } from "@/lib/app-url";
 import { requireOwnClient } from "@/lib/auth-guards";
 
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -8,6 +9,7 @@ import { safeExternalUrl } from "@/lib/sanitize";
 import { notifyUser } from "@/lib/notify";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { escapeHtml } from "@/lib/sanitize";
+import { wrapBrandedEmail } from "@/lib/email-shell";
 
 // Aperçu du retour dans la notification : assez pour donner envie d'ouvrir,
 // jamais le texte entier (un retour de check-in peut faire plusieurs paragraphes).
@@ -27,7 +29,6 @@ export async function replyToCheckin(
   const guard = await requireOwnClient(clientId);
   if (!guard.ok) return { error: guard.error };
   const coachNotes = ((formData.get("coach_notes") as string | null) ?? "").trim();
-  const coachRating = formData.get("coach_rating") as string | null;
 
   if (!checkinId) return { error: "Check-in introuvable." };
 
@@ -60,7 +61,6 @@ export async function replyToCheckin(
     .from("check_ins")
     .update({
       coach_notes: coachNotes || null,
-      coach_rating: coachRating ? parseInt(coachRating, 10) : null,
       coach_replied_at: new Date().toISOString(),
     })
     .eq("id", checkinId)
@@ -87,11 +87,11 @@ export async function replyToCheckin(
       const { data: client } = await supabase.from("profiles").select("email, full_name").eq("id", clientId).maybeSingle();
       if (!client?.email) return;
       const first = (client.full_name ?? "").split(" ")[0] || "";
-      const url = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/dashboard/client/checkin`;
+      const url = `${APP_URL}/dashboard/client/checkin`;
       await sendBrevoEmail({
         to: client.email,
         subject: "Ton coach a répondu à ton check-in",
-        htmlContent: `<div style="font-family:sans-serif;background:#270101;color:#F5EDED;padding:32px;border-radius:12px;"><h2 style="color:#E01E1E;margin-top:0;">Ton retour est prêt${first ? `, ${escapeHtml(first)}` : ""}</h2><p>Ton coach a fait le point sur ta semaine : ${media.coach_audio_path ? "message vocal" : media.coach_video_link || media.coach_video_path ? "vidéo" : "retour écrit"}, ajustements et focus pour la suite.</p><a href="${url}" style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:bold;">Voir mon retour</a></div>`,
+        htmlContent: wrapBrandedEmail(`<h2 style="color:#29141E;margin-top:0;">Ton retour est prêt${first ? `, ${escapeHtml(first)}` : ""}</h2><p>Ton coach a fait le point sur ta semaine : ${media.coach_audio_path ? "message vocal" : media.coach_video_link || media.coach_video_path ? "vidéo" : "retour écrit"}, ajustements et focus pour la suite.</p><a href="${url}" style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;margin-top:16px;font-weight:600;">Voir mon retour</a>`),
       }).catch(() => {});
     });
   }
@@ -102,8 +102,8 @@ export async function replyToCheckin(
       body: coachNotes
         ? notificationExcerpt(coachNotes)
         : media.coach_audio_path
-          ? "Il t'a laissé un message vocal, écoute-le."
-          : "Il t'a laissé une vidéo, regarde-la.",
+          ? "Un message vocal t'attend."
+          : "Une vidéo t'attend.",
       url: "/dashboard/client/checkin",
       senderId: coachId,
     }).catch(() => {})

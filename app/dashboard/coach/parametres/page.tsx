@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n-server";
+import { getDefaultQuietHours } from "@/utils/quiet-hours";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -34,7 +34,6 @@ import { getUserSettingsAction } from "@/app/actions/user-settings";
 import { appVersion } from "@/lib/app-version";
 
 export default async function CoachParametresPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -43,13 +42,16 @@ export default async function CoachParametresPage() {
   if (profile.role === "client") redirect("/dashboard/client/parametres");
 
   const supabase = await createServerSupabase();
-  const { data: pushSub } = await supabase
-    .from("push_subscriptions")
-    .select("id, quiet_hours_start, quiet_hours_end")
-    .eq("user_id", user.id)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const [{ data: pushSub }, quiet] = await Promise.all([
+    supabase
+      .from("push_subscriptions")
+      .select("id, quiet_hours_start, quiet_hours_end")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    getDefaultQuietHours(user.id),
+  ]);
 
   let linkedCoachName: string | null = null;
   if (profile.coach_id) {
@@ -81,7 +83,7 @@ export default async function CoachParametresPage() {
     // pas seulement sur Moi > Sommeil.
     getNewsletterSubscriptionStatus(),
   ]);
-  const [settings, { data: tokens }] = await Promise.all([
+  const [, { data: tokens }] = await Promise.all([
     getUserSettingsAction(),
     createAdminClient().from("api_tokens").select("id, name, created_at, last_used_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
   ]);
@@ -138,9 +140,9 @@ export default async function CoachParametresPage() {
           : []),
         {
           id: "entrainement",
-          title: "Séance et courses",
-          keywords: "repos minuteur chrono son bip vibration séance entraînement courses stock inventaire aliments repas",
-          node: <TrainingNutritionCard initialPantryAuto={settings.pantryAuto} />,
+          title: "Séance",
+          keywords: "repos minuteur chrono son bip vibration séance entraînement",
+          node: <TrainingNutritionCard />,
         },
         {
           id: "notifications",
@@ -151,10 +153,10 @@ export default async function CoachParametresPage() {
               <PermissionsCard
                 pushSubscribed={!!pushSub}
                 stepsHref="/dashboard/coach/moi/steps"
-                quietHoursStart={pushSub?.quiet_hours_start ?? null}
-                quietHoursEnd={pushSub?.quiet_hours_end ?? null}
+                quietHoursStart={pushSub?.quiet_hours_start ?? quiet.start}
+                quietHoursEnd={pushSub?.quiet_hours_end ?? quiet.end}
               />
-              <NotificationPreferencesCard initialMuted={mutedCategories} />
+              <NotificationPreferencesCard initialMuted={mutedCategories} coach />
               <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>
           ),

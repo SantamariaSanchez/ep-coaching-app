@@ -7,8 +7,8 @@
 
 import { isBlockOnDate } from "@/lib/agenda-day";
 import { blockKind, mealSlotOf, toMin, travelModeOf, travelSteps, MEAL_SLOT_NAMES, type AgendaKind } from "@/lib/agenda-engine";
-import { estimateMinutes, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
-import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank, isSlotStarted } from "@/lib/nutrition-engine";
+import { catchUpSession, doneDates, estimateMinutes, plannedDate, sessionOfDay, slotForDay, weekStartOf, addDaysIso, isoWeekday, WEEKDAY_LONG } from "@/lib/program-week";
+import { planItemsFor, planTotals, macrosFor, sumMacros, slotLabel, slotRank } from "@/lib/nutrition-engine";
 import { pickFocusMeal, slotTime, type MealStatus } from "@/lib/diet-day";
 import type { ScheduleBlock } from "@/utils/agenda";
 import type { ProgramWithDays } from "@/utils/programs";
@@ -51,6 +51,15 @@ function endMin(b: { start: string; end: string }): number {
   return e <= s ? 24 * 60 : e;
 }
 
+/** Ce qu'un bloc ouvre : la séance, ce repas, le bilan, sinon l'agenda. */
+export function blockTarget(b: { icon: string | null; label: string; start_time: string; link_ref?: string | null }): { action: HomeBlockAction; href: string } {
+  const kind = blockKind(b);
+  if (kind === "seance") return { action: "seance", href: `${HOME_BASE}/program` };
+  if (kind === "repas") return { action: "repas", href: `${HOME_BASE}/nutrition?repas=${mealSlotOf(b)}` };
+  if (isBilan(b)) return { action: "bilan", href: `${HOME_BASE}/bilan` };
+  return { action: "agenda", href: `${HOME_BASE}/agenda` };
+}
+
 export function homeBlocksFor(blocks: ScheduleBlock[], date: string, completedKeys: string[] = []): HomeBlock[] {
   const dow = isoWeekday(date);
   const done = new Set(completedKeys);
@@ -62,18 +71,7 @@ export function homeBlocksFor(blocks: ScheduleBlock[], date: string, completedKe
       const start = b.start_time.slice(0, 5);
       const end = (b.end_time ?? b.start_time).slice(0, 5);
       const mealSlot = kind === "repas" ? mealSlotOf(b) : null;
-      let action: HomeBlockAction = "agenda";
-      let href = `${HOME_BASE}/agenda`;
-      if (kind === "seance") {
-        action = "seance";
-        href = `${HOME_BASE}/program`;
-      } else if (mealSlot) {
-        action = "repas";
-        href = `${HOME_BASE}/nutrition?repas=${mealSlot}`;
-      } else if (isBilan(b)) {
-        action = "bilan";
-        href = `${HOME_BASE}/bilan`;
-      }
+      const { action, href } = blockTarget(b);
       const minutes = Math.max(0, endMin({ start, end }) - minutesOf(start));
       const mode = kind === "trajet" ? travelModeOf(b) : null;
       const steps = mode ? travelSteps(mode, minutes) : 0;
@@ -202,6 +200,8 @@ export interface HomeTraining {
   free: boolean;
   /** Jour de repos : la prochaine séance prévue. */
   next: { label: string; when: string; time: string | null } | null;
+  /** Jour de repos, mais une séance de la semaine reste à faire : elle peut la faire aujourd'hui. */
+  left?: HomeSession | null;
   /** Les 7 jours de la semaine (1 = lundi) : séance faite, séance prévue. */
   week: { weekday: number; done: boolean; planned: boolean }[];
 }
@@ -222,11 +222,13 @@ export function buildTraining(
   sessions: TrainingSessionRow[],
   today: string
 ): HomeTraining {
-  const doneDates = new Set(sessions.filter((s) => s.is_completed).map((s) => s.session_date));
+  const trainedOn = new Set(sessions.filter((s) => s.is_completed).map((s) => s.session_date));
   const plannedDays = new Set((program?.days ?? []).map((d) => d.weekday).filter(Boolean));
   const monday = weekStartOf(today);
   const weekRow = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
-    weekday, done: doneDates.has(addDaysIso(monday, weekday - 1)), planned: plannedDays.has(weekday),
+    weekday, done: trainedOn.has(addDaysIso(monday, weekday - 1)),
+    // Rien n'était prévu avant que le programme existe.
+    planned: plannedDays.has(weekday) && plannedDate(weekday, today, program?.created_at) === addDaysIso(monday, weekday - 1),
   }));
   const empty: HomeTraining = { hasProgram: false, programName: null, today: null, free: false, next: null, schedule: [], week: weekRow };
   if (!program || program.days.length === 0) return { ...empty, hasProgram: !!program, programName: program?.name ?? null };
@@ -234,15 +236,19 @@ export function buildTraining(
   const weekStart = weekStartOf(today);
   const schedule = program.days.map((d) => ({ id: d.id, label: d.day_label, weekday: d.weekday ?? null }));
   const week = sessions.filter((s) => s.session_date >= weekStart);
+  const done = week.filter((s) => s.is_completed);
+  const doneIds = doneDates(program.days, done);
   const doneLabels = new Set(week.filter((s) => s.is_completed).map((s) => normLabel(s.day_label)));
   const doneToday = new Set(week.filter((s) => s.is_completed && s.session_date === today).map((s) => normLabel(s.day_label)));
   const openToday = week.find((s) => !s.is_completed && s.session_date === today) ?? null;
 
   const toSession = (d: ProgramWithDays["days"][number]): HomeSession => {
-    const slot = slotForDay(d, blocks, weekStart);
+    // Une séance prise à la place d'une autre garde le créneau du jour.
+    const plannedToday = program.days.find((x) => x.weekday === dow);
+    const slot = plannedToday ? slotForDay(plannedToday, blocks, weekStart) : null;
     const key = normLabel(d.day_label);
     const state: HomeSession["state"] =
-      openToday && normLabel(openToday.day_label) === key ? "resume" : doneToday.has(key) || (!d.weekday && doneLabels.has(key)) ? "done" : "todo";
+      openToday && normLabel(openToday.day_label) === key ? "resume" : doneToday.has(key) || doneIds.has(d.id) || (!d.weekday && doneLabels.has(key)) ? "done" : "todo";
     return {
       dayId: d.id,
       dayLabel: d.day_label,
@@ -250,15 +256,15 @@ export function buildTraining(
       muscleGroups: [...new Set(d.exercises.map((e) => e.muscle_group).filter(Boolean) as string[])],
       exercises: d.exercises.length,
       minutes: estimateMinutes(d.exercises),
-      time: d.weekday === dow ? slot?.start ?? null : null,
-      end: d.weekday === dow ? slot?.end ?? null : null,
+      time: slot?.start ?? null,
+      end: slot?.end ?? null,
       state,
     };
   };
 
   // Séance ouverte aujourd'hui : elle passe avant tout le reste.
   const resumeDay = openToday ? program.days.find((d) => normLabel(d.day_label) === normLabel(openToday.day_label)) : null;
-  const todayDay = resumeDay ?? program.days.find((d) => d.weekday === dow) ?? null;
+  const todayDay = resumeDay ?? sessionOfDay(program.days, done, today);
   const fixed = program.days.some((d) => !!d.weekday);
   if (todayDay) return { hasProgram: true, programName: program.name, today: toSession(todayDay), free: false, next: null, schedule, week: weekRow };
 
@@ -270,13 +276,14 @@ export function buildTraining(
   }
 
   // Jour de repos : la prochaine séance, cette semaine ou la suivante.
+  const left = catchUpSession(program.days, done, today, program.created_at);
   const placed = program.days.filter((d) => d.weekday).sort((a, b) => a.weekday! - b.weekday!);
-  const after = placed.find((d) => d.weekday! > dow) ?? placed[0];
+  const after = placed.find((d) => d.weekday! > dow && !doneIds.has(d.id)) ?? placed[0];
   const inDays = after.weekday! > dow ? after.weekday! - dow : 7 - dow + after.weekday!;
   const date = addDaysIso(today, inDays);
   const slot = slotForDay(after, blocks, weekStartOf(date));
   const when = inDays === 1 ? "demain" : WEEKDAY_LONG[after.weekday!].toLowerCase();
-  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, schedule, week: weekRow };
+  return { hasProgram: true, programName: program.name, today: null, free: false, next: { label: after.day_label, when, time: slot?.start ?? null }, left: left ? { ...toSession(left), time: null, end: null } : null, schedule, week: weekRow };
 }
 
 // ── Nutrition du jour ───────────────────────────────────────────────────
@@ -298,6 +305,8 @@ export function buildNutrition(input: {
   checks: Record<string, MealStatus>;
   profile: NutritionProfile | null;
   agendaTimes: Record<string, string>;
+  /** Heures habituelles dans sa journée (quelqu'un de nuit mange la nuit). */
+  clock?: Record<string, string>;
   /** Nom du bloc repas dans l'agenda (« Repas 2 ») : le même mot partout. */
   agendaLabels?: Record<string, string>;
   today: string;
@@ -309,14 +318,13 @@ export function buildNutrition(input: {
   const logSlot = (l: FoodLogWithFood) => l.meal_slot ?? "breakfast";
   const bySlot: HomeNutrition["bySlot"] = {};
   if (items.length === 0) {
-    // Pas de diète : objectif de la fiche nutrition, seuls les repas déjà
-    // commencés comptent (la journée n'est pas pré-remplie d'avance).
-    const eatenLogs = logs.filter((l) => isSlotStarted(logSlot(l), now));
+    // Pas de diète : objectif de la fiche nutrition.
+    // Sans plan, rien n'est pré-rempli : tout ce qui est noté est mangé.
     const tgt = profile?.calories_target ? { kcal: r(profile.calories_target), prot: r(profile.proteins_target ?? 0) } : null;
     return {
       hasPlan: false,
       target: tgt,
-      eaten: { kcal: r(eatenLogs.reduce((s, l) => s + (l.calories ?? 0), 0)), prot: r(eatenLogs.reduce((s, l) => s + (l.proteins ?? 0), 0)) },
+      eaten: { kcal: r(logs.reduce((s, l) => s + (l.calories ?? 0), 0)), prot: r(logs.reduce((s, l) => s + (l.proteins ?? 0), 0)) },
       next: null,
       mealsTotal: 0,
       mealsDone: 0,
@@ -343,7 +351,8 @@ export function buildNutrition(input: {
     bySlot[slot] = { kcal: r(m.kcal), prot: r(m.prot) };
   }
   const totals = planTotals(items);
-  const focus = pickFocusMeal(planSlots, status, now);
+  const clock = { ...input.clock, ...agendaTimes };
+  const focus = pickFocusMeal(planSlots, status, now, clock);
   return {
     hasPlan: true,
     target: { kcal: r(totals.calories), prot: r(totals.proteins) },
@@ -352,7 +361,7 @@ export function buildNutrition(input: {
       ? {
           slot: focus.slot,
           label: agendaLabels[focus.slot] ?? (slotLabel(focus.slot) || MEAL_SLOT_NAMES[focus.slot] || focus.slot),
-          time: agendaTimes[focus.slot] ?? slotTime(focus.slot),
+          time: clock[focus.slot] ?? slotTime(focus.slot),
           kcal: bySlot[focus.slot]?.kcal ?? 0,
           prot: bySlot[focus.slot]?.prot ?? 0,
           when: focus.when,
@@ -373,6 +382,9 @@ export interface HomeTodo {
   kind: HomeTodoKind;
   label: string;
   sub: string | null;
+  /** Le même texte avec ses valeurs à part, pour l'appli dans une autre langue. */
+  labelVars?: [key: string, vars: Record<string, string | number>];
+  subVars?: [key: string, vars: Record<string, string>];
   href: string;
   urgent?: boolean;
 }
@@ -397,6 +409,7 @@ export function buildTodos(input: {
       kind: "message",
       label: input.unreadMessages > 1 ? `${input.unreadMessages} messages de ton coach` : "Nouveau message de ton coach",
       sub: "Ouvre la conversation",
+      ...(input.unreadMessages > 1 ? { labelVars: ["{n} messages de ton coach", { n: input.unreadMessages }] as [string, Record<string, number>] } : {}),
       href: `${HOME_BASE}/messages`,
       urgent: true,
     });
@@ -406,7 +419,7 @@ export function buildTodos(input: {
       out.push({ key: `tache:${t.id}`, kind: "tache", label: t.label, sub: "Demandé par ton coach", href: `${HOME_BASE}/tasks` });
     }
     if (input.coachTasks.length > 3) {
-      out.push({ key: "taches", kind: "tache", label: `${input.coachTasks.length - 3} autres tâches du coach`, sub: null, href: `${HOME_BASE}/tasks` });
+      out.push({ key: "taches", kind: "tache", label: `${input.coachTasks.length - 3} autres tâches du coach`, labelVars: ["{n} autres tâches du coach", { n: input.coachTasks.length - 3 }], sub: null, href: `${HOME_BASE}/tasks` });
     }
   }
   if (input.coached && !input.checkinDone) {
@@ -418,7 +431,7 @@ export function buildTodos(input: {
         : dow === day
           ? "À envoyer aujourd'hui"
           : `Prévu ${WEEKDAY_LONG[day].toLowerCase()}, ton coach l'attend`;
-      out.push({ key: "checkin", kind: "checkin", label: "Check-in de la semaine", sub, href: `${HOME_BASE}/checkin`, urgent: !!day });
+      out.push({ key: "checkin", kind: "checkin", label: "Check-in de la semaine", sub, ...(day && dow !== day ? { subVars: ["Prévu {jour}, ton coach l'attend", { jour: WEEKDAY_LONG[day] }] as [string, Record<string, string>] } : {}), href: `${HOME_BASE}/checkin`, urgent: !!day });
     }
   }
   if (!input.bilanDone) {
@@ -426,7 +439,8 @@ export function buildTodos(input: {
       key: "bilan",
       kind: "bilan",
       label: "Bilan du jour",
-      sub: input.bilanTime ? `Prévu à ${input.bilanTime} · poids, sommeil, ressenti` : "Poids, sommeil, ressenti, 30 secondes",
+      sub: input.bilanTime ? `Prévu à ${input.bilanTime} · 30 secondes` : "30 secondes",
+      ...(input.bilanTime ? { subVars: ["Prévu à {heure} · 30 secondes", { heure: input.bilanTime }] as [string, Record<string, string>] } : {}),
       href: `${HOME_BASE}/bilan`,
     });
   }

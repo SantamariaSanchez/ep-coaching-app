@@ -2,8 +2,9 @@
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
-import { SkipForward, Flag, CheckCircle2 } from "lucide-react";
-import { getDeviceSettings } from "@/lib/device-settings";
+import { SkipForward, Flag, Gamepad2, CheckCircle2 } from "lucide-react";
+import dynamic from "next/dynamic";
+import { getDeviceSettings, useDeviceSettings } from "@/lib/device-settings";
 import { formatClockSeconds, type LiveRest } from "@/lib/live-session";
 
 // Barre fixe en bas de la séance (retour direct du fondateur 2026-10-14 :
@@ -19,6 +20,10 @@ import { formatClockSeconds, type LiveRest } from "@/lib/live-session";
 // plus tôt reste possible depuis le menu de l'en-tête ou la fin de la liste.
 // `hidden` : clavier ouvert (note, charge), la barre ne flotte plus par-dessus
 // le champ en cours de saisie.
+
+const RestGames = dynamic(() => import("@/components/games/RestGames"), { ssr: false });
+/** En dessous, on n'a pas le temps d'une partie. */
+const GAME_MIN_MS = 20_000;
 
 function playBeep() {
   try {
@@ -67,6 +72,8 @@ export default function RestBar({
 }) {
   const t = useT();
   const [now, setNow] = useState(() => Date.now());
+  const { restGames } = useDeviceSettings();
+  const [playing, setPlaying] = useState(false);
   const alertedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -108,6 +115,8 @@ export default function RestBar({
   const progress = rest ? Math.min(1, Math.max(0, 1 - remainingMs / (rest.seconds * 1000))) : 1;
 
   return (
+    <>
+    {playing && rest && <RestGames endsAt={endsAt} onClose={() => setPlaying(false)} />}
     <div className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+76px)] md:bottom-4 z-50 px-3 pointer-events-none">
       <div
         role="status"
@@ -151,6 +160,11 @@ export default function RestBar({
             </div>
             {!finished && (
               <>
+                {restGames && rest.kind !== "pause" && remainingMs > GAME_MIN_MS && (
+                  <button type="button" onClick={() => setPlaying(true)} className="h-11 w-11 grid place-items-center rounded-xl text-(--ep-ink)/70" aria-label={t("Mini-jeux")} title={t("Mini-jeux")}>
+                    <Gamepad2 size={20} strokeWidth={1.8} aria-hidden />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onAdjust(-15)}
@@ -199,5 +213,6 @@ export default function RestBar({
         )}
       </div>
     </div>
+    </>
   );
 }

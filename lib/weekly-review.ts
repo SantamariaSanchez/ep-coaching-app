@@ -1,3 +1,5 @@
+import { parisDateOf } from "@/lib/dates";
+import { realRecords } from "@/lib/real-records";
 import { eatenRows } from "@/lib/food-adherence";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getDailyHabitScore } from "@/lib/habit-score";
@@ -5,7 +7,7 @@ import {
   addDaysToDate,
   bedtimeStats,
   countDistinctSessions,
-  isoDowOf,
+  countedDays,
   isoWeekNumber,
   mondayOf,
   type WeeklyReviewData,
@@ -48,14 +50,10 @@ export async function getWeeklyReview(
     const isCurrentWeek = today >= weekStart && today <= weekEnd;
     // Dernier jour réellement écoulé : en cours de semaine, les jours à
     // venir ne doivent ni compter comme "manqués" ni gonfler un dénominateur.
-    const lastDay = isCurrentWeek ? today : weekEnd;
-    const daysElapsed = isoDowOf(lastDay) - isoDowOf(weekStart) + 1;
-
-    const habitDates: string[] = [];
-    for (let i = 0; i < 7; i++) {
-      const d = addDaysToDate(weekStart, i);
-      if (d <= lastDay) habitDates.push(d);
-    }
+    // Les jours d'avant l'inscription non plus.
+    const { data: account } = await admin.auth.admin.getUserById(userId);
+    const joined = account?.user?.created_at ? parisDateOf(account.user.created_at) : null;
+    const habitDates = countedDays(weekStart, isCurrentWeek ? today : weekEnd, joined);
 
     const [
       sessionsRes,
@@ -87,7 +85,7 @@ export async function getWeeklyReview(
         .lte("logged_at", weekEnd),
       admin
         .from("programs")
-        .select("frequency, program_days(weekday, day_label)")
+        .select("frequency, created_at, program_days(weekday, day_label)")
         .eq("client_id", userId)
         .eq("is_active", true)
         .order("created_at", { ascending: false })
@@ -124,9 +122,7 @@ export async function getWeeklyReview(
         .from("personal_records")
         .select("exercise_name, weight_kg, reps, achieved_at")
         .eq("client_id", userId)
-        .gte("achieved_at", weekStart)
-        .lte("achieved_at", weekEnd)
-        .order("weight_kg", { ascending: false }),
+        .lte("achieved_at", weekEnd),
       admin
         .from("mindset_journal_entries")
         .select("id, content, mood, entry_date")
@@ -154,20 +150,27 @@ export async function getWeeklyReview(
 
     const program = ((programRes.data ?? []) as {
       frequency: number | null;
+      created_at: string | null;
       program_days: { weekday: number | null; day_label: string | null }[] | null;
     }[])[0];
     const plannedDays = (program?.program_days ?? []).filter((d) => d.weekday != null && d.weekday >= 1 && d.weekday <= 7);
-    const sessionsPlanned = plannedDays.length > 0 ? plannedDays.length : program?.frequency ?? null;
     const doneSet = new Set(completed.map((s) => normLabel(s.day_label)));
     // Manquée = prévue un jour DÉJÀ PASSÉ (aujourd'hui exclu, la journée
     // n'est pas finie) et aucune séance terminée du même nom cette semaine.
-    const missedLabels = plannedDays
-      .filter((d) => {
-        const date = addDaysToDate(weekStart, (d.weekday as number) - 1);
-        return date < today && date <= weekEnd && !doneSet.has(normLabel(d.day_label));
-      })
-      .sort((a, b) => (a.weekday as number) - (b.weekday as number))
-      .map((d) => d.day_label?.trim() || "Séance");
+    // Un programme créé mercredi n'avait pas de séance lundi.
+    const programSince = program?.created_at ? parisDateOf(program.created_at) : weekStart;
+    const due = plannedDays
+      .map((d) => ({ date: addDaysToDate(weekStart, (d.weekday as number) - 1), label: d.day_label?.trim() || "Séance" }))
+      .filter((d) => d.date >= programSince);
+    // Arrivée vendredi avec 5 séances par semaine : cette semaine, il y en avait 1 de prévue, pas 5.
+    const sessionsPlanned = plannedDays.length > 0
+      ? due.length + completed.filter((s) => (s.session_date ?? "") < programSince).length || null
+      : program?.frequency ?? null;
+    const notDone = due
+      .filter((d) => !doneSet.has(normLabel(d.label)))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const missedLabels = notDone.filter((d) => d.date < today).map((d) => d.label);
+    const leftLabels = isCurrentWeek ? notDone.map((d) => d.label) : [];
 
     // ── Bilans, poids, sommeil ─────────────────────────────────────────
     const daily = (dailyRes.data ?? []) as {
@@ -214,10 +217,8 @@ export async function getWeeklyReview(
       return { date, score: scoreByDate.get(date) ?? null };
     });
     // Aujourd'hui n'est pas terminé : il s'affiche dans les barres mais
-    // n'entre ni dans la moyenne ni dans meilleur/pire jour.
+    // n'entre pas dans meilleur/pire jour.
     const closed = habitDays.filter((d): d is { date: string; score: number } => d.score != null && d.date < today);
-    const avgHabitRaw = avg(closed.map((d) => d.score));
-    const avgHabit = avgHabitRaw != null ? Math.round(avgHabitRaw) : null;
     let bestDay: { date: string; score: number } | null = null;
     let worstDay: { date: string; score: number } | null = null;
     for (const d of closed) {
@@ -225,11 +226,10 @@ export async function getWeeklyReview(
       if (!worstDay || d.score < worstDay.score) worstDay = d;
     }
 
-    const records = ((recordsRes.data ?? []) as { exercise_name: string; weight_kg: number | null; reps: number | null }[]).map((r) => ({
-      exercise: r.exercise_name,
-      weightKg: r.weight_kg,
-      reps: r.reps,
-    }));
+    const records = realRecords((recordsRes.data ?? []) as { exercise_name: string; weight_kg: number | null; reps: number | null; achieved_at: string }[])
+      .filter((r) => r.achieved_at >= weekStart)
+      .sort((a, b) => Number(b.weight_kg) - Number(a.weight_kg))
+      .map((r) => ({ exercise: r.exercise_name, weightKg: r.weight_kg, reps: r.reps }));
 
     const refl = ((reflectionRes.data ?? []) as { id: string; content: string; mood: number | null; entry_date: string }[])[0];
 
@@ -238,11 +238,12 @@ export async function getWeeklyReview(
       weekEnd,
       weekNumber: isoWeekNumber(weekStart),
       isCurrentWeek,
-      daysElapsed: Math.max(1, Math.min(7, daysElapsed)),
+      daysElapsed: Math.max(1, habitDates.length),
       sessionsDone,
       sessionsPlanned,
       doneLabels,
       missedLabels,
+      leftLabels,
       bilanDays: new Set(thisWeek.map((d) => d.log_date)).size,
       nutritionDays: kcalByDay.size,
       avgKcal,
@@ -254,7 +255,6 @@ export async function getWeeklyReview(
       avgWeight,
       weightDelta,
       habitDays,
-      avgHabit,
       bestDay,
       worstDay,
       records,

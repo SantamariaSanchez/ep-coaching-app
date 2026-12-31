@@ -7,6 +7,7 @@ import { getUser, getProfile, getAllCoaches, getAllActiveClientsSystemWide } fro
 import { getCoachBillingInfo, type CoachBillingInfo } from "@/lib/coach-billing";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { todayInParis } from "@/lib/dates";
+import { frNumber } from "@/lib/fr-number";
 
 function formatDate(iso: string | null): string | null {
   if (!iso) return null;
@@ -14,7 +15,7 @@ function formatDate(iso: string | null): string | null {
 }
 
 function eur(n: number): string {
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+  return frNumber(n, { maximumFractionDigits: 0 }) + " €";
 }
 
 function mrrOf(billing: (CoachBillingInfo | null)[]): number {
@@ -155,7 +156,7 @@ export default async function CoachFinancePage() {
         </section>
       )}
 
-      {nobody && <div className="ep-empty"><Pic name="portefeuille" size={120} /><Link href="/dashboard/coach/admin/ventes" className="ep-btn-primary">{t("Trouver une cliente")}</Link></div>}
+      {nobody && <div className="ep-empty"><Pic name="portefeuille" size={120} /><Link href="/dashboard/coach/admin/ventes" className="ep-btn-primary">{t("Trouver un client")}</Link></div>}
       <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer" className="ep-btn-secondary" style={{ alignSelf: "center" }}>Stripe</a>
     </div>
   );

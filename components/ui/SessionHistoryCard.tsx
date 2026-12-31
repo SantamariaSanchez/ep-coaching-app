@@ -1,12 +1,14 @@
 "use client";
 
 import Glyph from "@/components/ui/Glyph";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ChevronDown } from "lucide-react";
 import type { SessionSet, SessionWithSets } from "@/utils/sessions";
 import { safeExternalUrl } from "@/lib/sanitize";
+import { frNumber } from "@/lib/fr-number";
 
 // Carte d'historique de séance, partagée par le logbook coach (fiche d'un
 // membre) et le logbook perso ("Mes dernières séances"). Extraite de
@@ -26,7 +28,7 @@ function isPainNote(note: string): boolean {
   return PAIN_KEYWORDS.test(note);
 }
 
-type BreakdownSet = Pick<
+export type BreakdownSet = Pick<
   SessionSet,
   "id" | "exercise_name" | "set_number" | "weight_kg" | "reps_actual" | "rir_actual" | "is_pr" | "notes" | "video_url"
 >;
@@ -130,7 +132,7 @@ export function SessionSetsBreakdown({
                         : "bg-(--ep-field) text-(--ep-ink)"
                     }`}
                   >
-                    {s.weight_kg != null ? `${s.weight_kg.toLocaleString("fr-FR")} kg` : "···"}
+                    {s.weight_kg != null ? `${frNumber(s.weight_kg)} kg` : "···"}
                     {" × "}
                     {s.reps_actual ?? "···"}
                     {s.rir_actual != null && `, RIR ${s.rir_actual}`}
@@ -206,6 +208,7 @@ export default function SessionHistoryCard({
   recapHref?: string;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const [expanded, setExpanded] = useState(false);
 
   const prCount = countSessionPRs(session.sets);
@@ -217,7 +220,7 @@ export default function SessionHistoryCard({
           <strong>{session.day_label}</strong>
           <small>
             {[
-              new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
+              new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(session.session_date + "T12:00:00")),
               session.duration_minutes != null && `${session.duration_minutes} min`,
             ].filter(Boolean).join(", ")}
           </small>

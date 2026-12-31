@@ -11,7 +11,7 @@ import { saveCoachBrand, uploadCoachLogo, removeCoachLogo } from "@/app/actions/
 export default function BrandingCard({ initial, premium }: { initial: { name: string | null; color: string | null; logoUrl: string | null }; premium: boolean }) {
   const t = useT();
   const [name, setName] = useState(initial.name ?? "");
-  const [color, setColor] = useState(initial.color ?? "#e01e1e");
+  const [color, setColor] = useState(initial.color ?? "#D64F7F");
   const [logo, setLogo] = useState(initial.logoUrl);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();

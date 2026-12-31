@@ -7,6 +7,7 @@ import type { ProgramTemplateWithDays } from "@/utils/program-templates";
 import { parseRepsInput, type RepsUnit } from "@/lib/program-sheet";
 import { splitEffortCell } from "@/lib/training-styles";
 import { restSecondsFor } from "@/lib/coaching-knowledge";
+import { minutesOf } from "@/lib/program-week";
 
 export interface SheetRow {
   id: string;
@@ -397,21 +398,16 @@ export function isGeneratedLabel(label: string): boolean {
 
 // ── Estimations ────────────────────────────────────────────────────────────
 
-/** Durée estimée d'une séance en minutes (travail ~40 s par série + repos). */
+/** Durée estimée d'une séance, avec le même calcul que l'accueil et le programme. */
 export function estimateMinutes(day: SheetDay): number {
-  let total = 0;
-  const rows = day.rows.filter(isRowFilled);
-  rows.forEach((r, i) => {
-    const sets = parseInt(r.sets, 10) || 0;
-    if (!sets) return;
-    const work = r.unit === "sec" ? Math.max(20, parseInt(r.reps, 10) || 40) : 40;
-    const inSupersetNotLast = r.superset && rows[i + 1]?.superset === r.superset;
-    const rest = inSupersetNotLast ? 10 : parseRest(r.rest) ?? restSecondsFor("compound");
-    total += sets * (work + rest);
-  });
-  // + transitions entre exercices
-  total += rows.length * 60;
-  return Math.round(total / 60);
+  const rows = day.rows.filter((r) => isRowFilled(r) && parseInt(r.sets, 10) > 0);
+  if (rows.length === 0) return 0;
+  return minutesOf(rows.map((r, i) => ({
+    sets: parseInt(r.sets, 10),
+    rest: parseRest(r.rest) ?? restSecondsFor("compound"),
+    chained: !!r.superset && rows[i + 1]?.superset === r.superset,
+    work: r.unit === "sec" ? Math.max(20, parseInt(r.reps, 10) || 40) : undefined,
+  })));
 }
 
 export function countSets(day: SheetDay): number {

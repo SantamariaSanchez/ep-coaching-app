@@ -98,7 +98,7 @@ export async function bookAvailabilitySlot(input: {
     .from("live_events")
     .insert({
       host_id: input.coachId,
-      title: `${input.onboarding ? "Appel d'onboarding" : "Appel"} avec ${myProfile?.full_name ?? "une cliente"}`,
+      title: `${input.onboarding ? "Appel d'onboarding" : "Appel"} avec ${myProfile?.full_name ?? "un client"}`,
       type: "1to1",
       invited_client_id: guard.userId,
       room_slug: generateRoomSlug(),
@@ -112,7 +112,7 @@ export async function bookAvailabilitySlot(input: {
   after(() => notifyUser(input.coachId, {
     type: "live_booked",
     title: input.onboarding ? "📅 Appel d'onboarding réservé" : "📅 Appel réservé",
-    body: `${myProfile?.full_name ?? "Une cliente"} a réservé un créneau : ${formatLiveDateTime(input.startsAt)}.`,
+    body: `${myProfile?.full_name ?? "Un client"} a réservé un créneau : ${formatLiveDateTime(input.startsAt)}.`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));
@@ -185,7 +185,7 @@ export async function bookWeeklyCheckin(input: {
 
     const { error } = await admin.from("live_events").insert({
       host_id: input.coachId,
-      title: `Suivi avec ${myProfile?.full_name ?? "une cliente"}`,
+      title: `Suivi avec ${myProfile?.full_name ?? "un client"}`,
       type: "checkin_hebdo",
       invited_client_id: guard.userId,
       room_slug: generateRoomSlug(),
@@ -211,7 +211,7 @@ export async function bookWeeklyCheckin(input: {
   after(() => notifyUser(input.coachId, {
     type: "live_booked",
     title: "📅 Suivi réservé chaque semaine",
-    body: `${myProfile?.full_name ?? "Une cliente"} a réservé un suivi hebdo : ${created} séance${created > 1 ? "s" : ""}, chaque ${formatParis(input.startsAt, { weekday: "long" })} à ${formatLiveTime(input.startsAt)}.`,
+    body: `${myProfile?.full_name ?? "Un client"} a réservé un suivi hebdo : ${created} séance${created > 1 ? "s" : ""}, chaque ${formatParis(input.startsAt, { weekday: "long" })} à ${formatLiveTime(input.startsAt)}.`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));
@@ -246,7 +246,7 @@ export async function requestFlashCall(reason: string): Promise<{ error?: string
   after(() => notifyUser(myProfile.coach_id, {
     type: "flash_request",
     title: "⚡ Une question urgente",
-    body: `${myProfile.full_name ?? "Une cliente"} : ${reason.trim().slice(0, 60)}`,
+    body: `${myProfile.full_name ?? "Un client"} : ${reason.trim().slice(0, 60)}`,
     url: "/dashboard/coach/live",
     senderId: guard.userId,
   }).catch(() => {}));

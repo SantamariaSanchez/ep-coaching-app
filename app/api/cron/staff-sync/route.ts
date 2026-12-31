@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { syncCalendly, syncCatchUp, syncPrequalifications } from "@/lib/staff-automation";
 import { cronBearer } from "@/lib/cron-auth";
 
-// Déclenché toutes les 5 minutes par pg_cron (migration
-// 20260925b_staff_automation.sql). Fait entrer dans l'espace équipe ce qui
+// Déclenché toutes les 15 minutes par pg_cron (migrations
+// 20260925b_staff_automation.sql et 20261225_crons_seulement_si_utile.sql). Fait entrer dans l'espace équipe ce qui
 // arrive d'ailleurs : préqualifications (écrites par ep-coaching-formulaires)
 // vers le CRM d'un setter, RDV Calendly vers l'agenda d'un closer.
 export async function GET(req: Request) {

@@ -4,6 +4,7 @@ import { getActiveProgram } from "@/utils/programs";
 import { getCoachProgramTemplates } from "@/utils/program-templates";
 import { getScheduleBlocks } from "@/utils/agenda";
 import { getTrainingGyms } from "@/utils/training-gyms";
+import { getSessionRhythm } from "@/utils/session-rhythm";
 import { saveCurrentProgramAsTemplate } from "@/app/dashboard/coach/clients/[id]/program/actions";
 import ProgramBuilder from "@/components/program-builder/ProgramBuilder";
 import { PRESET_PROGRAMS } from "@/lib/preset-programs";
@@ -16,13 +17,14 @@ export default async function CreerMonProgrammePage({ searchParams }: { searchPa
   const user = await getUser();
   if (!user) redirect("/auth/coach");
   if ((await getProfile(user.id))?.role !== "coach") redirect("/dashboard/client");
-  const [{ seance }, program, templates, scheduleBlocks, gyms] = await Promise.all([
+  const [{ seance }, program, templates, scheduleBlocks, gyms, rhythm] = await Promise.all([
     searchParams,
     // Ses propres notes de conception, et les jours du modèle (sans les décalages de la semaine).
     getActiveProgram(user.id, { includeCoachNotes: true, raw: true }),
     getCoachProgramTemplates(user.id),
     getScheduleBlocks(user.id),
     getTrainingGyms(user.id),
+    getSessionRhythm(user.id),
   ]);
   return (
     <ProgramBuilder
@@ -35,6 +37,7 @@ export default async function CreerMonProgrammePage({ searchParams }: { searchPa
       templates={templates}
       presets={PRESET_PROGRAMS.map((p) => ({ id: p.id, name: p.name, input: p.input }))}
       scheduleBlocks={scheduleBlocks}
+      rhythm={rhythm}
       startDay={Number(seance) || 0}
       saveProgram={saveOwnCoachProgram}
       saveAsTemplate={saveCurrentProgramAsTemplate}

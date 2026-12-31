@@ -7,7 +7,7 @@ import { SCRIPT_VOICE_NOTES } from "@/lib/content-vocabulary";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import {
   HOOK_TYPES, TITLE_ANGLES, YT_STRUCTURES, analyzeYoutubeScript, blueprintToText, buildVideoBlueprint, checkDescription,
-  cleanVideoPlan, deriveClips, fmtTime, generateTitles, getYtStructure, journalRow, scoreTitle, thumbnailIdeas,
+  cleanVideoPlan, deriveClips, fmtTime, generateTitles, getYtStructure, journalRow, openingCuts, scoreTitle, thumbnailIdeas,
   type TitleInput,
 } from "@/lib/youtube-studio";
 
@@ -42,7 +42,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "structure_video_youtube",
     roles: ["coach"],
-    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, première chose utile, parties, récap, une seule suite), nombre de mots, relances toutes les 2 à 3 minutes, rappel de la ressource. Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
+    description: "Plan d'une vidéo YouTube longue : chronologie (hook 0-30 s, promesse, première chose utile, parties, récap, une seule suite), nombre de mots, relances toutes les 2 à 3 minutes, rappel de l'appli (jamais un guide : il s'ouvre seulement avec le lien envoyé en DM). Jamais de chapitres ni de timecodes. Renvoie aussi les 16 structures Y01 à Y16 et les types de hook pour en choisir une différente des dernières vidéos.",
     inputSchema: {
       type: "object",
       properties: {
@@ -61,13 +61,13 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
   {
     name: "analyser_script_youtube",
     roles: ["coach"],
-    description: "Audit d'un script YouTube du Studio : points de relecture (ouverture, promesse, première chose utile avant une minute, relances, rappel de la ressource, récap, fin), règles de marque et contrôle de la description. Lis-le avant de réécrire un script, puis corrige ce qui échoue.",
+    description: "Audit d'un script YouTube du Studio : points de relecture (ouverture, promesse, première chose utile avant une minute, relances, rappel de l'appli, récap, fin), règles de marque et contrôle de la description. Lis-le avant de réécrire un script, puis corrige ce qui échoue.",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF }, required: ["script"] },
   },
   {
     name: "clips_depuis_video",
     roles: ["coach"],
-    description: "Passages d'un script YouTube à sortir en reels (30 à 60 secondes), avec l'accroche à refilmer en face caméra (5 à 10 s) devant le passage coupé tel quel : texte, 4 titres hook sans ponctuation faits avec les mots du passage, description courte avec l'appel à l'action « Commente « VIDEO » pour recevoir la vidéo complète ».",
+    description: "Passages d'un script YouTube à sortir en reels (1 à 2 minutes). Le premier est le début de la vidéo, à publier tel quel ; les autres ont une accroche à refilmer en face caméra (5 à 10 s) devant le passage coupé tel quel. Texte, 4 titres hook sans ponctuation faits avec les mots du passage, légende avec l'appel à l'action « Commente « VIDEO » pour recevoir la vidéo complète ».",
     inputSchema: { type: "object", properties: { script: SCRIPT_REF, nombre: { type: "number", description: "1 à 8, 6 par défaut" } }, required: ["script"] },
   },
   {
@@ -84,6 +84,7 @@ export const YOUTUBE_TOOLS: ToolDef[] = [
         titres: { type: "array", items: { type: "string" } },
         miniature_a: { type: "string" },
         miniature_b: { type: "string" },
+        ouverture: { type: "array", items: { type: "string" }, description: "3 ou 4 phrases fortes copiées mot pour mot du script, prises plus loin que l'intro. Au montage elles passent en tout premier, avant la vidéo." },
       },
       required: ["script"],
     },
@@ -181,7 +182,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       if (!clips.length) return text("Script trop court pour en tirer des clips.");
       // Système de clipping (dépôt du 18/11) : on refilme seulement l'accroche
       // en face caméra (5 à 10 s), puis on colle le passage de la vidéo tel quel.
-      return text("Méthode : refilme seulement l'accroche en face caméra (5 à 10 secondes), puis enchaîne sur le passage coupé tel quel dans la vidéo YouTube. Rien d'autre à tourner.\n\n" + clips.map((c) => [`CLIP ${c.n} · vers ${fmtTime(c.atSec)} · ~${c.seconds} s`, `Accroche à refilmer (5 à 10 s) : ${c.hooks[0] ?? "(à écrire avec les mots du passage)"}`, `Passage à couper :\n${c.text}`, `Titres hook :\n${c.hooks.map((h) => `- ${h}`).join("\n") || "- (à écrire avec les mots du passage)"}`, `Description :\n${c.description}`].join("\n")).join("\n\n---\n\n"));
+      return text("Méthode : refilme seulement l'accroche en face caméra (5 à 10 secondes), puis enchaîne sur le passage coupé tel quel dans la vidéo YouTube. Rien d'autre à tourner.\n\n" + clips.map((c) => [`CLIP ${c.n} · vers ${fmtTime(c.atSec)} · ~${c.seconds} s`, c.intro ? "Le début de la vidéo, à publier tel quel : rien à refilmer, la suite est dans la vidéo." : `Accroche à refilmer (5 à 10 s) : ${c.hooks[0] ?? "(à écrire avec les mots du passage)"}`, `Passage à couper :\n${c.text}`, `Titres hook :\n${c.hooks.map((h) => `- ${h}`).join("\n") || "- (à écrire avec les mots du passage)"}`, `Légende :\n${c.description}`].join("\n")).join("\n\n---\n\n"));
     }
 
     case "plan_video_youtube": {
@@ -189,6 +190,12 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
       if (script.platform !== "youtube") return text("Ce script n'est pas une vidéo YouTube.");
       const current = cleanVideoPlan(script.video_plan);
+      if (Array.isArray(args.ouverture)) {
+        const lines = cleanVideoPlan({ opening: args.ouverture }).opening ?? [];
+        const found = new Set(openingCuts(lines, script.content).map((c) => c.text));
+        const missing = lines.filter((l) => !found.has(l));
+        if (missing.length) return text(`Rien enregistré. Ces phrases ne sont pas mot pour mot dans le script, elles ne peuvent pas être coupées au montage :\n${missing.map((m) => `- ${m}`).join("\n")}`);
+      }
       const next = cleanVideoPlan({
         ...current,
         ...(args.structure !== undefined ? { structure: args.structure } : {}),
@@ -197,12 +204,13 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
         ...(Array.isArray(args.titres) ? { titles: args.titres } : {}),
         ...(args.miniature_a !== undefined ? { thumbA: args.miniature_a } : {}),
         ...(args.miniature_b !== undefined ? { thumbB: args.miniature_b } : {}),
+        ...(Array.isArray(args.ouverture) ? { opening: args.ouverture } : {}),
       });
       const admin = createAdminClient();
       const { error } = await admin.from("coach_scripts").update({ video_plan: next, updated_at: new Date().toISOString() }).eq("id", script.id).eq("coach_id", ownerId);
       if (error && isMissingColumnError(error)) return text("Le plan de vidéo n'est pas encore activé dans la base EP Coaching.");
       if (error) return text("Enregistrement impossible, réessaie.");
-      const row = journalRow({ id: script.id, title: script.title, pillar: script.pillar, contentFormat: script.content_format, sourceReference: script.source_reference, plan: next });
+      const row = journalRow({ id: script.id, title: script.title, pillar: script.pillar, contentFormat: script.content_format, plan: next });
       return text(`Plan enregistré sur « ${script.title} ».\nLigne du Journal de rotation :\n${Object.entries(row).map(([k, v]) => `${k} : ${v}`).join("\n")}`);
     }
   }

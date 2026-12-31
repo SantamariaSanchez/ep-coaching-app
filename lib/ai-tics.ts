@@ -1,8 +1,9 @@
 // Tics d'écriture IA (2026-11-17, retour d'Emmanuel : « le problème c'est pas
 // ta X mais c'est ta Y, ça c'est toi qui inventes, c'est beaucoup trop IA »,
 // et « carnet » écrit à la place de « logbook »). Règle du process Notion :
-// on n'écrit qu'avec des mots et des tournures lus dans les transcripts. Ces
-// tournures-là n'y sont pas : ajouter_script et modifier_script les refusent.
+// on n'écrit qu'avec des mots et des tournures lus dans les transcripts. De vrais
+// créateurs disent parfois « c'est pas X, c'est Y », mais nos textes en étaient
+// pleins : ajouter_script et modifier_script les refusent.
 // Fichier pur, testé dans lib/__tests__/ai-tics.test.ts.
 
 export interface AiTic {
@@ -17,42 +18,81 @@ interface Pattern {
   why: string;
   /** Les vrais créateurs le disent : permis ce nombre de fois, refusé seulement quand ça devient un tic. */
   allow?: number;
+  /** Consigne de fond (pas une question de mots) : refusé même si la source le dit. */
+  always?: true;
 }
 
 const PATTERNS: Pattern[] = [
   {
     // « Le problème, ce n'est pas ta motivation, c'est… », « le vrai problème c'est pas… »
     re: /\b(?:le|ton|ta|son) (?:vrai |seul )?(?:probl[eè]me|souci|frein|ennemi)\b[^.!?\n]{0,12}(?:ce n['’]est pas|c['’]est pas|n['’]est pas)\b[^.!?\n]{0,80}/gi,
-    why: "« Le problème, ce n'est pas X, c'est Y » : tournure d'IA, absente des transcripts",
+    why: "« Le problème, ce n'est pas X, c'est Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « Ce n'est pas X, c'est Y » / « C'est pas X, c'est Y » dans la même phrase.
     re: /\b(?:ce n['’]est|c['’]est) pas\b[^.!?\n]{1,70}?,\s*(?:c['’]est|mais c['’]est|c['’]est surtout)\b/gi,
-    why: "« Ce n'est pas X, c'est Y » : tournure d'IA, absente des transcripts",
+    why: "« Ce n'est pas X, c'est Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « … n'est pas X. C'est Y. » sur deux phrases.
     // Aussi à l'oral : « c'est pas une soirée. C'est les dix jours… » (15/12/2026).
     re: /\b(?:n['’]est|[cC]['’]est) pas\b[^.!?\n]{1,60}[.!]\s+(?:C['’]est|Ce sont)\b/g,
-    why: "« X n'est pas Y. C'est Z. » : tournure d'IA, absente des transcripts",
+    why: "« X n'est pas Y. C'est Z. » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « Tu ne manques pas de X. Tu manques de Y. »
     re: /\btu ne manques pas d[e'’](?:\s*volont[ée]|\s*motivation|\s*discipline|\s*temps|\s*d['’]efforts|[^.!?\n]{1,40}[.!,]\s*(?:tu manques|il te manque))/gi,
-    why: "« Tu ne manques pas de X, tu manques de Y » : tournure d'IA, absente des transcripts",
+    why: "« Tu ne manques pas de X, tu manques de Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // « pas ta X mais ta Y », « pas ton X, mais ton Y »
     re: /\bpas (?:ta|ton|tes) [^.!?\n,]{1,30},? mais (?:c['’]est )?(?:ta|ton|tes)\b/gi,
-    why: "« Pas ta X mais ta Y » : tournure d'IA, absente des transcripts",
+    why: "« Pas ta X mais ta Y » : tournure qu'il reconnaît tout de suite comme écrite par une IA, dis seulement ce que c'est",
   },
   {
     // Contraste elliptique (2026-12-08, retour d'Emmanuel : « Ton corps a pas
     // tant changé. Ton regard sur lui, si. » « c'est nul, c'est trop IA »).
     re: /\b(?:a|as|ai|est|es|fait|fais|font|ont|n['’]a|n['’]as|n['’]est|n['’]es)\s+pas\b[^.!?\n]{0,60}[.!]\s+[^.!?\n]{1,50},\s*(?:si|oui|lui si|elle si)\s*[.!]/gi,
-    why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, absent des transcripts",
+    why: "« X a pas changé. Y, si. » : contraste elliptique d'IA, dis seulement ce qui a changé",
   },
   {
+    // 25/12/2026 : 2 reels sur 7 faisaient parler Emmanuel au féminin, comme la
+    // créatrice dont venait le passage. « Toutes les semaines » reste permis.
+    always: true,
+    re: /\bon (?:[\p{L}'’]+ ){1,4}toutes\b(?! (?:les|ses|nos|leurs|vos|tes|mes)\b)|\bmoi la premi[eè]re\b|\bnous,? les (?:filles|femmes)\b/giu,
+    why: "c'est Emmanuel qui parle, un homme : « moi le premier », « tout le monde se trompe »",
+  },
+  {
+    // 24/12/2026 : dans 30 posts LinkedIn sur 40, à cause d'un plan imposé.
+    always: true,
+    re: /(?:^|\n)\s*Le (?:vrai |seul )?probl[eè]me\s*:/gi,
+    why: "« Le vrai problème : » : étiquette collée dans presque tous les anciens posts, dis la phrase directement",
+  },
+  {
+    always: true,
+    re: /\bfais ça dans les (?:10|dix) (?:prochaines )?minutes\b/gi,
+    why: "« Fais ça dans les 10 minutes » : consigne collée partout, dis juste quoi faire",
+  },
+  {
+    // Refusé par Emmanuel le 30/12/2026, partout. Le refus du Studio est dans lib/invented-objection.ts.
+    always: true,
+    re: /(?<!\p{L})(?:oui|ouais),?\s+mais(?!\p{L})|(?:^|\n)\s*«\s*(?:mais\s+moi|moi\s+(?:ça|j|je|si))(?!\p{L})[^»\n]*»\s*(?=\n|$)/giu,
+    why: "« Oui mais… » : objection inventée, dis l'argument directement",
+  },
+  {
+    // Corrections d'Emmanuel (24/12) : elles passent avant les mots du créateur.
+    // Liste tenue dans Notion, page CERVEAU CLAUDE.
+    always: true,
+    re: /(?<!\p{L})f[ée]culents?(?!\p{L})/giu,
+    why: "mot corrigé par Emmanuel : dis « glucides »",
+  },
+  {
+    always: true,
+    re: /(?<!\p{L})craqu(?:er|é|ée|és|ées|age|ages)(?!\p{L})/giu,
+    why: "mot corrigé par Emmanuel : dis ce qui s'est passé (« t'as mangé un burger »)",
+  },
+  {
+    always: true,
     // Aucun lien dans un reel, ni à l'oral ni à l'écran (Guide Reels) : toutes les variantes.
     re: /\blien\b[^.!?\n]{0,20}\b(?:en|dans|sur)\s+(?:ma |la |mon |le )?(?:bio|profil)\b|\b(?:check|regarde)\s+(?:la|ma)\s+bio\b/gi,
     why: "Lien en bio ou sur le profil : interdit dans un reel, fais commenter un numéro de guide ou COACHING",
@@ -79,7 +119,11 @@ const PATTERNS: Pattern[] = [
   },
   {
     re: /\bplateaux?\b/gi,
-    why: "Matis Clouet et Denis Gallois ne disent jamais « plateau » : dis « tu stagnes », « ça bouge plus »",
+    why: "Matis Clouet et Denis Gallois ne disent jamais « plateau » : dis « tu stagnes »",
+  },
+  {
+    re: /\bboug(?:e|ent) plus\b(?!\s+(?:vite|souvent|longtemps|que|de)\b)/gi,
+    why: "« Ça bouge plus » : 0 fois dans les 750 transcriptions. Dis « tu stagnes » ou « rien ne change »",
   },
   {
     re: /\blundis?\b/gi,
@@ -132,24 +176,44 @@ const PATTERNS: Pattern[] = [
   // pour une débutante, la transposer à des exercices ou des aliments sonne
   // faux. On garde le principe du verdict par cas, avec des mots de la salle.
   {
+    always: true,
     re: /\bje garde ou je vire\b|\bje vire\b(?:\s+direct)?|\bje garde totalement\b/gi,
     why: "« Je garde / je vire » : moule de Marvin pensé pour un employé, Emmanuel n'en a pas. Donne le verdict avec des mots de la salle (« tu le gardes », « tu l'enlèves », « tu le fais », « tu le laisses »)",
   },
   {
+    always: true,
     re: /\breste sous cette vid[ée]o\b/gi,
     why: "« Reste sous cette vidéo » : consigne lourde dans le CTA, garde un seul geste (commente le mot)",
   },
+  // 25/12/2026 : c'est un homme qui parle. Une taille en chiffres devient une échelle à
+  // descendre, et « écris-moi ce que tu fais » sonne comme une avance.
+  {
+    always: true,
+    re: /(?<!\p{L})(?:un|du|en|le|taille) (?:3[2-9]|4[0-9]|5[0-4])(?!\d|[.,]\d|\s*(?:%|€|°)|\s+(?!(?:mais|et|parce|quand|alors|c['’]est|que|à|pour|si)(?!\p{L}|\s*\d))\p{L})/giu,
+    why: "Une taille de vêtement en chiffres, dite par un homme : elle s'y compare. Dis ce qu'elle remarque (« ton jean préféré ferme »)",
+  },
+  {
+    always: true,
+    re: /(?<!\p{L})[ée]cris[- ]moi (?:ce que tu fais|en (?:mp|dm|priv[ée]))/giu,
+    why: "« Écris-moi ce que tu fais » : dit par un homme, ça sonne comme une avance. Demande-le en commentaire (« Dis-moi en commentaire… »)",
+  },
 ];
 
-/** Tics d'IA trouvés dans un texte (un seul signalement par passage). */
-export function findAiTics(text: string | null | undefined): AiTic[] {
+/**
+ * Tics d'IA trouvés dans un texte (un seul signalement par passage). `source` : les
+ * passages du créateur. Une tournure qu'il dit lui-même n'est pas un tic, elle reste
+ * autant de fois qu'il la dit (24/12, Emmanuel : « tu prends un mot bien et tu le
+ * rends pas bien car tu prends des synonymes »).
+ */
+export function findAiTics(text: string | null | undefined, source = ""): AiTic[] {
   if (!text) return [];
   const out: AiTic[] = [];
   const seen = new Set<string>();
   for (const p of PATTERNS) {
     p.re.lastIndex = 0;
     const hits = [...text.matchAll(p.re)];
-    if (hits.length <= (p.allow ?? 0)) continue;
+    const said = p.always ? 0 : [...source.matchAll(p.re)].length;
+    if (hits.length <= Math.max(p.allow ?? 0, said)) continue;
     for (const m of hits) {
       const found = m[0].trim();
       const key = found.toLowerCase();
@@ -166,7 +230,7 @@ export function aiTicsRefusal(tics: AiTic[]): string {
   return [
     "Script refusé : il contient des tournures qui ne viennent pas des transcripts.",
     ...tics.slice(0, 8).map((t) => `- « ${t.found} » : ${t.why}`),
-    "Relis les transcripts (Notion, page Transcription) et réécris ces phrases avec des mots et des tournures que tu y as lus. Rien n'a été enregistré.",
+    "Dis-le comme tu le dirais à un pote, avec tes mots (page Notion « Les mots qu'ils disent »). Rien n'a été enregistré.",
   ].join("\n");
 }
 

@@ -25,16 +25,6 @@ export default function CoachDiscoveryList({ coaches }: { coaches: CoachDiscover
     });
   }
 
-  if (coaches.length === 0) {
-    return (
-      <div className="ep-card" style={{ padding: "24px 20px", textAlign: "center" }}>
-        <p style={{ fontSize: 13, color: "var(--ep-muted)" }}>
-          {t("Aucun coach tiers actif pour le moment. Contacte Santamaria sur Instagram en attendant.")}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {coaches.map((coach) => (

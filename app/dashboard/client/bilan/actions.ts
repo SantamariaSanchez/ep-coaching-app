@@ -159,7 +159,7 @@ export async function upsertDailyLog(
       });
     }
 
-    // Un objectif de road map ("Poids") peut passer "atteint" tout seul dès
+    // Un objectif de roadmap ("Poids") peut passer "atteint" tout seul dès
     // que ce bilan (même partiel) contient un poids du matin — fire-and-forget, ne doit
     // jamais faire échouer la sauvegarde du bilan.
     const weightLogged = payload.weight_morning as number | null | undefined;
@@ -193,7 +193,7 @@ export async function upsertDailyLog(
       after(() => celebrateFirstAction(guard.userId, {
         type: "first_daily_bilan",
         title: "✅ Premier bilan rempli !",
-        body: "Poids, sommeil, ressenti : tu viens de poser ta première base. Reviens demain pour voir l'évolution.",
+        body: "Tu viens de poser ta première base. Reviens demain pour voir l'évolution.",
         url: "/dashboard/client/bilan",
       }).catch(() => {}));
     }
@@ -214,7 +214,7 @@ export async function upsertDailyLog(
         type: "new_daily_log",
         title: `✅ ${clientName} a fait son bilan`,
         body: `Bilan du jour rempli (${log_date.split("-").reverse().join("/")}).`,
-        url: `/dashboard/coach/clients/${clientId}/bilan`,
+        url: `/dashboard/coach/clients/${clientId}?tab=bilans`,
         senderId: clientId,
       }).catch(() => {});
     });
@@ -223,7 +223,6 @@ export async function upsertDailyLog(
     revalidatePath("/dashboard/client/nutrition");
     revalidatePath("/dashboard/coach/moi/nutrition");
     revalidatePath("/dashboard/client");
-    revalidatePath("/dashboard/client/aujourdhui");
     return { success: true };
   } catch (e) {
     console.error("upsertDailyLog error:", e);

@@ -3,6 +3,8 @@ import { pushFounder } from "@/lib/admin-notify";
 import { NEWSLETTER_LIST_ID } from "@/utils/brevo";
 import { enforceRateLimit, clientIp, PRESETS } from "@/lib/rate-limit";
 import { recordNewsletterLead } from "@/lib/newsletter-lead";
+import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
+import { SHOWCASE_URL } from "@/lib/seo-entity";
 
 // Point d'entrée public unique pour l'inscription à la newsletter Brevo
 // (liste "Newsletter EP Coaching", id 6, déjà existante et déjà utilisée
@@ -11,14 +13,12 @@ import { recordNewsletterLead } from "@/lib/newsletter-lead";
 // serveur possible) ET la page d'accueil/ressources de cette app appellent
 // tous les deux ce même endpoint, jamais de clé Brevo côté navigateur.
 //
-// CORS : ep-site est hébergé sur santamariasanchez.github.io/EPCoaching
-// (pas de domaine personnalisé, voir absence de CNAME dans le repo) — l'origine
-// CORS ne porte que le sous-domaine github.io, jamais le chemin /EPCoaching,
-// donc elle est identique quel que soit le nom du repo. Renommé le 2026-09-08
-// suite au changement de compte GitHub (ex emmanuelpeccoux.github.io).
+// CORS : le site est sur coachingep.com (CNAME du dépôt EPCoaching). L'ancienne
+// adresse github.io y renvoie, donc elle n'a plus besoin d'être acceptée.
 const ALLOWED_ORIGINS = new Set([
-  "https://santamariasanchez.github.io",
-  "https://ep-coaching.vercel.app",
+  new URL(SHOWCASE_URL).origin,
+  FIRST_APP_URL,
+  APP_URL,
 ]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

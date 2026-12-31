@@ -5,7 +5,6 @@ import type { PicName } from "@/lib/pics";
 import { getT } from "@/lib/i18n-server";
 import AppFeedbackCard from "@/components/client/AppFeedbackCard";
 import { intlLocale, type Locale } from "@/lib/i18n";
-import { INSTAGRAM_URL } from "@/lib/brand-links";
 import { hiddenSegments, isOn, type AppSetup } from "@/lib/app-setup";
 import { derivePersona } from "@/lib/persona";
 import { homeQuickActions, type HomeActionIcon } from "@/lib/home-actions";
@@ -18,6 +17,8 @@ import { reorderByPriority, type derivePersonalization } from "@/lib/personaliza
 import type { OnboardingChecklistItem } from "@/lib/onboarding-checklist";
 import { visibleTodos, type HomeDayData } from "@/lib/client-home";
 import StagnationBanner from "@/components/client/StagnationBanner";
+import { AwayCard } from "@/components/settings/AwayRow";
+import { awayUntil } from "@/lib/away";
 import FirstMonthCard from "@/components/client/home/FirstMonthCard";
 import type { FirstMonth } from "@/lib/first-month";
 import HomeQuickBilan from "@/components/tracking/HomeQuickBilan";
@@ -29,6 +30,7 @@ import { QuickActions, type QuickActionItem } from "@/components/client/home/Hom
 import {
   TrendingDown, TrendingUp, Minus, ChevronRight, CheckCircle2, Circle, ChevronDown,
   } from "lucide-react";
+import { frNumber } from "@/lib/fr-number";
 
 // Accueil « Aujourd'hui » de l'espace client (gratuit et coaché), rendu à
 // l'identique dans l'aperçu « Voir comme mon client » de la fiche coach : la
@@ -80,27 +82,11 @@ const GUIDE_ITEMS = [
   { href: "/dashboard/client/recettes", pic: "courses" as const, label: "Recettes" },
   { href: "/dashboard/client/logbook", pic: "logbook" as const, label: "Logbook" },
   { href: "/dashboard/client/bilan", pic: "bilan" as const, label: "Bilan quotidien" },
-  { href: "/dashboard/client/roadmap", pic: "carte" as const, label: "Road Map" },
+  { href: "/dashboard/client/roadmap", pic: "carte" as const, label: "Roadmap" },
   { href: "/dashboard/client/photos", pic: "photo" as const, label: "Photos" },
   { href: "/dashboard/client/communaute/victoires", pic: "trophee" as const, label: "Victoires" },
   { href: "/dashboard/client/communaute/questions", pic: "messages" as const, label: "Questions" },
 ];
-
-async function NoCoachBanner() {
-  const t = await getT();
-  return (
-    <section className="ep-sec animate-fade-up stagger-4">
-      <div className="ep-tile">
-        <p className="ep-tile-title">{t("Pas encore de coach")}</p>
-        <p className="ep-tile-sub">{t("Écris à Santamaria sur Instagram, ou choisis un autre coach.")}</p>
-        <div className="ep-tile-actions">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ep-btn-secondary">{t("Lui écrire")}</a>
-          <Link href="/dashboard/client/coachs" className="ep-btn-secondary">{t("Voir les coachs")}</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /**
  * Checklist de départ, en une seule carte compacte. `hide` : étapes déjà
@@ -151,7 +137,7 @@ function upsellPitch(
   }
   if (streakDays >= 7) {
     return {
-      title: "Tu es régulière, un coach peut t'emmener plus loin",
+      title: "7 jours de suite. Un coach peut t'emmener plus loin",
       subtitle: "Un appel de 30 min, sans engagement.",
     };
   }
@@ -192,6 +178,7 @@ async function PremiumCta({ pitch }: { pitch: { title: string; subtitle: string 
 
 export async function WelcomeGuide({
   hasCoach,
+  away = null,
   personalization,
   checklist,
   activityStreak,
@@ -207,6 +194,8 @@ export async function WelcomeGuide({
   askFeedback = false,
   firstMonth = null,
 }: {
+  /** « Je pars » : date de retour, voir lib/away.ts. */
+  away?: string | null;
   /** Avis volontaire sur l'appli (C78), voir lib/app-feedback.ts. */
   askFeedback?: boolean;
   /** « Ton premier mois » (jour 21 à 45), voir lib/first-month.ts. */
@@ -246,7 +235,8 @@ export async function WelcomeGuide({
         date={dateLabel(day.date, locale)}
         tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
-      {hasCoach && !preview && <StagnationBanner />}
+      {away && !preview && <AwayCard until={away} />}
+      {hasCoach && !preview && !away && <StagnationBanner />}
 
       {hasStarted ? (
         <div className="ep-cols-main">
@@ -263,7 +253,6 @@ export async function WelcomeGuide({
             <QuickActions title="Raccourcis" items={quickActions(show, hasCoach, appSetup, prefs)} />
             <StartChecklist items={checklist} hide={["bilan"]} />
             <FirstMonthCard data={firstMonth} />
-            {hasCoach ? null : <NoCoachBanner />}
             <PremiumCta pitch={pitch} />
           </div>
         </div>
@@ -284,7 +273,6 @@ export async function WelcomeGuide({
             </section>
           )}
           <QuickActions title="Explorer l'appli" items={items} />
-          {!hasCoach && <NoCoachBanner />}
         </div>
       )}
 
@@ -306,7 +294,7 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color, whiteSpace: "nowrap" }}>
       <Icon size={13} strokeWidth={2} />
-      {delta > 0 ? "+" : ""}{delta.toLocaleString("fr-FR")}{" "}{t("kg")}
+      {delta > 0 ? "+" : ""}{frNumber(delta)}{" "}{t("kg")}
     </span>
   );
 }
@@ -314,11 +302,11 @@ async function WeightDelta({ delta, good }: { delta: number; good: boolean | nul
 /** Retour de la semaine du coach : la note, deux lignes, la prochaine action. */
 async function CoachNoteMini({ note }: { note: CoachNote }) {
   const t = await getT();
+  if (!note.observations && !note.next_actions) return null;
   return (
     <section className="ep-sec animate-fade-up stagger-3">
       <div className="ep-sec-head">
         <h2>{t("Retour de ton coach")}</h2>
-        {note.rating != null && <span>{note.rating}/10</span>}
       </div>
       <Link href="/dashboard/client/messages" className="ep-tile">
         {note.observations && <p className="ep-note">{note.observations}</p>}
@@ -343,7 +331,7 @@ async function ProgressRow({ start, current, goal }: { start: number | null; cur
     <Link href="/dashboard/client/progress" className="ep-tile ep-tile-row animate-fade-up stagger-4">
       <span className="ep-tile-text">
         <small>{t("Mon poids")}</small>
-        <strong style={{ fontVariantNumeric: "tabular-nums" }}>{current.toLocaleString("fr-FR")} {t("kg")}</strong>
+        <strong style={{ fontVariantNumeric: "tabular-nums" }}>{frNumber(current)} {t("kg")}</strong>
       </span>
       {delta != null && <WeightDelta delta={delta} good={good} />}
       <ChevronRight size={18} className="ep-tile-chev" aria-hidden />
@@ -363,6 +351,7 @@ export function HomeQuick({ quick, action, bilanHref, trackerHref }: { quick: Ho
       isWeighDay={quick.isWeighDay}
       nextWeighLabel={quick.nextWeighLabel}
       lastWeight={quick.lastWeight}
+      weighs={quick.weighs}
       lastSleep={quick.lastSleep}
       autoSteps={quick.autoSteps}
       tone={quick.tone}
@@ -415,6 +404,7 @@ export async function CoachedHome({
   const todos = visibleTodos(day).filter((x) => !(quick && !preview && x.kind === "bilan"));
   const showTraining = isOn(appSetup, "entrainement");
   const showNutrition = isOn(appSetup, "nutrition");
+  const away = awayUntil(profile?.notification_preferences, day.date);
 
   return (
     <div className="page-transition ep-page-wide" style={{ padding: "20px 16px 100px", position: "relative" }}>
@@ -428,6 +418,7 @@ export async function CoachedHome({
         }
         tools={<HomeHeaderTools>{flame}</HomeHeaderTools>}
       />
+      {away && !preview && <AwayCard until={away} />}
 
       <div className="ep-cols-main">
         <div className="ep-stack">
@@ -444,7 +435,7 @@ export async function CoachedHome({
           <QuickActions title="Raccourcis" items={quickActions({ entrainement: showTraining, nutrition: showNutrition }, true, appSetup, prefs)} />
           <StartChecklist items={checklist} hide={["bilan"]} />
           <FirstMonthCard data={firstMonth} />
-          <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />
+          {!quick?.noNumbers && <ProgressRow start={profile?.weight_start ?? null} current={thisWeekCheckin?.weight ?? null} goal={profile?.goal ?? null} />}
           <QuickActions title="Communauté" items={SHORTCUTS} />
         </div>
       </div>

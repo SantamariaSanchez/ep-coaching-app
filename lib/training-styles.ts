@@ -19,14 +19,6 @@
 
 export type TrainingStyle = "bodybuilding" | "force" | "calisthenics" | "halterophilie" | "hybride";
 
-export const TRAINING_STYLES: { key: TrainingStyle; label: string; hint: string }[] = [
-  { key: "bodybuilding", label: "Bodybuilding, musculation", hint: "Volume, RIR, double progression" },
-  { key: "force", label: "Force et powerlifting", hint: "%1RM, RPE, 1RM estimé, total" },
-  { key: "calisthenics", label: "Street workout, calisthenics", hint: "Poids du corps, lest, skills" },
-  { key: "halterophilie", label: "Haltérophilie", hint: "Arraché, épaulé-jeté, total" },
-  { key: "hybride", label: "Hybride", hint: "Force et endurance dans la même semaine" },
-];
-
 /**
  * Discipline principale à partir des pratiques cochées (questionnaire Mon
  * appli, clé « pratique »). L'ordre des pratiques compte : la première
@@ -42,11 +34,6 @@ export function trainingStyleFromPractices(practices: readonly string[] | null |
     if (p === "halterophilie") return "halterophilie";
   }
   return "bodybuilding";
-}
-
-/** Disciplines où l'on note l'effort en RPE plutôt qu'en RIR. */
-export function prefersRpe(style: TrainingStyle | null | undefined): boolean {
-  return style === "force" || style === "halterophilie" || style === "hybride";
 }
 
 // ── Type de charge ──────────────────────────────────────────────────────
@@ -82,10 +69,6 @@ export function inferLoadMode(name: string | null | undefined): LoadMode {
 
 export function isBodyweightMode(mode: LoadMode | null | undefined): boolean {
   return mode === "pdc" || mode === "lest" || mode === "assistance";
-}
-
-export function isLoadMode(v: unknown): v is LoadMode {
-  return v === "charge" || v === "pdc" || v === "lest" || v === "assistance";
 }
 
 // ── Intensité : %1RM et RPE ─────────────────────────────────────────────
@@ -200,8 +183,6 @@ export const SKILLS: SkillProgression[] = [
   { key: "human_flag", label: "Drapeau (human flag)", unit: "sec", steps: ["Tuck", "Straddle", "Full"], match: /(human flag|drapeau)/i },
   { key: "one_arm_pullup", label: "Traction à un bras", unit: "reps", steps: ["Archer", "Assistée une main", "Négatif à un bras", "Complète"], match: /(traction (archer|à un bras)|one arm pull)/i },
 ];
-
-export const SKILL_BY_KEY: Record<string, SkillProgression> = Object.fromEntries(SKILLS.map((s) => [s.key, s]));
 
 export function skillFor(name: string | null | undefined): SkillProgression | null {
   const n = name ?? "";

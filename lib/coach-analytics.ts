@@ -1,6 +1,4 @@
 import { eatenRows } from "@/lib/food-adherence";
-import { readFollowedFood } from "@/lib/followed-food-server";
-import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { classifyClient, type TrafficLight } from "@/lib/client-traffic-light";
 import { reviewDate, reviewState } from "@/lib/engagement";
@@ -143,7 +141,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "checkin_missing",
       severity: "high",
-      label: "Check-in manquant",
+      label: "Pas de check-in",
       suggestion: "Envoie un message de rappel au client",
       icon: "AlertTriangle",
     });
@@ -165,7 +163,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "weight_stagnation",
         severity: "medium",
-        label: "Poids stagné depuis 3 semaines (variation < 300g)",
+        label: "Poids stable depuis 3 semaines",
         suggestion: "Ajuste les calories ou vérifie l'adhésion nutrition",
         icon: "Minus",
       });
@@ -192,7 +190,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "nutrition_adherence",
       severity: "high",
-      label: "Nutrition non loggée depuis 2+ jours",
+      label: "Repas pas notés depuis 2 jours",
       suggestion: "Vérifie si le client a des difficultés avec son plan",
       icon: "Apple",
     });
@@ -221,9 +219,9 @@ export async function getClientAlerts(
       alerts.push({
         type: "calories_low",
         severity: "medium",
-        label: `Calories moyennes trop basses (${Math.round(ratio * 100)}% de l'objectif)`,
+        label: `Mange ${Math.round(ratio * 100)} % de ses calories prévues`,
         suggestion:
-          "Vérifier si le déficit est trop agressif ou si le client sous-logue",
+          "Regarde si le déficit est trop dur, ou si des repas ne sont pas notés",
         icon: "Flame",
       });
     }
@@ -252,7 +250,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "training_missed",
         severity: "medium",
-        label: `Séances insuffisantes (${completed}/${expected} cette semaine)`,
+        label: `${completed} séance${completed > 1 ? "s" : ""} sur ${expected} cette semaine`,
         suggestion: "Identifier les obstacles à l'entraînement",
         icon: "Dumbbell",
       });
@@ -284,7 +282,7 @@ export async function getClientAlerts(
         alerts.push({
           type: "technique_low",
           severity: "medium",
-          label: `Score technique moyen faible (${avgScore.toFixed(1)}/5)`,
+          label: `Technique à revoir, ${avgScore.toFixed(1).replace(".", ",")} sur 5`,
           suggestion: "Revoir les cues d'exécution avec le client",
           icon: "AlertCircle",
         });
@@ -313,7 +311,7 @@ export async function getClientAlerts(
       alerts.push({
         type: "recovery_poor",
         severity: "high",
-        label: `Récupération insuffisante (sommeil: ${avgSleep.toFixed(1)}h${avgHrv != null ? `, HRV: ${Math.round(avgHrv)}ms` : ""})`,
+        label: `Dort ${avgSleep.toFixed(1).replace(".", ",")} h par nuit`,
         suggestion: "Réduire le volume ou ajouter un jour de repos",
         icon: "Moon",
       });
@@ -337,7 +335,7 @@ export async function getClientAlerts(
     alerts.push({
       type: "bilan_missing",
       severity: "low",
-      label: "Aucun bilan coach envoyé cette semaine",
+      label: "Tu ne lui as rien renvoyé cette semaine",
       suggestion: "Envoie un retour hebdomadaire au client",
       icon: "FileText",
     });
@@ -372,8 +370,8 @@ export async function getClientAlerts(
       alerts.push({
         type: "stagnation_unaddressed",
         severity: "high",
-        label: `Relance anti-stagnation envoyée il y a ${daysSince}j, toujours aucun appel réservé`,
-        suggestion: "Contacte-le directement, une notification de plus ne suffira pas",
+        label: `Relance il y a ${daysSince} jour${daysSince > 1 ? "s" : ""}, toujours pas d'appel`,
+        suggestion: "Écris-lui directement, une notification de plus ne suffira pas",
         icon: "PhoneOff",
       });
     }
@@ -430,286 +428,10 @@ export async function getClientAlerts(
 
 // ── Per-client highlights ─────────────────────────────────────────────────────
 
-export async function getClientHighlights(
-  clientId: string
-): Promise<ClientHighlight[]> {
-  const supabase = createAdminClient();
-  const highlights: ClientHighlight[] = [];
-
-  const d7 = daysAgo(7);
-  const d21 = daysAgo(21);
-
-  // ── 1. PR récents ────────────────────────────────────────────────────────
-  const { data: recentPRs } = await supabase
-    .from("personal_records")
-    .select("exercise_name, weight_kg, reps, achieved_at")
-    .eq("client_id", clientId)
-    .gte("achieved_at", isoDate(d7))
-    .order("achieved_at", { ascending: false });
-
-  if (recentPRs && recentPRs.length > 0) {
-    const prs = recentPRs as {
-      exercise_name: string;
-      weight_kg: number;
-      reps: number | null;
-    }[];
-    highlights.push({
-      type: "new_pr",
-      label: `${prs.length} PR cette semaine`,
-      detail: prs.map((pr) => `${pr.exercise_name} : ${pr.weight_kg}kg`).join(", "),
-      icon: "Trophy",
-    });
-  }
-
-  // ── 2. Adhésion nutrition ≥ 6/7 jours ────────────────────────────────────
-  const { data: goodLogs } = await readFollowedFood([clientId], isoDate(d7));
-
-  const loggedDays = new Set(
-    (goodLogs ?? []).map((l: { logged_at: string }) => l.logged_at.split("T")[0])
-  ).size;
-  if (loggedDays >= 6) {
-    highlights.push({
-      type: "nutrition_excellent",
-      label: `Excellente adhésion nutrition (${loggedDays}/7 jours)`,
-      icon: "CheckCircle",
-    });
-  }
-
-  // ── 3. Progression de poids sur 21 jours ─────────────────────────────────
-  const { data: weightData } = await supabase
-    .from("check_ins")
-    .select("weight, week_start")
-    .eq("client_id", clientId)
-    .gte("week_start", isoDate(d21))
-    .not("weight", "is", null)
-    .order("week_start", { ascending: true });
-
-  if (weightData && weightData.length >= 3) {
-    const ws = (weightData as { weight: number }[]).map((d) => d.weight);
-    const variation = ws[ws.length - 1] - ws[0];
-    if (Math.abs(variation) > 0.5) {
-      highlights.push({
-        type: "weight_progress",
-        label: `Poids en mouvement sur 21j (${variation > 0 ? "+" : ""}${variation.toFixed(1)} kg)`,
-        icon: "TrendingUp",
-      });
-    }
-  }
-
-  // ── 4. Fréquence entraînement parfaite ────────────────────────────────────
-  const { data: sessions } = await supabase
-    .from("sessions")
-    .select("id")
-    .eq("client_id", clientId)
-    .gte("session_date", isoDate(d7))
-    .eq("is_completed", true);
-
-  const { data: program } = await supabase
-    .from("programs")
-    .select("frequency")
-    .eq("client_id", clientId)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (program?.frequency && sessions && sessions.length >= program.frequency) {
-    highlights.push({
-      type: "training_perfect",
-      label: `Fréquence d'entraînement respectée (${sessions.length}/${program.frequency} séances)`,
-      icon: "Zap",
-    });
-  }
-
-  // ── 5. Score technique excellent ─────────────────────────────────────────
-  const { data: sessionIds } = await supabase
-    .from("sessions")
-    .select("id")
-    .eq("client_id", clientId)
-    .gte("session_date", isoDate(d7));
-
-  if (sessionIds && sessionIds.length > 0) {
-    const ids = (sessionIds as { id: string }[]).map((s) => s.id);
-    const { data: sets } = await supabase
-      .from("session_sets")
-      .select("standardization_score")
-      .in("session_id", ids)
-      .not("standardization_score", "is", null);
-
-    if (sets && sets.length >= 3) {
-      const avg =
-        (sets as { standardization_score: number }[]).reduce(
-          (s, x) => s + x.standardization_score,
-          0
-        ) / sets.length;
-      if (avg >= 4) {
-        highlights.push({
-          type: "technique_excellent",
-          label: `Excellente technique (score ${avg.toFixed(1)}/5 en moyenne)`,
-          icon: "Star",
-        });
-      }
-    }
-  }
-
-  return highlights;
-}
-
 // ── Summary stats for the overview table ─────────────────────────────────────
 
-async function getClientSummaryStats(clientId: string) {
-  const supabase = createAdminClient();
-  const d7 = daysAgo(7);
-  const d21 = daysAgo(21);
-
-  const [weightData, logData, sessionData, lastActivityData] =
-    await Promise.all([
-      supabase
-        .from("check_ins")
-        .select("weight, week_start")
-        .eq("client_id", clientId)
-        .gte("week_start", isoDate(d21))
-        .not("weight", "is", null)
-        .order("week_start", { ascending: true }),
-
-      readFollowedFood([clientId], isoDate(d7)),
-
-      supabase
-        .from("sessions")
-        .select("session_date")
-        .eq("client_id", clientId)
-        .gte("session_date", isoDate(d7))
-        .eq("is_completed", true),
-
-      supabase
-        .from("check_ins")
-        .select("week_start")
-        .eq("client_id", clientId)
-        .order("week_start", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-
-  // Weight variation 21d
-  const weights = (weightData.data ?? []) as { weight: number }[];
-  const weightVar21d =
-    weights.length >= 2
-      ? parseFloat(
-          (weights[weights.length - 1].weight - weights[0].weight).toFixed(1)
-        )
-      : null;
-
-  // Nutrition adherence 7d (% of days with logs)
-  const loggedDays = new Set(
-    (logData.data ?? []).map((l: { logged_at: string }) =>
-      l.logged_at.split("T")[0]
-    )
-  ).size;
-  const nutritionAdherence7d = Math.round((loggedDays / 7) * 100);
-
-  // Sessions this week
-  const sessionsThisWeek = (sessionData.data ?? []).length;
-
-  // Last activity
-  const lastActivity =
-    (lastActivityData.data as { week_start: string } | null)?.week_start ??
-    null;
-
-  return { weightVar21d, nutritionAdherence7d, sessionsThisWeek, lastActivity };
-}
 
 // ── Full dashboard data ───────────────────────────────────────────────────────
-
-export async function getCoachDashboardData(): Promise<CoachDashboardData> {
-  const supabase = createAdminClient();
-  const d7 = daysAgo(7);
-
-  const { data: clients } = await supabase
-    .from("profiles")
-    .select(
-      "id, full_name, status, competition_date, competition_category, checkin_day, free_tier_started_at"
-    )
-    .eq("role", "client")
-    .eq("status", "active")
-    // Only paying coaching clients are tracked here — free community members
-    // have no program/check-ins/nutrition plan set by a coach, so scanning
-    // them for "missed check-in" / "nutrition not logged" alerts produces
-    // false positives for people who were never meant to be monitored.
-    .eq("subscription_status", "active");
-
-  if (!clients || clients.length === 0) {
-    return {
-      clients: [],
-      totalAlerts: 0,
-      criticalAlerts: 0,
-      avgAdherence: 0,
-      prThisWeek: 0,
-      activeCount: 0,
-    };
-  }
-
-  // Process all clients in parallel (alerts + highlights + summary)
-  const clientsWithData: ClientAnalytics[] = await Promise.all(
-    (
-      clients as {
-        id: string;
-        full_name: string | null;
-        status: string;
-        competition_date: string | null;
-        competition_category: string | null;
-        checkin_day: number | null;
-        free_tier_started_at: string | null;
-      }[]
-    ).map(async (client) => {
-      const [alerts, highlights, summary] = await Promise.all([
-        getClientAlerts(client.id, accountAgeDaysOf(client), client.checkin_day),
-        getClientHighlights(client.id),
-        getClientSummaryStats(client.id),
-      ]);
-      return {
-        ...client,
-        alerts,
-        highlights,
-        ...summary,
-      };
-    })
-  );
-
-  // Sort by alert count descending
-  clientsWithData.sort((a, b) => b.alerts.length - a.alerts.length);
-
-  // Global stats
-  const totalAlerts = clientsWithData.reduce(
-    (sum, c) => sum + c.alerts.length,
-    0
-  );
-  const criticalAlerts = clientsWithData.reduce(
-    (sum, c) => sum + c.alerts.filter((a) => a.severity === "high").length,
-    0
-  );
-  const avgAdherence =
-    clientsWithData.length > 0
-      ? Math.round(
-          clientsWithData.reduce(
-            (sum, c) => sum + (c.nutritionAdherence7d ?? 0),
-            0
-          ) / clientsWithData.length
-        )
-      : 0;
-
-  // PRs this week across all clients
-  const { count: prThisWeek } = await supabase
-    .from("personal_records")
-    .select("id", { count: "exact", head: true })
-    .gte("achieved_at", isoDate(d7));
-
-  return {
-    clients: clientsWithData,
-    totalAlerts,
-    criticalAlerts,
-    avgAdherence,
-    prThisWeek: prThisWeek ?? 0,
-    activeCount: clients.length,
-  };
-}
 
 // ── Lightweight: top N urgent alerts (for homepage) ──────────────────────────
 
@@ -884,8 +606,3 @@ export async function getPrioritizedCoachView(
 
   return { flagged, quiet, onTrack };
 }
-
-// Même liste d'alertes pour la tuile « Qui a besoin de moi » et la section
-// « À traiter » de l'accueil : calculée une seule fois par rendu, pour que
-// les deux disent toujours la même chose.
-export const getCoachAlertsCached = cache((coachId: string) => getTopUrgentAlerts(coachId, 50));

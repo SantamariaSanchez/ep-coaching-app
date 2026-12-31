@@ -176,18 +176,18 @@ export function contractToHtml(
 ): string {
   const parts: string[] = [];
   parts.push(
-    `<p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#E01E1E;">${escapeHtml(contract.poleName)}</p>`,
-    `<h2 style="margin:0 0 4px;font-size:18px;color:#ffffff;">${escapeHtml(contract.title)}</h2>`,
-    `<p style="margin:0 0 18px;color:rgba(245,237,237,0.6);">Poste : ${escapeHtml(contract.roleTitle)}</p>`
+    `<p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#C43D6E;">${escapeHtml(contract.poleName)}</p>`,
+    `<h2 style="margin:0 0 4px;font-size:18px;color:#29141E;">${escapeHtml(contract.title)}</h2>`,
+    `<p style="margin:0 0 18px;color:#7A5F6B;">Poste : ${escapeHtml(contract.roleTitle)}</p>`
   );
   for (const a of contract.articles) {
-    parts.push(`<h3 style="margin:18px 0 6px;font-size:13px;color:#ffffff;">${escapeHtml(a.title)}</h3>`);
+    parts.push(`<h3 style="margin:18px 0 6px;font-size:13px;color:#29141E;">${escapeHtml(a.title)}</h3>`);
     for (const p of a.paragraphs) {
-      parts.push(`<p style="margin:0 0 8px;color:rgba(245,237,237,0.85);font-size:13px;">${escapeHtml(p)}</p>`);
+      parts.push(`<p style="margin:0 0 8px;color:#3B2530;font-size:13px;">${escapeHtml(p)}</p>`);
     }
     if (a.bullets?.length) {
       parts.push(
-        `<ul style="margin:0 0 8px;padding-left:18px;color:rgba(245,237,237,0.85);font-size:13px;">${a.bullets
+        `<ul style="margin:0 0 8px;padding-left:18px;color:#3B2530;font-size:13px;">${a.bullets
           .map((b) => `<li style="margin:0 0 4px;">${escapeHtml(b)}</li>`)
           .join("")}</ul>`
       );
@@ -198,7 +198,7 @@ export function contractToHtml(
     parts.push(
       `<div style="margin:22px 0 0;padding:14px 16px;border:1px solid rgba(74,222,128,0.35);border-radius:10px;background:rgba(74,222,128,0.06);">` +
         `<p style="margin:0 0 4px;font-size:12px;color:#4ade80;font-weight:700;">Signé électroniquement</p>` +
-        `<p style="margin:0;font-size:12px;color:rgba(245,237,237,0.8);">Par ${escapeHtml(signature.name)}, le ${escapeHtml(when)} (version ${escapeHtml(signature.version)}).</p>` +
+        `<p style="margin:0;font-size:12px;color:#3B2530;">Par ${escapeHtml(signature.name)}, le ${escapeHtml(when)} (version ${escapeHtml(signature.version)}).</p>` +
         `</div>`
     );
   }

@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useQuietFood } from "@/components/nutrition/QuietFood";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, ChevronDown } from "lucide-react";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import type { DailyLog } from "@/utils/daily-logs";
 import { groupLogsByWeek } from "@/lib/daily-logs-helpers";
 import { todayInParis } from "@/lib/dates";
+import { addDaysToDateStr as shift } from "@/lib/live-time";
+import { frNumber } from "@/lib/fr-number";
 
 // Progression du bilan, façon Santé d'Apple : une mesure à la fois, son
 // chiffre en grand, l'écart avec la semaine d'avant, une seule courbe. Avant :
@@ -26,15 +30,9 @@ const RANGES = [
   { key: "all", label: "Tout", days: 0 },
 ] as const;
 
-const num = (n: number, d: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtDay = (d: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
+const num = (n: number, d: number) => frNumber(n, { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtWeekday = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" }).format(new Date(d + "T12:00:00"));
 
-function shift(iso: string, delta: number): string {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + delta);
-  return d.toISOString().slice(0, 10);
-}
 
 function avg(values: (number | null | undefined)[]): number | null {
   const v = values.filter((x): x is number => typeof x === "number");
@@ -47,8 +45,11 @@ export default function BilanProgressView({ logs, exportHref }: {
   exportHref?: string;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
+  const lang = intlLocale(useLocale());
+  const fmtDay = (d: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00"));
   const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("30");
-  const available = METRICS.filter((m) => logs.some((l) => m.pick(l) != null));
+  const available = METRICS.filter((m) => !(quiet && ["poids", "kcal", "prot"].includes(m.key)) && logs.some((l) => m.pick(l) != null));
   const [picked, setPicked] = useState<string | null>(null);
   const today = todayInParis();
   const metric = available.find((m) => m.key === picked) ?? available[0];
@@ -90,7 +91,7 @@ export default function BilanProgressView({ logs, exportHref }: {
         )}
         <div className="ep-tile">
           <div className="ep-big">
-            <strong>{now != null ? num(now, metric.decimals) : "–"}{metric.unit && <small> {metric.unit}</small>}</strong>
+            <strong>{now != null ? num(now, metric.decimals) : "-"}{metric.unit && <small> {metric.unit}</small>}</strong>
             <span>
               {t("Moyenne sur 7 jours")}
               {delta != null && delta !== 0 && `, ${delta > 0 ? "+" : "−"}${num(Math.abs(delta), metric.decimals)}${metric.unit ? ` ${metric.unit}` : ""} ${t("en une semaine")}`}
@@ -127,7 +128,7 @@ export default function BilanProgressView({ logs, exportHref }: {
           <span className="ep-tile-icon"><AlertTriangle size={20} aria-hidden /></span>
           <span className="ep-tile-text">
             <strong>{shortNights} {t("nuits à moins de 6 h")}</strong>
-            <small>{t("Priorise ton sommeil cette semaine, et parles-en à ton coach si ça dure.")}</small>
+            <small>{t("Priorise ton sommeil cette semaine.")}</small>
           </span>
         </div>
       )}
@@ -147,20 +148,20 @@ export default function BilanProgressView({ logs, exportHref }: {
                     ].filter(Boolean).join(", ") || `${wLogs.length} ${wLogs.length > 1 ? t("bilans") : t("bilan")}`}
                   </small>
                 </span>
-                {averages.weight != null && <span className="ep-group-side">{num(averages.weight, 1)} kg</span>}
+                {averages.weight != null && !quiet && <span className="ep-group-side">{num(averages.weight, 1)} kg</span>}
                 <ChevronDown size={18} className="ep-tile-chev" aria-hidden />
               </summary>
               <div className="ep-table">
                 <table>
-                  <thead><tr><th>{t("Jour")}</th><th>{t("Poids")}</th><th>{t("Kcal")}</th><th>{t("Pas")}</th><th>{t("Sommeil")}</th></tr></thead>
+                  <thead><tr><th>{t("Jour")}</th>{!quiet && <th>{t("Poids")}</th>}{!quiet && <th>{t("Kcal")}</th>}<th>{t("Pas")}</th><th>{t("Sommeil")}</th></tr></thead>
                   <tbody>
                     {wLogs.map((log) => (
                       <tr key={log.id}>
                         <td>{fmtWeekday(log.log_date)}</td>
-                        <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "–"}</td>
-                        <td>{log.calories_kcal ?? "–"}</td>
-                        <td>{log.steps != null ? num(log.steps, 0) : "–"}</td>
-                        <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "–"}</td>
+                        {!quiet && <td>{log.weight_morning != null ? num(log.weight_morning, 1) : "-"}</td>}
+                        {!quiet && <td>{log.calories_kcal ?? "-"}</td>}
+                        <td>{log.steps != null ? num(log.steps, 0) : "-"}</td>
+                        <td>{log.sleep_hours != null ? `${num(log.sleep_hours, 1)} h` : "-"}</td>
                       </tr>
                     ))}
                   </tbody>

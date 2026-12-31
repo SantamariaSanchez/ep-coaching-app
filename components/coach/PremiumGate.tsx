@@ -31,7 +31,7 @@ export default async function PremiumGate({ feature, children }: { feature: keyo
           <Lock size={12} /> {t("Réservé à Premium")}
         </span>
         <h1 className="mt-2 text-2xl font-semibold text-(--ep-strong)">{t(current.title)}</h1>
-        <p className="mt-1.5 text-sm text-(--ep-ink)/60 leading-relaxed">{t(current.detail)}</p>
+        <p className="mt-1.5 text-sm text-(--ep-muted) leading-relaxed">{t(current.detail)}</p>
 
         <p className="mt-5 mb-2 text-[11px] font-semibold uppercase tracking-widest text-(--ep-muted)">{t("Premium débloque aussi")}</p>
         <ul className="space-y-2">

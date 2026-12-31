@@ -1,194 +1,122 @@
 "use client";
 
-import Glyph from "@/components/ui/Glyph";
+import { useEffect, useRef, useState } from "react";
+import { MoreHorizontal, Pause, Play, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useState } from "react";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import Pic from "@/components/ui/Pic";
+import Sheet from "@/components/ui/Sheet";
+import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import type { ClientSupplement } from "@/utils/supplements";
 
-const inputCls =
-  "w-full bg-(--ep-s2) border border-(--ep-line)/30 rounded-lg px-3 py-2 text-sm text-(--ep-strong) placeholder:text-(--ep-muted) focus:outline-none focus:border-(--ep-accent)/60 transition-colors";
+const MOMENTS = ["Matin", "Midi", "Soir", "Avant la séance", "Après la séance", "Avec un repas", "Au coucher"];
+const EMPTY = { name: "", dosage: "", timing: "", notes: "" };
+const UNDO_MS = 8000;
 
-const TIMING_SUGGESTIONS = [
-  "Matin",
-  "Midi",
-  "Soir",
-  "Avant entraînement",
-  "Après entraînement",
-  "Au coucher",
-  "Avec repas",
-];
-
-export default function SupplementsSection({
-  supplements,
-  isCoachView = false,
-  onAdd,
-  onSetStatus,
-  onDelete,
-}: {
+export default function SupplementsSection({ supplements, isCoachView = false, onAdd, onSetStatus, onDelete }: {
   supplements: ClientSupplement[];
   isCoachView?: boolean;
   onAdd: (input: { name: string; dosage?: string; timing?: string; notes?: string }) => Promise<{ error?: string }>;
   onSetStatus: (id: string, status: "active" | "stopped") => Promise<{ error?: string }>;
   onDelete: (id: string) => Promise<{ error?: string }>;
 }) {
-  const tr = useT();
-  const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState("");
-  const [dosage, setDosage] = useState("");
-  const [timing, setTiming] = useState("");
-  const [notes, setNotes] = useState("");
+  const t = useT();
+  const toast = useToast();
+  const [draft, setDraft] = useState<typeof EMPTY | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  // Supprimé à l'écran tout de suite, en base après le délai d'« Annuler » (ou en quittant la page).
+  const [gone, setGone] = useState<string[]>([]);
+  const waiting = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const remove = useRef(onDelete);
+  useEffect(() => { remove.current = onDelete; });
+  useEffect(() => {
+    const list = waiting.current;
+    return () => { for (const [id, timer] of list) { clearTimeout(timer); void remove.current(id); } list.clear(); };
+  }, []);
 
-  const active = supplements.filter((s) => s.status === "active");
-  const stopped = supplements.filter((s) => s.status === "stopped");
+  const back = (id: string) => setGone((l) => l.filter((x) => x !== id));
+  function drop(s: ClientSupplement) {
+    setGone((l) => [...l, s.id]);
+    waiting.current.set(s.id, setTimeout(async () => {
+      waiting.current.delete(s.id);
+      const res = await onDelete(s.id);
+      if (res.error) { back(s.id); toast(t(res.error), { error: true }); }
+    }, UNDO_MS));
+    toast(t("Supprimé"), { actionLabel: t("Annuler"), onAction: () => {
+      const timer = waiting.current.get(s.id);
+      if (!timer) return;
+      clearTimeout(timer);
+      waiting.current.delete(s.id);
+      back(s.id);
+    } });
+  }
+  async function setStatus(s: ClientSupplement, status: "active" | "stopped") {
+    const res = await onSetStatus(s.id, status);
+    if (res.error) toast(t(res.error), { error: true });
+  }
 
-  async function handleAdd() {
-    if (!name.trim() || saving) return;
+  const [hold, menu] = useHoldMenu((s: ClientSupplement) => ({
+    title: s.name,
+    actions: [
+      s.status === "active"
+        ? { label: "Arrêter", icon: Pause, run: () => void setStatus(s, "stopped") }
+        : { label: "Reprendre", icon: Play, run: () => void setStatus(s, "active") },
+      { label: "Supprimer", icon: Trash2, danger: true, run: () => drop(s) },
+    ],
+  }));
+
+  async function add() {
+    if (!draft?.name.trim() || saving) return;
     setSaving(true);
     setError(null);
-    const result = await onAdd({
-      name,
-      dosage: dosage || undefined,
-      timing: timing || undefined,
-      notes: notes || undefined,
-    });
+    const res = await onAdd({ name: draft.name, dosage: draft.dosage || undefined, timing: draft.timing || undefined, notes: draft.notes || undefined });
     setSaving(false);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    setName("");
-    setDosage("");
-    setTiming("");
-    setNotes("");
-    setShowForm(false);
+    if (res.error) { setError(res.error); return; }
+    setDraft(null);
   }
 
-  async function handleToggle(s: ClientSupplement) {
-    setBusyId(s.id);
-    await onSetStatus(s.id, s.status === "active" ? "stopped" : "active");
-    setBusyId(null);
-  }
-
-  async function handleDelete(id: string) {
-    setBusyId(id);
-    await onDelete(id);
-    setBusyId(null);
-  }
+  const shown = supplements.filter((s) => !gone.includes(s.id)).sort((a, b) => Number(a.status === "stopped") - Number(b.status === "stopped"));
 
   return (
     <section className="ep-sec">
       <div className="ep-sec-head">
-        <h2>{tr("Compléments")}</h2>
-        <button type="button" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
-          {showForm ? tr("Fermer") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
-        </button>
+        <h2>{t("Compléments")}</h2>
+        <button type="button" onClick={() => { setError(null); setDraft(EMPTY); }}>{t(isCoachView ? "Suggérer" : "Ajouter")}</button>
       </div>
 
-      {showForm && (
-        <div className="bg-(--ep-s2) border border-(--ep-line)/25 rounded-xl p-4 mb-4 space-y-3">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={tr("Nom (ex. Créatine monohydrate)")} aria-label={tr("Nom (ex. Créatine monohydrate)")}
-            className={inputCls}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              value={dosage}
-              onChange={(e) => setDosage(e.target.value)}
-              placeholder={tr("Dosage (ex. 5g)")} aria-label={tr("Dosage (ex. 5g)")}
-              className={inputCls}
-            />
-            <input
-              value={timing}
-              onChange={(e) => setTiming(e.target.value)}
-              placeholder={tr("Moment de prise")} aria-label={tr("Moment de prise")}
-              list="supplement-timing-options"
-              className={inputCls}
-            />
-            <datalist id="supplement-timing-options">
-              {TIMING_SUGGESTIONS.map((t) => (
-                <option key={t} value={t} />
-              ))}
-            </datalist>
-          </div>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder={tr("Notes (optionnel)")} aria-label={tr("Notes (optionnel)")}
-            rows={2}
-            className={inputCls + " resize-none"}
-          />
-          {error && <p className="text-[11px] text-red-400 font-semibold"><Glyph value="⚠" /> {tr(error)}</p>}
-          <div className="flex justify-end">
-            <button
-              onClick={handleAdd}
-              disabled={!name.trim() || saving}
-              className="bg-(--ep-accent) hover:bg-(--ep-accent-2) disabled:opacity-40 text-(--ep-on-accent) text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-colors"
-            >
-              {saving ? tr("Ajout…") : isCoachView ? tr("Suggérer") : tr("Ajouter")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {supplements.length === 0 && !showForm ? (
-        <div className="ep-group"><p className="ep-group-empty">{tr("Aucun complément noté")}</p></div>
+      {shown.length === 0 ? (
+        <div className="ep-group"><p className="ep-group-empty">{t("Aucun complément noté")}</p></div>
       ) : (
-        <div className="space-y-2">
-          {[...active, ...stopped].map((s) => (
-            <div
-              key={s.id}
-              className={`flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 border ${
-                s.status === "stopped"
-                  ? "border-(--ep-line)/10 bg-(--ep-s2)/40 opacity-50"
-                  : "border-(--ep-line)/20 bg-(--ep-s2)"
-              }`}
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-(--ep-strong) truncate">
-                  {s.name}
-                  {s.dosage && <span className="text-(--ep-muted) font-normal"> · {s.dosage}</span>}
-                </p>
-                <p className="text-[11px] text-(--ep-muted) mt-0.5">
-                  {s.timing && <span>{s.timing}</span>}
-                  {s.suggested_by && (
-                    <span className="text-amber-400">
-                      {s.timing ? " · " : ""}{tr("Suggéré par")}{" "}{s.suggested_by_name ?? tr("ton coach")}
-                    </span>
-                  )}
-                </p>
-                {s.notes && <p className="text-[11px] text-(--ep-muted) mt-1">{s.notes}</p>}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  onClick={() => handleToggle(s)}
-                  disabled={busyId === s.id}
-                  title={s.status === "active" ? tr("Arrêter") : tr("Reprendre")} aria-label={s.status === "active" ? tr("Arrêter") : tr("Reprendre")}
-                  className={`text-[11px] font-semibold uppercase tracking-widest transition-colors disabled:opacity-30 ${
-                    s.status === "active"
-                      ? "text-(--ep-muted) hover:text-amber-400"
-                      : "text-(--ep-muted) hover:text-green-400"
-                  }`}
-                >
-                  {s.status === "active" ? tr("Arrêter") : <RotateCcw size={12} />}
-                </button>
-                <button
-                  onClick={() => handleDelete(s.id)}
-                  disabled={busyId === s.id}
-                  aria-label={`Supprimer ${s.name}`}
-                  className="text-(--ep-muted) hover:text-red-400 transition-colors disabled:opacity-30"
-                >
-                  <Trash2 size={12} strokeWidth={1.8} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ul className="ep-group">
+          {shown.map((s) => {
+            const line = [s.status === "stopped" ? t("Arrêté") : s.timing && t(s.timing), s.dosage, s.suggested_by && `${t("Suggéré par")} ${s.suggested_by_name ?? t("ton coach")}`].filter(Boolean).join(", ");
+            const { onContextMenu, ...press } = hold(s);
+            return (
+              <li key={s.id} className="ep-group-row" style={s.status === "stopped" ? { opacity: 0.55 } : undefined} {...press} onContextMenu={onContextMenu}>
+                <Pic name="gourde" size={44} />
+                <span className="ep-group-text"><strong>{s.name}</strong>{line && <small>{line}</small>}{s.notes && <small>{s.notes}</small>}</span>
+                <button type="button" className="ep-round-btn" aria-label={`${t("Options")}, ${s.name}`} onClick={onContextMenu}><MoreHorizontal size={19} aria-hidden /></button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {menu}
+
+      {draft && (
+        <Sheet label={t("Ajouter un complément")} onClose={() => setDraft(null)} footer={<button type="button" className="ep-btn-primary w-full" disabled={!draft.name.trim() || saving} onClick={add}>{saving ? t("Un instant…") : t(isCoachView ? "Suggérer" : "Ajouter")}</button>}>
+          <div className="ep-form">
+            <div className="ep-edit-head"><Pic name="gourde" size={52} /><input data-big value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t("Nom")} aria-label={t("Nom")} /></div>
+            <label className="ep-field"><span>{t("Dose")}</span><input className="ep-input" value={draft.dosage} maxLength={60} onChange={(e) => setDraft({ ...draft, dosage: e.target.value })} placeholder="5 g" /></label>
+            <section className="ep-quick">
+              <h3>{t("Quand ?")}</h3>
+              <div className="ep-chips" data-flush>{MOMENTS.map((m) => <button key={m} type="button" className="ep-chip" aria-pressed={draft.timing === m} onClick={() => setDraft({ ...draft, timing: draft.timing === m ? "" : m })}>{t(m)}</button>)}</div>
+            </section>
+            <label className="ep-field"><span>{t("Note")}</span><input className="ep-input" value={draft.notes} maxLength={300} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></label>
+            {error && <p role="alert" className="ep-space-error">{t(error)}</p>}
+          </div>
+        </Sheet>
       )}
     </section>
   );

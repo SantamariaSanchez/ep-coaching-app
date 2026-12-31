@@ -63,3 +63,18 @@ test("rappel des mouvements d'une séance", () => {
   for (const l of ["Push", "Pull", "Legs", "Haut", "Bas", "Full body", "Fessiers", "Pecs", "Épaules", "Bras", "Abdos", "Mollets", "Quadriceps", "Ischios"])
     for (const name of sessionMovements(l)) assert.ok(gym.some((m) => m.name === name), name);
 });
+
+test("rappel chez soi : jamais une machine, toujours de quoi remplir la séance", () => {
+  const bare = new Set(MOVEMENTS.filter((m) => m.home && m.equipment === "Poids du corps").map((m) => m.name));
+  const home = new Set(MOVEMENTS.filter((m) => m.home).map((m) => m.name));
+  for (const [set, min] of [[bare, 5], [home, 7]] as const) {
+    const list = missingMovements("Corps entier A", [], set);
+    assert.ok(list.length >= min, list.join(", "));
+    for (const l of ["Corps entier A", "Haut du corps", "Bas du corps", "Fessiers", "Jambes", "Dos, biceps", "Pecs, épaules, triceps"]) {
+      const names = missingMovements(l, [], set);
+      assert.ok(names.length > 0, l);
+      for (const n of names) assert.ok(set.has(n), `${l} : ${n}`);
+    }
+  }
+  assert.deepEqual(missingMovements("Fessiers", ["Pont fessier"], bare).includes("Pont fessier"), false);
+});

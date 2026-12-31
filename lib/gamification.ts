@@ -66,6 +66,16 @@ export async function getTotalPoints(clientId: string): Promise<number> {
   }
 }
 
+/** Les surprises déjà trouvées (lib/surprises.ts). */
+export async function getFoundSurprises(userId: string): Promise<string[]> {
+  try {
+    const { data } = await createAdminClient().from("gamification_points").select("source_id").eq("client_id", userId).eq("source_type", "surprise");
+    return (data ?? []).map((r) => r.source_id as string);
+  } catch {
+    return [];
+  }
+}
+
 // Version batch — pour afficher un badge de rang à côté de plusieurs auteurs
 // d'un coup (fil Communauté) sans une requête par auteur.
 export async function getPointsMap(clientIds: string[]): Promise<Record<string, number>> {

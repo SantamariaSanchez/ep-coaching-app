@@ -42,11 +42,11 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Proposition de créneaux", "dm", "Quand le lead est qualifié", "Ça me paraît vraiment cohérent qu'on en parle 30 minutes. Je te propose [jour 1 à heure] ou [jour 2 à heure], lequel t'arrange ?"),
     T("Relance sans réponse", "dm", "48h sans réponse", "Hello [prénom], je te relance une seule fois : tu cherches toujours à avancer sur [objectif] ? Si ce n'est plus le moment, aucun souci, dis-le moi simplement."),
     T("Relance no-show", "sms", "Le jour même d'un no-show", "Salut [prénom], on devait s'appeler tout à l'heure, j'espère que tout va bien. Tu veux qu'on replanifie ? Je te propose [créneau 1] ou [créneau 2]."),
-    T("Lead non qualifié", "dm", "Quand ce n'est pas pour lui", "Merci pour ta franchise [prénom]. Pour l'instant je ne pense pas que le coaching soit la bonne étape pour toi. Les guides gratuits de l'appli te seront plus utiles : [lien]. La porte reste ouverte."),
+    T("Lead non qualifié", "dm", "Quand ce n'est pas pour lui", "Merci pour ta franchise [prénom]. Pour l'instant je ne pense pas que le coaching soit la bonne étape pour toi. L'appli toute seule te sera plus utile pour commencer : [lien]. La porte reste ouverte."),
   ],
   "head-of-sales": [
     SALES_PAYMENT,
-    T("Retour de coaching", "interne", "Après la réécoute d'un appel", "Appel réécouté : [prospect, date]\nCe qui a marché : [1 point]\nÀ corriger : [2 points d'action précis]\nOn vérifie ensemble le : [date]"),
+    T("Retour de coaching", "interne", "Après la réécoute d'un appel", "Appel réécouté : [prospect, date]\nCe qui a marché : [un point]\nÀ corriger : [2 points d'action précis]\nOn vérifie ensemble le : [date]"),
     T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Semaine du [date]\nCA signé : [montant]\nVentes : [nombre] sur [appels tenus] appels\nRDV bookés : [nombre], no-show : [taux]\nGoulot de la semaine : [un seul]\nDécision proposée : [action]"),
   ],
   "createur-contenu-videaste": [
@@ -72,7 +72,7 @@ export const TEMPLATES: Record<string, StaffTemplate[]> = {
     T("Bilan hebdo des campagnes", "interne", "Chaque jeudi", "Dépense : [montant]\nLeads : [nombre], coût par lead : [montant]\nROAS : [valeur]\nGardé : [campagnes]\nCoupé : [campagnes et raison]\nProchain test : [test]"),
   ],
   "head-of-marketing": [
-    T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Contenus livrés : [nombre]\nLeads générés : [nombre]\nROAS : [valeur]\nCanal qui coince : [canal]\nDécision proposée : [action]"),
+    T("Bilan hebdo au fondateur", "interne", "Chaque vendredi", "Contenus livrés : [nombre]\nLeads générés : [nombre]\nROAS : [valeur]\nCanal qui bloque : [canal]\nDécision proposée : [action]"),
   ],
   "developpeur-saas": [
     T("Note de livraison", "interne", "À chaque mise en production", "Livré : [fonctionnalité]\nCe qui change pour les utilisateurs : [description]\nTesté sur : [cas testés]\nMigration à exécuter : [oui / non, fichier]\nPoint de vigilance : [s'il y en a]"),

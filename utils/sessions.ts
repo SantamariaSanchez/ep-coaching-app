@@ -125,43 +125,6 @@ export async function getSessionsThisWeekCount(clientId: string, db?: Db): Promi
   }
 }
 
-export async function getSessionById(sessionId: string): Promise<Session | null> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("sessions")
-      .select("*")
-      .eq("id", sessionId)
-      .single();
-    return (data as Session) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export async function getSessionWithSets(
-  sessionId: string
-): Promise<SessionWithSets | null> {
-  try {
-    const supabase = await createServerSupabase();
-    const [{ data: session }, { data: sets }] = await Promise.all([
-      supabase.from("sessions").select("*").eq("id", sessionId).single(),
-      supabase
-        .from("session_sets")
-        .select("*")
-        .eq("session_id", sessionId)
-        .order("created_at"),
-    ]);
-    if (!session) return null;
-    return {
-      ...(session as Session),
-      sets: (sets as SessionSet[]) ?? [],
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function getClientPersonalRecords(
   clientId: string
 ): Promise<PersonalRecord[]> {
@@ -176,18 +139,6 @@ export async function getClientPersonalRecords(
   } catch {
     return [];
   }
-}
-
-/** Map: exerciseName (lowercase) → best weight_kg across all PRs */
-export function buildPRMap(records: PersonalRecord[]): Record<string, number> {
-  const map: Record<string, number> = {};
-  for (const r of records) {
-    const key = r.exercise_name.toLowerCase();
-    if (!(key in map) || r.weight_kg > map[key]) {
-      map[key] = r.weight_kg;
-    }
-  }
-  return map;
 }
 
 // ── Coach logbook fetches ─────────────────────────────────────────────────────
@@ -256,81 +207,6 @@ async function resolveSetVideoUrls(
   return sets.map((s) =>
     s.video_url && urlByPath[s.video_url] ? { ...s, video_url: urlByPath[s.video_url] } : s
   );
-}
-
-export async function getExerciseSessionHistory(
-  clientId: string,
-  exerciseName: string,
-  limit = 10
-): Promise<
-  {
-    date: string;
-    maxWeight: number | null;
-    reps: number | null;
-    rir: number | null;
-    score: number | null;
-  }[]
-> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("session_sets")
-      .select(
-        "weight_kg, reps_actual, rir_actual, standardization_score, created_at, session_id"
-      )
-      .eq("exercise_name", exerciseName)
-      .order("created_at", { ascending: false })
-      .limit(limit * 4);
-
-    if (!data || data.length === 0) return [];
-
-    // Also need session dates — fetch them
-    const sessionIds = [...new Set((data as SessionSet[]).map((d) => d.session_id))];
-    const { data: sessions } = await supabase
-      .from("sessions")
-      .select("id, session_date, client_id, is_completed")
-      .in("id", sessionIds)
-      .eq("client_id", clientId)
-      .eq("is_completed", true);
-
-    const dateMap: Record<string, string> = {};
-    for (const s of (sessions as Session[]) ?? []) {
-      dateMap[s.id] = s.session_date;
-    }
-
-    // Group by session, take max weight
-    const bySession: Record<
-      string,
-      { date: string; maxWeight: number | null; reps: number | null; rir: number | null; score: number | null }
-    > = {};
-    for (const row of data as SessionSet[]) {
-      const date = dateMap[row.session_id];
-      if (!date) continue;
-      if (!bySession[row.session_id]) {
-        bySession[row.session_id] = {
-          date,
-          maxWeight: row.weight_kg,
-          reps: row.reps_actual,
-          rir: row.rir_actual,
-          score: row.standardization_score,
-        };
-      } else if ((row.weight_kg ?? 0) > (bySession[row.session_id].maxWeight ?? 0)) {
-        bySession[row.session_id] = {
-          date,
-          maxWeight: row.weight_kg,
-          reps: row.reps_actual,
-          rir: row.rir_actual,
-          score: row.standardization_score,
-        };
-      }
-    }
-
-    return Object.values(bySession)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(-limit);
-  } catch {
-    return [];
-  }
 }
 
 // ── Export helpers ────────────────────────────────────────────────────────────

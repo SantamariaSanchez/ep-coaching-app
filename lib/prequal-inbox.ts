@@ -35,9 +35,6 @@ export const PREQUAL_STATUS_LABELS: Record<PrequalStatus, string> = {
   pas_adapte: "Pas adapté",
 };
 
-/** Encore à traiter : rien n'est fait tant que la personne n'a pas été jointe. */
-export const OPEN_PREQUAL_STATUSES: PrequalStatus[] = ["nouveau"];
-
 export function isPrequalStatus(v: unknown): v is PrequalStatus {
   return typeof v === "string" && (PREQUAL_STATUSES as readonly string[]).includes(v);
 }

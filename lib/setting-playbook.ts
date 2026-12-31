@@ -2,10 +2,20 @@
 // appel » du Notion). On filtre, on ne vend pas par message, on ne force
 // jamais ; un message = une question. Fichier pur.
 
-export interface SettingStep { id: string; label: string; messages: string[] }
+import { TRAINING_RULES } from "./coaching-knowledge";
+import { FREE_TIER_DAYS } from "./free-tier";
+import { AUDIT_BOOKING_URL } from "./source-links";
 
-/** Lien suivi vers la réservation (lib/source-links.ts). */
-export const SETTING_BOOKING_LINK = "https://ep-coaching.vercel.app/s/instagram/audit";
+export interface SettingStep {
+  id: string;
+  label: string;
+  messages: string[];
+  /** Ce qu'elle vient d'écrire, message par message (étape « On te demande »). */
+  says?: string[];
+}
+
+/** L'agenda d'Emmanuel, tout simple : plus de lien avec « /s/instagram » au bout (Emmanuel, 25/12/2026). */
+export const SETTING_BOOKING_LINK = AUDIT_BOOKING_URL;
 
 export const SETTING_STEPS: SettingStep[] = [
   {
@@ -13,8 +23,8 @@ export const SETTING_STEPS: SettingStep[] = [
     label: "Engager",
     messages: [
       "[prénom] !",
-      "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou t'es déjà régulière en ce moment ?",
-      "Merci pour ton commentaire. C'est quoi ton objectif principal en ce moment ?",
+      "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou tu t'entraînes déjà souvent en ce moment ?",
+      "Merci pour ton commentaire. C'est quoi le truc que t'aimerais voir changer en premier ?",
       "C'est plutôt la prise de muscle ou la perte de gras qui t'intéresse ?",
     ],
   },
@@ -36,8 +46,27 @@ export const SETTING_STEPS: SettingStep[] = [
     messages: [
       "Tu veux un coup de main ?",
       "Le conseil est bon, il reste à le caler sur ta semaine. Tu t'entraînes quels jours ?",
-      "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui coince c'est surtout [blocage]. C'est ça ?",
+      "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui bloque c'est surtout [blocage]. C'est ça ?",
       "Ça se règle, mais pas en 2 messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
+    ],
+  },
+  {
+    // Ce qui revient avant même l'appel. On répond pour de vrai, on ne « casse »
+    // rien : si c'est non, c'est non.
+    id: "demande",
+    label: "On te demande",
+    says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour"],
+    messages: [
+      `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
+      "30 minutes en visio avec moi. Tu me racontes où t'en es, je te dis ce que je ferais à ta place, et tu repars avec, même si tu continues de ton côté.",
+      `Avec ${TRAINING_RULES.frequencyPerMuscle.start} séances par semaine, tu avances déjà. T'as quels jours où t'es à peu près tranquille ?`,
+      "C'était quoi, le dernier truc que t'as essayé, et ça a lâché à quel moment ?",
+      "C'est plutôt les gens, ou pas savoir quelle machine prendre ?",
+      `Je comprends que tu te méfies. Regarde mes vidéos, essaie l'appli ${FREE_TIER_DAYS} jours sans mettre ta carte, et on s'appelle seulement si t'en as envie.`,
+      "Oui. Je démarre, tu ferais partie des premières personnes que j'accompagne, et c'est moi qui te réponds, personne d'autre.",
+      "Qui t'a dit ça, quelqu'un qui s'entraîne ? Raconte-moi, et je te dis franchement ce que j'en pense.",
+      "Oui. Y'a des choses que je vis pas, alors je te pose la question au lieu de deviner. Et si tu te sens mieux avec une femme, je le comprends, t'as pas à te justifier.",
+      "C'est normal qu'ils se posent des questions, ils me connaissent pas. Montre-leur mes vidéos, et s'ils veulent, ils peuvent être là pendant l'appel. Après, c'est toi qui décides.",
     ],
   },
   {
@@ -53,9 +82,9 @@ export const SETTING_STEPS: SettingStep[] = [
     id: "relancer",
     label: "Relancer",
     messages: [
-      "Toujours partante de ton côté ?",
+      "T'as toujours envie qu'on se parle ?",
       "T'as réussi à trouver un créneau ?",
-      "Bien sûr, c'est normal. Juste pour comprendre : c'est plutôt le moment, le budget, ou t'es pas sûre que ça marche pour toi ?",
+      "Bien sûr, c'est normal. Juste pour comprendre : c'est plutôt le moment, le budget, ou tu te demandes si ça va marcher pour toi ?",
       "Je comprends totalement, merci de ta franchise. La porte reste ouverte, écris-moi quand ce sera le moment.",
     ],
   },

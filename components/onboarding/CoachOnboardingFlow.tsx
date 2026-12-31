@@ -134,7 +134,7 @@ export default function CoachOnboardingFlow({
             subtitle={t("Sert à personnaliser automatiquement les prompts de contenu dans Studio à TA situation, pas rester générique.")}
           />
           <p style={{ fontSize: 11.5, color: "var(--ep-muted)", lineHeight: 1.6, margin: "0 0 14px" }}>
-            {t("Pressé ? Remplis juste « Proposition de valeur » et « Segments de clientèle ».")}
+            {t("Pressé ? Réponds juste aux 2 premières.")}
           </p>
           <BusinessCanvasEditor canvas={canvas} />
         </div>

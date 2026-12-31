@@ -94,7 +94,7 @@ export function InviteResponse({ id, ownerName, title, share }: { id: string; ow
   return (
     <div className="ep-card-hero" style={{ padding: "14px 16px" }}>
       <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>{ownerName}{" "}{tr("t'invite dans son équipe")}</p>
-      <p style={{ fontSize: 12.5, color: "rgba(var(--ep-ink-rgb),0.6)", margin: "2px 0 10px" }}>
+      <p style={{ fontSize: 12.5, color: "var(--ep-muted)", margin: "2px 0 10px" }}>
         {tr("Poste :")}{" "}{title || tr("Coach")}
         {share !== null ? `, ${share} % du chiffre d'affaires reversé` : ""}
       </p>

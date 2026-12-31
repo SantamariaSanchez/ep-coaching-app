@@ -1,15 +1,16 @@
 import { createServerSupabase } from "@/lib/supabase-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RoadmapPhase, RoadmapObjective, RoadmapApplyInput } from "@/utils/roadmap";
+import { phaseToDates, weekToDate } from "@/lib/roadmap-template-weeks";
 
-// ── Modèles de road map réutilisables ────────────────────────────────────────
+// ── Modèles de roadmap réutilisables ────────────────────────────────────────
 // Même forme que roadmaps/roadmap_phases/roadmap_objectives (utils/roadmap.ts),
 // mais détachée de tout client — même logique que program-templates.ts et
 // diet-templates.ts. Un modèle est la structure de conception d'un coach
 // ("Prépa compétition 12 semaines"...), appliquée ensuite à un ou plusieurs
-// clients pour générer leur road map réelle (voir roadmapTemplateToApplyInput).
+// clients pour générer leur roadmap réelle (voir roadmapTemplateToApplyInput).
 //
-// Différence clé avec un programme/une diète : une road map n'a pas de date
+// Différence clé avec un programme/une diète : une roadmap n'a pas de date
 // fixe dans un modèle (ça n'aurait aucun sens hors contexte client). Chaque
 // phase et chaque jalon stocke un décalage en semaines par rapport à la date
 // de démarrage, converti en vraie date seulement au moment de l'application.
@@ -235,16 +236,10 @@ export async function deleteRoadmapTemplate(
   return {};
 }
 
-function addWeeksToISODate(startDateISO: string, weeks: number): string {
-  const d = new Date(`${startDateISO}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + Math.round(weeks * 7));
-  return d.toISOString().slice(0, 10);
-}
-
 // Convertit un modèle (décalages en semaines) en RoadmapApplyInput (dates
 // réelles) prêt pour applyRoadmapForClient — l'application d'un modèle à un
 // client passe par exactement le même chemin de code que la sauvegarde
-// manuelle d'une road map, aucune logique dupliquée entre les deux.
+// manuelle d'une roadmap, aucune logique dupliquée entre les deux.
 export function roadmapTemplateToApplyInput(
   template: RoadmapTemplateWithDetails,
   startDate: string
@@ -256,8 +251,7 @@ export function roadmapTemplateToApplyInput(
   const phases: Omit<RoadmapPhase, "id" | "roadmap_id">[] = template.phases.map((p) => ({
     type: p.type,
     label: p.label,
-    start_date: addWeeksToISODate(startDate, p.start_week_offset),
-    end_date: addWeeksToISODate(startDate, p.end_week_offset),
+    ...phaseToDates(startDate, p),
     notes: p.notes,
     position: p.position,
   }));
@@ -265,7 +259,7 @@ export function roadmapTemplateToApplyInput(
   const objectives: Omit<RoadmapObjective, "id" | "roadmap_id">[] = template.milestones.map((m) => ({
     type: m.type,
     label: m.label,
-    target_date: addWeeksToISODate(startDate, m.week_offset),
+    target_date: weekToDate(startDate, m.week_offset),
     target_value: m.target_value,
     target_unit: m.target_unit,
     description: m.description,
@@ -276,7 +270,7 @@ export function roadmapTemplateToApplyInput(
 
   return {
     start_date: startDate,
-    end_date: addWeeksToISODate(startDate, totalWeeks),
+    end_date: weekToDate(startDate, totalWeeks),
     phases,
     objectives,
   };

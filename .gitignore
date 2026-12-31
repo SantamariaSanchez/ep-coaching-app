@@ -61,11 +61,19 @@ scripts/*
 !scripts/demo-accounts.ts
 !scripts/screenshots.ts
 !scripts/check-reel.mts
+!scripts/dit.mts
+!scripts/build-spoken-index.mts
 .claude/*
 !.claude/agents/
 !.claude/skills/
+!.claude/rules/
 .claude/skills/*
 !.claude/skills/ecrire-un-reel/
+!.claude/skills/controle-securite/
+!.claude/skills/ecrire-une-video-youtube/
+!.claude/skills/controler-un-contenu/
+!.claude/skills/decliner-un-contenu/
+!.claude/skills/repondre-et-convertir/
 !.claude/skills/monter-un-reel/
 
 # Ruflo local secrets and runtime data

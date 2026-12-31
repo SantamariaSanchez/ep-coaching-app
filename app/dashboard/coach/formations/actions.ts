@@ -849,7 +849,7 @@ export async function createFormation(
       title: clean,
       slug: `${slugify(clean)}-${Date.now().toString(36)}`,
       emoji: (typeof emoji === "string" && emoji.trim().slice(0, 16)) || "📚",
-      color: "#E01E1E",
+      color: "#D64F7F",
       order_index: count ?? 0,
       is_published: false,
     })

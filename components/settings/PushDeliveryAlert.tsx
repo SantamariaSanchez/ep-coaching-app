@@ -73,7 +73,7 @@ export default function PushDeliveryAlert() {
     problem.kind === "ios-browser"
       ? t("Sur iPhone, les notifs n'arrivent qu'avec l'appli sur l'écran d'accueil")
       : problem.kind === "denied"
-        ? t("Les notifications sont bloquées sur cet appareil")
+        ? t("Tes notifications sont bloquées")
         : problem.kind === "late"
           ? t("Ton téléphone a retenu ta dernière notif {m} min", { m: String(problem.minutes) })
           : t("Ta dernière notif n'est pas encore arrivée sur ce téléphone");

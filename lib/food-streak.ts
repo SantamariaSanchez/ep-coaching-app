@@ -12,7 +12,7 @@ export const JOKER_AFTER = 5;
 
 export interface FlameBadge { days: number; name: string; pic: "pousse" | "bronze" | "argent" | "or" | "diamant" | "couronne" }
 export const FLAME_BADGES: FlameBadge[] = [
-  { days: 3, name: "Lancée", pic: "pousse" },
+  { days: 3, name: "C'est parti", pic: "pousse" },
   { days: 7, name: "Une semaine", pic: "bronze" },
   { days: 14, name: "2 semaines", pic: "argent" },
   { days: 30, name: "Un mois", pic: "or" },

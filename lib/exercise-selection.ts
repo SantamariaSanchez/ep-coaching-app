@@ -123,14 +123,17 @@ export function rankCandidates(
  * sollicitent le plus la zone déclarée, et la fiche rappelle de demander un
  * avis à un professionnel de santé.
  */
+// Les noms à droite sont ceux du catalogue (lib/exercise-catalogue.ts) et les
+// anciens. Depuis le catalogue simple du 24/12, une douleur à l'épaule
+// n'écartait plus rien : le développé épaules restait dans la séance.
 const INJURY_AVOID: { test: RegExp; avoid: string[] }[] = [
-  { test: /genou|rotul|ménisq|menisq|croisé|croise|tendin\w* rotulien/i, avoid: ["fente", "pistol", "sissy", "sauté", "step-up", "bulgare", "leg extension", "spanish"] },
+  { test: /genou|rotul|ménisq|menisq|croisé|croise|tendin\w* rotulien/i, avoid: ["fente", "pistol", "sissy", "sauté", "step-up", "bulgare", "leg extension", "spanish", "hack squat", "pendulum"] },
   { test: /dos|lombaire|lombalg|hernie|sciatique|vertèbre|vertebre|rachis/i, avoid: ["soulevé de terre", "good morning", "rack pull", "hyperextension", "extension de hanche", "rowing buste penché", "t-bar", "yates", "pendlay", "squat barre", "front squat", "zercher", "swing", "trap bar", "safety squat", "glute-ham"] },
-  { test: /épaule|epaule|coiffe|acromion|clavicule/i, avoid: ["militaire barre", "nuque", "tirage menton", "upright", "dips", "arnold", "pike", "appui renversé", "développé couché barre", "écarté couché", "shrug press", "ring", "décliné"] },
-  { test: /coude|épicondyl|epicondyl|golfeur|tennis elbow/i, avoid: ["barre au front", "skull", "french", "nuque haltère", "curl barre droite", "21s", "jm press", "tate", "spider", "pupitre"] },
-  { test: /poignet|canal carpien/i, avoid: ["curl poignet", "wrist", "pompes", "dips", "farmer", "barre droite", "appui renversé"] },
-  { test: /hanche|aine|adducteur|pubalg/i, avoid: ["sumo", "fente latérale", "copenhagen", "adduction", "bulgare"] },
-  { test: /cheville|achille|talon|fasciite/i, avoid: ["sauté", "step-up", "mollets debout unilatéral", "fentes"] },
+  { test: /épaule|epaule|coiffe|acromion|clavicule/i, avoid: ["développé épaules", "écarté", "au-dessus de la tête", "extension triceps haltère", "militaire barre", "nuque", "tirage menton", "upright", "dips", "arnold", "pike", "appui renversé", "développé couché barre", "écarté couché", "shrug press", "ring", "décliné"] },
+  { test: /coude|épicondyl|epicondyl|golfeur|tennis elbow/i, avoid: ["barre au front", "skull", "french", "nuque haltère", "curl barre droite", "21s", "jm press", "tate", "spider", "pupitre", "au-dessus de la tête", "extension triceps haltère"] },
+  { test: /poignet|canal carpien/i, avoid: ["flexion du poignet", "extension du poignet", "curl poignet", "wrist", "pompes", "dips", "farmer", "barre droite", "appui renversé"] },
+  { test: /hanche|aine|adducteur|pubalg/i, avoid: ["sumo", "fente", "pieds hauts", "copenhagen", "adduction", "bulgare"] },
+  { test: /cheville|achille|talon|fasciite/i, avoid: ["sauté", "step-up", "mollets", "fente"] },
   { test: /nuque|cervical/i, avoid: ["shrug", "nuque", "tirage menton", "soulevé de terre", "pull-over"] },
 ];
 

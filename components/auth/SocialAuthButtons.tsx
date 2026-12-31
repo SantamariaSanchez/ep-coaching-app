@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { createClientSupabase } from "@/lib/supabase-client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 import {
   OAUTH_ERROR_MESSAGES, type OAuthErrorCode, type OAuthProvider, type OAuthRole,
 } from "@/lib/oauth";
@@ -105,7 +105,7 @@ export default function SocialAuthButtons({
           return;
         }
         localStorage.setItem(NATIVE_CTX_KEY, JSON.stringify({ role, coach, ref }));
-        const supabase = createClientSupabase();
+        const supabase = await loadSupabase();
         const { data, error: err } = await supabase.auth.signInWithOAuth({
           provider,
           options: { redirectTo: `${window.location.origin}/auth/oauth/native-return`, skipBrowserRedirect: true },

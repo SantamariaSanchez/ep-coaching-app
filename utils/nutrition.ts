@@ -1,3 +1,4 @@
+import { slimFood } from "@/lib/food-slim";
 import { todayInParis } from "@/lib/dates";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
@@ -255,7 +256,7 @@ export async function attachFoods<T extends { food_id: string | null }>(client: 
   const byId = new Map<string, Food>();
   for (let i = 0; i < ids.length; i += 200) {
     const { data } = await client.from("foods").select("*").in("id", ids.slice(i, i + 200));
-    for (const f of (data ?? []) as Food[]) byId.set(f.id, f);
+    for (const f of (data ?? []) as Food[]) byId.set(f.id, slimFood(f));
   }
   return list.map((r) => ({ ...r, foods: r.food_id ? byId.get(r.food_id) ?? null : null }));
 }
@@ -338,39 +339,21 @@ export const getAllFoods = unstable_cache(
       // way on this table.
       const supabase = createAdminClient();
       const { data } = await supabase.from("foods").select("*").order("name");
-      return (data as Food[]) ?? [];
+      return ((data as Food[]) ?? []).map(slimFood);
     } catch {
       return [];
     }
   },
-  ["all-foods"],
+  ["all-foods", "slim"],
   { tags: ["foods"], revalidate: 3600 }
 );
 
-// Aliments les plus loggués tous utilisateurs confondus — "utilisé par les
-// autres", en plus de l'historique personnel (recentFoods côté client).
-// S'appuie sur la vue food_log_popularity (GROUP BY non disponible via
-// PostgREST directement).
-export async function getMostLoggedFoodsGlobal(limit = 10): Promise<Food[]> {
-  try {
-    const admin = createAdminClient();
-    const { data: popularity } = await admin
-      .from("food_log_popularity")
-      .select("food_id, log_count")
-      .order("log_count", { ascending: false })
-      .limit(limit);
-    if (!popularity || popularity.length === 0) return [];
-
-    const ids = (popularity as { food_id: string; log_count: number }[]).map((p) => p.food_id);
-    const { data: foodsData } = await admin.from("foods").select("*").in("id", ids);
-    const byId = new Map(((foodsData ?? []) as Food[]).map((f) => [f.id, f]));
-    return ids.map((id) => byId.get(id)).filter((f): f is Food => !!f);
-  } catch {
-    return [];
-  }
-}
-
 // ── Diet plan queries ─────────────────────────────────────────────────────────
+
+// Chaque ligne du plan porte son aliment : sans ses cases vides, la page pèse 2 fois moins.
+function slimPlan(plan: DietPlanWithMeals): DietPlanWithMeals {
+  return { ...plan, diet_plan_meals: (plan.diet_plan_meals ?? []).map((m) => (m.foods ? { ...m, foods: slimFood(m.foods) } : m)) };
+}
 
 export async function getActiveDietPlan(
   clientId: string, db?: Db
@@ -383,25 +366,9 @@ export async function getActiveDietPlan(
       .eq("client_id", clientId)
       .eq("is_active", true)
       .maybeSingle();
-    return (data as DietPlanWithMeals) ?? null;
+    return data ? slimPlan(data as DietPlanWithMeals) : null;
   } catch {
     return null;
-  }
-}
-
-export async function getAllDietPlans(
-  clientId: string
-): Promise<DietPlan[]> {
-  try {
-    const supabase = await createServerSupabase();
-    const { data } = await supabase
-      .from("diet_plans")
-      .select("*")
-      .eq("client_id", clientId)
-      .order("created_at", { ascending: false });
-    return (data as DietPlan[]) ?? [];
-  } catch {
-    return [];
   }
 }
 
@@ -415,47 +382,10 @@ export async function getAllDietPlansWithMeals(
       .select("*, diet_plan_meals(*, foods(*))")
       .eq("client_id", clientId)
       .order("created_at", { ascending: false });
-    return (data as DietPlanWithMeals[]) ?? [];
+    return ((data as DietPlanWithMeals[]) ?? []).map(slimPlan);
   } catch {
     return [];
   }
 }
 
 // ── Adherence ─────────────────────────────────────────────────────────────────
-
-export async function calculateWeeklyAdherence(
-  clientId: string,
-  caloriesTarget: number
-): Promise<number> {
-  try {
-    const supabase = await createServerSupabase();
-    const today = new Date();
-    const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setDate(today.getDate() - 6);
-
-    const { data } = await supabase
-      .from("food_logs")
-      .select("logged_at, calories")
-      .eq("client_id", clientId)
-      .gte("logged_at", sevenDaysAgo.toISOString().split("T")[0])
-      .order("logged_at");
-
-    if (!data || data.length === 0) return 0;
-
-    const byDay: Record<string, number> = {};
-    for (const l of data) {
-      byDay[l.logged_at] = (byDay[l.logged_at] ?? 0) + (l.calories ?? 0);
-    }
-
-    const days = Object.values(byDay);
-    if (days.length === 0) return 0;
-
-    const adherentDays = days.filter(
-      (cal) => caloriesTarget > 0 && cal / caloriesTarget >= 0.85
-    ).length;
-
-    return Math.round((adherentDays / 7) * 100);
-  } catch {
-    return 0;
-  }
-}

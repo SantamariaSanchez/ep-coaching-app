@@ -1,16 +1,18 @@
 "use client";
 
 import KcalRing from "@/components/nutrition/KcalRing";
+import { useDiet, useQuietFood } from "@/components/nutrition/QuietFood";
 import Pic from "@/components/ui/Pic";
 import { mealPic } from "@/lib/pics";
 import { useT } from "@/components/i18n/I18nProvider";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeftRight, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil } from "lucide-react";
+import { ArrowLeftRight, Bookmark, Check, ChefHat, ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw, Shuffle, SkipForward, Trash2, UtensilsCrossed, PencilLine, Pencil, type LucideIcon } from "lucide-react";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import Sheet from "@/components/nutrition/Sheet";
-import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
-import { SLOT_END, type Macros } from "@/lib/nutrition-engine";
+import { DAY_KIND_LABEL, STATUS_LABEL, fmtGrams, pickFocusMeal, slotAt, slotEnd, simpleEquivalent, type DayAdherence, type DayKind, type DayKindInfo, type MealStatus } from "@/lib/diet-day";
+import { type Macros } from "@/lib/nutrition-engine";
 import type { Food } from "@/utils/nutrition";
+import { frNumber } from "@/lib/fr-number";
 
 // Écran du jour de la diète (refonte 2026-10-21, même saut que l'onglet
 // Programme) : la semaine en un coup d'œil, le repas du moment en héros
@@ -76,12 +78,7 @@ const STATUS_COLOR: Record<MealStatus, string> = {
 };
 
 function fmtInt(n: number): string {
-  return Math.round(n).toLocaleString("fr-FR");
-}
-
-/** Repas probable selon l'heure, pour l'ajout libre (modifiable dans le panneau). */
-export function slotAt(hhmm: string): string {
-  return hhmm < "10:30" ? "breakfast" : hhmm < "15:00" ? "lunch" : hhmm < "18:30" ? "afternoon" : "dinner";
+  return frNumber(Math.round(n));
 }
 
 function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size?: number }) {
@@ -104,10 +101,9 @@ function StatusDot({ status, size = 26 }: { status: MealStatus | undefined; size
 
 /** Barre « mangé » pleine + « encore prévu » pâle, contre l'objectif du jour. */
 function MacroBar({ eaten, toCome, target, strong }: { eaten: number; toCome: number; target: number; strong?: boolean }) {
-  const over = target > 0 && eaten > target * 1.05;
   const a = target > 0 ? Math.min(eaten / target, 1) : 0;
   const b = target > 0 ? Math.max(0, Math.min((eaten + toCome) / target, 1) - a) : 0;
-  const fill = over ? "var(--ep-warn)" : "var(--hue, var(--ep-accent))";
+  const fill = "var(--hue, var(--ep-accent))";
   return (
     <span className="ep-meter" data-strong={strong || undefined} style={{ display: "flex" }} aria-hidden>
       <i style={{ width: `${a * 100}%`, background: fill, borderRadius: 0 }} />
@@ -121,14 +117,13 @@ export default function DietToday({
   dayLabel,
   meals,
   status,
-  adherence,
   eaten,
   toCome,
   target,
   dayKind,
   nextKind,
   week,
-  weekAvg,
+  weekHold,
   weekTitle,
   canPrevWeek,
   canNextWeek,
@@ -144,6 +139,8 @@ export default function DietToday({
   onReplace,
   onAteOther,
   onSkip,
+  onSaveMeal,
+  since = null,
   onSelectDay,
   onMarkPast,
   onEditItem,
@@ -162,7 +159,6 @@ export default function DietToday({
   dayLabel: string;
   meals: DayMeal[];
   status: Record<string, MealStatus | undefined>;
-  adherence: DayAdherence;
   /** Ce qui est réellement mangé (repas cochés ou notés). */
   eaten: Macros;
   /** Ce qui reste prévu dans les repas pas encore cochés. */
@@ -172,7 +168,8 @@ export default function DietToday({
   /** Demain, quand la diète y change de type de journée. */
   nextKind?: DayKindInfo | null;
   week: WeekDay[];
-  weekAvg: number | null;
+  /** Journée au-dessus, mais la semaine tient (lib/food-adherence.ts). */
+  weekHold?: { average: number | null } | null;
   weekTitle: string;
   canPrevWeek?: boolean;
   canNextWeek?: boolean;
@@ -190,6 +187,10 @@ export default function DietToday({
   onReplace: (slot: string, itemKey: string) => void;
   onAteOther: (slot: string) => void;
   onSkip: (slot: string) => void;
+  /** Heure où le plan est né, s'il est né aujourd'hui. */
+  since?: string | null;
+  /** Garder ce repas pour le remettre d'un tap un autre jour. */
+  onSaveMeal?: (slot: string, items: DayMealItem[]) => void;
   onSelectDay: (date: string) => void;
   /** Coche d'un tap tous les repas passés restés sans réponse. */
   onMarkPast?: (slots: string[]) => void;
@@ -207,6 +208,8 @@ export default function DietToday({
   footer?: ReactNode;
 }) {
   const t = useT();
+  const quiet = useQuietFood();
+  const diet = useDiet();
   const [hhmm, setHhmm] = useState(nowHHMM);
   useEffect(() => {
     const id = setInterval(() => setHhmm(nowHHMM()), 60000);
@@ -232,14 +235,15 @@ export default function DietToday({
   }, [linked]);
 
   const plannedMeals = meals.filter((m) => m.planned);
-  const focus = isToday ? pickFocusMeal(plannedMeals.map((m) => m.slot), status, hhmm) : null;
+  const clock = Object.fromEntries(meals.map((m) => [m.slot, m.time]));
+  // Plan fait à 19 h : le petit-déjeuner de ce matin n'a rien de « pas coché ».
+  const before = (slot: string) => !!since && slotEnd(slot, clock) <= since;
+  const focus = isToday ? pickFocusMeal(plannedMeals.map((m) => m.slot), status, hhmm, clock) : null;
   const focusMeal = focus ? meals.find((m) => m.slot === focus.slot) ?? null : null;
-  const focusIdx = focus ? meals.findIndex((m) => m.slot === focus.slot) : meals.length;
-  const pastOpen = isToday ? meals.filter((m, i) => m.planned && i < focusIdx && !status[m.slot] && hhmm >= m.time).map((m) => m.slot) : [];
+  const pastOpen = isToday ? meals.filter((m) => m.planned && m.slot !== focus?.slot && !status[m.slot] && !before(m.slot) && hhmm >= slotEnd(m.slot, clock)).map((m) => m.slot) : [];
   const sheetMeal = sheetSlot ? meals.find((m) => m.slot === sheetSlot) ?? null : null;
   const locked = busy || !!readOnly;
   const hasTarget = target.calories > 0;
-  const remaining = Math.max(0, target.calories - eaten.calories);
   const over = eaten.calories > target.calories * 1.05;
 
   function openSheet(slot: string, replace = false) {
@@ -296,7 +300,7 @@ export default function DietToday({
                   type="button"
                   disabled={d.future || d.disabled}
                   onClick={() => onSelectDay(d.date)}
-                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : `${d.pct} %`}`}
+                  aria-label={`${d.letter} ${num}${kindLabel} : ${d.future ? t("à venir") : d.pct == null ? t("pas de données") : t("noté")}`}
                   aria-current={d.isSelected ? "date" : undefined}
                 >
                   <span>{d.letter}</span>
@@ -311,7 +315,7 @@ export default function DietToday({
             <button type="button" aria-label={t("Semaine précédente")} disabled={!canPrevWeek} onClick={() => onShiftWeek(-7)}><ChevronLeft size={18} /></button>
             {onBackToday && !isToday
               ? <button type="button" onClick={onBackToday} data-label="true">{t("Revenir à aujourd'hui")}</button>
-              : <span>{weekTitle}{weekAvg != null && `, ${t("suivi à")} ${weekAvg} %`}</span>}
+              : <span>{weekTitle}</span>}
             <button type="button" aria-label={t("Semaine suivante")} disabled={!canNextWeek} onClick={() => onShiftWeek(7)}><ChevronRight size={18} /></button>
           </div>
         )}
@@ -322,7 +326,7 @@ export default function DietToday({
       {/* 2. Le repas du moment, en grand */}
       {isToday && focusMeal && focus && (
         <section aria-label={t("Repas du moment")} data-compact className="ep-hero order-2 lg:order-none lg:col-start-1 lg:row-start-4">
-          <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time)} size={84} bare className="ep-hero-pic" />
+          <Pic name={mealPic(focusMeal.slot === "snack" ? "collation" : focusMeal.label, focusMeal.time, diet)} size={84} bare className="ep-hero-pic" />
           <div className="ep-hero-text">
             <span className="ep-hero-kicker">{focusMeal.time}</span>
             <h2 className="ep-hero-title ep-hero-meal">{focusMeal.label}</h2>
@@ -356,7 +360,7 @@ export default function DietToday({
       {/* 3. La journée : macros et repas */}
       <section aria-label={t("Ma journée")} className={`ep-day order-1 lg:order-none ${sideCol ? "lg:col-start-1 lg:row-start-3" : "lg:col-span-2 lg:row-start-3"}`}>
         {!isToday && <p className="ep-tile-sub first-letter:uppercase" style={{ margin: "0 0 10px" }}>{dayLabel}</p>}
-        {hasTarget ? (
+        {quiet ? null : hasTarget ? (
           <div className="ep-day-row">
             <KcalRing eaten={eaten.calories} toCome={toCome.calories} target={target.calories} format={fmtInt} label={over ? t("kcal en plus") : t("kcal restantes")} />
             <div className="ep-macros">
@@ -368,6 +372,11 @@ export default function DietToday({
                 </div>
               ))}
             </div>
+            {weekHold && (
+              <p className="ep-day-hold">
+                {weekHold.average != null ? t("Sur 7 jours, t'es à {n} kcal en moyenne. T'es dedans.").replace("{n}", fmtInt(weekHold.average)) : t("Une seule journée, ça change rien. Saute pas un repas pour compenser.")}
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -378,14 +387,14 @@ export default function DietToday({
         {(dayKind || (nextKind && isToday)) && (
           <p className="ep-tile-sub" style={{ margin: "16px 0 0" }}>
             {dayKind && t(DAY_KIND_LABEL[dayKind.kind])}
-            {dayKind && nextKind && nextKind.kind !== dayKind.kind && isToday && `. ${t("Demain")} ${t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}, ${fmtInt(nextKind.kcal)} ${t("kcal")}`}
+            {dayKind && nextKind && nextKind.kind !== dayKind.kind && isToday && `. ${t("Demain")} ${t(DAY_KIND_LABEL[nextKind.kind]).toLowerCase()}${quiet ? "" : `, ${fmtInt(nextKind.kcal)} ${t("kcal")}`}`}
           </p>
         )}
       </section>
 
       {/* Noter en un geste : le champ ouvre l'ajout pour le repas de l'heure. */}
       {onQuickAdd && !readOnly && (
-        <button type="button" onClick={() => onQuickAdd(isToday ? slotAt(hhmm) : "lunch")} className="ep-searchbar order-1 lg:order-none lg:col-span-2 lg:row-start-2">
+        <button type="button" onClick={() => onQuickAdd(isToday ? slotAt(hhmm, clock) : "lunch")} className="ep-searchbar order-1 lg:order-none lg:col-span-2 lg:row-start-2">
           <PencilLine size={20} aria-hidden /> <span>{isToday ? t("Qu'est-ce que t'as mangé ?") : t("Ajouter ce que t'as mangé")}</span>
         </button>
       )}
@@ -394,7 +403,6 @@ export default function DietToday({
       <section aria-label={t("Mes repas")} className={`order-4 lg:order-none ${sideCol ? "lg:col-start-2 lg:row-start-3 lg:row-span-2" : "lg:col-span-2 lg:row-start-4"} rounded-[24px] bg-(--ep-s1) overflow-hidden`}>
         <div className="ep-sec-head" style={{ padding: "18px 18px 8px" }}>
           <h2>{t("Mes repas")}</h2>
-          {adherence.pct != null && <span>{adherence.pct} %</span>}
         </div>
 
         {onMarkPast && !readOnly && pastOpen.length > 0 && (
@@ -413,7 +421,7 @@ export default function DietToday({
             const st = status[m.slot];
             const isFocus = focus?.slot === m.slot;
             const isOpen = open.has(m.slot);
-            const late = isToday && !st && m.planned && !isFocus && hhmm >= (SLOT_END[m.slot] ?? "23:59");
+            const late = isToday && !st && m.planned && !isFocus && !before(m.slot) && hhmm >= slotEnd(m.slot, clock);
             const tag = st
               ? st === "mange"
                 ? null
@@ -433,15 +441,16 @@ export default function DietToday({
               >
                 <div className="flex items-stretch">
                   <button type="button" aria-expanded={isOpen} onClick={() => toggleOpen(m.slot)} className="flex-1 min-w-0 flex items-center gap-2 py-3 pl-3.5 text-left min-h-[84px]" style={{ gap: 14 }}>
-                    <Pic name={mealPic(m.label, m.time)} size={56} />
+                    <Pic name={mealPic(m.label, m.time, diet)} size={56} />
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2 min-w-0">
                         <span className={`text-[16px] font-semibold tracking-tight truncate ${st === "saute" ? "text-(--ep-muted) line-through" : "text-(--ep-strong)"}`}>{m.label}</span>
                       </span>
                       {(
-                        <span className="block text-[14px] text-(--ep-muted) truncate mt-0.5">
-                          {tag ? <span style={{ color: tag.color }}>{tag.label}</span> : m.time}
-                          {empty ? `, ${t("rien de noté")}` : `, ${fmtInt(m.macros.calories)} ${t("kcal")}`}
+                        <span className="block first-letter:uppercase text-[14px] text-(--ep-muted) truncate mt-0.5">
+                          {/* L'heure seulement si elle l'a choisie (agenda) ou si son plan la donne. */}
+                          {tag ? <span style={{ color: tag.color }}>{tag.label}, </span> : m.fromAgenda || m.planned ? `${m.time}, ` : null}
+                          {empty ? t("rien de noté") : quiet ? m.items.map((i) => i.food.name).join(", ") : `${fmtInt(m.macros.calories)} ${t("kcal")}`}
                         </span>
                       )}
                     </span>
@@ -500,31 +509,31 @@ export default function DietToday({
                           const body = (
                             <>
                               <span className="flex-1 min-w-0">
-                                <span className="block text-[14px] leading-snug text-(--ep-ink)/90 break-words">
+                                <span className="block text-[16px] leading-snug text-(--ep-ink) break-words">
                                   {i.food.name}
                                   {i.overridden && <Shuffle size={11} className="inline ml-1.5 -mt-0.5 text-(--ep-accent-hi2)" aria-label={t("remplacé")} />}
                                 </span>
                                 {/* Allégé (2026-12-15) : plus de kcal ni de macros par aliment, le total du repas est déjà en haut. */}
                                 {(eq || (i.adjusted && i.planGrams != null)) && (
-                                  <span className="block text-[11px] leading-snug text-(--ep-muted) tabular-nums">
+                                  <span className="block text-[14px] leading-snug text-(--ep-muted) tabular-nums">
                                     {eq}
                                     {i.adjusted && i.planGrams != null && (
                                       <span className="text-(--ep-warn)">
-                                        {eq ? " · " : ""}
+                                        {eq ? ", " : ""}
                                         {t("ajusté (plan")} {fmtGrams(i.planGrams)})
                                       </span>
                                     )}
                                   </span>
                                 )}
-                                {i.note && <span className="block text-[11px] leading-snug text-(--ep-muted) italic">{i.note}</span>}
+                                {i.note && <span className="block text-[14px] leading-snug text-(--ep-muted) italic">{i.note}</span>}
                               </span>
-                              <span className="text-[15px] font-semibold text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
+                              <span className="text-[16px] font-medium text-(--ep-strong) tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
                             </>
                           );
                           return (
                             <li key={i.key}>
                               {canEdit ? (
-                                <button type="button" {...hold({ slot: m.slot, item: i })} onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 py-2 text-left">
+                                <button type="button" {...hold({ slot: m.slot, item: i })} onClick={() => onEditItem!(m.slot, i)} className="w-full flex items-center gap-3 min-h-[52px] py-2 text-left">
                                   {body}
                                 </button>
                               ) : (
@@ -645,89 +654,34 @@ export default function DietToday({
 
       {/* Panneau d'un repas : cuisine, remplacement, écart, sauté */}
       {sheetMeal && (
-        <Sheet title={sheetMeal.label} subtitle={sheetMeal.time} onClose={() => setSheetSlot(null)}>
+        <Sheet title={sheetMeal.label} subtitle={sheetMeal.fromAgenda || sheetMeal.planned ? sheetMeal.time : undefined} onClose={() => setSheetSlot(null)}>
           {!replacing ? (
-            <div className="space-y-2">
-              {sheetMeal.items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSheetSlot(null);
-                    onCook(sheetMeal.slot);
-                  }}
-                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
-                >
-                  <ChefHat size={17} className="text-(--ep-muted) flex-shrink-0" />
-                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("Je cuisine")}</span>
-                </button>
-              )}
-              {sheetMeal.items.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => setReplacing(true)} className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50">
-                  <ArrowLeftRight size={16} className="text-(--ep-muted) flex-shrink-0" />
-                  <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai remplacé un aliment")}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setSheetSlot(null);
-                  onAteOther(sheetMeal.slot);
-                }}
-                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
-              >
-                <UtensilsCrossed size={16} className="text-(--ep-muted) flex-shrink-0" />
-                <span className="flex-1 text-[16px] font-semibold text-(--ep-strong)">{t("J'ai mangé autre chose")}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setSheetSlot(null);
-                  onSkip(sheetMeal.slot);
-                }}
-                className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left disabled:opacity-50"
-              >
-                <SkipForward size={16} className="text-(--ep-muted) flex-shrink-0" />
-                <span className="block text-[16px] font-semibold text-(--ep-strong)">{t("Je l'ai sauté")}</span>
-              </button>
-              {status[sheetMeal.slot] && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    onSetStatus(sheetMeal.slot, null);
-                    setSheetSlot(null);
-                  }}
-                  className="w-full min-h-[44px] rounded-xl text-xs font-semibold text-(--ep-muted) inline-flex items-center justify-center gap-1.5"
-                >
-                  <Trash2 size={13} /> {t("Effacer ma réponse")} ({t(STATUS_LABEL[status[sheetMeal.slot]!])})
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-(--ep-ink)/70">{t("Lequel ?")}</p>
-              {sheetMeal.items.map((i) => (
-                <button
-                  key={i.key}
-                  type="button"
-                  onClick={() => {
-                    const slot = sheetMeal.slot;
-                    setSheetSlot(null);
-                    onReplace(slot, i.key);
-                  }}
-                  className="w-full min-h-[60px] rounded-2xl bg-(--ep-field) px-4 flex items-center gap-3 text-left"
-                >
-                  <span className="flex-1 min-w-0 text-[15px] text-(--ep-strong) break-words">{i.food.name}</span>
-                  <span className="text-sm font-semibold text-(--ep-ink)/60 tabular-nums whitespace-nowrap">{fmtGrams(i.grams)}</span>
-                  <ChevronRight size={16} className="text-(--ep-muted) flex-shrink-0" />
+            <div className="ep-group ep-settings" data-inset>
+              {([
+                sheetMeal.items.length > 0 && [ChefHat, "Je cuisine", () => onCook(sheetMeal.slot)],
+                sheetMeal.items.length > 0 && [ArrowLeftRight, "J'ai remplacé un aliment", null],
+                [UtensilsCrossed, "J'ai mangé autre chose", () => onAteOther(sheetMeal.slot)],
+                [SkipForward, "Je l'ai sauté", () => onSkip(sheetMeal.slot)],
+                !!onSaveMeal && sheetMeal.items.length > 0 && [Bookmark, "Garder ce repas", () => onSaveMeal(sheetMeal.slot, sheetMeal.items)],
+                !!status[sheetMeal.slot] && [Trash2, "Effacer ma réponse", () => onSetStatus(sheetMeal.slot, null)],
+              ].filter(Boolean) as [LucideIcon, string, (() => void) | null][]).map(([Icon, label, run]) => (
+                <button key={label} type="button" disabled={busy} className="ep-group-row" onClick={() => { if (!run) return setReplacing(true); setSheetSlot(null); run(); }}>
+                  <Icon size={21} aria-hidden /><span className="ep-group-text"><strong>{t(label)}</strong></span>
                 </button>
               ))}
-              <button type="button" onClick={() => setReplacing(false)} className="w-full min-h-[44px] text-xs font-semibold text-(--ep-muted)">
-                {t("Retour")}
-              </button>
             </div>
+          ) : (
+            <>
+              <h3 className="ep-food-h">{t("Lequel ?")}</h3>
+              <div className="ep-group ep-settings" data-inset>
+                {sheetMeal.items.map((i) => (
+                  <button key={i.key} type="button" className="ep-group-row" onClick={() => { const slot = sheetMeal.slot; setSheetSlot(null); onReplace(slot, i.key); }}>
+                    <span className="ep-group-text"><strong>{i.food.name}</strong></span>
+                    <span className="ep-group-side">{fmtGrams(i.grams)}</span>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </Sheet>
       )}

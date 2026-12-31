@@ -4,6 +4,7 @@ import {
   EATING_RELATION_OPTIONS,
   EATING_STOP_MESSAGE,
   EATING_WATCH_MESSAGE,
+  EATING_WATCH_PUBLIC,
   deficitAllowed,
   eatingCoachAlert,
   eatingSafetyLevel,
@@ -38,10 +39,15 @@ test("lecture des réponses : valeurs stockées et libellés du questionnaire", 
 test("messages : orientation vers un professionnel de santé, ni apparence ni tiret cadratin", () => {
   assert.match(EATING_STOP_MESSAGE, /professionnel de santé/);
   assert.match(EATING_STOP_MESSAGE, /3114/);
-  for (const m of [EATING_STOP_MESSAGE, EATING_WATCH_MESSAGE]) {
+  for (const m of [EATING_STOP_MESSAGE, EATING_WATCH_MESSAGE, EATING_WATCH_PUBLIC]) {
     assert.doesNotMatch(m, /—/);
     assert.doesNotMatch(m, /apparence|physique|poids idéal/i);
   }
+});
+
+test("page publique : on ne dit jamais que la coach est prévenue", () => {
+  assert.doesNotMatch(EATING_WATCH_PUBLIC, /coach/);
+  assert.match(EATING_WATCH_PUBLIC, /médecin/);
 });
 
 test("alerte coach : seulement pour stop et watch", () => {

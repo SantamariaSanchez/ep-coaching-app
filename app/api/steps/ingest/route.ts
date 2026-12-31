@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { todayInParis } from "@/lib/dates";
+import { ownStepGoal } from "@/utils/steps";
 import {
   hashStepsToken,
   isMissingTable,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/steps-sync";
 import { getCoachForClient, alreadyNotifiedToday } from "@/utils/insert-notification";
 import { notifyUser } from "@/lib/notify";
+import { frNumber } from "@/lib/fr-number";
 
 // Synchro automatique des pas (2026-10-14). Appelé par :
 // - un Raccourci iOS : « Rechercher des échantillons de santé » (Nombre de
@@ -43,7 +45,7 @@ function fail(status: number, message: string, headers?: Record<string, string>)
 }
 
 function fmt(n: number): string {
-  return n.toLocaleString("fr-FR").replace(/ | /g, " ");
+  return frNumber(n);
 }
 
 export async function POST(req: Request) {
@@ -133,7 +135,7 @@ export async function POST(req: Request) {
     .eq("user_id", owner.user_id);
 
   const { data: settings } = await admin.from("step_settings").select("daily_goal").eq("client_id", owner.user_id).maybeSingle();
-  const goal = (settings as { daily_goal: number | null } | null)?.daily_goal ?? 8000;
+  const goal = (settings as { daily_goal: number | null } | null)?.daily_goal ?? (await ownStepGoal(admin, owner.user_id));
   const latestDate = [...byDate.keys()].sort().at(-1)!;
   const latestSteps = byDate.get(latestDate)!;
   const pct = goal > 0 ? Math.round((latestSteps / goal) * 100) : 0;

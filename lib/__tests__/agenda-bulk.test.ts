@@ -32,7 +32,7 @@ test("un rendez-vous changé de jour change aussi de date", () => {
 });
 
 test("supprimer : masqué ce jour, ou retiré pour de bon", () => {
-  assert.deepEqual(planDelete(placed, "jour", dateOf), { times: [], add: [], skip: [{ id: "cours", date: "2026-12-24", on: true }], remove: ["rdv"] });
+  assert.deepEqual(planDelete(placed, "jour", dateOf), { times: [], add: [], edit: [], hide: [], skip: [{ id: "cours", date: "2026-12-24", on: true }], remove: ["rdv"] });
   assert.deepEqual(planDelete(placed, "toujours", dateOf).remove.sort(), ["cours", "rdv"]);
 });
 

@@ -13,6 +13,7 @@
 // échec ici ne doit jamais faire échouer l'action d'origine (inscription,
 // paiement, candidature), qui reste prioritaire.
 
+import { GUIDE_PENDING_SOURCE } from "@/lib/guide-sale";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { PREQUAL_LABELS } from "@/lib/prequal-inbox";
 import { notifyUser } from "@/lib/notify";
@@ -443,6 +444,10 @@ export interface PaymentEvent {
   amountCents: number;
   product: ProductKey | null;
   firstPayment: boolean;
+  /** Une vente à l'unité (un guide) : son nom et sa catégorie en trésorerie. */
+  label?: string;
+  category?: string;
+  note?: string;
 }
 
 export async function recordPayment(p: PaymentEvent): Promise<void> {
@@ -450,7 +455,7 @@ export async function recordPayment(p: PaymentEvent): Promise<void> {
     const admin = createAdminClient();
     if (!p.amountCents || p.amountCents <= 0) return;
     const amount = Math.round(p.amountCents) / 100;
-    const label = p.product ? PRODUCT_LABELS[p.product] : "Paiement";
+    const label = p.label ?? (p.product ? PRODUCT_LABELS[p.product] : "Paiement");
     const who = p.name || p.email || "Client";
     const email = p.email?.toLowerCase() ?? null;
 
@@ -464,9 +469,9 @@ export async function recordPayment(p: PaymentEvent): Promise<void> {
           occurred_on: parisToday(),
           data: {
             direction: "encaissement",
-            category: p.product === "formation" ? "formation" : p.product?.startsWith("saas") ? "saas" : "coaching",
+            category: p.category ?? (p.product === "formation" ? "formation" : p.product?.startsWith("saas") ? "saas" : "coaching"),
             party: who,
-            notes: p.firstPayment ? "Premier paiement (Stripe)." : "Renouvellement (Stripe).",
+            notes: p.note ?? (p.firstPayment ? "Premier paiement (Stripe)." : "Renouvellement (Stripe)."),
             _external_id: `stripe:${p.externalId}`,
           },
         });
@@ -634,7 +639,7 @@ async function notifyOwnerOfBooking(admin: Admin, name: string | null, startsAt:
   if (!owner) return;
   const when = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(startsAt));
   await notifyUser((owner as { id: string }).id, {
-    type: "staff",
+    type: "audit_booked",
     title: "Audit stratégique réservé",
     body: `${name?.trim().split(" ")[0] || "Quelqu'un"} a réservé son audit : ${when}.`,
     url: "/dashboard/coach/admin/leads",
@@ -645,7 +650,7 @@ async function notifyOwnerOfPrequal(admin: Admin, firstName: string | null) {
   const { data: owner } = await admin.from("profiles").select("id").eq("is_platform_owner", true).limit(1).maybeSingle();
   if (!owner) return;
   await notifyUser((owner as { id: string }).id, {
-    type: "staff",
+    type: "prequal_received",
     title: "Nouvelle candidature",
     body: `${firstName?.trim() || "Quelqu'un"} a rempli le formulaire : à rappeler.`,
     url: "/dashboard/coach/admin/leads#candidatures",
@@ -695,7 +700,7 @@ export async function syncPrequalifications(): Promise<number> {
 }
 
 // Rattrapage des leads arrivés quand personne n'était là pour les traiter
-// (ou avant qu'une recrue signe son contrat) : guides gratuits et
+// (ou avant qu'une recrue signe son contrat) : guides et
 // inscriptions de membres EP des 30 derniers jours. Sans doublon grâce à
 // l'identifiant externe, donc sans risque à chaque passage.
 export async function syncCatchUp(): Promise<number> {
@@ -706,13 +711,13 @@ export async function syncCatchUp(): Promise<number> {
 
   const { data: magnets } = await admin
     .from("leads")
-    .select("id, email, phone, lead_magnet_slug, created_at")
+    .select("id, email, phone, lead_magnet_slug, source, created_at")
     .gte("created_at", since)
     // Les plus récents d'abord : avec plus de 100 leads dans la fenêtre,
     // l'ordre croissant laissait les derniers arrivés hors du rattrapage.
     .order("created_at", { ascending: false })
     .limit(100);
-  for (const l of (magnets as { id: string; email: string | null; phone: string | null; lead_magnet_slug: string | null }[]) ?? []) {
+  for (const l of (magnets as { id: string; email: string | null; phone: string | null; lead_magnet_slug: string | null; source: string | null }[]) ?? []) {
     const result = await routeInboundLead({
       source: "lead_magnet",
       externalId: `leadmagnet:${l.id}`,
@@ -720,7 +725,7 @@ export async function syncCatchUp(): Promise<number> {
       email: l.email,
       phone: l.phone,
       stage: "nouveau",
-      summary: `A téléchargé un guide gratuit (${l.lead_magnet_slug ?? "ressource"}).`,
+      summary: `${l.source === GUIDE_PENDING_SOURCE ? "A laissé son email, pas encore payé, pour un guide" : "A ouvert un guide"} (${l.lead_magnet_slug ?? "ressource"}).`,
     });
     if (result === "assigned" || result === "merged") routed++;
   }

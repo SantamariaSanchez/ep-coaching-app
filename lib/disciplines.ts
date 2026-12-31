@@ -13,6 +13,7 @@
 // Fichier partagé serveur/client, sans import serveur.
 
 import { SKILLS, estimateE1rm } from "@/lib/training-styles";
+import { frNumber } from "./fr-number";
 
 export type DisciplineKey = "course" | "hyrox" | "crossfit" | "force" | "calisthenics" | "reeducation" | "sante" | "prepa" | "maternite";
 
@@ -125,7 +126,7 @@ export function dots(totalKg: number, bodyweightKg: number, woman: boolean): num
 
 /** Nombre à la française (21,2). */
 export function frNum(n: number, digits = 1): string {
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: digits });
+  return frNumber(n, { maximumFractionDigits: digits });
 }
 
 function daysAgo(dateIso: string): number {
@@ -459,7 +460,7 @@ const calisthenics: Discipline = {
       { label: "Dips (max)", value: dips ? String(dips) : "à compléter" },
     ];
   },
-  tip: "Monte d'une étape quand tu tiens la précédente 3 séries de 10 secondes, proprement. Les tendons suivent plus lentement que les muscles : sois patient.",
+  tip: "Monte d'une étape quand tu tiens la précédente 3 séries de 10 secondes, proprement. Les tendons suivent plus lentement que les muscles : prends ton temps.",
 };
 
 // ── Rééducation et reprise ─────────────────────────────────────────────

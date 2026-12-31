@@ -2,6 +2,7 @@ import { isRealAccount } from "@/lib/internal-accounts";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { MAX_RECIPIENTS_PER_SEND, emailsToRemoveFromList, type MailingAudience } from "@/lib/mailing-audience";
 import { todayInParis } from "@/lib/dates";
+import { MAIL_SENDER, REPLY_TO } from "@/lib/mail-sender";
 import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
 
 // Axe 2 (VISION.md) : mailing par coach — décision retenue avec
@@ -29,7 +30,6 @@ import { getMarketingOptedOutIds } from "@/lib/email-opt-out-server";
 // même base d'API et mêmes en-têtes que les fonctions d'envoi ci-dessous,
 // une seule source de vérité plutôt que de dupliquer la clé/URL ailleurs.
 export const BREVO_API = "https://api.brevo.com/v3";
-const SENDER = { name: "EP Coaching", email: "peccoux.manu@gmail.com" };
 // Dossier Brevo déjà utilisé par les listes existantes de la plateforme
 // (Newsletter EP Coaching, Leads Fiche Push, Guide Structure) — même
 // rangement, pas de nouveau dossier par coach.
@@ -322,7 +322,8 @@ export async function sendCoachCampaign(
     body: JSON.stringify({
       name: `${coachName} : ${todayInParis()} : ${subject.slice(0, 40)}`,
       subject: normalizeMergeTags(subject),
-      sender: SENDER,
+      sender: MAIL_SENDER,
+      replyTo: REPLY_TO,
       type: "classic",
       htmlContent: normalizeMergeTags(htmlContent),
       recipients: { listIds: [listId] },

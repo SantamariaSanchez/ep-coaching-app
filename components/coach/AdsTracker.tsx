@@ -13,6 +13,7 @@ import { createAdCampaign, updateAdCampaign, deleteAdCampaign } from "@/app/dash
 import { AD_PLATFORMS, AD_STATUSES, PLATFORM_LABELS, STATUS_LABELS, aggregateCampaignTotals, campaignDecision, computeCampaignMetrics, type AdCampaign, type AdDecision } from "@/lib/ad-campaigns-shared";
 import { todayInParis } from "@/lib/dates";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
 
 // La pub en une phrase : combien ça coûte, combien de leads, quoi couper.
 // Les chiffres sont recopiés des régies ; les règles de décision vivent dans
@@ -33,7 +34,7 @@ const DECISION: Record<AdDecision["kind"], { label: string; tone?: "good" | "bad
   couper: { label: "Couper", tone: "bad" },
   attendre: { label: "Trop tôt" },
 };
-const eur = (n: number, d = 0) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: d })} €`;
+const eur = (n: number, d = 0) => `${frNumber(n, { maximumFractionDigits: d })} €`;
 
 function CampaignSheet({ campaign: c, onPatch, onDelete, onClose }: { campaign: AdCampaign; onPatch: (p: Patch, local: Partial<AdCampaign>) => void; onDelete: () => void; onClose: () => void }) {
   const t = useT();
@@ -57,10 +58,10 @@ function CampaignSheet({ campaign: c, onPatch, onDelete, onClose }: { campaign: 
           {AD_STATUSES.map((s) => <button key={s} type="button" aria-pressed={c.status === s} onClick={() => onPatch({ status: s }, { status: s })}>{t(STATUS_LABELS[s])}</button>)}
         </div>
         <Figures items={[
-          { value: m.costPerLead !== null ? eur(m.costPerLead, 2) : "–", label: t("par lead") },
-          { value: m.cpc !== null ? eur(m.cpc, 2) : "–", label: t("par clic") },
-          { value: m.ctr !== null ? `${m.ctr.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–", label: t("cliquent") },
-          { value: m.roas !== null ? `×${m.roas.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}` : "–", label: t("rapporté") },
+          { value: m.costPerLead !== null ? eur(m.costPerLead, 2) : "-", label: t("par lead") },
+          { value: m.cpc !== null ? eur(m.cpc, 2) : "-", label: t("par clic") },
+          { value: m.ctr !== null ? `${frNumber(m.ctr, { maximumFractionDigits: 1 })} %` : "-", label: t("cliquent") },
+          { value: m.roas !== null ? `×${frNumber(m.roas, { maximumFractionDigits: 1 })}` : "-", label: t("rapporté") },
         ]} />
         <div className="ep-numlist">
           {FIELDS.map((f) => (
@@ -139,8 +140,8 @@ export default function AdsTracker({ initialCampaigns }: { initialCampaigns: AdC
         <>
           <Figures items={[
             { value: eur(total.spend), label: t("dépensé") },
-            { value: total.leads.toLocaleString("fr-FR"), label: t(total.leads > 1 ? "leads" : "lead") },
-            { value: total.avgCostPerLead !== null ? eur(total.avgCostPerLead, 2) : "–", label: t("par lead") },
+            { value: frNumber(total.leads), label: t(total.leads > 1 ? "leads" : "lead") },
+            { value: total.avgCostPerLead !== null ? eur(total.avgCostPerLead, 2) : "-", label: t("par lead") },
           ]} />
           <div className="ep-group">
             {shown.map((c) => {

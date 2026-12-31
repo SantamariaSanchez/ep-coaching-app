@@ -4,7 +4,8 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Camera, Columns2, Medal, Trash2, Video } from "lucide-react";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLocale, useT } from "@/components/i18n/I18nProvider";
+import { intlLocale } from "@/lib/i18n";
 import { useConfirm, useToast } from "@/components/ui/ConfirmDialogProvider";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import EmbeddedVideo from "@/components/ui/EmbeddedVideo";
@@ -45,6 +46,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
   competitionDate?: string | null;
 }) {
   const t = useT();
+  const lang = intlLocale(useLocale());
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -72,7 +74,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
   }
 
   const [hold, holdMenu] = useHoldMenu<PhotoSet>((s) => ({
-    title: formatSetDate(s.date, true),
+    title: formatSetDate(s.date, true, lang),
     actions: [
       ...(compare && list.length > 1 ? [{ label: "Comparer", icon: Columns2, run: () => setComparing(s.id) }] : []),
       ...(info[s.id]?.own ? [{ label: "Supprimer", icon: Trash2, danger: true, run: () => void del(s) }] : []),
@@ -93,7 +95,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
         <div className="ep-empty">
           <Pic name="photo" size={104} bare />
           <strong>{t("Ta première photo")}</strong>
-          <p style={{ margin: 0, maxWidth: "32ch", color: "var(--ep-muted)" }}>{t("Dans 2 mois tu seras contente de l'avoir.")}</p>
+          <p style={{ margin: 0, maxWidth: "32ch", color: "var(--ep-muted)" }}>{t("Dans 2 mois, t'auras de quoi comparer.")}</p>
           <button type="button" className="ep-btn-primary" onClick={() => setAdding(true)}><Camera size={19} aria-hidden /> {t("Ajouter")}</button>
         </div>
       ) : (
@@ -101,10 +103,10 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
           {compare && <PhotoCompareLauncher sets={list} audience="self" />}
           <div className="ep-wall">
             {[...list].reverse().flatMap((s) => s.urls.map((u, i) => (
-              <button key={`${s.id}-${i}`} type="button" {...hold(s)} onClick={() => setShown(s)} aria-label={`${t("Photo du")} ${formatSetDate(s.date, true)}`}>
+              <button key={`${s.id}-${i}`} type="button" {...hold(s)} onClick={() => setShown(s)} aria-label={`${t("Photo du")} ${formatSetDate(s.date, true, lang)}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={u} alt="" loading="lazy" />
-                {i === 0 && <small>{formatSetDate(s.date)}</small>}
+                {i === 0 && <small>{formatSetDate(s.date, false, lang)}</small>}
               </button>
             )))}
           </div>
@@ -118,7 +120,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
             <button key={v.id} type="button" className="ep-group-row" onClick={() => setShown(v)}>
               <Video size={21} strokeWidth={1.8} className="ep-group-icon" aria-hidden />
               <span className="ep-group-text"><strong>{t("Routine")}</strong></span>
-              <span className="ep-group-side">{formatSetDate(v.date)}</span>
+              <span className="ep-group-side">{formatSetDate(v.date, false, lang)}</span>
             </button>
           ))}
           {posing && (
@@ -131,11 +133,11 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
         </div>
       )}
 
-      {adding && <AddPhotosSheet send={send} posing={send.kind === "coach" && !!posing} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
+      {adding && <AddPhotosSheet send={send} last={list.at(-1)?.urls} posing={send.kind === "coach" && !!posing} onCompare={compare && list.length > 0 ? () => setComparing("last") : undefined} onClose={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />}
 
       {shown && (
-        <Sheet label={formatSetDate(shown.date, true)} onClose={() => setShown(null)}>
-          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{formatSetDate(shown.date, true)}</h2>
+        <Sheet label={formatSetDate(shown.date, true, lang)} onClose={() => setShown(null)}>
+          <h2 className="ep-sheet-title" style={{ paddingRight: 52 }}>{formatSetDate(shown.date, true, lang)}</h2>
           {shown.urls.length > 0 && (
             <div className="ep-reel-row">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -151,7 +153,7 @@ export default function PhotosView({ sets, videos = [], info, send, remove, comp
           </div>
         </Sheet>
       )}
-      {comparing && <PhotoComparator sets={list} audience="self" initialAfterId={comparing} onClose={() => setComparing(null)} />}
+      {comparing && list.length > 1 && <PhotoComparator sets={list} audience="self" initialAfterId={comparing} onClose={() => setComparing(null)} />}
 
       {posingOpen && posing && (
         <Sheet label={posingCategory!} onClose={() => setPosingOpen(false)}>

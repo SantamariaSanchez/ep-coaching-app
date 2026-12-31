@@ -1,33 +1,31 @@
 ---
 name: ecrire-un-reel
-description: Écrire ou reprendre un reel du compte d'Emmanuel, du passage d'origine jusqu'à l'enregistrement dans le Studio. À utiliser pour tout nouveau script, toute réécriture et chaque passage de la routine reels.
+description: "Écrire ou reprendre un reel d'Emmanuel : lire la mémoire de Notion, comprendre 2 ou 3 vraies vidéos, écrire à 1 personne avec sa voix, comparer, enregistrer. À utiliser pour tout script vertical face caméra."
 ---
 
-Résultat attendu : un seul reel, qu'on ne distingue pas d'une vraie transcription, et qui donne envie de l'envoyer à quelqu'un. Un script à la fois, jamais une série écrite d'un trait.
+Ce qu'il faut savoir pour bien écrire n'est pas ici : c'est dans Notion. « CERVEAU CLAUDE » dit pour qui et pourquoi, « Mémoire » dit ce qu'on a compris des vidéos, « La chaîne de travail » dit dans quel ordre travailler. Ouvre-les à chaque fois, en entier. Un texte écrit sans les lire se reconnaît tout de suite.
 
-Avant d'écrire, quatre choses doivent être claires en une ligne chacune : le passage réel d'où il vient (agent `chasseur-de-sujets`), le format du compte (`lib/reel-series.ts`), la question que la personne se pose jusqu'à la fin, et à qui elle l'enverrait (ça lui rappelle quelqu'un, ça sert tout de suite, ou ça divise). Pas de destinataire, pas de reel.
+## Comprendre
 
-Le défaut du 24/12 : des titres qui cachent le sujet (« Il a mis un poulet au four ») et des anecdotes que n'importe quel compte pourrait poster. Écris le titre AVANT le texte, à partir d'un vrai titre de créatrice (page Notion « Vrais titres et débuts des créatrices »). Lis-le seul : une femme qui veut commencer la muscu sait-elle en une seconde que c'est pour elle ? Sinon, change de sujet, pas de mots (`REEL_TITLE_RULE`).
+1. Lis « CERVEAU CLAUDE », « La voix d'Emmanuel », « Ce que vit quelqu'un qui essaie de changer » et « Quand on parle, la phrase se fabrique devant quelqu'un ». Puis, dans le tableau « Ma tâche, mes pages », la page qui sert à ce reel.
+2. Choisis une situation exacte. Cherche-la dans le Dépôt rapide avec les mots que dirait la personne qui la vit.
+3. Lis 2 ou 3 vraies vidéos en entier. Une vidéo sur un tout autre sujet vaut le coup quand elle est forte. Demande-toi à chaque fois ce qui t'a fait rester.
+4. Ferme-les. Dis en 1 phrase ce qu'Emmanuel en pense. La phrase ne vient pas : change de sujet.
 
-Pour une histoire, réponds en une ligne chacune, et change de sujet s'il en manque une :
-- Qui veut quoi, et qu'est-ce que cette personne perd si ça rate ?
-- Quelles sont les deux choses qui changent la situation en route ?
-- Quelle information est gardée pour le dernier quart ?
-Six reels sur dix sont des reels d'aide : un problème précis, ton avis, des étapes faisables ce soir. Pas de personnage, mais une position avec laquelle on peut être en désaccord, défendue du début à la fin. La règle complète est `REEL_STAKES_RULE` dans `lib/claude-writing-policy.ts`. 
+## Écrire
 
-Un reel dure entre 1 et 2 minutes : 220 à 440 mots à son débit, le plus souvent 260 à 340 (`REEL_LENGTH_RULE`). Une étude au plus, et dans un reel sur trois au plus : 30 reels sur 36 en citaient une le 24/12, on ne voyait plus que ça. À 45 secondes, il manque de la matière, jamais des phrases : retourne lire la source et garde un fait, une objection ou un moment de plus. Quelque chose change toutes les 60 à 80 mots. Relis chaque paragraphe en cachant les autres : s'il dit la même chose qu'un autre, il part. Si la source ne tient pas une minute, prends-en une autre.
+D'un trait, comme il parle, à 1 personne. Regarde la scène et la personne en face, pas ta phrase. L'idée, la situation, la façon d'avancer et les mots viennent des vidéos. Les phrases sont à toi. La vie du créateur reste chez lui, et Emmanuel n'a aucun vécu inventé. Ce qui touche à l'entraînement, à la nourriture ou à la santé vient du Mastermind (`lib/coaching-knowledge.ts`).
 
-Les nombres s'écrivent en chiffres (« 2 kilos », « 100 euros »), « un » reste « un ».
+## Comparer
 
-Écris-le comme on le dirait à une copine. Lis deux ou trois vraies transcriptions du même créateur juste avant : c'est la voix, pas une liste de règles. La première phrase fait 5 à 8 mots et dit de quoi on parle (`REEL_OPENING_RULE`, même fichier) ; le titre dit la même chose. Aucune mise en place derrière : ce que tout le monde croit, puis ton avis, ou directement le moment où ça se gâte. Chaque reel finit à sa façon, et souvent sans blague ni conseil : la dernière information suffit. Le contrôle laisse passer « donc du coup », « tout simplement parce que », « il n'y a pas de problème », et une fois « sauf que » ou « résultat » : ce sont leurs mots, garde-les. Une vraie personne redit son idée importante et donne son avis (« moi je trouve que ») ; elle ne place pas une petite phrase qui claque après chaque explication, et elle n'invente pas une tante ou une grand-mère pour décorer.
+Rouvre les vidéos. À quel endroit la leur est plus forte ? C'est là que tu travailles, pas ailleurs. Relis à voix haute : est-ce qu'un détail ne vient de personne ? Est-ce qu'une phrase est seulement jolie ? Est-ce qu'il dirait ça à un pote ? L'agent `relecteur-oral` dit à quel mot il est parti.
 
-La fin fait partie du texte lu : le prompteur montre seulement le texte. Le Studio y ajoute `cta` s'il manque (`lib/reel-ending.ts`), donc relis la dernière phrase et la question à la suite, à voix haute. Les points clés reprennent les mots du texte, jamais ceux d'une ancienne version.
-Dans une liste ou un classement avec un guide, la demande peut passer juste avant le dernier point (« Avant de te donner la quatrième, commente 798… ») : celles qui partent à la dernière phrase l'ont entendue. Réservé aux listes dont on attend la fin, jamais deux reels de suite.
+## Enregistrer
 
-Preuve avant d'enregistrer :
-1. `npx tsx scripts/check-reel.mts <fichier.json>` ne trouve rien. Le fichier contient `[{ "id", "title", "content", "cta" }]`.
-2. Le reel posé à côté de cinq autres du stock n'a ni la même ouverture, ni la même fin, ni la même famille de détails (« deux minutes », « vraiment, vraiment »). Le défaut ne se voit jamais sur un reel seul.
-3. L'agent `relecteur-oral` ne dit ni « à reprendre » ni « à jeter ».
-4. Avec un chiffre ou une histoire vraie : l'agent `verificateur-de-faits` n'a laissé ni FAUX ni TROP FORT. Lis la source en entier : le meilleur détail y est souvent, plus que dans la vidéo d'origine.
+`ajouter_script` ou `modifier_script`, 1 script à la fois, 220 à 440 mots. Les vérifications viennent après l'écriture : `npx tsx scripts/check-reel.mts <fichier.json> <stock.json>` (source, longueur, copie), `npx tsx scripts/dit.mts "tournure"` sur ce que tu as ajouté, `verificateur-de-faits` pour un chiffre ou une histoire.
 
-Enregistre ensuite avec `modifier_script` (ou `ajouter_script` si le stock le permet), avec `sujet` : une phrase qui dit de quoi parle le reel, avec les mots qu'on taperait dans la recherche Instagram. Elle va dans la description, jamais dans le texte dit. Si une erreur revient deux fois, corrige ce fichier ou le contrôle, pas seulement le script. Pour ajouter une règle, enlèves-en une.
+- Titre : proche d'un vrai titre qui a marché (`titre_origine`). Il dit où on est tombé, la première phrase dit avec qui : lis « Le titre dit où on est tombé, la voix dit avec qui ».
+- Source : la fiche lue, ce qu'elle t'a appris, et 4 passages au moins.
+- Un guide répond vraiment au sujet : « Commente [son numéro] et je t'envoie… », à 10 €, un numéro qu'aucun autre reel à tourner n'utilise. Sinon le reel s'arrête sur sa dernière phrase.
+
+Une vidéo t'a appris quelque chose que la mémoire ne disait pas : réécris le paragraphe dans la page Mémoire. C'est comme ça que le suivant écrira mieux.

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { intlLocale } from "@/lib/i18n";
+import { getLocale, getT } from "@/lib/i18n-server";
 import { Check } from "lucide-react";
 import BilanOtherDay from "./BilanOtherDay";
 import type { DailyLog } from "@/utils/daily-logs";
@@ -22,13 +24,15 @@ export function bilanState(log: DailyLog | undefined): "complet" | "partiel" | "
   return "partiel";
 }
 
-export default function BilanDayPicker({ basePath, today, selected, logs }: { basePath: string; today: string; selected: string; logs: DailyLog[] }) {
+export default async function BilanDayPicker({ basePath, today, selected, logs }: { basePath: string; today: string; selected: string; logs: DailyLog[] }) {
+  const [t, lang] = await Promise.all([getT(), getLocale()]);
+  const locale = intlLocale(lang);
   const byDate = new Map(logs.map((l) => [l.log_date, l]));
   const days = Array.from({ length: 7 }, (_, i) => shift(today, -6 + i));
 
   return (
     <div className="ep-day-pick">
-      <ol className="ep-week" data-pick="true" aria-label="Choisir le jour">
+      <ol className="ep-week" data-pick="true" aria-label={t("Choisir le jour")}>
         {days.map((d) => {
           const st = bilanState(byDate.get(d));
           const active = d === selected;
@@ -38,16 +42,16 @@ export default function BilanDayPicker({ basePath, today, selected, logs }: { ba
               <Link
                 href={d === today ? basePath : `${basePath}?jour=${d}`}
                 aria-current={active ? "date" : undefined}
-                aria-label={`${new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(dt)}, bilan ${st}`}
+                aria-label={`${new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(dt)}, ${t("bilan")} ${t(st)}`}
               >
-                <span>{new Intl.DateTimeFormat("fr-FR", { weekday: "narrow" }).format(dt)}</span>
+                <span>{new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(dt)}</span>
                 <i>{st === "complet" && !active ? <Check size={18} strokeWidth={3} aria-hidden /> : dt.getDate()}</i>
               </Link>
             </li>
           );
         })}
       </ol>
-      <BilanOtherDay basePath={basePath} min={shift(today, -30)} max={today} value={selected} />
+      <BilanOtherDay basePath={basePath} min={shift(today, -30)} max={today} value={selected} label={t("Choisir un autre jour")} />
     </div>
   );
 }

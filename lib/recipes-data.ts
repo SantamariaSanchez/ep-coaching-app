@@ -1,113 +1,6 @@
-// ── Types ──────────────────────────────────────────────────────────────────
+import type { Recipe } from "@/lib/recipe-labels";
 
-export type MealType =
-  | "petit-dej"
-  | "dejeuner"
-  | "diner"
-  | "collation"
-  | "pre-training"
-  | "post-training"
-  | "dessert";
-
-export type Diet = "omnivore" | "vegetarien" | "vegan" | "pescetarien";
-
-export type Phase = "surplus" | "maintenance" | "deficit";
-
-export type Season = "printemps" | "ete" | "automne" | "hiver" | "toute-saison";
-
-export type Temp = "chaud" | "froid" | "tiede";
-
-export type Allergen =
-  | "gluten"
-  | "lactose"
-  | "oeuf"
-  | "fruits-a-coque"
-  | "poisson"
-  | "crustaces"
-  | "soja"
-  | "arachide";
-
-export interface Recipe {
-  id: string;
-  name: string;
-  meal: MealType;
-  diet: Diet[];
-  phases: Phase[];
-  season: Season[];
-  temp: Temp;
-  texture: string[];
-  price: 1 | 2 | 3; // € / €€ / €€€
-  region: string;
-  prepMinutes: number;
-  kcal: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  allergens: Allergen[];
-  ingredients: string[];
-  steps: string[];
-  tip: string;
-  /** Recette signature réservée — débloquée par l'abonnement ou par rang (voir lib/gamification.ts). */
-  exclusive?: boolean;
-}
-
-// ── Labels pour l'UI ──────────────────────────────────────────────────────
-
-export const MEAL_LABELS: Record<MealType, string> = {
-  "petit-dej": "Petit-déjeuner",
-  dejeuner: "Déjeuner",
-  diner: "Dîner",
-  collation: "Collation",
-  "pre-training": "Pré-training",
-  "post-training": "Post-training",
-  dessert: "Dessert",
-};
-
-export const DIET_LABELS: Record<Diet, string> = {
-  omnivore: "Omnivore",
-  vegetarien: "Végétarien",
-  vegan: "Vegan",
-  pescetarien: "Pescétarien",
-};
-
-export const PHASE_LABELS: Record<Phase, string> = {
-  surplus: "Surplus (prise de muscle)",
-  maintenance: "Maintenance",
-  deficit: "Déficit (perte de gras)",
-};
-
-export const SEASON_LABELS: Record<Season, string> = {
-  printemps: "Printemps",
-  ete: "Été",
-  automne: "Automne",
-  hiver: "Hiver",
-  "toute-saison": "Toute saison",
-};
-
-export const TEMP_LABELS: Record<Temp, string> = {
-  chaud: "Chaud",
-  froid: "Froid",
-  tiede: "Tiède",
-};
-
-export const ALLERGEN_LABELS: Record<Allergen, string> = {
-  gluten: "Gluten",
-  lactose: "Lactose",
-  oeuf: "Œuf",
-  "fruits-a-coque": "Fruits à coque",
-  poisson: "Poisson",
-  crustaces: "Crustacés",
-  soja: "Soja",
-  arachide: "Arachide",
-};
-
-export const PRICE_LABELS: Record<1 | 2 | 3, string> = {
-  1: "€",
-  2: "€€",
-  3: "€€€",
-};
-
-// ── Base de recettes ──────────────────────────────────────────────────────
+export * from "@/lib/recipe-labels";
 
 export const RECIPES: Recipe[] = [
   // ─────────────────────────── PETIT-DÉJEUNER ───────────────────────────
@@ -6743,7 +6636,7 @@ export const RECIPES: Recipe[] = [
       "Faire dorer des oignons émincés à la poêle jusqu'à ce qu'ils soient croustillants",
       "Superposer riz, pâtes, lentilles et pois chiches, napper de sauce tomate et d'oignons croustillants",
     ],
-    tip: "Le koshari est le plat de rue star d'Égypte. Cette superposition de féculents et légumineuses en fait un repas végétal complet en un bol.",
+    tip: "Le koshari est le plat de rue star d'Égypte. Cette superposition de riz, pâtes et légumineuses en fait un repas végétal complet en un bol.",
   },
   {
     id: "din4-misir-wot-ethiopien",
@@ -8644,7 +8537,7 @@ export const RECIPES: Recipe[] = [
       "Mélanger le poulet aux lentilles",
       "Parsemer de coriandre",
     ],
-    tip: "Les lentilles corail cuisent en 15 minutes sans trempage, un bon féculent de récupération riche en fibres douces.",
+    tip: "Les lentilles corail cuisent en 15 minutes sans trempage, une bonne source de glucides et riche en fibres douces.",
   },
   {
     id: "post4-tartine-fromage-blanc-fruits-rouges",
@@ -10293,7 +10186,7 @@ export const RECIPES: Recipe[] = [
       "Couper l'agneau et les légumes en morceaux, assaisonner de romarin et d'ail",
       "Rôtir au four 20 à 25 minutes à 200°C en retournant à mi-cuisson",
       "Cuire le riz ou le quinoa en accompagnement",
-      "Assembler le bol avec l'agneau, les légumes rôtis et le féculent",
+      "Assembler le bol avec l'agneau, les légumes rôtis et le riz",
     ],
     tip: "L'agneau supporte bien une cuisson encore légèrement rosée au centre, ça évite qu'il devienne sec et filandreux.",
   },
@@ -10560,28 +10453,3 @@ export const RECIPES: Recipe[] = [
     tip: "La choucroute au poisson existe vraiment en Alsace (choucroute de la mer), une alternative plus légère à la version charcuterie qui reste fidèle à la région.",
   },
 ];
-
-// ── Helpers ───────────────────────────────────────────────────────────────
-
-export function macroBadge(r: Recipe): string {
-  return `${r.kcal} kcal · P ${r.protein}g · G ${r.carbs}g · L ${r.fat}g`;
-}
-
-// Déduit une phase nutritionnelle probable à partir de profiles.goal (texte
-// libellé fixé par le quiz de personnalisation post inscription, voir
-// app/onboarding/actions.ts GOAL_LABELS). Sert uniquement à mettre en avant
-// des recettes déjà pertinentes, jamais à filtrer ou cacher quoi que ce soit.
-export function goalToPhase(goal: string | null | undefined): Phase | null {
-  switch (goal) {
-    case "Perte de poids":
-      return "deficit";
-    case "Prise de muscle":
-      return "surplus";
-    case "Performance":
-    case "Santé & bien-être":
-    case "Remise en forme":
-      return "maintenance";
-    default:
-      return null;
-  }
-}

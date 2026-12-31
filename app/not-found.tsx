@@ -45,7 +45,7 @@ export default function NotFound() {
       <p
         style={{
           fontSize: 15,
-          color: "rgba(var(--ep-ink-rgb),0.65)",
+          color: "var(--ep-muted)",
           lineHeight: 1.6,
           margin: "0 0 28px",
         }}

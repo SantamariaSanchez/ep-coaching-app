@@ -156,11 +156,11 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     icon: Users,
     color: "var(--ep-violet)",
     description: "Tu joues 2 rôles qui se répondent (toi le coach et ton client sceptique, par exemple), filmés séparément puis montés en dialogue.",
-    structure: ["Présentation des rôles (A et B)", "B pose l'objection ou l'idée reçue", "A répond, B relance", "Chute et appel à l'action"],
+    structure: ["Présentation des rôles (A et B)", "B pose sa vraie question", "A répond, B relance", "Chute et appel à l'action"],
     tips: ["Filme toutes les répliques de A d'un coup, puis toutes celles de B (mode tournage : filtre A ou B).", "Change un détail entre les 2 rôles (casquette, t-shirt, côté du cadre).", "Garde le même cadrage et la même lumière pour les 2."],
     shape: "dialogue",
     shapeHint: "Les rôles en tête (« A = moi, le coach » / « B = mon client sceptique »), puis une réplique par ligne : « A : ... » ou « B : ... ».",
-    template: "A = [moi, le coach]\nB = [mon client sceptique]\n\nB : [l'objection ou l'idée reçue]\nA : [ta réponse]\nB : [relance]\nA : [réponse + appel à l'action]",
+    template: "A = [moi, le coach]\nB = [mon client sceptique]\n\nB : [sa vraie question]\nA : [ta réponse]\nB : [relance]\nA : [réponse + appel à l'action]",
     filmed: true,
   },
   {
@@ -354,22 +354,23 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     icon: AlignLeft,
     color: "var(--ep-info)",
     description: "Un post écrit, sans visuel obligatoire (LinkedIn, Threads). La 1re ligne fait tout : c'est elle qu'on voit avant « voir plus ».",
+    // Relevé le 24/12/2026 sur les vrais posts déposés dans Notion : aucun n'a le
+    // même plan. Un plan unique donnait « Le vrai problème : » dans 30 posts sur 40.
     structure: [
-      "1re ligne : paradoxe, faux problème, phrase de l'avatar ou scène. Jamais une intro",
-      "2 à 3 lignes : la scène que la personne reconnaît",
-      "Le vrai problème, en une phrase isolée",
-      "3 à 5 lignes courtes, sans puces, dont un geste faisable tout de suite",
-      "La nuance",
-      "Fin : une question facile OU le lien seul sur la dernière ligne",
+      "1re ligne : une phrase que quelqu'un dirait. Jamais une intro",
+      "Une seule idée, avec la forme qui lui va (avis, phrase entendue et comparaison, question répétée, liste, bilan vrai)",
+      "Pourquoi, avec un exemple de sa vie",
+      "Fin : une question facile, ou le lien seul sur la dernière ligne",
     ],
     tips: [
-      "Une phrase par ligne, une ligne vide entre les blocs.",
+      "Jamais 2 posts de suite avec la même forme.",
+      "Une ligne vide entre les blocs.",
       "Alterner les posts humains, expertise et promotion.",
       "Répondre en message, à la main, aux personnes qui réagissent.",
     ],
     shape: "texte",
     shapeHint: "Le post tel qu'il sera publié : phrases courtes, une ligne vide entre les blocs, jamais de tiret cadratin.",
-    template: "[1re ligne : le paradoxe ou la phrase de l'avatar]\n\n[La scène, 2 à 3 lignes]\n\n[Le vrai problème, une phrase]\n\n[3 à 5 lignes courtes, dont un geste faisable tout de suite]\n\n[La nuance]\n\n[Une question facile, ou le lien seul]",
+    template: "[Une phrase que quelqu'un dirait]\n\n[Ton avis, ou la comparaison qui le fait comprendre]\n\n[Pourquoi, avec un exemple de sa vie]\n\n[Une question facile, ou le lien seul]",
     filmed: false,
     onlyFor: ["linkedin", "threads"],
   },
@@ -416,7 +417,7 @@ export const CONTENT_FORMATS: ContentFormat[] = [
     ],
     shape: "frames",
     shapeHint: "Une story par bloc : « Story 1 : le texte affiché », puis si besoin « Visuel : ce qu'on montre », « Sticker : sondage | Oui / Non » (ou question, curseur, quiz), « Lien : l'adresse ».",
-    template: "Story 1 : [le moment fort]\nVisuel : [ce qu'on montre]\n\nStory 2 : [le contexte]\nVisuel : [la preuve réelle]\n\nStory 3 : [la question]\nSticker : sondage | [option 1] / [option 2]\n\nStory 4 : [le CTA discret]\nLien : [lien vers le guide ou l'appli]\n\nStory 5 : [la suite et la résolution]",
+    template: "Story 1 : [le moment fort]\nVisuel : [ce qu'on montre]\n\nStory 2 : [le contexte]\nVisuel : [la preuve réelle]\n\nStory 3 : [la question]\nSticker : sondage | [option 1] / [option 2]\n\nStory 4 : [le CTA discret]\nLien : [lien vers l'appli]\n\nStory 5 : [la suite et la résolution]",
     filmed: false,
     onlyFor: ["story_insta"],
     rule: "Une seule idée par séquence, au moins un élément interactif, aucune coulisse ni preuve inventée, aucun DM sortant.",
@@ -438,11 +439,6 @@ export function getContentFormat(id: string | null | undefined): ContentFormat {
 
 /** Formats vidéo (sans plateforme réservée), pour les reels et YouTube. */
 export const VIDEO_CONTENT_FORMATS = CONTENT_FORMATS.filter((f) => !f.onlyFor);
-
-/** Résumé « id (libellé) : forme » pour la description des outils du connecteur. */
-export function contentFormatsToolHint(): string {
-  return CONTENT_FORMATS.map((f) => `${f.id} (${f.label}) : ${f.shapeHint}`).join(" ; ");
-}
 
 // ── Lecture du texte selon la forme ─────────────────────────────────────
 
@@ -806,23 +802,6 @@ export function parseScript(formatId: string | null | undefined, content: string
     }
   }
   return parsed ?? { shape: "texte", text };
-}
-
-/**
- * Texte à faire défiler au prompteur : pour le B-roll, seulement la voix off
- * (les plans se filment à part) ; pour le clone, les répliques d'un seul rôle
- * si on le demande ; sinon le script tel quel.
- */
-export function prompterText(formatId: string | null | undefined, content: string | null | undefined, role?: "A" | "B"): string {
-  const parsed = parseScript(formatId, content);
-  if (parsed.shape === "broll") {
-    const voice = parsed.rows.map((r) => r.voix).filter(Boolean);
-    if (voice.length) return [parsed.intro, ...voice, parsed.outro].filter(Boolean).join("\n\n");
-  }
-  if (parsed.shape === "dialogue" && role) {
-    return parsed.lines.filter((l) => l.who === role).map((l) => l.text).join("\n\n");
-  }
-  return (content ?? "").trim();
 }
 
 // ── Prompts (générateur du Studio, prompts copiés dans Claude) ──────────

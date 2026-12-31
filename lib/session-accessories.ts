@@ -1,3 +1,5 @@
+import { isHomeMovement } from "@/lib/exercise-catalogue";
+
 // Accessoires à prévoir pour une séance, déduits des noms d'exercices.
 //
 // Demande initiale (2026-09-08) : "dans programme ce serait bien que chaque
@@ -238,6 +240,8 @@ export function derivedAccessoriesFor(exerciseName: string, equipment?: string |
   const n = normalize(exerciseName);
   const eq = equipment ? normalize(equipment) : "";
   const out: string[] = [];
+  // Chez soi, au sac à dos ou à l'élastique, rien à emporter.
+  if (/sac a dos|elastique|haltere/.test(n) && isHomeMovement(exerciseName)) return out;
 
   const pull =
     /(traction|tirage|pulldown|rowing|\brow\b|souleve de terre|deadlift|rack pull|shrug|haussement|farmer|high pull|pendlay|yates|seal row)/.test(n) &&

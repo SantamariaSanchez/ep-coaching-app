@@ -8,14 +8,15 @@ import type { ReportMetric } from "@/lib/staff-roles";
 import type { StaffRecord } from "@/lib/staff-kpis";
 import { saveDailyReport } from "@/app/equipe/actions";
 import { safeAction } from "@/lib/safe-action";
+import { frNumber } from "@/lib/fr-number";
+import { addDaysToDateStr } from "@/lib/live-time";
 
 function lastDays(today: string, count: number): string[] {
-  const base = new Date(`${today}T12:00:00`);
-  return Array.from({ length: count }, (_, i) => new Date(base.getTime() - i * 86_400_000).toISOString().slice(0, 10));
+  return Array.from({ length: count }, (_, i) => addDaysToDateStr(today, -i));
 }
 
 const fmt = (m: ReportMetric, v: number) =>
-  m.type === "money" ? `${v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €` : v.toLocaleString("fr-FR");
+  m.type === "money" ? `${frNumber(v, { maximumFractionDigits: 2 })} €` : frNumber(v);
 
 export default function DailyReport({
   metrics,

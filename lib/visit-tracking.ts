@@ -29,6 +29,18 @@ export function isTeamDevice(cookieHeader: string | null | undefined): boolean {
   return (cookieHeader ?? "").split(";").some((c) => c.trim() === `${TEAM_DEVICE_COOKIE}=1`);
 }
 
+/** Notre appli Android (native/twa). Un lien ouvert depuis LinkedIn ou Gmail arrive aussi en « android-app:// ». */
+const OUR_ANDROID_APP = "android-app://com.epcoaching.app";
+
+/**
+ * Vrai si la page s'ouvre depuis notre appli installée. Jusqu'au 31/12/2026,
+ * toute appli Android comptait : qui venait de LinkedIn sautait la page
+ * d'accueil et tombait sur le formulaire d'inscription.
+ */
+export function openedFromOurApp(referrer: string, standalone: boolean): boolean {
+  return standalone || referrer === OUR_ANDROID_APP || referrer.startsWith(`${OUR_ANDROID_APP}/`);
+}
+
 export function shouldTrack(path: string): boolean {
   if (!path.startsWith("/") || path.length > 200) return false;
   return !PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
@@ -104,7 +116,7 @@ export function funnelSteps(c: FunnelCounts): FunnelStep[] {
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
   return [
     { label: "Visites des pages publiques", n: c.visits, rate: null, of: null },
-    { label: "dont guides gratuits", n: c.resourceVisits, rate: pct(c.resourceVisits, c.visits), of: "des visites" },
+    { label: "dont pages des guides", n: c.resourceVisits, rate: pct(c.resourceVisits, c.visits), of: "des visites" },
     { label: "dont page d'inscription", n: c.signupPageVisits, rate: pct(c.signupPageVisits, c.visits), of: "des visites" },
     { label: "Emails laissés (guides)", n: c.leads, rate: pct(c.leads, c.resourceVisits), of: "des visites des guides" },
     { label: "Candidatures coaching", n: c.candidatures, rate: pct(c.candidatures, c.visits), of: "des visites" },

@@ -32,7 +32,7 @@ export default function Stepper({
         type="button"
         onClick={() => onChange(bumpValue(base, -step, decimal ? 1 : 0))}
         aria-label={`${label} moins ${String(step).replace(".", ",")}`}
-        className="w-11 shrink-0 flex items-center justify-center text-(--ep-ink)/60 active:bg-(--ep-line)/20"
+        className="w-11 shrink-0 flex items-center justify-center text-(--ep-muted) active:bg-(--ep-line)/20"
       >
         <Minus size={16} strokeWidth={2.5} />
       </button>
@@ -55,7 +55,7 @@ export default function Stepper({
         type="button"
         onClick={() => onChange(bumpValue(base, step, decimal ? 1 : 0))}
         aria-label={`${label} plus ${String(step).replace(".", ",")}`}
-        className="w-11 shrink-0 flex items-center justify-center text-(--ep-ink)/60 active:bg-(--ep-line)/20"
+        className="w-11 shrink-0 flex items-center justify-center text-(--ep-muted) active:bg-(--ep-line)/20"
       >
         <Plus size={16} strokeWidth={2.5} />
       </button>

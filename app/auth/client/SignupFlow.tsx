@@ -8,12 +8,8 @@ import { ChevronRight } from "lucide-react";
 import Pic from "@/components/ui/Pic";
 import PasswordInput from "@/components/ui/PasswordInput";
 import { selfSignup } from "./actions";
-import { prequalPrefill } from "@/lib/prequal-prefill";
+import { auditPrefilled } from "@/lib/source-links";
 import { readRememberedContact } from "@/lib/lead-contact";
-
-// Avant de reserver un appel, le prospect passe par un questionnaire de
-// prequalification — plus de lien Calendly direct.
-const PREQUALIFICATION_URL = "https://ep-coaching-formulaires.vercel.app/prequalification";
 
 const BARE: React.CSSProperties = {};
 
@@ -58,6 +54,18 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [submitting, setSubmitting] = useState<string | null>(null); // "free" | "coaching" | null
 
+  // Compté une fois par onglet, sans rien de ce qui est tapé : on saura si
+  // les gens repartent devant le formulaire ou pendant (lib/visit-tracking.ts).
+  function markStarted() {
+    try {
+      if (sessionStorage.getItem("ep-visit:debut")) return;
+      sessionStorage.setItem("ep-visit:debut", "1");
+      navigator.sendBeacon?.("/api/public/visit", new Blob([JSON.stringify({ path: "/auth/client/debut", ref: null, utm: origin })], { type: "application/json" }));
+    } catch {
+      // jamais bloquant
+    }
+  }
+
   async function handleCreateAccount(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -90,7 +98,14 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
         setCreatingAccount(false);
         return;
       }
-      setCoachBookingUrl(result.bookingUrl ?? null);
+      // Rien à choisir avant d'avoir vu l'appli : le coaching se propose sur
+      // l'accueil. Seule une personne invitée par un coach garde le choix.
+      if (!result.bookingUrl) {
+        router.push("/dashboard/client");
+        router.refresh();
+        return;
+      }
+      setCoachBookingUrl(result.bookingUrl);
       setStep("choix");
       onCreated();
     } catch {
@@ -104,10 +119,9 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
   function handleChoice(choice: "free" | "coaching") {
     setSubmitting(choice);
     if (choice === "coaching") {
-      // Coordonnées déjà saisies : transmises dans le fragment (jamais envoyé
-      // à un serveur ni journalisé) pour ne pas les redemander au formulaire.
+      // Prénom et email déjà saisis : Calendly les affiche, on les redemande pas.
       // Invitée par un coach qui a son lien d'appel : on l'y envoie.
-      window.location.href = coachBookingUrl ?? `${PREQUALIFICATION_URL}#${prequalPrefill(fullName, email, phone)}`;
+      window.location.href = coachBookingUrl ?? auditPrefilled(fullName, email);
     } else {
       router.push("/dashboard/client");
       router.refresh();
@@ -133,7 +147,7 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
 
   return (
     <>
-      <form method="post" onSubmit={handleCreateAccount}>
+      <form method="post" onSubmit={handleCreateAccount} onChange={markStarted}>
         <label className="ep-af">
           <span>{t("Prénom")}</span>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} type="text" name="name" autoComplete="given-name" autoCapitalize="words" placeholder={t("Ton prénom")} />
@@ -160,7 +174,7 @@ export default function SignupFlow({ onLoginClick, onCreated }: { onLoginClick: 
 
         <button type="submit" disabled={creatingAccount} className="ep-btn-primary">{creatingAccount ? t("Création du compte…") : t("Créer mon compte")}</button>
         <p className="ep-auth-fine">
-          {t("Après 60 jours, ton compte est suspendu si tu ne prends pas d'accompagnement. Sans connexion pendant 60 jours, il est supprimé.")} {t("Tu recevras aussi la newsletter, désinscription en 1 clic dans chaque email.")}
+          {t("Après 60 jours, ton accès s'arrête si tu ne prends pas d'accompagnement. Au bout de 60 jours sans ouvrir l'appli, ton compte est supprimé, avec 2 emails avant.")} {t("Newsletter comprise, tu te désinscris en 1 clic.")}
         </p>
       </form>
       <button type="button" className="ep-auth-link" onClick={onLoginClick}>{t("Déjà membre ?")} <b>{t("Me connecter")}</b></button>

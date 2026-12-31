@@ -15,6 +15,7 @@ import { signCvUrls } from "@/lib/staff";
 import StaffAccessSection, { type StaffAccessInvite, type StaffAccessMember, type StaffAccessRole } from "@/components/staff/StaffAccessSection";
 import { getOpenTaskCountsByAgent } from "@/utils/ai-agents";
 import { setRoleStatus, setApplicationStatus, setApplicationNotes, toggleOnboardingStep } from "./actions";
+import { APP_URL } from "@/lib/app-url";
 
 // Réservé au propriétaire de la plateforme (comme le reste du groupe
 // Administration) — organigramme de recrutement, modèle de formation avant
@@ -104,7 +105,7 @@ export default async function OrganisationAdminPage() {
 
   // Accès équipe (demande directe 2026-09-25) : un lien de connexion par
   // métier, les emails autorisés et l'état du contrat de chaque recrue.
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   const staffRoles: StaffAccessRole[] = POLES.flatMap((p) =>
     p.roles
       .filter((r) => STAFF_ROLE_KEYS.includes(r.key))
@@ -127,19 +128,6 @@ export default async function OrganisationAdminPage() {
   for (const pole of POLES) {
     for (const role of pole.roles) roleTitleByKey[role.key] = role.title;
   }
-
-  // Nouveau (retour direct 2026-09-09, "ajoute des fonctionnalités auxquelles
-  // on n'a pas encore pensé") : aucune vue d'ensemble du recrutement — fallait
-  // ouvrir chaque pôle un par un pour savoir où on en est globalement.
-  const totalRoles = POLES.reduce((sum, p) => sum + p.roles.length, 0);
-  const filledRoles = POLES.reduce(
-    (sum, p) => sum + p.roles.filter((r) => initialStatuses[r.key] === "pourvu").length,
-    0
-  );
-  const inRecruitmentRoles = POLES.reduce(
-    (sum, p) => sum + p.roles.filter((r) => initialStatuses[r.key] === "en_recrutement").length,
-    0
-  );
 
   // Coachs IA (retour direct 2026-08-19 : "si c'est des coachs dans ma
   // structure j'suis censé les voir dans organisation") — de vraies lignes
@@ -173,14 +161,11 @@ export default async function OrganisationAdminPage() {
   }));
 
   return (
-    <div className="px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
+    <div className="px-4 md:px-6 py-8 max-w-3xl mx-auto pb-24 md:pb-8 page-transition">
       <BackButton fallbackHref="/dashboard/coach/plus" label={t("Retour")} />
 
       <div className="mb-6">
-        <h1 className="sr-only">{t("Organisation")}</h1>
-        <p className="text-sm text-(--ep-muted) mt-2 leading-relaxed">
-          {t("Qui fait quoi, qui rapporte à qui, et ce qu'il faut régler avant d'embaucher.")}
-        </p>
+        <h1 className="ep-page-title">{t("Organisation")}</h1>
         <Link
           href="/carrieres"
           target="_blank"
@@ -188,30 +173,6 @@ export default async function OrganisationAdminPage() {
         >
           {t("Voir la page publique de candidature")}{" "}<ExternalLink size={11} />
         </Link>
-      </div>
-
-      {/* Nouveau : vue d'ensemble du recrutement, sans avoir à ouvrir chaque
-          pôle un par un pour savoir où on en est globalement. */}
-      <div className="ep-card" style={{ padding: "16px 18px", marginBottom: 24 }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 8 }}>
-          <p className="ep-label" style={{ margin: 0 }}>{t("Postes pourvus")}</p>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ep-ink)", margin: 0 }}>
-            {filledRoles} / {totalRoles}
-            {inRecruitmentRoles > 0 && (
-              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--ep-yellow)", marginLeft: 8 }}>
-                · {inRecruitmentRoles}{" "}{t("en recrutement")}
-              </span>
-            )}
-          </p>
-        </div>
-        <div style={{ height: 5, background: "rgba(var(--ep-accent-rgb),0.1)", borderRadius: 3, overflow: "hidden" }}>
-          <div style={{
-            height: "100%",
-            width: `${totalRoles > 0 ? Math.round((filledRoles / totalRoles) * 100) : 0}%`,
-            background: "linear-gradient(90deg, var(--ep-ok), #22c55e)",
-            borderRadius: 3,
-          }} />
-        </div>
       </div>
 
       <StaffAccessSection

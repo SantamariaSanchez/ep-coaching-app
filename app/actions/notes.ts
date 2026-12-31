@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { autoTags, deriveTitle, normalizeTag, parseTags, type NoteKind } from "@/lib/notes";
 import { hashToken, newToken } from "@/lib/api-tokens";
 import { withLivedTag } from "@/lib/lived-content";
+import { APP_URL } from "@/lib/app-url";
 
 // Notes (2026-09-30) : chacun écrit uniquement dans SES notes, l'identité
 // vient toujours de la session.
@@ -116,17 +117,6 @@ export async function deleteNoteAction(id: string): Promise<Result> {
   return {};
 }
 
-export async function setTagColorAction(name: string, color: string): Promise<Result> {
-  const guard = await requireAuth();
-  if (!guard.ok) return { error: guard.error };
-  const tag = normalizeTag(name);
-  if (!tag || !/^#[0-9a-fA-F]{6}$/.test(color)) return { error: "Tag ou couleur invalide." };
-  const { error } = await createAdminClient().from("note_tags").upsert({ owner_id: guard.userId, name: tag, color }, { onConflict: "owner_id,name" });
-  if (error) return { error: "Impossible." };
-  refresh();
-  return {};
-}
-
 // ── Connecteur Claude (MCP) ────────────────────────────────────────────
 
 export async function createApiTokenAction(name: string): Promise<{ error?: string; url?: string }> {
@@ -139,7 +129,7 @@ export async function createApiTokenAction(name: string): Promise<{ error?: stri
   const { error } = await admin.from("api_tokens").insert({ owner_id: guard.userId, name: (name || "Claude").slice(0, 60), token_hash: hashToken(token) });
   if (error) return { error: "Clé impossible à créer." };
   refresh();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
+  const appUrl = APP_URL;
   return { url: `${appUrl}/api/mcp?key=${token}` };
 }
 

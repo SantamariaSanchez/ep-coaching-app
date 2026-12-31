@@ -56,7 +56,11 @@ export const EATING_STOP_MESSAGE =
   "Ta santé passe avant tout objectif. Pour ce sujet, la bonne personne est un professionnel de santé : parles-en à ton médecin traitant, il saura t'orienter. Si tu es en détresse, le 3114 (numéro national de prévention, gratuit, 24 h sur 24) est là pour toi. Je reste là pour l'entraînement et le reste quand ce sera le bon moment pour toi.";
 
 export const EATING_WATCH_MESSAGE =
-  "Merci de ta confiance. On avancera sans pression sur les chiffres, avec une approche simple et sans culpabilité, et ta coach en est informée.";
+  "Merci de ta confiance. On avancera sans pression sur les chiffres, avec une approche simple et sans culpabilité, et ton coach en est informé.";
+
+/** La même chose sur une page publique : personne n'est prévenu, on ne le prétend pas. */
+export const EATING_WATCH_PUBLIC =
+  "Merci de l'avoir dit. Ici, aucune consigne sur tes repas. Si manger redevient difficile, parles-en à ton médecin.";
 
 /** Texte de notification pour la coach (jamais d'interprétation clinique). */
 export function eatingCoachAlert(level: EatingSafetyLevel, clientName: string): { title: string; body: string } | null {

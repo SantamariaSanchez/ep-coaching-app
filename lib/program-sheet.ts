@@ -17,10 +17,6 @@ export function unitShort(unit: string | null | undefined): string {
   return "reps";
 }
 
-export function isTimeUnit(unit: string | null | undefined): boolean {
-  return unit === "sec";
-}
-
 export type Technique =
   | "drop_set"
   | "myo_reps"

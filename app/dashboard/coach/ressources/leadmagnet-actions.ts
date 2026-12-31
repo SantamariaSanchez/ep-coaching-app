@@ -40,7 +40,6 @@ function revalidateEverywhere() {
   // que l'ajout n'a pas fonctionne.
   updateTag("lead-magnets");
   revalidatePath("/dashboard/coach/ressources");
-  revalidatePath("/dashboard/client/ressources");
   revalidatePath("/ressources");
 }
 
@@ -141,7 +140,7 @@ export async function createCoachLeadMagnet(
 
 // Vérifie que la ligne appartient bien au coach qui agit avant toute
 // modification/suppression : requireCoach() ne vérifie que le rôle, pas la
-// propriété (même précaution que resource-requests.ts pour le
+// propriété (même précaution que pour le
 // cloisonnement multi-coach).
 async function assertOwnership(id: string, coachId: string) {
   const admin = createAdminClient();

@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 
 import { createAdminClient } from "@/lib/supabase-admin";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { after } from "next/server";
 import { Suspense } from "react";
 import { resolveAvatarUrl } from "@/utils/avatar";
 import DashboardNav from "@/components/ui/DashboardNav";
@@ -22,9 +24,16 @@ import { isEmailVerified } from "@/lib/email-verification";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { isStrongSession } from "@/lib/mfa";
 import { freeTierStatus, freeTierUrgencyLabel } from "@/lib/free-tier";
+import { trialRecapLines } from "@/lib/trial-recap";
+import { getTrialRecap } from "@/lib/trial-recap-server";
 import { getAccessType } from "@/utils/auth-client";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
-import { getLocale } from "@/lib/i18n-server";
+import { getLocale, getT } from "@/lib/i18n-server";
+import { QuietFoodProvider } from "@/components/nutrition/QuietFood";
+import { eatingSafetyLevel } from "@/lib/eating-safety";
+import { getEatingRelation } from "@/lib/eating-safety-server";
+import { getDietType } from "@/utils/client-intake";
+import { rememberOpening } from "@/lib/last-opened";
 import { LocaleSync } from "@/components/i18n/LocaleSync";
 import { getCoachBrand } from "@/lib/coach-branding-server";
 import { brandCssVars } from "@/lib/coach-branding";
@@ -108,7 +117,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // ce qui donnait l'impression que la nav "dupliquait" ou redirigeait au hasard.
   const user = await getUser();
   // En parallèle (perf 2026-10-13) : profil et langue ne dépendent pas l'un de l'autre.
-  const [profile, locale] = await Promise.all([user ? getProfile(user.id) : Promise.resolve(null), getLocale(user?.id)]);
+  const [profile, locale, eating, diet] = await Promise.all([user ? getProfile(user.id) : Promise.resolve(null), getLocale(user?.id), user ? getEatingRelation(user.id) : Promise.resolve(null), user ? getDietType(user.id).catch(() => null) : null]);
+
+  // Ouvrir l'appli suffit à garder son compte (voir lib/last-opened.ts).
+  if (user && profile?.role === "client") after(() => rememberOpening(user).catch(() => {}));
 
   // Garde de sécurité dure (redirige si besoin) : doit rester bloquante,
   // mais ne coûte rien pour l'immense majorité des comptes (sans MFA
@@ -124,6 +136,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // manuelle ni cron à attendre pour débloquer quelqu'un qui vient de payer.
   const tierStatus = freeTierStatus(profile, getAccessType(profile));
   const urgencyLabel = freeTierUrgencyLabel(tierStatus);
+  const recap = tierStatus.locked && user ? trialRecapLines(await getTrialRecap(user.id), await getT()) : [];
   // Bandeau non bloquant tant que l'email n'a pas été confirmé (voir
   // lib/email-verification.ts). Tous les comptes antérieurs sont considérés
   // vérifiés, seules les nouvelles inscriptions le voient.
@@ -135,6 +148,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const brandCss = brand ? brandCssVars(brand.color) : null;
   return (
     <I18nProvider locale={locale}>
+    <QuietFoodProvider quiet={eatingSafetyLevel(eating) === "stop"} diet={diet}>
     <div style={{ minHeight: "100vh", background: "var(--ep-bg)" }}>
       {brandCss && <style>{`:root { ${brandCss} }`}</style>}
       <ServiceWorkerRegister />
@@ -154,7 +168,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <AppearanceSync />
       {/* Verrou dur : rien d'autre ne doit rester utilisable en dessous tant
           que le compte gratuit est verrouillé (voir lib/free-tier.ts). */}
-      {tierStatus.locked && <FreeTierGate />}
+      {tierStatus.locked && <FreeTierGate recap={recap} />}
       {/* Dans les enfants et non au dessus de DashboardNav : la barre latérale
           desktop est en position fixed et recouvrirait les 220 premiers pixels
           du bandeau. Ici, il hérite du décalage du contenu. */}
@@ -166,7 +180,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {showEmailBanner && <EmailVerificationBanner email={profile.email} />}
         {/* Item 47 : pousse sans forcer, voir requireStrongSessionIfNeeded
             ci-dessus pour pourquoi le blocage dur reste désactivé. */}
-        {!!profile?.is_platform_owner && !profile.mfa_enabled && <TwoFactorNudgeBanner />}
+        {!!profile?.is_platform_owner && !profile.mfa_enabled && <TwoFactorNudgeBanner asleep={(await cookies()).has("ep-2fa-rest")} />}
         {brand && (brand.logoUrl || brand.name) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px 0" }}>
             {brand.logoUrl && (
@@ -179,6 +193,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {children}
       </DashboardNav>
     </div>
+    </QuietFoodProvider>
     </I18nProvider>
   );
 }

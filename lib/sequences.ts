@@ -88,7 +88,7 @@ function esc(s: string): string {
 }
 
 const P = (t: string) => `<p style="margin:0 0 14px;">${t}</p>`;
-const LINK = (href: string, label: string) => `<p style="margin:18px 0;"><a href="${href}" style="color:#E01E1E;font-weight:700;text-decoration:underline;">${label}</a></p>`;
+const LINK = (href: string, label: string) => `<p style="margin:18px 0;"><a href="${href}" style="color:#C43D6E;font-weight:700;text-decoration:underline;">${label}</a></p>`;
 const SIGN = `<p style="margin:18px 0 0;">Emmanuel</p>`;
 
 export interface MailContent {
@@ -102,37 +102,45 @@ export interface LeadMailInput {
   guideUrl: string;
   appUrl: string;
   candidatureUrl: string;
+  /** L'email est laissé mais le guide n'est pas payé : on ne parle pas d'un guide qu'elle a. */
+  unpaid?: { price: string };
 }
 
-/** Relances après un guide gratuit. Une idée par mail, un seul lien. */
+/** Relances après un guide. Une idée par mail, un seul lien. */
 export function leadMail(i: LeadMailInput): MailContent | null {
   const g = esc(i.guideTitle);
-  const stop = `<p style="margin:18px 0 0;font-size:12px;color:rgba(245,237,237,0.45);">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;
+  const stop = `<p style="margin:18px 0 0;font-size:12px;color:#7A5F6B;">Tu ne veux plus de ces messages ? Désabonne-toi en bas de n'importe quel mail de la newsletter, les relances s'arrêtent avec.</p>`;
+  if (i.unpaid && i.step === "j2") {
+    return {
+      subject: "ton guide est toujours là",
+      html: P("Salut,") + P(`Il y a 2 jours, tu m'as laissé ton email pour « ${g} ». Tu l'as pas encore ouvert.`) + P(`Il est à ${i.unpaid.price}, payé une seule fois. Tu le lis tout de suite, il reste à toi, et s'il te sert à rien, tu réponds à l'email dans les 14 jours et je te rembourse.`) + LINK(i.guideUrl, "Reprendre où j'en étais") + SIGN + stop,
+    };
+  }
   switch (i.step) {
     case "j2":
       return {
         subject: "tu as eu le temps de le lire ?",
-        html: P("Salut,") + P(`Il y a deux jours tu as pris « ${g} ».`) + P("Un guide ne sert à rien s'il reste ouvert dans un onglet. Choisis une seule chose dedans, celle qui te parle le plus, et applique-la cette semaine. Une seule.") + LINK(i.guideUrl, "Retrouver le guide") + SIGN + stop,
+        html: P("Salut,") + P(`Il y a 2 jours tu as pris « ${g} ».`) + P("Un guide ne sert à rien s'il reste ouvert dans un onglet. Choisis une seule chose dedans, celle qui te parle le plus, et applique-la cette semaine. Une seule.") + LINK(i.guideUrl, "Retrouver le guide") + SIGN + stop,
       };
     case "j4":
       return {
         subject: "le plan qui tient, pas le plan parfait",
-        html: P("Salut,") + P("Ce qui fait perdre du gras, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
+        html: P("Salut,") + P("Ce qui te fait arriver à ton objectif, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
       };
     case "j8":
       return {
-        subject: "tu fais ça seule ?",
-        html: P("Salut,") + P("Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. Tu remplis un court formulaire, je le lis moi-même, et je te dis honnêtement si je peux t'aider.") + LINK(`${i.candidatureUrl}?src=email`, "Remplir le formulaire") + SIGN + stop,
+        subject: "tu fais ça de ton côté ?",
+        html: P("Salut,") + P(i.unpaid ? "Une semaine que tu m'as laissé ton email. Si tu avances, garde le rythme." : "Une semaine que tu as le guide. Si tu avances, garde le rythme.") + P("Si tu bloques toujours au même endroit, il manque souvent quelqu'un pour adapter le plan à ta vraie semaine.") + P("C'est ce que je fais en coaching. On se parle 30 minutes en visio, tu me montres ta semaine, et je te dis honnêtement si je peux t'aider. C'est sans frais.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
       };
     case "j16":
       return {
         subject: "une question, une seule",
-        html: P("Salut,") + P("Qu'est-ce qui te bloque le plus en ce moment pour perdre du gras ?") + P("Réponds à ce mail en une phrase. Je lis les réponses, et elles me servent à écrire ce qui t'aide vraiment.") + SIGN + stop,
+        html: P("Salut,") + P("Qu'est-ce qui te bloque le plus en ce moment pour arriver à ton objectif ?") + P("Réponds à ce mail en une phrase. Je lis les réponses, et elles me servent à écrire ce qui t'aide vraiment.") + SIGN + stop,
       };
     case "j30":
       return {
         subject: "je ne te relance plus après ça",
-        html: P("Salut,") + P("C'est le dernier mail de relance. Tu continues à recevoir la newsletter, une idée concrète par mail.") + P("Si un jour tu veux un plan adapté à ta semaine, le formulaire reste ouvert.") + LINK(`${i.candidatureUrl}?src=email`, "Remplir le formulaire") + SIGN + stop,
+        html: P("Salut,") + P("C'est le dernier mail de relance. Tu continues à recevoir la newsletter, une idée concrète par mail.") + P("Si un jour tu veux un plan adapté à ta semaine, mon calendrier reste ouvert.") + LINK(i.candidatureUrl, "Choisir un créneau") + SIGN + stop,
       };
     default:
       return null;
@@ -169,7 +177,7 @@ export function auditMail(i: AuditMailInput): MailContent | null {
     case "j5":
       return { subject: `ton audit stratégique, ${when}`, html: P(hi) + P(`Ton audit stratégique est bien noté : ${esc(when)}.`) + prep + P("Un empêchement ? Déplace le rendez-vous depuis le mail de confirmation, ça libère la place pour quelqu'un d'autre.") + SIGN };
     case "j2":
-      return { subject: "ton audit, dans 2 jours", html: P(hi) + P(`On se parle ${esc(when)}.`) + prep + SIGN };
+      return { subject: "ton audit, dans 2 jours", html: P(hi) + P(`On se parle ${esc(when)}.`) + P("Tu te demandes peut-être : « et si je n'ai jamais fait de muscu ? » On part de ce que tu sais faire aujourd'hui, pas de ce que tu devrais savoir. Tu n'as rien à réviser.") + prep + SIGN };
     case "j1":
       return { subject: "on se parle demain", html: P(hi) + P(`C'est demain : ${esc(when)}.`) + P("Prévois un endroit calme et 30 minutes. Garde tes notes à côté de toi.") + (i.prepUrl ? LINK(i.prepUrl, "Préparer mon audit en 2 minutes") : "") + join + SIGN };
     case "h1":
@@ -193,11 +201,11 @@ export function onboardingMail(i: OnboardingMailInput): MailContent | null {
   const go = LINK(`${i.appUrl}/onboarding?src=email`, "Finir de configurer mon espace");
   switch (i.step) {
     case "j1":
-      return { subject: "il te reste 2 minutes", html: P(hi) + P("Ton compte est créé, mais ton espace n'est pas encore réglé. Sans ton objectif et ta semaine type, l'appli ne peut rien adapter à toi.") + P("Ça prend deux minutes.") + go + SIGN };
+      return { subject: "il te reste 2 minutes", html: P(hi) + P("Ton compte est créé, mais ton espace n'est pas encore réglé. Sans ton objectif et ta semaine type, l'appli ne peut rien adapter à toi.") + P("Ça prend 2 minutes.") + go + SIGN };
     case "j3":
       return { subject: "ton plan attend tes réponses", html: P(hi) + P("Ton plan se construit à partir de quelques réponses : ton objectif, ton matériel, le temps que tu as vraiment.") + P("Tant qu'elles manquent, tu n'as qu'un plan générique. Termine-les et tout s'adapte.") + go + SIGN };
     case "j7":
-      return { subject: "on reprend ?", html: P(hi) + P("Ça fait une semaine. Si ce n'était pas le bon moment, aucun souci, ton compte reste là.") + P("Quand tu veux reprendre, tout est gardé là où tu t'es arrêtée.") + go + SIGN };
+      return { subject: "on reprend ?", html: P(hi) + P("Ça fait une semaine. Si ce n'était pas le bon moment, aucun souci.") + P("Quand tu veux reprendre, tu repars de là où t'en étais.") + go + SIGN };
     default:
       return null;
   }

@@ -1,4 +1,5 @@
-import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
+import { APP_URL } from "@/lib/app-url";
+import { COMPANY_PAGES, SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 
 // Identité publique d'EP Coaching pour les moteurs de recherche et les IA
 // (2026-10-13). Avant, les seules pages qui disaient « Annecy » et qui
@@ -7,22 +8,30 @@ import { SANTAMARIA_SOCIALS } from "@/lib/brand-links";
 // source pour toutes les pages publiques, uniquement des faits vérifiés
 // (mentions légales, page À propos du site).
 
-export const SITE_URL = "https://ep-coaching.vercel.app";
-export const SHOWCASE_URL = "https://santamariasanchez.github.io/EPCoaching/";
+export const SITE_URL = APP_URL;
+// Domaine branché le 30/12/2026.
+export const SHOWCASE_URL = "https://coachingep.com/";
 
-// Nom public : « Emmanuel Santamaria Sanchéz » (avec l'accent). Le nom légal
-// n'apparaît que dans les mentions légales, CGU, CGV et factures.
+// Nom public : « Emmanuel Santamaria Sanchéz » (avec l'accent). Il est
+// écrit 1 fois par page, comme une signature. L'entreprise est au nom d'Emmanuel
+// Peccoux : « Emmanuel Peccoux EI » (la mention « EI » est obligatoire) est dans
+// le pied de page et dans la fiche d'À propos, sa place normale. Retour
+// d'Emmanuel (25/12/2026) : on doit le trouver avec les 2 noms, mais jamais de
+// phrase qui explique qu'il a 2 noms, jamais son prénom répété.
 // Faits publics (2026-11-16, demande d'Emmanuel : être trouvé sur son nom,
 // « Emmanuel Peccoux » compris, et qu'on sache qu'il est colombien, vit à
 // Annecy et part bientôt à Paris). Âge retiré le 15/12/2026 : la page Notion
 // « Personal brand Emmanuel » interdit de le mentionner, nulle part.
 export const FOUNDER = {
   name: "Emmanuel Santamaria Sanchéz",
-  alternateName: ["Emmanuel Santamaria Sanchez", "Emmanuel Santamaria", "Santamaria Sanchéz", "Santamaria Sanchez", "Emmanuel Peccoux", "Peccoux Emmanuel"],
+  legalName: "Emmanuel Peccoux",
+  alternateName: ["Emmanuel Santamaria Sanchez", "Emmanuel Santamaria", "Emmanuel Peccoux"],
   jobTitle: "Coach sportif en musculation et nutrition, fondateur d'EP Coaching",
   birthPlace: { city: "Girardota", region: "Antioquia", country: "Colombie", countryCode: "CO" },
   nextCity: "Paris",
-  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il accompagne en ligne, pendant 6 mois, les femmes qui débutent la musculation.",
+  photo: "/landing/emmanuel-santamaria-sanchez.webp",
+  linkedin: "https://fr.linkedin.com/in/emmanuelsantamariasanch%C3%A9z",
+  bio: "Coach sportif né à Girardota (Colombie), basé à Annecy et bientôt à Paris. Il accompagne en ligne, pendant 6 mois, des femmes et des hommes qui veulent perdre du gras, prendre du muscle ou reprendre la salle.",
 };
 
 export const PLACE = {
@@ -42,7 +51,6 @@ export const APP_FEATURES = [
   "Messagerie et appels avec le coach",
   "Logbook et records",
   "Suivi du poids, des photos et des mensurations",
-  "Guides gratuits sur l'entraînement et la nutrition",
   "Espace coach : suivi des clients, Studio de contenu, ventes et équipe",
 ];
 
@@ -62,6 +70,7 @@ const founderNode = {
   jobTitle: FOUNDER.jobTitle,
   description: FOUNDER.bio,
   url: `${SITE_URL}/a-propos`,
+  image: `${SITE_URL}${FOUNDER.photo}`,
   homeLocation: { "@type": "Place", name: `${PLACE.city}, ${PLACE.region}`, address },
   birthPlace: {
     "@type": "Place",
@@ -72,7 +81,8 @@ const founderNode = {
   knowsLanguage: ["fr", "es"],
   worksFor: { "@id": `${SITE_URL}/#entreprise` },
   knowsAbout: ["Musculation", "Bodybuilding", "Nutrition sportive", "Coaching en ligne", "Prise de masse", "Perte de gras"],
-  sameAs: [...SANTAMARIA_SOCIALS],
+  // Le site vitrine décrit la même personne avec le même identifiant (@id).
+  sameAs: [...SANTAMARIA_SOCIALS, FOUNDER.linkedin, `${SHOWCASE_URL}a-propos/`],
 };
 
 /** Graphe complet : entreprise locale, fondateur, site, appli. */
@@ -84,13 +94,13 @@ export function entityGraph(extra: object[] = []) {
         "@type": ["Organization", "ProfessionalService"],
         "@id": `${SITE_URL}/#entreprise`,
         name: "EP Coaching",
-        alternateName: ["EP Coaching Annecy", "EP Coaching Santamaria Sanchéz"],
+        legalName: FOUNDER.legalName,
         slogan: "Construis un corps qui te ressemble.",
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         image: `${SITE_URL}/og-image.jpg`,
         description:
-          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois pour les femmes qui débutent la musculation, et l'appli EP Coaching.",
+          "EP Coaching, l'entreprise de coaching sportif d'Emmanuel Santamaria Sanchéz, basée à Annecy : coaching en ligne de 6 mois en musculation et nutrition, fait pour chaque personne, et l'appli EP Coaching.",
         address,
         areaServed: [
           { "@type": "City", name: "Annecy" },
@@ -99,7 +109,7 @@ export function entityGraph(extra: object[] = []) {
           { "@type": "Country", name: "France" },
         ],
         founder: { "@id": founderNode["@id"] },
-        sameAs: [...SANTAMARIA_SOCIALS, SHOWCASE_URL],
+        sameAs: [...SANTAMARIA_SOCIALS, ...COMPANY_PAGES, SHOWCASE_URL],
         knowsAbout: founderNode.knowsAbout,
       },
       founderNode,

@@ -6,7 +6,7 @@
 export const FOCUS_HABIT_DAYS = 14;
 
 /** Habitudes proposées en premier : peu de friction, effet visible vite. */
-export const FOCUS_HABIT_CANDIDATES = ["hydration_wake", "mobility", "bag_ready"] as const;
+export const FOCUS_HABIT_CANDIDATES = ["hydration_wake", "walk_after_meal", "bag_ready"] as const;
 
 export interface FocusHabitProgress {
   /** Jour en cours, de 1 à FOCUS_HABIT_DAYS. */

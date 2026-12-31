@@ -171,7 +171,7 @@ export default function AgentChatView({
       {/* ── Fiche agent ── */}
       <div className="bg-(--ep-s1) border border-(--ep-line)/25 rounded-xl p-4 mb-5">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-(--ep-accent)/70 mb-1">{agent.roleTitle}</p>
-        <p className="text-[13px] text-(--ep-ink)/60 leading-relaxed mb-3">{agent.mission}</p>
+        <p className="text-[13px] text-(--ep-muted) leading-relaxed mb-3">{agent.mission}</p>
         <div className="flex flex-wrap gap-1.5">
           {agent.skills.slice(0, 3).map((s) => (
             <span key={s} className="text-[11px] text-(--ep-muted) border border-(--ep-line)/25 rounded-full px-2 py-0.5">

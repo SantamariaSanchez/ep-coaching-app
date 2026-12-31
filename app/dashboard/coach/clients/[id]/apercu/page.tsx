@@ -4,7 +4,7 @@ import { getT, getLocale } from "@/lib/i18n-server";
 import { todayInParis } from "@/lib/dates";
 import { getClientPreviewAccess } from "@/lib/client-preview";
 import { getAppSetup } from "@/lib/app-setup-server";
-import { hiddenSegments, isOn } from "@/lib/app-setup";
+import { hiddenSegments, isOn, showsCycle } from "@/lib/app-setup";
 import { getAccessType, isSubscribed } from "@/utils/auth-client";
 import { getClientIntake } from "@/utils/client-intake";
 import { getThisWeekCheckin, getWeekStart } from "@/utils/checkins";
@@ -13,6 +13,7 @@ import { getPeriodLogs } from "@/utils/period-tracking";
 import { getTrialDaysLeft } from "@/utils/coaching-trial";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { derivePersonalization } from "@/lib/personalization";
+import { isMaternity } from "@/lib/maternity";
 import { getOnboardingChecklist } from "@/lib/onboarding-checklist";
 import { getClientActivityStreak } from "@/lib/client-activity";
 import { getClientHomeDay } from "@/utils/client-home";
@@ -25,9 +26,7 @@ import {
   getNutritionProfile,
   getTodayLogs,
   getLast30DaysLogs,
-  getAllFoods,
   getActiveDietPlan,
-  getMostLoggedFoodsGlobal,
 } from "@/utils/nutrition";
 import { getCommunityRecipes } from "@/utils/community-recipes";
 import { getSavedMeals } from "@/utils/saved-meals";
@@ -85,15 +84,15 @@ export default async function ClientPreviewPage({
   const accessType = getAccessType(client);
   const isFree = accessType === "membre_gratuit";
   const hidden = [...hiddenSegments(appSetup, "client")];
-  const showCycle = intake?.gender === "Femme" || (appSetup.completed && isOn(appSetup, "cycle"));
+  const showCycle = showsCycle(appSetup, intake?.gender);
   const rawFirst = client.full_name?.split(" ")[0] ?? "";
   const firstName = rawFirst ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase() : t("ton client");
-  const statusLabel = isFree ? t("Accès gratuit, coaching pas encore activé") : t("Coaching actif");
+  const statusLabel = isFree ? t("Accès gratuit") : t("Coaching actif");
   const today = todayInParis();
 
   let notice: string | null = null;
   if (!client.onboarding_completed_at) {
-    notice = t("Il n'a pas encore fait la visite de bienvenue : à sa prochaine ouverture, l'appli la lui montre avant cet écran.");
+    notice = t("Visite de bienvenue pas encore faite : elle s'affiche à la prochaine ouverture.");
   }
 
   let content: React.ReactNode = null;
@@ -102,7 +101,7 @@ export default async function ClientPreviewPage({
     if (isFree) {
       const [preferences, checklist, activityStreak, day] = await Promise.all([
         getMemberPreferences(id),
-        getOnboardingChecklist(id, db),
+        getOnboardingChecklist(id, db, isMaternity(appSetup?.answers)),
         getClientActivityStreak(id, db),
         getClientHomeDay(id, { coached: false, checkinDone: true }, db),
       ]);
@@ -122,7 +121,7 @@ export default async function ClientPreviewPage({
         />
       );
     } else if (!intake) {
-      notice = t("Fiche de départ pas encore remplie : il verra d'abord le questionnaire.");
+      notice = t("Fiche de départ pas encore remplie : le questionnaire s'affiche d'abord.");
       content = (
         <div style={{ padding: "40px 20px", textAlign: "center", fontSize: 13, color: "var(--ep-muted)" }}>
           {t("Questionnaire de départ : objectifs, santé, disponibilités, photos.")}
@@ -150,11 +149,11 @@ export default async function ClientPreviewPage({
             checkinDone: !!thisWeekCheckin,
             checkinDay: (client as { checkin_day?: number | null }).checkin_day ?? null,
             showVictory: !!thisWeekCheckin && (victoryRes.count ?? 0) === 0,
-            showCycle: intake.gender === "Femme" && periodLogs.length === 0 && isOn(appSetup, "cycle"),
+            showCycle: intake.gender === "Femme" && periodLogs.length === 0 && showsCycle(appSetup, intake.gender),
           },
           db
         ),
-        weeks < 4 ? getOnboardingChecklist(id, db) : Promise.resolve([]),
+        weeks < 4 ? getOnboardingChecklist(id, db, isMaternity(appSetup?.answers)) : Promise.resolve([]),
       ]);
       content = (
         <CoachedHome
@@ -210,7 +209,7 @@ export default async function ClientPreviewPage({
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--ep-muted)" }}>{t("Aucun programme disponible")}</p>
             <p style={{ margin: 0, fontSize: 11.5, maxWidth: 320, lineHeight: 1.5, color: "var(--ep-muted)" }}>
               {isFree
-                ? t("Il voit la liste des programmes prêts à l'emploi et peut en créer un lui-même.")
+                ? t("Les programmes prêts à l'emploi s'affichent ici, avec un bouton pour en créer un.")
                 : t("Ton coach prépare ton programme. En attendant, note une séance libre : tes charges sont gardées.")}
             </p>
           </div>
@@ -222,7 +221,7 @@ export default async function ClientPreviewPage({
                 clientId={id}
                 currentProgramName={program?.name ?? null}
                 saveProgram={previewReadOnlyAction}
-                recommendation={recommendPreset(preferences, trainingStyleFromPractices(Array.isArray(appSetup.answers?.pratique) ? (appSetup.answers.pratique as string[]) : []))}
+                recommendation={recommendPreset(preferences, trainingStyleFromPractices(Array.isArray(appSetup.answers?.pratique) ? (appSetup.answers.pratique as string[]) : []), intake?.training_access)}
               />
             </CollapsibleSection>
           </div>
@@ -240,15 +239,13 @@ export default async function ClientPreviewPage({
       return shiftDate(today, 1 - dow);
     })();
     const from = [weekStart, shiftDate(today, -13)].sort()[0];
-    const [nutritionProfile, todayLogs, historyLogs, foods, activePlan, recipes, savedMeals, mostUsedGlobal, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
+    const [nutritionProfile, todayLogs, historyLogs, activePlan, recipes, savedMeals, supplements, mealChecks, agendaMealTimes, trainingDays] = await Promise.all([
       getNutritionProfile(id, db),
       getTodayLogs(id, today, db),
       getLast30DaysLogs(id, db),
-      getAllFoods(),
       getActiveDietPlan(id, db),
       getCommunityRecipes(),
       getSavedMeals(id, db),
-      getMostLoggedFoodsGlobal(),
       getClientSupplements(id, db),
       readMealChecks(id, from, today),
       // Agenda du client (jamais celui du coach connecté) pour l'heure des repas.
@@ -261,7 +258,7 @@ export default async function ClientPreviewPage({
           <div className="px-6 pt-8">
             <h1 className="ep-page-title">{t("Calculateur calorique")}</h1>
             <p className="text-sm text-(--ep-muted) mt-2 mb-4 leading-relaxed">
-              {t("En accès gratuit, il calcule lui-même ses besoins et gère ses propres plans. Ci-dessous, sa journée telle qu'il la voit.")}
+              {t("Accès gratuit : calories et plans se règlent sans toi. Voilà la journée affichée.")}
             </p>
           </div>
         )}
@@ -270,7 +267,6 @@ export default async function ClientPreviewPage({
           nutritionProfile={nutritionProfile}
           initialTodayLogs={todayLogs}
           historyLogs={historyLogs}
-          initialFoods={foods}
           recipes={recipes}
           dietMode={activePlan?.mode ?? "flexible"}
           activePlan={activePlan}
@@ -278,14 +274,7 @@ export default async function ClientPreviewPage({
           isOwnPlan={isFree}
           intake={intake}
           savedMeals={savedMeals}
-          mostUsedGlobal={mostUsedGlobal}
-          addFoodLog={previewReadOnlyAction}
-          removeFoodLog={previewReadOnlyAction}
           createCustomFood={previewReadOnlyAction}
-          createSavedMeal={previewReadOnlyAction}
-          deleteSavedMeal={previewReadOnlyAction}
-          importPlanMealsAsSavedMeals={previewReadOnlyAction}
-          logMealItems={previewReadOnlyAction}
           readOnly={{ checks: mealChecks.checks }}
           agendaMealTimes={agendaMealTimes}
           trainingDays={trainingDays}
@@ -327,7 +316,7 @@ export default async function ClientPreviewPage({
   }
 
   if (vue === "plus") {
-    content = <PlusMenu space="client" hidden={hidden} isFounder={false} isFreeTier={!isSubscribed(client)} />;
+    content = <PlusMenu space="client" hidden={hidden} isFounder={false} isFreeTier={!isSubscribed(client)} who={client.full_name ?? firstName} />;
   }
 
   return (

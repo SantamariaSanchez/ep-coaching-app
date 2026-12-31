@@ -27,13 +27,15 @@ const isTemp = (id: string) => id.startsWith("tmp-");
 const noSubscribe = () => () => {};
 const LOST = "Connexion perdue, réessaie.";
 
-export default function NotesApp({ initialNotes, canScript = false, embedded = false }: {
+export default function NotesApp({ initialNotes, canScript = false, embedded = false, front = true }: {
   initialNotes: Note[];
   tags?: NoteTag[];
   /** Espace coach : une note peut devenir un script du Studio. */
   canScript?: boolean;
   /** Dans un onglet du Studio : sans marges de page. */
   embedded?: boolean;
+  /** Onglet affiché : le bouton flottant ne reste pas sur les autres. */
+  front?: boolean;
 }) {
   const t = useT();
   const params = useSearchParams();
@@ -147,7 +149,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
     <div className={embedded ? "ep-stack" : "ep-page-medium ep-stack px-4 py-4"}>
       <h1 className="sr-only">{t("Notes")}</h1>
       <div className="ep-next">
-        <label className="ep-search-line" style={{ flex: 1, minWidth: 0 }}>
+        <label className="ep-searchbar" style={{ flex: 1, minWidth: 0 }}>
           <Search size={19} aria-hidden />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Rechercher")} aria-label={t("Chercher dans mes notes")} />
           {query && <button type="button" onClick={() => setQuery("")} aria-label={t("Effacer")}><X size={18} aria-hidden /></button>}
@@ -197,7 +199,7 @@ export default function NotesApp({ initialNotes, canScript = false, embedded = f
         </section>
       ))}
 
-      {!page && visible.length > 0 && <Fab onClick={write} label={t("Nouvelle note")}><SquarePen size={23} aria-hidden /></Fab>}
+      {front && !page && visible.length > 0 && <Fab onClick={write} label={t("Nouvelle note")}><SquarePen size={23} aria-hidden /></Fab>}
 
       {holdMenu}
       {page && mounted && (page.id === null || open) && (

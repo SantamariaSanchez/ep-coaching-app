@@ -8,6 +8,7 @@ import { BellRing, Pencil, Plus, Trash2 } from "lucide-react";
 import Fab from "@/components/ui/Fab";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
+import TimeField from "@/components/ui/TimeField";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import { useToast } from "@/components/ui/ConfirmDialogProvider";
 import { plain, type PicName } from "@/lib/pics";
@@ -122,7 +123,7 @@ function ReminderSheet({ initial, editing, saving, onSave, onClose }: { initial:
       footer={<button type="submit" form="rappel" disabled={saving || !f.label.trim() || !f.time} className="ep-btn-primary w-full disabled:opacity-50">{t("Enregistrer")}</button>}
     >
       <form id="rappel" className="ep-form" onSubmit={(e) => { e.preventDefault(); onSave({ ...f, label: f.label.trim() }); }}>
-        <input data-big type="time" required value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} aria-label={t("Heure")} className="ep-rem-time" />
+        <div className="ep-rem-when"><TimeField value={f.time} onChange={(time) => setF({ ...f, time })} label={t("Heure")} placeholder="--:--" /></div>
         <input className="ep-build-input" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} maxLength={80} placeholder={t("Me peser, prendre ma créatine…")} aria-label={t("Nom du rappel")} />
         <div className="ep-days" role="group" aria-label={t("Jours")}>
           {ALL_DAYS.map((d) => <button key={d} type="button" aria-pressed={f.days.includes(d)} aria-label={d} onClick={() => toggle(d)}>{DAY_LABELS[d]}</button>)}

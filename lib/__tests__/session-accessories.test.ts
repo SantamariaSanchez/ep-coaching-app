@@ -31,3 +31,8 @@ test("choix explicite conservé, plafond de 4 puis trépied et shaker", () => {
   assert.equal(bag.length, 4 + ALWAYS_ACCESSORIES.length);
   assert.ok(names(bag).includes("Lock Belt"));
 });
+
+test("chez soi, rien à emporter : pas de straps pour un tirage au sac à dos", () => {
+  for (const n of ["Tirage sac à dos", "Tirage élastique", "Tirage haltère", "Soulevé de terre roumain haltères"]) assert.deepEqual(derivedAccessoriesFor(n), [], n);
+  assert.deepEqual(derivedAccessoriesFor("Tirage vertical", "Poulie"), ["Prime Straps"]);
+});

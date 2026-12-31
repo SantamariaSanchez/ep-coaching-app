@@ -14,13 +14,14 @@ import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import NotesPeek from "@/components/notes/NotesPeek";
+import { focusGap } from "@/lib/program-focus";
 import { volumeColor } from "./ClientContextPanel";
 import QuickStart, { type QuickAnswers } from "./QuickStart";
 import { isRowFilled, type SheetDay } from "./sheet-model";
 
 const none = () => () => {};
 
-export default function ProgramSpace({ name, onName, days, currentId, onCurrent, onAddDay, onOrder, onDuplicateDay, onRemoveDay, self, children, onAddExercise, canSave, saving, saveLabel, onSave, onClose, error, volume, volumeBefore, quick, onCreate, onBlank, templates, onTemplate, onSaveTemplate, onDeleteProgram, notify, onNotify, clientName, panel }: {
+export default function ProgramSpace({ name, onName, days, currentId, onCurrent, onAddDay, onOrder, onDuplicateDay, onRemoveDay, self, children, onAddExercise, canSave, saving, saveLabel, onSave, onClose, error, volume, volumeBefore, priority, quick, onCreate, onBlank, templates, onTemplate, onSaveTemplate, onDeleteProgram, notify, onNotify, clientName, panel }: {
   name: string;
   onName: (v: string) => void;
   days: SheetDay[];
@@ -43,7 +44,9 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
   error: string | null;
   volume: Record<string, number>;
   volumeBefore: Record<string, number>;
-  quick: { initial: QuickAnswers; busy: boolean; self: boolean };
+  /** Les muscles choisis en priorité dans « Mon appli ». */
+  priority: string[];
+  quick: { initial: QuickAnswers; busy: boolean; self: boolean; rhythm?: { done28d: number; since28d: boolean } | null };
   onCreate: (a: QuickAnswers) => void;
   onBlank: () => void;
   templates: { id: string; name: string; sessions: number }[];
@@ -100,6 +103,7 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
   if (!mounted) return null;
   const groups = Object.keys({ ...volumeBefore, ...volume }).sort((a, b) => (volume[b] ?? 0) - (volume[a] ?? 0));
   const top = Math.max(1, ...groups.map((g) => volume[g] ?? 0));
+  const gap = focusGap(volume, priority);
   const row = (label: string, Icon: typeof Plus, run: () => void, bad = false) => (
     <button type="button" className="ep-group-row" onClick={run}><Icon size={21} aria-hidden style={bad ? { color: "var(--ep-bad)" } : undefined} /><span className="ep-group-text"><strong style={bad ? { color: "var(--ep-bad)" } : undefined}>{t(label)}</strong></span></button>
   );
@@ -131,7 +135,20 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
             {templates.length > 0 && <button type="button" onClick={() => setSheet("modeles")}><Pic name="logbook" size={60} /><strong>{t("Un modèle")}</strong></button>}
             {onDeleteProgram && <button type="button" className="ep-link-danger" onClick={onDeleteProgram}><Trash2 size={18} aria-hidden />{t("Supprimer le programme")}</button>}
           </div>
-        ) : children}
+        ) : (
+          <>
+            {children}
+            {gap && (
+              <button type="button" className="ep-group-row" style={{ marginTop: 16, paddingInline: 0 }} onClick={() => setSheet("volume")}>
+                <Pic name="cible" size={44} />
+                <span className="ep-group-text">
+                  <strong>{t("{m} en priorité", { m: t(gap.muscle) })}</strong>
+                  <small>{t("{a} séries par semaine. {o} : {b}.", { a: gap.sets, b: gap.otherSets, o: t(gap.other) })}</small>
+                </span>
+              </button>
+            )}
+          </>
+        )}
       </div>
 
       {!empty && (
@@ -149,7 +166,7 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
       {sheet === "notes" && <NotesPeek topic="programme" self={self} onClose={() => setSheet(null)} />}
       {sheet === "auto" && (
         <Sheet label={t("Sur mesure")} onClose={() => setSheet(null)}>
-          <QuickStart initial={quick.initial} busy={quick.busy} self={quick.self} onCreate={(a) => { setSheet(null); onCreate(a); }} />
+          <QuickStart initial={quick.initial} busy={quick.busy} self={quick.self} rhythm={quick.rhythm} onCreate={(a) => { setSheet(null); onCreate(a); }} />
         </Sheet>
       )}
       {sheet === "modeles" && (

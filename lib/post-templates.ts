@@ -19,14 +19,14 @@ export const POST_TEMPLATES: PostTemplate[] = [
     label: "Scène vécue",
     hint: "Une situation que ta cible reconnaît, puis la leçon.",
     platforms: ["linkedin", "threads"],
-    skeleton: "[La scène en une phrase : où, quand, ce qui se passe]\n\n[2 lignes de détail concret]\n\n[Le vrai problème, en une phrase]\n\n[Ce qu'il faut faire à la place, en 3 lignes courtes]\n\n[La nuance : quand ça ne s'applique pas]\n\n[Une question facile pour finir]",
+    skeleton: "[La scène en une phrase : où, quand, ce qui se passe]\n\n[2 lignes de détail concret]\n\n[Ce que tu en penses, en une phrase]\n\n[Ce qu'il faut faire à la place, en 3 lignes courtes]\n\n[La nuance : quand ça ne s'applique pas]\n\n[Une question facile pour finir]",
   },
   {
     id: "idee_recue",
     label: "Idée reçue",
     hint: "Une croyance répandue, pourquoi elle est fausse, quoi faire.",
     platforms: ["linkedin", "threads"],
-    skeleton: "« [L'idée reçue, telle qu'on l'entend] »\n\n[Pourquoi tout le monde y croit, en 1 ligne]\n\n[Ce qui se passe vraiment, en 2 lignes]\n\n[Ce que tu conseilles à la place]\n\n[Une phrase à retenir]",
+    skeleton: "« [L'idée reçue, telle qu'on l'entend] »\n\n[Pourquoi tout le monde y croit, en une ligne]\n\n[Ce qui se passe vraiment, en 2 lignes]\n\n[Ce que tu conseilles à la place]\n\n[Une phrase à retenir]",
   },
   {
     id: "liste",

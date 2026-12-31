@@ -4,6 +4,8 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { getClientIntake } from "@/utils/client-intake";
+import { getAppSetup } from "@/lib/app-setup-server";
+import { showsCycle } from "@/lib/app-setup";
 import { getPeriodLogs, computeCycleStats } from "@/utils/period-tracking";
 import ClientPeriodTracking from "@/components/ui/ClientPeriodTracking";
 import { addPeriodLog, deletePeriodLog } from "./actions";
@@ -14,23 +16,16 @@ export default async function ClientCyclePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth/client");
 
-  const intake = await getClientIntake(user.id);
-  // Onglet réservé au suivi du cycle menstruel — pas de sens pour un client
-  // dont la fiche indique un autre genre, ou pas encore de fiche du tout.
-  if (intake?.gender !== "Femme") redirect("/dashboard/client");
+  const [intake, setup] = await Promise.all([getClientIntake(user.id), getAppSetup(user.id)]);
+  // La même règle que l'onglet : jamais un onglet qui renvoie à l'accueil.
+  if (!showsCycle(setup, intake?.gender)) redirect("/dashboard/client");
 
   const logs = await getPeriodLogs(user.id);
   const stats = computeCycleStats(logs);
 
   return (
-    <div className="page-transition" style={{ maxWidth: 640, margin: "0 auto", padding: "32px 16px 80px" }}>
-      <div className="animate-fade-up" style={{ marginBottom: 24 }}>
-        <h1 className="sr-only">{t("Mon cycle")}</h1>
-        <p style={{ fontSize: 12, color: "var(--ep-muted)", margin: "4px 0 0", fontWeight: 600 }}>
-          {t("Suivi de tes cycles menstruels")}
-        </p>
-      </div>
-
+    <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
+      <h1 className="sr-only">{t("Mon cycle")}</h1>
       <ClientPeriodTracking
         clientId={user.id}
         logs={logs}

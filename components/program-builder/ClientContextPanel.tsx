@@ -155,13 +155,13 @@ export default function ClientContextPanel({
                   >
                     <p className="text-[11px] font-semibold text-(--ep-muted)">{DAY_SHORT[d]}</p>
                     <p className={`text-[11px] font-semibold ${sport.length ? "text-green-300" : "text-(--ep-muted)"}`}>
-                      {sport.length ? sport[0].start_time.slice(0, 5) : busyByDay.get(d) ? "·" : "—"}
+                      {sport.length ? sport[0].start_time.slice(0, 5) : busyByDay.get(d) ? "·" : "-"}
                     </p>
                   </div>
                 );
               })}
             </div>
-            {intake?.availability && <p className="mt-2 text-(--ep-ink)/60 leading-relaxed">{intake.availability}</p>}
+            {intake?.availability && <p className="mt-2 text-(--ep-muted) leading-relaxed">{intake.availability}</p>}
             {intake?.work_hours && <p className="mt-1 text-(--ep-muted)">{tr("Travail")} : {intake.work_hours}</p>}
           </>
         )}

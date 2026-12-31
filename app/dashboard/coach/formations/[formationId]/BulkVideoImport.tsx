@@ -197,7 +197,7 @@ export function BulkVideoImport({
   const checkbox = (checked: boolean, onChange: (v: boolean) => void, label: string, disabled = false) => (
     <label
       style={{
-        display: "flex", alignItems: "flex-start", gap: 8, fontSize: 11.5, color: "rgba(var(--ep-ink-rgb),0.65)",
+        display: "flex", alignItems: "flex-start", gap: 8, fontSize: 11.5, color: "var(--ep-muted)",
         cursor: disabled ? "default" : "pointer", lineHeight: 1.4, opacity: disabled ? 0.5 : 1,
       }}
     >
@@ -337,7 +337,7 @@ export function BulkVideoImport({
           )}
           {unusableCount > 0 && (
             <p style={{ margin: 0, fontSize: 11, color: "var(--ep-bad)", lineHeight: 1.5 }}>
-              {unusableCount > 1 ? `${unusableCount} lignes ne seront pas enregistrées` : t("1 ligne ne sera pas enregistrée")}{" "}{t("(URL non reconnue ou vidéo introuvable) : la leçon correspondante reste vide.")}
+              {unusableCount > 1 ? `${unusableCount} lignes ne seront pas enregistrées` : t("Une ligne ne sera pas enregistrée")}{" "}{t("(URL non reconnue ou vidéo introuvable) : la leçon correspondante reste vide.")}
             </p>
           )}
           {detecting && (

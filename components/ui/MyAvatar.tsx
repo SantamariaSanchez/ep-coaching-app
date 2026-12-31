@@ -1,10 +1,8 @@
 "use client";
 
 import { createContext, Suspense, use, useContext, useState } from "react";
-import Link from "next/link";
-import { useT } from "@/components/i18n/I18nProvider";
 
-// Ma photo en tête d'écran, qui ouvre mon profil. Le lien signé vient du
+// Ma photo : le dernier onglet, qui ouvre mon profil. Le lien signé vient du
 // layout sans jamais bloquer la page : les initiales s'affichent d'abord.
 
 type Me = { name: string | null; photo: Promise<string | null>; base: string };
@@ -22,14 +20,15 @@ function Photo({ photo, initials }: { photo: Promise<string | null>; initials: s
   return <img src={url} alt="" onError={() => setBroken(true)} />;
 }
 
-export default function MyAvatar({ className = "" }: { className?: string }) {
-  const t = useT();
+/** Ma photo, sans lien : dans la barre du bas, le rail et en tête du profil. */
+export function MyFace({ className = "" }: { className?: string }) {
   const me = useContext(MeContext);
-  if (!me) return null;
-  const initials = (me.name ?? "").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "EP";
+  const initials = (me?.name ?? "").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "EP";
   return (
-    <Link prefetch={false} href={`${me.base}/profile`} aria-label={t("Mon profil")} className={`ep-avatar ep-me ${className}`}>
-      <Suspense fallback={initials}><Photo photo={me.photo} initials={initials} /></Suspense>
-    </Link>
+    <span className={`ep-avatar ep-me ${className}`} aria-hidden>
+      {me ? <Suspense fallback={initials}><Photo photo={me.photo} initials={initials} /></Suspense> : initials}
+    </span>
   );
 }
+
+export const useMe = () => useContext(MeContext);

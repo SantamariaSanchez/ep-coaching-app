@@ -1,7 +1,5 @@
 import { getT } from "@/lib/i18n-server";
 import { redirect } from "next/navigation";
-import { Settings } from "lucide-react";
-import { Group, LinkRow } from "@/components/settings/SettingsRows";
 import { getUser, getProfile } from "@/utils/auth";
 import { getCommunityPostCount } from "@/utils/community";
 import { getClientIntake } from "@/utils/client-intake";
@@ -43,9 +41,6 @@ export default async function CoachProfilePage() {
             instagramHandle={profile.instagram_handle}
             website={(websiteRow.data as { website: string | null } | null)?.website ?? null}
           />
-          <Group>
-            <LinkRow icon={Settings} title={t("Paramètres")} href="/dashboard/coach/parametres" />
-          </Group>
         </div>
         <div>
           <div className="ep-sec-head"><h2>{t("Mes infos personnelles")}</h2></div>

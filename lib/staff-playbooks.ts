@@ -237,7 +237,7 @@ export const PLAYBOOKS: Record<string, Playbook> = {
     routine: [
       { start: "09:00", end: "09:30", title: "Revue de l'équipe", detail: "Livrables en retard, rapports reçus, campagnes.", href: "/equipe/equipe" },
       { start: "09:30", end: "11:00", title: "Validation des contenus", detail: "Tout ce qui est en relecture chez l'équipe.", href: "/equipe/livrables" },
-      { start: "14:00", end: "15:30", title: "Stratégie et budget", detail: "Canal qui coince, contenu d'acquisition ou de conversion." },
+      { start: "14:00", end: "15:30", title: "Stratégie et budget", detail: "Canal qui bloque, contenu d'acquisition ou de conversion." },
       { start: "16:00", end: "16:30", title: "Point growth", detail: "Coût par lead, ROAS, arbitrages de budget.", href: "/equipe/campagnes" },
       REPORT_BLOCK("17:30"),
     ],
@@ -414,12 +414,4 @@ export const PLAYBOOKS: Record<string, Playbook> = {
 
 export function getPlaybook(roleKey: string): Playbook | null {
   return PLAYBOOKS[roleKey] ?? null;
-}
-
-/** Bloc en cours (ou le prochain de la journée) selon l'heure de Paris. */
-export function routineNow(pb: Playbook, hhmm: string, isoDow: number): { current: RoutineBlock | null; next: RoutineBlock | null; dayOff: boolean } {
-  if (isoDow > 5) return { current: null, next: null, dayOff: true };
-  const current = pb.routine.find((b) => b.start <= hhmm && hhmm < b.end) ?? null;
-  const next = pb.routine.find((b) => b.start > hhmm) ?? null;
-  return { current, next, dayOff: false };
 }

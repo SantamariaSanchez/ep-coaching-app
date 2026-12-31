@@ -1,38 +1,35 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/I18nProvider";
+import { useToast } from "@/components/ui/ConfirmDialogProvider";
 
-// « J'ai une bague ou une montre » : une seule case. Cochée, le bilan ne
-// demande plus rien de ce qu'elle mesure (sommeil, pas, fréquence cardiaque).
+// « Bague ou montre » : un seul interrupteur. Allumé, le bilan ne demande
+// plus rien de ce qu'elle mesure (sommeil, pas, fréquence cardiaque).
 export default function WearableToggle({ value, onSet }: { value: boolean; onSet: (has: boolean) => Promise<{ error?: string }> }) {
   const t = useT();
   const router = useRouter();
+  const toast = useToast();
   const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const [on, show] = useOptimistic(value);
 
   function toggle() {
-    setError(null);
     start(async () => {
+      show(!value);
       const res = await onSet(!value);
-      if (res.error) setError(res.error);
+      if (res.error) toast(t(res.error), { error: true });
       else router.refresh();
     });
   }
 
   return (
-    <div className="ep-card" style={{ padding: "12px 14px", opacity: pending ? 0.7 : 1 }}>
-      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer", minHeight: 44 }}>
-        <input type="checkbox" checked={value} disabled={pending} onChange={toggle} style={{ marginTop: 3, width: 18, height: 18 }} />
-        <span style={{ fontSize: 13, fontWeight: 600 }}>
-          {t("J'ai une bague ou une montre connectée")}
-          <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "var(--ep-muted)", marginTop: 2 }}>
-            {t("Plus rien à saisir pour le sommeil et les pas.")}
-          </span>
-        </span>
-      </label>
-      {error && <p style={{ fontSize: 11, color: "var(--ep-pink)", margin: "6px 0 0" }}>{error}</p>}
-    </div>
+    <button type="button" role="switch" aria-checked={on} disabled={pending} onClick={toggle} className="ep-group-row" style={{ paddingInline: 2 }}>
+      <span className="ep-group-text">
+        <strong>{t("Bague ou montre")}</strong>
+        <small>{t("Plus de sommeil ni de pas à remplir")}</small>
+      </span>
+      <span className="ep-switch" data-on={on || undefined} aria-hidden><i /></span>
+    </button>
   );
 }

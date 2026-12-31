@@ -1,6 +1,6 @@
 // Roadmap business personnelle du coach — vision et jalons sur 4 horizons.
-// Demande directe 2026-09-08 : "la road map business plan sur 1 3 10 20
-// ans". Distincte de la Road Map du CLIENT (utils/roadmap.ts, objectifs
+// Demande directe 2026-09-08 : "la roadmap business plan sur 1 3 10 20
+// ans". Distincte de la Roadmap du CLIENT (utils/roadmap.ts, objectifs
 // physiques) : celle-ci est le plan de carrière du coach lui-même, dans le
 // même esprit que le funnel TOF/MOF/BOF et la checklist de lib/coach-business.ts,
 // mais sur le temps long plutôt que sur le contenu du moment.
@@ -21,7 +21,7 @@ export interface RoadmapHorizonInfo {
 export const ROADMAP_HORIZON_INFO: Record<RoadmapHorizon, RoadmapHorizonInfo> = {
   "1_an": {
     key: "1_an",
-    label: "1 an",
+    label: "Un an",
     prompt: "Concrètement, à quoi ressemble ton activité dans 12 mois ?",
     placeholder: "Ex : X clients actifs, un rythme de contenu tenu, un système de qualification en place...",
     examples: [
@@ -36,7 +36,7 @@ export const ROADMAP_HORIZON_INFO: Record<RoadmapHorizon, RoadmapHorizonInfo> = 
     prompt: "Qu'est-ce qui doit tourner sans toi à 100 % dessus en permanence ?",
     placeholder: "Ex : des process écrits, peut-être un premier recrutement, une marque reconnue sur ta niche...",
     examples: [
-      "Un ou plusieurs process délégables ou automatisés",
+      "Une tâche que je ne fais plus moi-même",
       "Une spécialisation claire, reconnue sur le marché",
       "Un premier recrutement si le volume le justifie",
     ],

@@ -1,4 +1,8 @@
-import { getT } from "@/lib/i18n-server";
+import AwayRow from "@/components/settings/AwayRow";
+import { awayUntil } from "@/lib/away";
+import { todayInParis } from "@/lib/dates";
+import { Group } from "@/components/settings/SettingsRows";
+import { getDefaultQuietHours } from "@/utils/quiet-hours";
 import { redirect } from "next/navigation";
 import { getUser, getProfile } from "@/utils/auth";
 import { createServerSupabase } from "@/lib/supabase-server";
@@ -26,7 +30,6 @@ import { getMemberPreferences } from "@/utils/member-preferences";
 import { appVersion } from "@/lib/app-version";
 
 export default async function ClientParametresPage() {
-  const t = await getT();
   const user = await getUser();
   if (!user) redirect("/");
 
@@ -36,7 +39,7 @@ export default async function ClientParametresPage() {
 
   const supabase = await createServerSupabase();
   const admin = createAdminClient();
-  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences, settings, { data: tokens }] = await Promise.all([
+  const [{ data: pushSub }, { data: notifRow }, newsletterSubscribed, memberPreferences,, { data: tokens }, quiet] = await Promise.all([
     supabase
       .from("push_subscriptions")
       .select("id, quiet_hours_start, quiet_hours_end")
@@ -52,6 +55,7 @@ export default async function ClientParametresPage() {
     getMemberPreferences(user.id),
     getUserSettingsAction(),
     admin.from("api_tokens").select("id, name, created_at, last_used_at").eq("owner_id", user.id).order("created_at", { ascending: false }),
+    getDefaultQuietHours(user.id),
   ]);
   const notifPrefs = (notifRow?.notification_preferences as NotificationPreferences | null) ?? {};
   const mutedCategories = MUTABLE_CATEGORIES.filter((c) => notifPrefs[c] === true) as NotificationCategory[];
@@ -79,22 +83,23 @@ export default async function ClientParametresPage() {
         },
         {
           id: "entrainement",
-          title: "Séance et courses",
-          keywords: "repos minuteur chrono son bip vibration séance entraînement courses stock inventaire aliments repas",
-          node: <TrainingNutritionCard initialPantryAuto={settings.pantryAuto} />,
+          title: "Séance",
+          keywords: "repos minuteur chrono son bip vibration séance entraînement",
+          node: <TrainingNutritionCard />,
         },
         {
           id: "notifications",
           title: "Notifications",
-          keywords: "notifications rappels push autorisations heures calmes silence newsletter email pas podomètre caméra micro",
+          keywords: "je pars vacances absence voyage déplacement notifications rappels push autorisations heures calmes silence newsletter email pas podomètre caméra micro",
           node: (
             <>
               <PermissionsCard
                 pushSubscribed={!!pushSub}
                 stepsHref="/dashboard/client/steps"
-                quietHoursStart={pushSub?.quiet_hours_start ?? null}
-                quietHoursEnd={pushSub?.quiet_hours_end ?? null}
+                quietHoursStart={pushSub?.quiet_hours_start ?? quiet.start}
+                quietHoursEnd={pushSub?.quiet_hours_end ?? quiet.end}
               />
+              <Group><AwayRow initial={awayUntil(notifPrefs, todayInParis())} today={todayInParis()} /></Group>
               <NotificationPreferencesCard initialMuted={mutedCategories} />
               <NewsletterPreferenceCard initialSubscribed={newsletterSubscribed} initialMarketingEnabled={await getMarketingEmailsEnabled()} />
             </>

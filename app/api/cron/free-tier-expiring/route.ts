@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { sendBrevoEmail } from "@/utils/brevo";
 import { wrapBrandedEmail } from "@/lib/mailing-audience";
-import { freeTierStatus, EXPIRY_WARN_DAYS, FREE_TIER_DAYS } from "@/lib/free-tier";
+import { expiryStep, freeTierStatus, FREE_TIER_DAYS } from "@/lib/free-tier";
 import { cronBearer } from "@/lib/cron-auth";
 import { escapeHtml } from "@/lib/sanitize";
+import { APP_URL } from "@/lib/app-url";
+import { trialRecapLines } from "@/lib/trial-recap";
+import { getTrialRecap } from "@/lib/trial-recap-server";
 
 // Prévient un membre gratuit ACTIF avant que son accès se verrouille — voir
 // lib/free-tier.ts. Distinct de app/api/cron/free-tier-inactivity, qui cible
@@ -16,13 +19,7 @@ import { escapeHtml } from "@/lib/sanitize";
 // dépend pas de cette colonne (freeTierStatus() le recalcule en direct à
 // chaque rendu), mais la garder à jour donne une date fiable pour le support
 // et pour ne plus renvoyer d'avertissement une fois verrouillé.
-const WARN_REPEAT_GUARD_DAYS = 3;
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://ep-coaching.vercel.app";
-
-function daysSince(iso: string | null | undefined, now: number): number {
-  if (!iso) return Infinity;
-  return Math.floor((now - new Date(iso).getTime()) / 86_400_000);
-}
+const appUrl = APP_URL;
 
 interface CandidateRow {
   id: string;
@@ -66,28 +63,28 @@ export async function GET(req: Request) {
       continue;
     }
 
-    const warnedRecently =
-      !!row.free_tier_warned_at && daysSince(row.free_tier_warned_at, now) < WARN_REPEAT_GUARD_DAYS;
-    if (warnedRecently || !row.email) continue;
+    const step = expiryStep(status, row.free_tier_warned_at, new Date(now));
+    if (!step || !row.email) continue;
 
-    if (status.daysUsed >= EXPIRY_WARN_DAYS[1]) {
+    const recap = trialRecapLines(await getTrialRecap(row.id));
+    const recapHtml = recap.length ? `<p style="margin:0 0 12px;font-weight:600;">${recap.map(escapeHtml).join("<br>")}</p>` : "";
+
+    if (step === "dernier") {
       // 1 jour restant : dernière ligne droite avant le verrou.
       const subject = "Demain, ton accès gratuit se verrouille";
       const sent = await sendBrevoEmail({
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
-          <p style="margin:0 0 12px;">
-            Tes ${FREE_TIER_DAYS} jours d'accès gratuit se terminent demain. Rien n'est perdu : tes
-            données restent, mais l'appli se verrouille jusqu'à ce que tu prennes un coach.
-          </p>
+          ${recapHtml}
           <p style="margin:0 0 16px;">
-            Si l'appli t'a été utile jusqu'ici, c'est le moment de passer à la suite.
+            Tes ${FREE_TIER_DAYS} jours se terminent demain, et l'appli se met en pause. Tes séances et tes
+            charges restent là. Avec un coach, tu repars exactement de là.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Voir l'accompagnement
           </a>
         `),
@@ -96,22 +93,25 @@ export async function GET(req: Request) {
         warnedFinal++;
         await admin.from("profiles").update({ free_tier_warned_at: new Date(now).toISOString() }).eq("id", row.id);
       }
-    } else if (status.daysUsed >= EXPIRY_WARN_DAYS[0]) {
+    } else {
       // 7 jours restants : premier avertissement, encore le temps de réfléchir.
-      const subject = "Il te reste 7 jours d'accès gratuit";
+      const subject = `Il te reste ${status.daysLeft} jours d'accès gratuit`;
       const sent = await sendBrevoEmail({
         to: row.email,
         subject,
         htmlContent: wrapBrandedEmail(`
-          <h2 style="color:#E01E1E;margin:0 0 12px;font-size:18px;">${subject}</h2>
+          <h2 style="color:#29141E;margin:0 0 12px;font-size:18px;">${subject}</h2>
           <p style="margin:0 0 12px;">Salut ${escapeHtml(row.full_name?.split(" ")[0] ?? "")},</p>
+          ${recapHtml}
+          <p style="margin:0 0 12px;">
+            Dans ${status.daysLeft} jours, l'appli se met en pause. Tes séances et tes charges restent là, tu perds rien.
+          </p>
           <p style="margin:0 0 16px;">
-            Ton compte gratuit a été ouvert il y a ${status.daysUsed} jours. Dans 7 jours, l'accès se
-            verrouille tant qu'aucun coach n'est pris (tes données restent, tu ne perds rien).
-            Si l'appli t'aide, c'est le bon moment pour voir ce qu'un vrai accompagnement change.
+            Si tu veux continuer avec un coach, on s'appelle 30 minutes, sans frais. Tu racontes où t'en es,
+            et on te dit franchement si on peut t'aider.
           </p>
           <a href="${appUrl}/dashboard/client/abonnement"
-             style="background:#E01E1E;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:700;">
+             style="background:#C43D6E;color:white;padding:12px 24px;border-radius:999px;text-decoration:none;display:inline-block;font-weight:600;">
             Voir l'accompagnement
           </a>
         `),

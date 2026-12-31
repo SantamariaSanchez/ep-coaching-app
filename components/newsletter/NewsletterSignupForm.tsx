@@ -57,7 +57,7 @@ export default function NewsletterSignupForm({
           fontWeight: 600,
         }}
       >
-        <Check size={16} color="var(--ep-accent)" />{" "}{t("Inscription confirmée, à demain !")}
+        <Check size={16} color="var(--ep-accent)" />{" "}{t("C'est bon, le premier mail arrive au prochain envoi.")}
       </div>
     );
   }
@@ -83,7 +83,7 @@ export default function NewsletterSignupForm({
           gap: 6,
         }}
       >
-        <Mail size={14} color="var(--ep-accent)" />{" "}{t("Un mail par jour : conseils entraînement, nutrition, mindset")}
+        <Mail size={14} color="var(--ep-accent)" />{" "}{t("Mes conseils muscu et repas par mail, plusieurs par jour. Tu te désinscris en 1 clic.")}
       </p>
       <div style={{ display: "flex", gap: 8, width: "100%" }}>
         {/* Honeypot anti-bot : jamais visible, jamais rempli par un humain. */}

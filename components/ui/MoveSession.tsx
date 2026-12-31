@@ -81,7 +81,7 @@ export default function MoveSession({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 min-h-11 -my-2 text-[12px] font-semibold text-(--ep-ink)/60"
+        className="inline-flex items-center gap-1 min-h-11 -my-2 text-[12px] font-semibold text-(--ep-muted)"
       >
         <CalendarClock size={13} aria-hidden />
         {t("Décaler")}

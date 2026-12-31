@@ -87,7 +87,7 @@ export default function TwoFactorChallenge({ redirectTo }: { redirectTo: string 
       <button
         type="button"
         onClick={cancel}
-        className="text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-ink)/60 transition-colors"
+        className="text-[11px] font-semibold text-(--ep-muted) hover:text-(--ep-strong) transition-colors"
       >
         {t("Utiliser un autre compte")}
       </button>

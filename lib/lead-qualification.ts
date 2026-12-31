@@ -8,7 +8,7 @@ import { getAgentByKey } from "@/lib/ai-agents";
 // 2026-08-19 : "les agents IA doivent gérer EP Coaching, l'acquisition
 // client c'est le focus" — confirmé "envoi automatique réel par email
 // (Brevo)" plutôt qu'un brouillon à valider). Dès qu'un lead laisse son
-// email en téléchargeant un guide gratuit sur /ressources (submitLead),
+// email pour ouvrir le guide reçu en DM (submitLead),
 // Santiago (agent Setter, lib/ai-agents.ts) lui écrit vraiment un email
 // de qualification personnalisé — pas le mail générique de livraison du
 // guide (déjà envoyé séparément, voir app/ressources/actions.ts), un
@@ -55,7 +55,7 @@ export async function maybeSendLeadQualification(
       messages: [
         {
           role: "user",
-          content: `Une personne vient de télécharger le guide gratuit "${magnetTitle}" sur le site EP Coaching. C'est son premier contact avec la marque, elle n'est pas encore cliente. Écris un email court de qualification (3 à 5 phrases, jamais plus), qui commence par une vraie question liée au sujet du guide, glisse naturellement les 3 questions de qualification (objectif, expérience de coaching antérieure, disponibilité) sans que ça ressemble à une liste à puces ou à un formulaire, et propose de répondre directement à cet email si elle veut être rappelée. Zéro lien, zéro bouton, zéro mise en forme design : un email qui ressemble à un vrai message tapé par une personne. Réponds uniquement avec le corps de l'email en HTML simple (des balises <p> uniquement), sans objet ni signature.`,
+          content: `Une personne vient d'ouvrir le guide "${magnetTitle}", reçu en DM sur Instagram après un commentaire. C'est son premier contact avec la marque, elle n'est pas encore cliente. Écris un email court de qualification (3 à 5 phrases, jamais plus), qui commence par une vraie question liée au sujet du guide, glisse naturellement les 3 questions de qualification (objectif, expérience de coaching antérieure, disponibilité) sans que ça ressemble à une liste à puces ou à un formulaire, et propose de répondre directement à cet email si elle veut être rappelée. Zéro lien, zéro bouton, zéro mise en forme design : un email qui ressemble à un vrai message tapé par une personne. Réponds uniquement avec le corps de l'email en HTML simple (des balises <p> uniquement), sans objet ni signature.`,
         },
       ],
     });

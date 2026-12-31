@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import Pic from "@/components/ui/Pic";
 import Sheet from "@/components/ui/Sheet";
 import { RANKS, getRankForPoints } from "@/lib/gamification-types";
+import { frNumber } from "@/lib/fr-number";
 
 /** Le rang en une ligne. Ce que chaque rang ouvre se lit dans la fiche. */
 export default function RankRow({ points }: { points: number }) {
@@ -34,7 +35,7 @@ export default function RankRow({ points }: { points: number }) {
                 <li key={r.key} className="ep-group-row">
                   {done ? <Check size={20} className="ep-group-icon" style={{ color: "var(--ep-accent)" }} aria-label={t("Atteint")} /> : <Lock size={18} className="ep-group-icon" aria-hidden />}
                   <span className="ep-group-text"><strong>{t(r.label)}</strong>{what && <small>{what}</small>}</span>
-                  <span className="ep-group-side">{r.minPoints.toLocaleString("fr-FR")}</span>
+                  <span className="ep-group-side">{frNumber(r.minPoints)}</span>
                 </li>
               );
             })}

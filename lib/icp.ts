@@ -1,7 +1,7 @@
 // Client idéal (ICP) d'EP Coaching, version courte pour les prompts.
-// Source de vérité : Notion « Cible » et le « Dossier ICP complet » (16/12,
-// décision d'Emmanuel : un ICP qui cumule toutes les données et que tout le
-// contenu utilise). Ici on ne garde que ce qu'un script doit avoir sous les
+// Source de vérité : sa bio et Notion « CERVEAU CLAUDE » (Emmanuel, 30/12/2026) :
+// un débutant de 18 ans et plus, femme ou homme, qui se sent mal dans son corps et
+// veut vraiment changer. Une personne qui s'entraîne déjà est la bienvenue. Ici on ne garde que ce qu'un script doit avoir sous les
 // yeux. Chaque ligne est une situation ou un mot de la cible, jamais un
 // verbatim inventé ni un chiffre. Fichier pur, utilisable côté client.
 
@@ -16,9 +16,9 @@ export const ICP_SECTIONS: IcpSection[] = [
     id: "qui",
     label: "Qui elle est",
     items: [
-      "Femme de 18 ans et plus, souvent étudiante ou en premier job, emploi du temps qui bouge",
-      "Débutante : jamais suivi un vrai programme, ou déjà commencé plusieurs fois puis arrêté",
-      "Souvent un passé sportif (danse, gym, sport d'équipe)",
+      "Toute personne qui va à la salle ou veut y aller, femme ou homme, 18 ans et plus, quel que soit l'objectif",
+      "On parle d'abord à quelqu'un qui débute ou à qui il manque des bases : elle commence ou elle recommence, elle doute de son corps et elle a envie de changer",
+      "Un travail, des études ou des enfants : l'emploi du temps bouge",
     ],
   },
   {
@@ -26,9 +26,9 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle veut",
     items: [
       "Perdre du gras, surtout le ventre",
-      "Développer fessiers et épaules sans devenir massive",
+      "Prendre du muscle là où elle veut : fessiers, épaules, dos, bras",
       "Un objectif clair qu'elle atteint en 6 mois",
-      "Aimer son corps et arrêter de se comparer",
+      "Un corps harmonieux et reprendre confiance en elle, sans se comparer",
     ],
   },
   {
@@ -36,6 +36,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle vit",
     items: [
       "Elle a déjà essayé à la maison puis arrêté par manque de temps",
+      "Elle y va chaque semaine, et son physique change pas",
       "La salle l'intimide : les machines, le regard des autres",
       "Conseils contradictoires partout sur TikTok et Insta",
       "Un écart ou une soirée, et elle croit avoir tout gâché",
@@ -46,9 +47,10 @@ export const ICP_SECTIONS: IcpSection[] = [
     label: "Ce qu'elle croit",
     items: [
       "Beaucoup de cardio pour perdre du ventre",
-      "La muscu va la rendre trop musclée",
+      "Plus de séances, donc plus de résultats",
       "Il faut manger très peu pour maigrir",
       "Si rien ne bouge en 2 semaines, ça ne marche pas",
+      "Si ça bloque, il faut changer de programme",
     ],
   },
   {
@@ -68,7 +70,7 @@ export const ICP_SECTIONS: IcpSection[] = [
     items: [
       "Je trouve des programmes gratuits",
       "Je n'ai pas le temps",
-      "Je suis trop débutante pour être coachée",
+      "Je n'ai pas le niveau pour être coaché",
       "Un coach en ligne ne voit pas ce que je fais",
     ],
   },
@@ -76,7 +78,7 @@ export const ICP_SECTIONS: IcpSection[] = [
 
 /** Bloc collé dans les prompts de contenu : la cible à avoir en tête. */
 export const ICP_PROMPT_BLOCK = [
-  "CLIENTE IDÉALE (une seule personne par contenu, elle doit se reconnaître dès la première phrase) :",
+  "À QUI ON PARLE (marché large, mais une seule personne et un seul problème par contenu : elle doit se reconnaître dès la première phrase) :",
   ...ICP_SECTIONS.map((s) => `- ${s.label} : ${s.items.join(" ; ")}.`),
-  "- Test : une débutante de 18 ans qui n'a jamais fait de musculation comprend tout et sait quoi faire ensuite.",
+  "- Test : quelqu'un qui n'a jamais fait de musculation comprend tout et sait quoi faire ensuite.",
 ].join("\n");

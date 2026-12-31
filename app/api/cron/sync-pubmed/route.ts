@@ -3,6 +3,8 @@ import { createAdminClient } from "@/lib/supabase-admin";
 import { searchPubMedIds, fetchPubMedSummaries } from "@/lib/pubmed";
 import { guessArticleType } from "@/utils/science-types";
 import { cronBearer } from "@/lib/cron-auth";
+import { todayInParis } from "@/lib/dates";
+import { announceFreshPages } from "@/lib/indexnow";
 
 // Alimente automatiquement l'onglet "Actualité" avec les dernières études
 // publiées sur les sujets suivis par l'app. Déclenché une fois par jour par
@@ -82,5 +84,8 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, inserted, errors });
+  // La tâche quotidienne sert aussi à dire à Bing quelles pages publiques ont changé.
+  const pages = await announceFreshPages(todayInParis());
+
+  return NextResponse.json({ ok: true, inserted, errors, pages });
 }

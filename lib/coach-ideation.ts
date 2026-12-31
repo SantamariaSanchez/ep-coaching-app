@@ -1,6 +1,6 @@
 import { digitsIn } from "@/lib/digits";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { trashCutoff } from "@/lib/script-trash";
+import { APP_URL } from "@/lib/app-url";
 
 // Studio — deux ajouts du 2026-08-15 : prise
 // de notes libre et swipe file de références externes. Tables distinctes
@@ -16,21 +16,6 @@ export interface IdeationNote {
   updated_at: string;
 }
 
-export async function getIdeationNotes(coachId: string): Promise<IdeationNote[]> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("coach_ideation_notes")
-      .select("id, coach_id, title, body, pinned, created_at, updated_at")
-      .eq("coach_id", coachId)
-      .order("pinned", { ascending: false })
-      .order("updated_at", { ascending: false });
-    return (data as IdeationNote[]) ?? [];
-  } catch {
-    return [];
-  }
-}
-
 export const INSPIRATION_PLATFORMS = ["instagram", "youtube", "linkedin", "general"] as const;
 export type InspirationPlatform = (typeof INSPIRATION_PLATFORMS)[number];
 
@@ -41,20 +26,6 @@ export interface Inspiration {
   platform: InspirationPlatform;
   note: string | null;
   created_at: string;
-}
-
-export async function getInspirations(coachId: string): Promise<Inspiration[]> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("coach_inspirations")
-      .select("id, coach_id, url, platform, note, created_at")
-      .eq("coach_id", coachId)
-      .order("created_at", { ascending: false });
-    return (data as Inspiration[]) ?? [];
-  } catch {
-    return [];
-  }
 }
 
 export const SCRIPT_FORMATS = ["court", "long"] as const;
@@ -135,14 +106,8 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
   try {
     const admin = createAdminClient();
     const base = "id, coach_id, title, format, content, created_at, updated_at, duration_seconds, hook, pillar, source_reference, cta, instagram_caption, platform, status, views, likes, comments_count, shares, saves";
-    // Tout ce qui est à produire, plus la corbeille (publiés depuis moins de
-    // cinq jours, lib/script-trash.ts).
-    const cutoff = trashCutoff(new Date());
-    const query = async (cols: string) => {
-      const base = () => admin.from("coach_scripts").select(cols).eq("coach_id", coachId).order("updated_at", { ascending: false });
-      const [active, published] = await Promise.all([base().neq("status", "publie"), base().eq("status", "publie").gt("updated_at", cutoff).limit(200)]);
-      return { data: [...(active.data ?? []), ...(published.data ?? [])], error: active.error ?? published.error };
-    };
+    // Ce qui est posté est dans la corbeille (lib/script-bin.ts), pas ici.
+    const query = async (cols: string) => admin.from("coach_scripts").select(cols).eq("coach_id", coachId).neq("status", "publie").order("updated_at", { ascending: false });
     let { data, error } = await query(`${base}, content_format, video_plan, hook_variants, bullets, draft`);
     if (isMissingColumnError(error)) ({ data, error } = await query(`${base}, content_format, video_plan, hook_variants`));
     if (isMissingColumnError(error)) ({ data, error } = await query(`${base}, content_format, video_plan`));
@@ -150,7 +115,7 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
     if (isMissingColumnError(error)) ({ data, error } = await query(base));
     const rows = (data as unknown as CoachScript[]) ?? [];
     // Les nombres s'affichent en chiffres, même dans un script enregistré avant la règle.
-    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.instagram_caption, hook_variants: r.hook_variants, bullets: r.bullets }) }));
+    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.instagram_caption?.replaceAll(`${APP_URL}/s/youtube/auth/client`, APP_URL) ?? null, hook_variants: r.hook_variants, bullets: r.bullets }) }));
   } catch {
     return [];
   }

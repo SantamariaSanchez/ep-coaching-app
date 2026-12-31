@@ -122,7 +122,7 @@ async function main() {
 }
 
 // Données réalistes pour que chaque écran montre l'appli en usage (revue
-// Apple, captures du site vitrine) : programme, nutrition, road map, autres
+// Apple, captures du site vitrine) : programme, nutrition, roadmap, autres
 // clients, messages, communauté, lives, contenus, formation, notes.
 const FOOD = {
   avoine: "8951ca32-7f06-485b-825b-9937516c227d",
@@ -242,7 +242,7 @@ async function seedRichDemo(coachId: string, clientId: string, password: string)
     { owner_id: clientId, food_id: FOOD.avoine, name: "Flocons d'avoine", category: "Cereales", unit: "g", quantity: 900, low_threshold: 200 },
   ]);
 
-  // ── Road Map ─────────────────────────────────────────────────────────
+  // ── Roadmap ─────────────────────────────────────────────────────────
   await admin.from("roadmaps").delete().eq("client_id", clientId);
   const { data: roadmap } = await admin
     .from("roadmaps")

@@ -1,3 +1,5 @@
+import { todayInParis } from "@/lib/dates";
+import { awayUntil } from "@/lib/away";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { getPrioritizedCoachView } from "@/lib/coach-analytics";
 import { notifyUser } from "@/lib/notify";
@@ -34,10 +36,12 @@ export async function relanceQuietClients(coachId: string): Promise<QuietRelance
   for (const c of quiet) {
     const { data: profile } = await admin
       .from("profiles")
-      .select("last_quiet_relance_at")
+      .select("last_quiet_relance_at, notification_preferences")
       .eq("id", c.clientId)
       .maybeSingle();
 
+    // « Je pars » : on ne propose pas un appel à quelqu'un en vacances.
+    if (awayUntil(profile?.notification_preferences, todayInParis())) continue;
     if (profile?.last_quiet_relance_at) {
       const daysSince = Math.floor(
         (Date.now() - new Date(profile.last_quiet_relance_at as string).getTime()) / 86400000
@@ -47,15 +51,15 @@ export async function relanceQuietClients(coachId: string): Promise<QuietRelance
 
     await notifyUser(c.clientId, {
       type: "quiet_client_relance",
-      title: "Ça fait un moment !",
-      body: "Aucun signal qui cloche de ton côté, mais ça fait un moment qu'on n'a pas fait un vrai point ensemble. Réserve un call quand tu veux.",
+      title: "On prend un moment ?",
+      body: "Ça fait plus d'un mois qu'on ne s'est pas parlé de vive voix. Choisis ta prochaine date, tu me racontes où t'en es.",
       url: "/dashboard/client/live/reserver",
     });
 
     await notifyUser(coachId, {
       type: "quiet_client_relance_coach",
       title: `${c.clientName ?? "Un client"} n'a pas eu de call depuis ${c.lastContactDays ?? "longtemps"}${c.lastContactDays != null ? " jours" : ""}`,
-      body: "Aucun signal négatif chez lui, juste une relance auto pour proposer un point. Un vrai message de ta part reste toujours mieux qu'une notif de plus.",
+      body: "Rien d'inquiétant, juste une relance automatique pour proposer un point. Un vrai message de ta part reste toujours mieux qu'une notif de plus.",
       url: `/dashboard/coach/clients/${c.clientId}`,
     });
 
