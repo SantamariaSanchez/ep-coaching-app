@@ -25,9 +25,9 @@ export default async function ClassementPage() {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <div className="ep-page-head"><h1 className="ep-page-title">{t("Classement")}</h1></div>
+      <h1 className="sr-only">{t("Classement")}</h1>
       {top.length === 0 ? (
-        <div className="ep-empty"><Pic name="trophee" size={104} bare /><strong>{t("La place est libre")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Une séance ou un repas noté, et t'es première.")}</p></div>
+        <div className="ep-empty"><Pic name="trophee" size={104} bare /><strong>{t("La place est libre")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Une séance ou un repas noté, et t'es en tête.")}</p></div>
       ) : (
         <ol className="ep-podium">
           {podium.map((e, i) => (

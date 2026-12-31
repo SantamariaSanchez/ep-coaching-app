@@ -22,6 +22,12 @@ import { weighUp, type WeighPoint } from "@/lib/weigh-up";
 // « Enregistrer le bilan ». La dernière valeur connue n'est plus pré-remplie
 // en douce : en gris, elle se reprend d'un tap.
 
+// Replié, le bilan dit ce qu'il reste à noter : l'anneau donne déjà le compte.
+const FIELD_NAMES: Record<BilanField, string> = {
+  poids: "Poids", seance: "Séance", pas: "Pas", energie: "Énergie", sommeil: "Sommeil", digestion: "Digestion", stress: "Stress", humeur: "Moral", faim: "Faim",
+  courbatures: "Courbatures", hydratation: "Eau bue", sommeil_qualite: "Score de sommeil", horaires_sommeil: "Coucher et lever", cardio_repos: "Cœur",
+};
+
 export type QuickAction = (
   prev: { error?: string; success?: boolean } | null,
   formData: FormData
@@ -364,7 +370,7 @@ export default function QuickBilan(props: QuickBilanProps) {
       {props.collapsible && (
         <BilanRing done={doneCount} total={required.length} complete={complete}
           title={t("Bilan")}
-          sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : `${doneCount}/${required.length}`}
+          sub={status === "error" ? t("Non enregistré") : complete ? (status === "saved" ? t("Enregistré") : t("Tout est rempli")) : required.filter((f) => !fieldFilled(f, log)).map((f, i) => (i ? t(FIELD_NAMES[f]).toLowerCase() : t(FIELD_NAMES[f]))).join(", ")}
           warn={status === "error"}
           toggle={{ open: openHere, onToggle: () => setOpenHere((o) => !o) }} />
       )}

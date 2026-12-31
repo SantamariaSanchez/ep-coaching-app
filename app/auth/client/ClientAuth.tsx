@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { requestPasswordReset } from "@/app/auth/password-reset-action";
 import FirstSession from "@/components/auth/FirstSession";
+import AuthError from "@/components/auth/AuthError";
 import NextField from "@/components/auth/NextField";
 import SocialAuthButtons from "@/components/auth/SocialAuthButtons";
 import { useT } from "@/components/i18n/I18nProvider";
@@ -52,7 +53,7 @@ function Login({ onSignup }: { onSignup: () => void }) {
               <span>{t("Mot de passe")}</span>
               <PasswordInput name="password" required placeholder="••••••••" inputStyle={BARE} autoComplete="current-password" />
             </label>
-            {state?.error && <p className="ep-auth-error" role="alert">{state.error}</p>}
+            {state?.error && <AuthError attempt={state}>{state.error}</AuthError>}
             <button type="submit" disabled={pending} className="ep-btn-primary">{pending ? t("Connexion…") : t("Me connecter")}</button>
           </>
         )}

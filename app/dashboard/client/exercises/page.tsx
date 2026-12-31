@@ -30,7 +30,7 @@ export default async function ClientExercisesPage({ searchParams }: { searchPara
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <div className="ep-page-head"><h1 className="ep-page-title">{t("Exercices")}</h1></div>
+      <h1 className="sr-only">{t("Exercices")}</h1>
       <ExercisesHub
         start={tab === "mine" || tab === "gyms" ? "gyms" : "list"}
         list={<ExerciseList exercises={exercises} gyms={gyms} place={placeFrom(intake?.training_access)} bests={bestByMovement(records)} isCoach={false} canEditAll={false} userId={user.id} actions={{ create: createExercise, update: updateExercise, archive: archiveExercise }} />}

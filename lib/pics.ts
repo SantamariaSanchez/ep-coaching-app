@@ -46,6 +46,7 @@ const FOOD_WORDS: [RegExp, PicName][] = [
   [/sushi|maki|poke/, "sushi"],
   [/crepe|pancake|gaufre/, "pancakes"],
   [/tiramisu|tarte|eclair|fondant au|brownie|gateau|cake|muffin|clafoutis/, "tiramisu"],
+  [/chips de (chou|kale|legume|courgette|betterave)/, "legume"],
   [/frites?\b|chips/, "frites"],
   [/ramen|\bpho\b|pad thai|nouille/, "ramen"],
   [/\bglace|sorbet/, "cornet"],

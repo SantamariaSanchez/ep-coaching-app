@@ -78,7 +78,7 @@ function StartSessionButton({
   // Une ligne : la dernière fois, puis ce qu'il faut glisser dans le sac.
   const sub = [
     lastSession && new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(new Date(lastSession.session_date + "T12:00:00")),
-    bag.length > 0 && `${t("prends")} ${bag.map((a) => t(a).toLowerCase()).join(", ")}`,
+    bag.length > 0 && `${t("dans le sac :")} ${bag.map((a) => t(a).toLowerCase()).join(", ")}`,
   ].filter(Boolean).join(", ");
 
   function handleStart() {
@@ -322,7 +322,7 @@ export default function LogbookClient({
 
   return (
     <div className="px-4 pt-1 max-w-2xl mx-auto pb-24 md:pb-8 page-transition">
-      <h1 className="sr-only">{t("Logbook")}</h1>
+      <div className="ep-page-head" style={{ paddingTop: 10 }}><h1 className="ep-page-title">{t("Logbook")}</h1></div>
 
       {/* ── Séance en cours ── */}
       {activeSession && (

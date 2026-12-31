@@ -19,7 +19,7 @@ export default async function ClientCoachPostsPage() {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <div className="ep-page-head"><h1 className="ep-page-title">{t("Annonces")}</h1></div>
+      <h1 className="sr-only">{t("Mot du coach")}</h1>
       {posts.length === 0 ? (
         <div className="ep-empty"><Pic name="messages" size={104} bare /><strong>{t("Rien de neuf")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Les annonces de ton coach arrivent ici.")}</p></div>
       ) : (
