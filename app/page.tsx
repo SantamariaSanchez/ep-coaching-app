@@ -68,6 +68,10 @@ const FAQS = [
     a: `Oui, pendant ${FREE_TIER_DAYS} jours, sans engagement et sans carte bancaire. Ensuite, ton compte se met en pause, et tu retrouves tout si tu prends un accompagnement. Le coaching avec Emmanuel est payant.`,
   },
   {
+    q: "Pourquoi faire confiance à un coach trouvé sur Instagram ?",
+    a: "Tu as raison de te méfier, et tu peux vérifier sans rien payer. Crée ton programme, fais une séance, et regarde si tu sais mieux quoi faire qu'avant. Pour l'audit, c'est pareil : si Emmanuel ne peut pas t'aider, il te le dit.",
+  },
+  {
     q: "Je n'ai jamais fait de musculation, vais-je m'y retrouver ?",
     a: "Oui. Tu réponds à quelques questions, et l'appli te propose un programme sur des machines simples et une journée de repas. Tu changes ce que tu veux.",
   },
