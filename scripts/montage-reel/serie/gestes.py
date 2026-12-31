@@ -2,7 +2,7 @@
 
 Relevé sur le créateur aux 10 principes et ariane.gif : chaque carte rejoue ce que dit la phrase. Coupe le son, tu comprends encore. Les mots écrits dedans sont les siens.
 
-    barres tu manges > tu dépenses      2 barres : la 1re dépasse l'autre, ce qui dépasse passe en couleur (`<` : elle reste en dessous)
+    barres tu manges > tu dépenses      2 barres : la 1re dépasse l'autre, ce qui dépasse passe en couleur (`<` : elle reste en dessous, `~` : elles s'égalent)
     trop mot, mot, mot…                 les étiquettes s'accumulent jusqu'au trop-plein, puis tout s'efface : il reste 1, 2, 3 (2 mots déclencheurs)
     choix fixe, flexible, … > flexible  des options, 1 seule grandit et s'allume, les autres s'effacent
     coches a, b, c                      une liste qui se coche toute seule
@@ -33,6 +33,38 @@ import skia
 from outils import *  # noqa: F403
 
 NOIR_, GRIS, PALE, CREME = "#131217", "#8B8992", "#E9E7EC", "#F4EFE4"
+
+# Une carte peut être blanche, noire ou dans la couleur du reel, comme les tuiles d'ariane.gif : le même geste se redessine avec les teintes de sa carte.
+_T = {}
+_pinceau, _boite, _ecrire = pinceau, boite, ecrire
+
+
+def pinceau(coul, *a, **k):
+    return _pinceau(_T.get(coul, coul), *a, **k)
+
+
+def boite(c, x, y, l, h, r, coul, *a, **k):
+    _boite(c, x, y, l, h, r, _T.get(coul, coul), *a, **k)
+
+
+def ecrire(c, txt, x, y, px, nom="fin", coul=BLANC, *a, **k):
+    _ecrire(c, txt, x, y, px, nom, _T.get(coul, coul), *a, **k)
+
+
+def fondre(a, b, k):
+    f = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(round(x + (y - x) * k) for x, y in zip(f(a), f(b)))
+
+
+def teintes(theme, acc):
+    """(le fond de la carte, son encre, l'accent, ce qui se remplace)"""
+    if theme == "noir":
+        return "#141319", "#FFFFFD", acc, {NOIR_: "#FFFFFD", "#FFFFFE": "#2B2933", PALE: "#34323D", "#CFCDD4": "#5A5763", "#4A4854": "#C9C7D0", "#D8D5DC": "#4A4753", "#A9A7B0": "#7A7785"}
+    if theme == "clair":
+        return "#FFFFFE", NOIR_, acc, {}
+    o = acc
+    lum = sum(int(acc[i:i + 2], 16) * k for i, k in ((1, .3), (3, .59), (5, .11)))
+    return acc, NOIR_ if lum > 150 else "#FFFFFD", "#FFFFFD", {"#FFFFFE": fondre(acc, "#FFFFFF", .3), PALE: fondre(o, "#000000", .16), "#CFCDD4": fondre(o, "#000000", .28), GRIS: fondre(o, "#000000", .5), "#D8D5DC": fondre(o, "#000000", .24), "#A9A7B0": fondre(o, "#000000", .36), "#4A4854": fondre(o, "#000000", .7)}
 
 
 def rond(c, x, y, r, coul, a=1., trait=0):
@@ -80,11 +112,11 @@ def ressort_(u, f=2.4, z=.72):
 
 
 def barres(c, arg, u, acc, a, E):
-    s = "<" if "<" in arg else ">"
+    s = next((x for x in "<~" if x in arg), ">")
     n1, n2 = [x.strip() for x in arg.split(s)]
     repere = 210
     z2, z1 = vite((u - .1) / .4), vite((u - (E[1] if len(E) > 1 else .35)) / .8)
-    fin = 400 if s == ">" else 118
+    fin = {">": 400, "<": 118, "~": repere}[s]
     for y, nom, w, coul in ((-62, n1, fin * z1, NOIR_), (62, n2, repere * z2, GRIS)):
         mot(c, nom, -200, y - 42, 36, a * borne(u * 8), NOIR_, pos="g", maxi=400)
         boite(c, -200, y - 16, 400, 46, 14, PALE, a)
@@ -382,6 +414,9 @@ def disques(c, arg, u, acc, a, E):
     plie = 0.
     for i, (hd, ld) in enumerate(((168, 30), (168, 30), (126, 24), (92, 20))):
         plie += borne((u - .3 - i * .24) / .2)
+    if u > 1.5:  # chargée, elle se soulève : une vraie répétition
+        c.translate(0, -34 * (.5 - .5 * math.cos((u - 1.5) * 3.4)))
+        plie += 1.6 * math.sin((u - 1.5) * 3.4)
     p = pinceau(NOIR_, a, 13)
     d = skia.Path()
     d.moveTo(-228, plie * 3)
@@ -423,6 +458,8 @@ def amplitude(c, arg, u, acc, a, E):
     z1 = .5 - .5 * math.cos(borne((u - .1) / .7) * math.pi * 2)  # un petit aller-retour
     z2 = doux((u - .95) / .8)
     g = -170 + 48 * z1 * (1 - z2) + 160 * z2
+    if u > 1.95:  # puis des répétitions complètes
+        g = -10 - 160 * (.5 - .5 * math.cos((u - 1.95) * 2.6))
     c.drawArc(skia.Rect.MakeLTRB(X - R, Y - R, X + R, Y + R), -170, 48, True, pinceau(PALE, a))
     if z2 > 0:
         c.drawArc(skia.Rect.MakeLTRB(X - R, Y - R, X + R, Y + R), -170, 160 * z2, True, pinceau(acc, a * .9))
@@ -455,6 +492,8 @@ def dossier(c, arg, u, acc, a, E):
     """Un siège vu de côté : le dossier s'incline cran par cran jusqu'au bon."""
     X, Y, R = -30, 84, 196
     z = (doux((u - .25) / .45) + doux((u - .95) / .45)) / 2
+    if u > 1.9:
+        z = .5 + .5 * math.cos((u - 1.9) * 1.9)
     g = math.radians(-98 - 46 * z)
     boite_ = skia.Rect.MakeLTRB(X - R, Y - R, X + R, Y + R)
     c.drawArc(boite_, -144, 46, False, pinceau("#CFCDD4", a, 5))
@@ -472,6 +511,8 @@ def pieds(c, arg, u, acc, a, E):
     for k in range(1, 4):
         c.drawLine(-180, -116 + 58 * k, 180, -116 + 58 * k, pinceau("#D8D5DC", a, 3))
     z = doux((u - .35) / .7)
+    if u > 1.4:
+        z = .5 + .5 * math.cos((u - 1.4) * 2.2)
     ec, dy = (52 + 72 * z, 0) if "ecart" in arg else (72, 46 - 80 * z)
     for sg in (-1, 1):
         c.save()
@@ -554,6 +595,8 @@ def courbe(c, arg, u, acc, a, E):
         pt = -190 + 380 * w, y
         d.lineTo(*pt) if i else d.moveTo(*pt)
     c.drawPath(d, pinceau(NOIR_ if yoyo else acc, a, 15))
+    if u > 1.1:  # le point bat : la courbe est vivante
+        rond(c, *pt, 22 + 26 * ((u * 1.1) % 1), acc, a * .5 * (1 - (u * 1.1) % 1))
     rond(c, *pt, 22, "#FFFFFE", a)
     rond(c, *pt, 22, NOIR_, a, 8)
 
@@ -579,16 +622,26 @@ GESTES = {f.__name__: f for f in (barres, trop, choix, coches, semaine, recherch
 BRUITS = {"barres": "monte", "trop": "pop", "choix": "bouton", "coches": "clic", "semaine": "clic", "recherche": "clavier", "inter": "bascule", "reglage": "glisse", "cote": "glisse", "matieres": "pop", "assiette": "volet", "repas": "pose", "compte": "remplit", "disques": "pose", "escalier": "monte", "amplitude": "glisse", "trajet": "glisse", "dossier": "clic", "pieds": "glisse", "cale": "pose", "plafond": "mine", "courbe": "mine", "app": "souffle"}
 
 
-def geste(c, quoi, x, y, l, h, u, acc, a=1., E=()):
+VIVANTS = {"disques", "amplitude", "trajet", "dossier", "pieds", "courbe"}  # ils continuent de bouger tant que la carte est là
+
+
+def geste(c, quoi, x, y, l, h, u, acc, a=1., E=(), theme="clair", boucle=0.):
     """Le geste dans une boîte l × h, u secondes après son mot. E : les instants des mots suivants, comptés depuis le premier."""
     nom, _, arg = quoi.strip().partition(" ")
     if nom not in GESTES:
         raise SystemExit(f"« {quoi} » : plus d'icône ni d'objet dans les reels. Un geste au choix : {', '.join(GESTES)}")
     if u <= 0:
         return
+    if boucle and nom not in VIVANTS and u > boucle:  # dans un mur, chaque visuel rejoue : rien ne reste figé
+        u = u % boucle
+        a *= borne(min(u, boucle - u) * 9)
+        u += .02
     k = min(l / 500, h / 300)
+    _, _, acc, remplace = teintes(theme, acc)
+    _T.update(remplace)
     c.save()
     c.translate(x, y)
     c.scale(k, k)
     GESTES[nom](c, arg.strip(), u, acc, a, E or (0.,))
     c.restore()
+    _T.clear()

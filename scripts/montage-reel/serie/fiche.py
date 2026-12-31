@@ -56,7 +56,7 @@ def caler(ecrits, mots):
 
 
 def lire(texte, mots):
-    regl, blocs, scenes, ouverte = {"accent": "#FFA02E", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "blanc", "jusque": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
+    regl, blocs, scenes, ouverte = {"accent": "#FF2D87", "accent2": "#FFC53D", "titre": "", "mur": "", "style": "", "musique": "", "silence": "", "etouffe": "", "ouvre": "", "legende": "blanc", "jusque": "", "camps": "", "chapitres": "", "lettres": "fine", "arrivee": "", "encre": "", "place": ""}, [], [], None
     for n, l in enumerate(texte.splitlines(), 1):
         l = l.strip()
         if l.startswith("//"):

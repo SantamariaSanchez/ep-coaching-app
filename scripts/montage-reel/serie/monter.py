@@ -42,9 +42,10 @@ from scenes_idees import FORMATS as IDEES  # noqa: E402
 from scenes_motion import FORMATS as MOTION  # noqa: E402
 from scenes_reference import FORMATS as REFERENCE  # noqa: E402
 from scenes_identite import FORMATS as IDENTITE  # noqa: E402
+from scenes_compo import FORMATS as COMPO  # noqa: E402
 from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE, **IDENTITE}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE, **IDENTITE, **COMPO}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -171,11 +172,18 @@ class Reel:
         im = next(iter(lire_images(v, self.d / 2, 1, FPS, 540, 960, 4)))
         m = int(np.median(self.vis["menton"])) // 2
         self.haut_clair = float(np.median(cv2.cvtColor(im[m + 60: m + 260, 150:390], cv2.COLOR_BGR2GRAY))) > 105
+        noms = []
         for s in scenes:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
             s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
             s["fin"] = self.d
+            s["no"] = noms.count(s["nom"])  # combien de fois ce format est déjà passé : la carte change de couleur
+            s["acc2"] = regl["accent2"]
+            hx = self.vis["haut"]  # le plus haut de ses cheveux pendant ce passage : un mot court ne se cache jamais derrière
+            s["sommet"] = min(np.interp(q * 2, range(len(hx)), hx) for q in np.arange(max(0, s["a"]), s["z"] + .25, .25))
+            noms.append(s["nom"])
+            s["glisse"] = lambda t, s=s: (1. if s["a"] < .3 else doux((t - s["a"]) / .42)) * (1 - doux((t - s["z"] + .34) / .34) if s["z"] < self.d - .1 else 1.)
             s["assis"] = float(np.median(self.vis["menton"])) < 1000
             s.update(FORMATS[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
         self.scenes = scenes
@@ -336,7 +344,8 @@ class Reel:
         if self.epure:
             fin = self.p[i + 1]["a"] if i + 1 < len(self.p) else self.d
             if p["ecran"]:
-                return p["z"], p["dy"] - (p["z"] - 1) * self.crane, 0.
+                k = p["scene"]["glisse"](t) if p["scene"] and p["scene"].get("coupe2") else 1.  # écran coupé : il glisse sous la page, il ne saute pas
+                return p["z"], p["dy"] * k - (p["z"] - 1) * self.crane, 0.
             return 1., 0., 0.
         z, dy = p["z"], p["dy"]
         if i and not p["franc"]:
@@ -845,14 +854,19 @@ def morceau(arg):
             dern = r.image(im, al, (de + k - av) / FPS)
             e.stdin.write(dern.data)
     # Une image sur 2 passe dans le modèle, celle du milieu prend la moyenne de ses voisines : 2 fois plus vite, rien ne se voit.
+    utile = [(s["a"] - 1.1, s["z"] + .1) for s in r.scenes if r.derriere_lui(s)]
     for k, im in flux:
-        if sans:
+        if sans or r.epure and not any(x < (de + k - av) / FPS < y for x, y in utile):  # rien ne passe derrière lui : pas de détourage
+            if attente is not None:
+                sortir(k - 1, attente, None)
+                attente = None
             sortir(k, im, None)
             continue
         if k % 2:
             attente = im
             continue
         al = d(im)
+        avant = al if avant is None else avant
         if attente is not None:
             sortir(k - 1, attente, cv2.addWeighted(avant, .5, al, .5, 0))
         sortir(k, im, al)
@@ -897,6 +911,24 @@ def rendre(v):
     print(f"{c['monte']}  {r.d:.1f} s de vidéo, {len(r.sons)} bruitages, monté en {time.time() - t0:.0f} s")
 
 
+def rythme(r):
+    """Les références changent d'image toutes les 1 à 2 secondes et jamais 2 fois de suite de mise en page. Ce qui s'en écarte s'affiche avant le rendu."""
+    fait, t = [], 0.
+    for s in r.scenes:
+        if s["a"] - t > 3:
+            fait.append(f"  {t:.1f} à {s['a']:.1f} s : {s['a'] - t:.1f} s sans rien de neuf")
+        t = max(t, s["z"])
+        n = len([x for x in s["sons"] if s["a"] - .1 <= x[0]]) or 1
+        if (s["z"] - s["a"]) / n > 3.2:
+            fait.append(f"  {s['a']:.1f} à {s['z']:.1f} s : @{s['nom']} reste {s['z'] - s['a']:.1f} s pour {n} temps forts")
+    if r.d - t > 3:
+        fait.append(f"  {t:.1f} à {r.d:.1f} s : la fin est nue")
+    for a, b in zip(r.scenes, r.scenes[1:]):
+        if a["nom"] == b["nom"]:
+            fait.append(f"  {b['a']:.1f} s : 2 @{a['nom']} de suite")
+    print("Rythme : " + ("rien à redire" if not fait else f"{len(fait)} creux\n" + "\n".join(fait)))
+
+
 def son(v):
     """Refait seulement la bande son d'un reel déjà monté."""
     import bande_son
@@ -936,6 +968,8 @@ def planche(v, ts=None):
         print("À relire :", x)
     for x in r.oublis:
         print("Pas écrit :", x)
+    if r.epure:
+        rythme(r)
     print(chemins(v)["planche"], f"{time.time() - t0:.0f} s")
 
 

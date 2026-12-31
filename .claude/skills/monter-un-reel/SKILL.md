@@ -95,11 +95,11 @@ Demande d'Emmanuel : le travail, c'est les sous-titres ultra dynamiques, les bru
 
 Emmanuel : « tu dois pas changer de sous-titres tous les 4 matins, Marvin varie le montage mais pas du grand changement, laisse les polices qui fonctionnent et copie les références. À chaque fois il y a un hook bien travaillé, texte et visuel. » Relevé sur 14 reels de Marvin Ndiaye :
 
-- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 5 mots blancs en gras serré, même place sous le menton, chaque mot apparaît quand il est dit. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : italique fine à empattements, sur la même ligne. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police, accent toujours `#FFA02E`.
+- **Sous-titres, toujours les mêmes** (`serie/legendes.py`, rien à régler) : 2 à 5 mots blancs en gras serré, même place sous le menton, chaque mot apparaît quand il est dit. Le moteur coupe où il respire et ne laisse jamais « du » ou « qui » tout seul ; ` / ` dans une ligne force une coupe quand le sens le demande. `*mot` : italique fine à empattements, sur la même ligne. `#mot` : noir dans une boîte blanche, 3 par reel au plus. Jamais `lettres:`, jamais d'autre police. 2 couleurs vives par défaut : rose `#FF2D87` et jaune `#FFC53D` (`accent2`), plus noir et blanc.
 - **L'accroche, sur chaque reel** : `titre: Comment *prendre / ou *perdre du poids ?` (2 lignes au plus, tiré de ce qu’il dit, jamais une durée que la vidéo ne tient pas), au-dessus de sa tête dès l'image 0, jusqu'au mot de `jusque:` (5 s sinon). En même temps, un dessin sous les mots, là aussi à 0 s, qui bouge dans les 2 secondes : `@geste`.
 - **Ensuite, les dessins au-dessus de sa tête**, 1 idée à la fois. Un même objet revient quand il reparle de la même chose (la balance de 7189).
 - **1 fil par reel, qui revient et se conclut** (relevé du début à la fin sur 19 références) : une série numérotée 1, 2, 3 (`@page`), des cartes que l'on juge à la fin (`@cartes … : mot`), une balance qui revient. Pas 10 dessins sans lien.
-- **2 à 4 ruptures plein écran de 1 à 4 s**, sur les idées fortes seulement : `@plaque` (orange, 1 phrase) ou `@page` (sombre, 1 étape). Entre elles, on revient toujours à son visage. Les mots de la rupture sont les siens, raccourcis.
+- **1 ou 2 ruptures plein écran** (`@rupture`), sur LA phrase du reel. Les mots sont les siens, raccourcis.
 - Ce qui varie d'un reel à l'autre : l'accroche, le fil, les dessins, les ruptures, la musique. Jamais l'écriture.
 
 | Il dit | Format |
@@ -151,7 +151,7 @@ Autres motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
 - **Le son suit l'objet** : clic ou pop pour un texte qui surgit, souffle pour un mouvement, clavier pour des mots tapés, feutre pour un trait à la main, déclencheur pour une photo, montée de 1 s qui s'arrête pile sur une rupture. Déjà branché dans chaque format.
 - **Les 4 premières secondes portent le plus de travail**, ensuite ça se calme : chez Marvin Ndiaye, tout le reste n'est que des sous-titres. L'accroche est surlignée toute seule à 0,2 s.
 - **Le mouvement, mesuré image par image** : un mot apparaît en 2 ou 3 images (0,1 s), flou dans le sens où il va, en montant de 70 à 95 px ; puis il continue de se poser tout doucement pendant 1 à 2 s. Jamais de gros rebond, jamais d'arrêt net. Le petit mot d'abord, le grand 0,1 s après, l'objet ensuite. C'est `pose()` et `file()` dans `serie/outils.py` : tout nouveau dessin s'en sert.
-- **Pas repris, exprès** : l'image réduite dans un cadre, le noir et blanc, les faux articles et faux messages, les néons, le jaune à la place de notre orange.
+- **Pas repris, exprès** : l'image réduite dans un cadre, le noir et blanc, les faux articles et faux messages, les néons.
 
 ### L'identité EP Coaching (31/12/2026, 9 références mesurées image par image)
 
@@ -181,8 +181,27 @@ Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunn
 | trop petite pour la machine | `cale une plaque` (2e déclencheur : la plaque arrive) |
 | un nombre dit à l'oral | `compte 60 > 120 g`, `compte 0 > 100 %` |
 | une machine, un mouvement guidé | `trajet` |
+| plus, moins, autant que | `barres a > b`, `barres a < b`, `barres a ~ b` |
 | ça stagne, puis ce qui débloque | `plafond la maison > la salle` (2e déclencheur : la ligne casse le plafond) |
 | l'appli | `app repas` (vrais écrans : accueil, seance, repas, semaine) |
+
+### La mise en page change sans arrêt (31/12/2026 au soir : « au même niveau de création que les références »)
+
+Comparés aux références, nos reels avaient toujours la même petite carte blanche au même endroit, des trous de 5 s et des cartes vides. Ce qui fait la différence, et que le moteur contrôle :
+
+- **Jamais 2 fois de suite la même mise en page.** 7 à 10 formats différents par reel.
+- **Quelque chose de neuf toutes les 1 à 2 s**, jamais plus de 3 s de vide. `planche` écrit « Rythme » : corriger la fiche jusqu'à « rien à redire » (l'accroche `@mur` de moins de 5 s peut rester signalée).
+- **Jamais une carte vide** : elle entre avec son dessin déjà lancé.
+- **L'accroche est chargée dès l'image 0** : titre + `@mur`.
+
+| Il dit | Format |
+|---|---|
+| l'accroche, tout le reel en 1 coup d'œil | `@mur semaine 2:2 séances=séances \| disques:le volume=semaine \| …` : 3 à 6 tuiles de couleur qui jouent toutes, dès 0 s. 5 s au plus |
+| 1 à 4 choses expliquées à la suite, une comparaison | `@duplex disques:ton *volume=volume \| semaine 5:la *fréquence=fréquence` : écran coupé, la page descend en haut, son visage glisse dessous, les cartes se remplacent au mot dit |
+| 2 à 4 choses qu'il nomme vite | `@autour courbe yoyo:la fatigue=fatigue \| escalier:l'intensité=intensité` : tuiles numérotées qui sortent de derrière lui, de chaque côté de la tête |
+| une phrase courte à retenir | `@affiche même volume // *mêmes / résultats` : le haut derrière ses cheveux, le bas en très grand sur le buste. Remplace le sous-titre : 1 à 3 s. Jamais d'apostrophe en tête d'un mot `*` |
+
+Couleur des cartes : elle tourne toute seule (blanc, noir, couleur du reel). En écran coupé, son image est seulement déplacée vers le bas, jamais retouchée ni zoomée.
 
 Un geste manque : l'ajouter dans `gestes.py` (15 lignes, dessiné dans une boîte 500 × 300), jamais une image toute faite. Les mots écrits dedans sont les siens.
 
@@ -195,7 +214,7 @@ Un geste manque : l'ajouter dans `gestes.py` (15 lignes, dessiné dans une boît
 | 2 à 4 exemples à la suite | `@creme à *découvrir \| matieres:tes textures=textures \| cote chaud < froid:le chaud=chaud` : page crème plein écran, chaque carte joue son geste. 3 à 6 s, 2 par reel au plus |
 | les étapes d'une routine | `@feuillet sur la *journée \| tu manges=manges \| …` : papier déchiré, la ligne en cours surlignée |
 | la phrase à retenir, l'appel de fin | `@vogue ne pas te figer / sur une diète / *fixe` |
-| LA phrase du reel | `@rupture alors là, / tu dois passer / *en salle` : plein écran orange, le mot fort en très grand. 1 ou 2 par reel |
+| LA phrase du reel | `@rupture alors là, / tu dois passer / *en salle` : plein écran dans la couleur du reel, le mot fort en très grand. 1 ou 2 par reel |
 | 3 mots forts qui se suivent | `@empile classe=classe \| cultivée=cultivée` |
 
 `@creme`, `@feuillet`, `@vogue` et `@empile` remplacent le sous-titre pendant qu'ils sont là : y mettre ses mots à lui. 1 mot en italique par titre, pas 2. La légende d'une carte ne répète jamais le sous-titre : autre mot, ou rien. Un geste a sa raison : rien ne flotte ni ne tremble pour remplir.

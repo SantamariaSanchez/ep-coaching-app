@@ -18,7 +18,7 @@ import math
 import skia
 
 from outils import *  # noqa: F403
-from gestes import BRUITS, geste
+from gestes import BRUITS, geste, teintes
 from scenes import fuite, instants, items
 from scenes_motion import grain, nommes, scene
 from scenes_reference import NUIT, TRAIT, premier
@@ -244,6 +244,8 @@ def programme(s, acc, g):
                         c.restore()
             else:
                 carton(c, x, y0, L, HP, 38, a=b)
+                if ici < 0:  # le 1er point n'est pas encore dit : son geste joue déjà, la carte n'est jamais vide
+                    geste(c, l[0][0], x + L / 2, y0 + HP / 2, L - 10, HP, v - .1, acc, b)
                 if ici >= 0:
                     c.save()
                     c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, y0, L, HP), 38, 38), True)
@@ -405,11 +407,16 @@ def scene_geste(s, acc, g):
     if s["a"] < .3:
         q[0] = -1.
     E = tuple(x - q[0] for x in q)
+    # La carte entre avec son geste : jamais une carte vide à l'écran. Blanche, noire, puis dans la couleur du reel.
+    entre, theme = max(s["a"], q[0] - .16) if s["a"] > .3 else s["a"], ("clair", "noir", "accent")[s.get("no", 0) % 3]
+    fond = teintes(theme, acc)[0]
     L, HC = 720, 400
     H0 = HC + (112 if leg else 0)
 
     def dessin(c, t):
-        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, depuis(s, t)
+        f, Y, u = fuite(s, t, .2), g(t)[0] - 270, t - entre if s["a"] > .3 else 9.
+        if u <= 0:
+            return
         a, (e, v) = 1 - f, souple(u, 2., .66)
         c.save()
         c.translate(540, Y - H0 / 2 + HC / 2 + (1 - e) * 190 - f * 50)
@@ -417,14 +424,14 @@ def scene_geste(s, acc, g):
         k = borne(v * .06, -.03, .06)
         c.scale((.88 + .12 * e) * (1 - k * .7), (.88 + .12 * e) * (1 + k))
         b = a * borne(u * 9)
-        carton(c, -L / 2, -HC / 2, L, HC, 42, a=b)
-        geste(c, quoi, 0, 0, L, HC, t - q[0], acc, b, E)
+        carton(c, -L / 2, -HC / 2, L, HC, 42, fond, b)
+        geste(c, quoi, 0, 0, L, HC, t - q[0], acc, b, E, theme)
         c.restore()
         if leg and u > .2:
             w = pose(u - .2)
             ligne_mixte(c, leg, 540, Y + H0 / 2 - 14 + w * 26, 74, "titre", "chicit", TRAIT, TRAIT, a * borne((u - .2) * 8), "c", 1.16, True)
     br = BRUITS.get(quoi.split()[0], "pop")
-    return {**scene(dessin, [(s["a"], "pose", .9)] + [(max(0, x) + .1, br, 1.) for x in q]), "h": H0 + 40}
+    return {**scene(dessin, [(entre, "pose", .9)] + [(max(0, x) + .1, br, 1.) for x in q]), "h": H0 + 40}
 
 
 def rupture(s, acc, g):
