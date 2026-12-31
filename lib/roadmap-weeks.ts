@@ -1,4 +1,4 @@
-// Dates "calendrier" de la road map, sur des chaînes YYYY-MM-DD.
+// Dates "calendrier" de la roadmap, sur des chaînes YYYY-MM-DD.
 //
 // Tout passe par Date.UTC : une date de calendrier n'a pas de fuseau, un
 // changement d'heure ne peut donc pas la décaler d'un jour.
@@ -9,7 +9,7 @@ const DAY_MS = 86_400_000;
 
 // Garde-fou : au-delà de 10 ans, c'est presque toujours une année mal tapée
 // (un champ date émet "0002-05-01" pendant la saisie de l'année). Sans borne,
-// une road map pouvait compter des dizaines de milliers de semaines.
+// une roadmap pouvait compter des dizaines de milliers de semaines.
 export const MAX_ROADMAP_WEEKS = 520;
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

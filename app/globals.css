@@ -2667,6 +2667,8 @@ textarea + .ep-machine { padding: 8px 12px 0; }
 .ep-edit-acts button[aria-pressed="true"] { background: var(--ep-strong); color: var(--ep-page); }
 .ep-edit-acts button[data-bad] { color: var(--ep-bad); }
 .ep-quick h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 480; color: var(--ep-muted); }
+.ep-quick-hint { display: flex; align-items: center; gap: 12px; margin: -4px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--ep-muted); }
+.ep-quick-hint .ep-chip { flex: none; }
 .ep-volume { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
 .ep-volume li { display: grid; grid-template-columns: 104px 1fr 42px; align-items: center; gap: 12px; font-size: 15px; }
 .ep-volume i { height: 8px; border-radius: 9px; background: rgba(var(--ep-ink-rgb), 0.08); overflow: hidden; }

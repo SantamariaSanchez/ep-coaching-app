@@ -99,7 +99,7 @@ export async function submitOnboardingIntake(
 
   // Le coach reçoit la fiche tout de suite (cloche + push + e-mail), avec un
   // lien direct vers l'onglet Fiche du client : c'est le moment où il
-  // commence à concevoir le programme, la diète et la road map.
+  // commence à concevoir le programme, la diète et la roadmap.
   const clientId = guard.userId;
   const clientName = [prenom, nom].filter(Boolean).join(" ") || "Ton nouveau client";
 

@@ -159,7 +159,7 @@ export async function upsertDailyLog(
       });
     }
 
-    // Un objectif de road map ("Poids") peut passer "atteint" tout seul dès
+    // Un objectif de roadmap ("Poids") peut passer "atteint" tout seul dès
     // que ce bilan (même partiel) contient un poids du matin — fire-and-forget, ne doit
     // jamais faire échouer la sauvegarde du bilan.
     const weightLogged = payload.weight_morning as number | null | undefined;

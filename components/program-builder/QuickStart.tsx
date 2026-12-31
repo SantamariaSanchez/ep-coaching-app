@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { TrainingAccess } from "@/lib/plan-generator";
+import { comfortableSessions } from "@/lib/training-adherence";
 import { PRIORITY_MUSCLE_RULES, type TrainingLevel } from "@/lib/coaching-knowledge";
 
 export interface QuickAnswers {
@@ -33,14 +34,17 @@ const MUSCLES = [
   { key: "Dos", label: "Dos" }, { key: "Épaules", label: "Épaules" }, { key: "Pectoraux", label: "Pecs" },
 ];
 
-export default function QuickStart({ initial, self, busy, onCreate }: {
+export default function QuickStart({ initial, self, busy, rhythm = null, onCreate }: {
   initial: QuickAnswers;
+  /** Ses 4 dernières semaines, pour ne pas partir trop haut. */
+  rhythm?: { done28d: number; since28d: boolean } | null;
   self: boolean;
   busy: boolean;
   onCreate: (a: QuickAnswers) => void;
 }) {
   const t = useT();
   const [a, setA] = useState(initial);
+  const gentle = comfortableSessions(a.sessions, rhythm);
   const row = <T,>(title: string, options: { key: T; label: string }[], value: T, pick: (v: T) => void) => (
     <section className="ep-quick">
       <h3>{title}</h3>
@@ -53,6 +57,12 @@ export default function QuickStart({ initial, self, busy, onCreate }: {
     <div className="ep-form">
       <h2 className="ep-sheet-title">{t("Sur mesure")}</h2>
       {row(t("Séances par semaine"), [2, 3, 4, 5, 6].map((n) => ({ key: n, label: String(n) })), a.sessions, (sessions) => setA({ ...a, sessions }))}
+      {gentle && (
+        <p className="ep-quick-hint" role="status">
+          <span>{t(self ? "D'habitude, t'en fais environ {usual} par semaine. Pars sur {n}, tu en ajoutes une quand ça roule." : "D'habitude, environ {usual} par semaine. Pars sur {n}, vous en ajouterez une ensuite.", { usual: gentle.usual, n: gentle.suggested })}</span>
+          <button type="button" className="ep-chip" onClick={() => setA({ ...a, sessions: gentle.suggested })}>{t("Mettre {n}", { n: gentle.suggested })}</button>
+        </p>
+      )}
       {row(t("Minutes par séance"), [30, 45, 60, 75, 90].map((n) => ({ key: n, label: String(n) })), a.minutes, (minutes) => setA({ ...a, minutes }))}
       {row(self ? t("Ton niveau") : t("Son niveau"), LEVELS.map((l) => ({ key: l.key, label: t(l.label) })), a.level, (level) => setA({ ...a, level }))}
       {row(t("Lieu"), PLACES.map((l) => ({ key: l.key, label: t(l.label) })), a.access, (access) => setA({ ...a, access }))}

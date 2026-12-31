@@ -40,8 +40,8 @@ test("bio : chaque exemple de niche tient dans la limite et commence par une que
 });
 
 test("phrase : une seule phrase courte, jamais « les les », même quand les réponses sont des paragraphes", () => {
-  const p = { ...EMPTY_POSITIONING, niche: "Coaching en ligne pour les femmes de 18 ans et plus qui débutent la musculation, veulent perdre du gras. Par un coach.", result: "Perdre du gras sans culpabiliser : un écart ne remet plus tout en cause. Et tenir dans la durée.", timeframe: "6 mois", mechanism: "La Road map : un chemin par phases (prise de masse, déficit), avec des objectifs." };
-  assert.equal(oneLiner(p), "J'aide les femmes de 18 ans et plus qui débutent la musculation à perdre du gras sans culpabiliser en 6 mois. Ma méthode : la Road map.");
+  const p = { ...EMPTY_POSITIONING, niche: "Coaching en ligne pour les femmes de 18 ans et plus qui débutent la musculation, veulent perdre du gras. Par un coach.", result: "Perdre du gras sans culpabiliser : un écart ne remet plus tout en cause. Et tenir dans la durée.", timeframe: "6 mois", mechanism: "La Roadmap : un chemin par phases (prise de masse, déficit), avec des objectifs." };
+  assert.equal(oneLiner(p), "J'aide les femmes de 18 ans et plus qui débutent la musculation à perdre du gras sans culpabiliser en 6 mois. Ma méthode : la Roadmap.");
   assert.equal(oneLiner({ ...p, niche: "sportives pressées", mechanism: "" }), "J'aide les sportives pressées à perdre du gras sans culpabiliser en 6 mois.");
   for (const n of NICHE_PRESETS) assert.match(oneLiner({ ...EMPTY_POSITIONING, ...n.example }), /^J'aide (les|ceux) (?!les|des|[A-ZÉ])/, n.key);
 });

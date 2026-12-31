@@ -101,7 +101,7 @@ export default function ProgrammationHub({
   return (
     <div className="ep-stack">
       <div className="ep-seg" role="tablist" aria-label={t("Modèles")}>
-        {([["programme", t("Programmes")], ["diet", t("Diètes")], ["roadmap", t("Road maps")]] as [Tab, string][]).map(([key, label]) => (
+        {([["programme", t("Programmes")], ["diet", t("Diètes")], ["roadmap", t("Roadmaps")]] as [Tab, string][]).map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}{items[key].length > 0 && <small>{items[key].length}</small>}</button>
         ))}
       </div>

@@ -1,4 +1,4 @@
-// Où en est la road map : la phase en cours, celle d'après, et si le poids
+// Où en est la roadmap : la phase en cours, celle d'après, et si le poids
 // suit. Rien d'autre (25/12/2026) : ni note, ni couleur de semaine, ni
 // « jours manqués ». Le détail d'une semaine est dans « Ma semaine ».
 //

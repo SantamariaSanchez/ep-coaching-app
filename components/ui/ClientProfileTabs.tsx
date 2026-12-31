@@ -80,7 +80,7 @@ const TABS = [
   { key: "bilans", label: "Bilans" },
   { key: "logbook", label: "Logbook" },
   { key: "intake", label: "Fiche" },
-  { key: "roadmap", label: "Road map" },
+  { key: "roadmap", label: "Roadmap" },
   { key: "photos", label: "Photos" },
   { key: "performances", label: "Performances" },
   { key: "cycle", label: "Cycle" },

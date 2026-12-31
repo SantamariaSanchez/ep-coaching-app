@@ -22,7 +22,7 @@ export default async function ClientRoadmapForCoachPage({ params }: { params: Pr
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
       <BackLink fallback={`/dashboard/coach/clients/${id}`} label={client?.full_name || t("Client")} />
-      <h1 className="sr-only">{t("Sa road map")}</h1>
+      <h1 className="sr-only">{t("Sa roadmap")}</h1>
       <RoadmapSpace ownerId={id} today={todayInParis()} data={data} canEdit base={null} />
     </div>
   );

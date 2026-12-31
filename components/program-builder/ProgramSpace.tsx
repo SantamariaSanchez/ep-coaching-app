@@ -46,7 +46,7 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
   volumeBefore: Record<string, number>;
   /** Les muscles choisis en priorité dans « Mon appli ». */
   priority: string[];
-  quick: { initial: QuickAnswers; busy: boolean; self: boolean };
+  quick: { initial: QuickAnswers; busy: boolean; self: boolean; rhythm?: { done28d: number; since28d: boolean } | null };
   onCreate: (a: QuickAnswers) => void;
   onBlank: () => void;
   templates: { id: string; name: string; sessions: number }[];
@@ -166,7 +166,7 @@ export default function ProgramSpace({ name, onName, days, currentId, onCurrent,
       {sheet === "notes" && <NotesPeek topic="programme" self={self} onClose={() => setSheet(null)} />}
       {sheet === "auto" && (
         <Sheet label={t("Sur mesure")} onClose={() => setSheet(null)}>
-          <QuickStart initial={quick.initial} busy={quick.busy} self={quick.self} onCreate={(a) => { setSheet(null); onCreate(a); }} />
+          <QuickStart initial={quick.initial} busy={quick.busy} self={quick.self} rhythm={quick.rhythm} onCreate={(a) => { setSheet(null); onCreate(a); }} />
         </Sheet>
       )}
       {sheet === "modeles" && (

@@ -249,12 +249,12 @@ export function yearPace(d: Pick<WeeklyReviewData, "sessionsDone" | "sessionsPla
  * départ du check-in pour les membres coachés.
  */
 export function trainingSummary(d: WeeklyReviewData): string {
-  if (d.sessionsDone === 0 && !d.sessionsPlanned) return "Aucune séance terminée cette semaine.";
-  const base = d.sessionsPlanned
-    ? `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} sur ${d.sessionsPlanned} prévue${d.sessionsPlanned > 1 ? "s" : ""}`
+  // Ce qui est fait d'abord, sans compter ce qui manque : jamais une note.
+  const base = d.sessionsDone === 0
+    ? "Aucune séance terminée cette semaine"
     : `${d.sessionsDone} séance${d.sessionsDone > 1 ? "s" : ""} terminée${d.sessionsDone > 1 ? "s" : ""}`;
-  const done = d.doneLabels.length > 0 ? ` : ${d.doneLabels.join(", ")}` : "";
-  const missed = d.missedLabels.length > 0 ? `. Pas faite${d.missedLabels.length > 1 ? "s" : ""} : ${d.missedLabels.join(", ")}` : "";
+  const done = d.sessionsDone > 0 && d.doneLabels.length > 0 ? ` : ${d.doneLabels.join(", ")}` : "";
+  const missed = d.missedLabels.length > 0 ? `. Pas cette fois : ${d.missedLabels.join(", ")}` : "";
   return `${base}${done}${missed}.`;
 }
 

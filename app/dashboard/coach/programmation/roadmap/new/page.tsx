@@ -16,7 +16,7 @@ export default async function NewRoadmapTemplatePage() {
   return (
     <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
       <BackLink fallback="/dashboard/coach/programmation" label={t("Modèles")} />
-      <h1 className="ep-page-title">{t("Modèle de road map")}</h1>
+      <h1 className="ep-page-title">{t("Modèle de roadmap")}</h1>
 
       <RoadmapTemplateEditor templateId={null} template={null} saveRoadmapTemplate={saveRoadmapTemplate} />
     </div>

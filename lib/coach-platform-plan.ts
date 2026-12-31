@@ -73,7 +73,7 @@ export const COACH_PLAN_DETAILS: Record<"standard" | "premium", CoachPlanDetails
     includesIntro: null,
     includes: [
       {
-        title: "Programmes, diètes et road maps en quelques minutes",
+        title: "Programmes, diètes et roadmaps en quelques minutes",
         detail: "Une base complète générée depuis la fiche du client, tes modèles réutilisables, et tu ajustes.",
       },
       {
@@ -147,7 +147,7 @@ export const COACH_PLAN_DETAILS: Record<"standard" | "premium", CoachPlanDetails
 /** Ce qui change entre les deux formules, en un coup d'œil. */
 export const COACH_PLAN_COMPARISON: { label: string; standard: boolean; premium: boolean }[] = [
   { label: "Suivi complet de tes clients", standard: true, premium: true },
-  { label: "Modèles de programmes, diètes et road maps", standard: true, premium: true },
+  { label: "Modèles de programmes, diètes et roadmaps", standard: true, premium: true },
   { label: "Alertes sur les clients qui décrochent", standard: true, premium: true },
   { label: "Messagerie, agenda et check-ins guidés", standard: true, premium: true },
   { label: "Création de contenu (Studio, stats Instagram, niche)", standard: false, premium: true },

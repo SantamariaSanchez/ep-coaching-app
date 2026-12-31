@@ -58,7 +58,7 @@ export default async function ClientAgendaPage() {
         menuExtra={<AwayRow initial={awayUntil(row?.notification_preferences, today)} today={today} />}
       />
       <div style={{ marginTop: 20 }}>
-        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
+        <PageLinks links={[{ kind: "roadmap", label: "Roadmap", href: "/dashboard/client/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/client/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/client/semaine" }]} />
       </div>
     </div>
   );

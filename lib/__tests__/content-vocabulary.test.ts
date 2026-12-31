@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkVocabulary, usesVous, SCRIPT_VOICE_NOTES, VOCABULARY_PROMPT_BLOCK, DICTIONARY_HOOKS } from "../content-vocabulary";
 
-test("vocabulaire : adhésion, Road map, jamais de chapitre ni de timecode", () => {
+test("vocabulaire : adhésion, Roadmap, jamais de chapitre ni de timecode", () => {
   const found = (txt: string) => checkVocabulary(txt).map((i) => i.found.toLowerCase());
   assert.ok(found("Ton adhérence au plan").includes("adhérence"));
   assert.ok(found("Ta Trajectoire commence lundi").includes("trajectoire"));
   assert.ok(found("[CHAPITRE 2 : le déficit]").length > 0);
   assert.ok(found("Ajoute des timecodes dans la description").includes("timecodes"));
-  assert.deepEqual(found("Ton adhésion au plan et ta Road map décident."), []);
+  assert.deepEqual(found("Ton adhésion au plan et ta Roadmap décident."), []);
 });
 
 test("vocabulaire : les mots bannis du dictionnaire sont signalés", () => {

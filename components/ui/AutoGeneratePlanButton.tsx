@@ -10,7 +10,7 @@ import type { PlanSuggestions } from "@/app/dashboard/coach/clients/[id]/autogen
 const PHASE_LABEL: Record<string, string> = { deficit: "Perte de gras", maintenance: "Maintenance", surplus: "Prise de muscle" };
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
-/** Des idées calculées depuis sa fiche (chiffres, exercices, road map). Rien
+/** Des idées calculées depuis sa fiche (chiffres, exercices, roadmap). Rien
  *  n'est enregistré : le coach reprend ce qu'il veut dans ses outils. */
 export default function AutoGeneratePlanButton({ clientId, generatePlanSuggestions }: {
   clientId: string;
@@ -86,7 +86,7 @@ export default function AutoGeneratePlanButton({ clientId, generatePlanSuggestio
               ))}
               {plan.roadmap && (
                 <section>
-                  <div className="ep-sec-head"><h2>{t("Road map")}</h2></div>
+                  <div className="ep-sec-head"><h2>{t("Roadmap")}</h2></div>
                   <ul className="ep-group" data-inset data-plain>
                     {plan.roadmap.phases.map((p) => (
                       <li key={p.label} className="ep-group-row"><span className="ep-group-text"><strong>{p.label}</strong></span><span className="ep-group-side">{day(p.start_date)} - {day(p.end_date)}</span></li>

@@ -41,9 +41,9 @@ export async function GET(
 
   // Audit 2026-09-28 : l'erreur de cette lecture était ignorée, donc une
   // panne base (vécue avec la crise Supabase de septembre) répondait
-  // { roadmap: null } en 200, exactement comme "pas encore de road map".
+  // { roadmap: null } en 200, exactement comme "pas encore de roadmap".
   // L'éditeur affichait alors le formulaire de CRÉATION vide, et
-  // l'enregistrer écrasait la vraie road map. roadmap: null n'est renvoyé
+  // l'enregistrer écrasait la vraie roadmap. roadmap: null n'est renvoyé
   // que si la lecture a RÉUSSI sans trouver de ligne.
   const { data: roadmap, error: roadmapError } = await supabase
     .from("roadmaps")
@@ -53,7 +53,7 @@ export async function GET(
 
   if (roadmapError) {
     console.error("GET /api/roadmap roadmap error:", roadmapError);
-    return NextResponse.json({ error: "Chargement de la road map impossible." }, { status: 500 });
+    return NextResponse.json({ error: "Chargement de la roadmap impossible." }, { status: 500 });
   }
 
   if (!roadmap) return NextResponse.json({ roadmap: null, phases: [], objectives: [] });
@@ -65,7 +65,7 @@ export async function GET(
 
   if (phasesRes.error || objectivesRes.error) {
     console.error("GET /api/roadmap phases/objectives error:", phasesRes.error ?? objectivesRes.error);
-    return NextResponse.json({ error: "Chargement de la road map impossible." }, { status: 500 });
+    return NextResponse.json({ error: "Chargement de la roadmap impossible." }, { status: 500 });
   }
 
   return NextResponse.json({

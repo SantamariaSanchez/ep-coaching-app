@@ -16,7 +16,7 @@ export default function RoadmapEditor({ clientId, initial, busy, onSaved, onCanc
   /** Enregistrée, la page se relit. */
   busy: boolean;
   onSaved: () => void;
-  /** Absent tant qu'il n'y a pas de road map : il n'y a rien derrière. Reçoit ce qui n'est pas enregistré. */
+  /** Absent tant qu'il n'y a pas de roadmap : il n'y a rien derrière. Reçoit ce qui n'est pas enregistré. */
   onCancel?: (unsaved: RoadmapDraft | null) => void;
 }) {
   const t = useT();

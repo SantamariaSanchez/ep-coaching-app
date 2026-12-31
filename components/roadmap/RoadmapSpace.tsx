@@ -1,6 +1,6 @@
 "use client";
 
-// La road map, la même pour tout le monde (25/12/2026) : la phase en cours, si
+// La roadmap, la même pour tout le monde (25/12/2026) : la phase en cours, si
 // le poids suit, les phases, les objectifs. Celui qui peut la changer touche
 // une ligne. Ni note, ni couleur de semaine, ni « dépassé de 12 jours ».
 
@@ -43,13 +43,13 @@ export default function RoadmapSpace({ ownerId, today, data, canEdit, base }: {
     window.scrollTo({ top: 0 });
   }, [saved, refreshing]);
 
-  // Jamais de formulaire vide sur une road map qu'on n'a pas réussi à lire :
+  // Jamais de formulaire vide sur une roadmap qu'on n'a pas réussi à lire :
   // l'enregistrer écraserait la vraie.
   if (data.error) {
     return (
       <div className="ep-empty" role="alert">
         <Map size={32} strokeWidth={1.6} aria-hidden />
-        <strong>{t("La road map ne se charge pas")}</strong>
+        <strong>{t("La roadmap ne se charge pas")}</strong>
         <button type="button" className="ep-btn-primary" disabled={refreshing} onClick={() => startRefresh(() => router.refresh())}>{t(refreshing ? "Chargement…" : "Réessayer")}</button>
       </div>
     );
@@ -59,7 +59,7 @@ export default function RoadmapSpace({ ownerId, today, data, canEdit, base }: {
     return (
       <div className="ep-empty">
         <Map size={32} strokeWidth={1.6} aria-hidden />
-        <strong>{t("Pas encore de road map")}</strong>
+        <strong>{t("Pas encore de roadmap")}</strong>
         <p>{t("Ton coach la remplit après votre premier appel. Tu la verras ici.")}</p>
       </div>
     );
@@ -97,7 +97,7 @@ export default function RoadmapSpace({ ownerId, today, data, canEdit, base }: {
           <span className="ep-hero-kicker">
             {now ? t("Semaine {a} sur {b}", { a: now.week, b: now.weeks }) : t(pilot?.status === "before" ? "Ça commence bientôt" : pilot?.status === "after" ? "Terminée" : "Entre 2 phases")}
           </span>
-          <h2 className="ep-hero-title">{now?.label ?? pilot?.next?.label ?? t("Road map terminée")}</h2>
+          <h2 className="ep-hero-title">{now?.label ?? pilot?.next?.label ?? t("Roadmap terminée")}</h2>
           <span className="ep-hero-meta" style={{ flexWrap: "wrap", rowGap: 2 }}>
             {now ? <span>{t("Jusqu'au {jour}", { jour: day(now.endDate) })}</span> : <span>{pilot?.next ? t("À partir du {jour}", { jour: day(pilot.next.startDate) }) : day(roadmap.end_date)}</span>}
             {now && pilot?.next && <span>{t("Ensuite : {phase}", { phase: pilot.next.label })}</span>}

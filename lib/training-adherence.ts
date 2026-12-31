@@ -63,3 +63,16 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
         : "Demain, juste la version courte : 25 minutes, et la semaine repart.",
   };
 }
+
+/**
+ * Elle choisit son nombre de séances : on compte avec les semaines qu'elle a
+ * vraiment, pas avec celles qu'elle espère. Une séance de plus que d'habitude,
+ * jamais 3 d'un coup. Rien à proposer sans vrai passé dans l'appli : au moins
+ * 2 séances notées, et la première a 4 semaines ou plus.
+ */
+export function comfortableSessions(chosen: number, past: { done28d: number; since28d: boolean } | null): { usual: number; suggested: number } | null {
+  if (!past || !past.since28d || past.done28d < 2) return null;
+  const usual = Math.max(1, Math.round(past.done28d / 4));
+  const suggested = Math.max(2, usual + 1);
+  return suggested < chosen ? { usual, suggested } : null;
+}

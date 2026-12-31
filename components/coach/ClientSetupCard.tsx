@@ -18,7 +18,7 @@ export default async function ClientSetupCard({ clientId, hasIntake, hasProgram,
     { done: hasIntake, icon: ClipboardList, label: t("Son questionnaire"), side: t("En attente"), href: `${base}?tab=intake` },
     { done: hasProgram, icon: Dumbbell, label: t("Son programme"), side: t("À créer"), href: `${base}/program/edit` },
     { done: hasDiet, icon: Salad, label: t("Sa diète"), side: t("À créer"), href: `${base}/nutrition` },
-    { done: hasRoadmap, icon: Map, label: t("Sa road map"), side: t("À créer"), href: `${base}/roadmap` },
+    { done: hasRoadmap, icon: Map, label: t("Sa roadmap"), side: t("À créer"), href: `${base}/roadmap` },
     { done: !!checkinDay, icon: CalendarCheck, label: t("Son jour de check-in"), side: t("À choisir"), href: `${base}?tab=checkins` },
   ].filter((s) => !s.done);
   if (steps.length === 0) return null;

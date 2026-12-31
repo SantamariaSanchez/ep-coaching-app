@@ -82,7 +82,7 @@ const GUIDE_ITEMS = [
   { href: "/dashboard/client/recettes", pic: "courses" as const, label: "Recettes" },
   { href: "/dashboard/client/logbook", pic: "logbook" as const, label: "Logbook" },
   { href: "/dashboard/client/bilan", pic: "bilan" as const, label: "Bilan quotidien" },
-  { href: "/dashboard/client/roadmap", pic: "carte" as const, label: "Road Map" },
+  { href: "/dashboard/client/roadmap", pic: "carte" as const, label: "Roadmap" },
   { href: "/dashboard/client/photos", pic: "photo" as const, label: "Photos" },
   { href: "/dashboard/client/communaute/victoires", pic: "trophee" as const, label: "Victoires" },
   { href: "/dashboard/client/communaute/questions", pic: "messages" as const, label: "Questions" },

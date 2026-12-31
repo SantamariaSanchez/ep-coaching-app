@@ -50,9 +50,9 @@ export interface PlanSuggestions {
 // Suggestions PURES à partir de la fiche client déjà remplie — objectifs
 // nutrition (même formule que le calculateur manuel), plusieurs candidats
 // d'exercices par groupe musculaire (pas un choix figé), et une proposition
-// de road map. Rien de tout ça n'est écrit en base : le coach lit, compare,
+// de roadmap. Rien de tout ça n'est écrit en base : le coach lit, compare,
 // et reporte lui-même ce qu'il veut garder dans les outils habituels
-// (Objectifs TDEE, éditeur de programme, éditeur de road map). Le coach a
+// (Objectifs TDEE, éditeur de programme, éditeur de roadmap). Le coach a
 // explicitement demandé de ne plus jamais laisser un outil décider/sauver
 // un plan à sa place.
 export async function generatePlanSuggestions(clientId: string): Promise<PlanSuggestions> {
@@ -149,7 +149,7 @@ export async function generatePlanSuggestions(clientId: string): Promise<PlanSug
     }
   }
 
-  // ── Road map ───────────────────────────────────────────────────────────
+  // ── Roadmap ───────────────────────────────────────────────────────────
   const roadmap = buildRoadmapPayload(intake, phase);
 
   return { warnings, nutrition, program, roadmap };

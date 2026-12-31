@@ -1,6 +1,6 @@
 // Roadmap business personnelle du coach — vision et jalons sur 4 horizons.
-// Demande directe 2026-09-08 : "la road map business plan sur 1 3 10 20
-// ans". Distincte de la Road Map du CLIENT (utils/roadmap.ts, objectifs
+// Demande directe 2026-09-08 : "la roadmap business plan sur 1 3 10 20
+// ans". Distincte de la Roadmap du CLIENT (utils/roadmap.ts, objectifs
 // physiques) : celle-ci est le plan de carrière du coach lui-même, dans le
 // même esprit que le funnel TOF/MOF/BOF et la checklist de lib/coach-business.ts,
 // mais sur le temps long plutôt que sur le contenu du moment.

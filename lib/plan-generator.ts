@@ -870,7 +870,7 @@ export function findSwapCandidate(
   return candidates[0] ?? null;
 }
 
-// ── Road map — une phase + objectifs dérivés des buts déclarés ──────────────
+// ── Roadmap — une phase + objectifs dérivés des buts déclarés ──────────────
 
 export interface RoadmapPayload {
   start_date: string;

@@ -6,6 +6,7 @@ import { getScheduleBlocks } from "@/utils/agenda";
 import { getTrainingGyms } from "@/utils/training-gyms";
 import { getClientIntake } from "@/utils/client-intake";
 import { getMemberPreferences } from "@/utils/member-preferences";
+import { getSessionRhythm } from "@/utils/session-rhythm";
 import { getAppSetup } from "@/lib/app-setup-server";
 import { priorityMusclesFrom } from "@/lib/onboarding-map";
 import { levelFromExperience } from "@/lib/plan-generator";
@@ -26,7 +27,7 @@ export default async function CreerMonProgrammePage({ searchParams }: { searchPa
   const profile = await getProfile(user.id);
   if (profile?.role === "coach") redirect("/dashboard/coach/moi/programme/creer");
   if (getAccessType(profile) !== "membre_gratuit") redirect("/dashboard/client/program");
-  const [{ seance }, program, scheduleBlocks, gyms, intake, prefs, setup] = await Promise.all([
+  const [{ seance }, program, scheduleBlocks, gyms, intake, prefs, setup, rhythm] = await Promise.all([
     searchParams,
     getActiveProgram(user.id, { raw: true }),
     getScheduleBlocks(user.id),
@@ -34,6 +35,7 @@ export default async function CreerMonProgrammePage({ searchParams }: { searchPa
     getClientIntake(user.id),
     getMemberPreferences(user.id),
     getAppSetup(user.id),
+    getSessionRhythm(user.id),
   ]);
   const practices = Array.isArray(setup.answers?.pratique) ? (setup.answers.pratique as string[]) : [];
   // Le programme conseillé d'après son arrivée passe en tête.
@@ -55,6 +57,7 @@ export default async function CreerMonProgrammePage({ searchParams }: { searchPa
       gyms={gyms}
       presets={presets.map((p) => ({ id: p.id, name: p.name, input: p.input }))}
       scheduleBlocks={scheduleBlocks}
+      rhythm={rhythm}
       startDay={Number(seance) || 0}
       saveProgram={saveOwnProgram}
       removeProgram={removeOwnProgram}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { onTrackThisWeek, trainingAdherence } from "../training-adherence";
+import { comfortableSessions, onTrackThisWeek, trainingAdherence } from "../training-adherence";
 
 test("séances tenues : le rappel reste le rappel simple", () => {
   const a = trainingAdherence({ plannedPerWeek: 4, done14d: 7, weeksSinceStart: 5, label: "Jambes" });
@@ -36,4 +36,17 @@ test("une séance avancée la veille n'est pas une séance manquée", () => {
   assert.equal(onTrackThisWeek([1, 3, 5], 3, 5), true);
   assert.equal(onTrackThisWeek([1, 3, 5], 1, 3), false);
   assert.equal(onTrackThisWeek([], 0, 3), false);
+});
+
+test("le nombre de séances se compte avec les semaines qu'elle a vraiment", () => {
+  // 1 par semaine d'habitude, elle en choisit 5 : on propose 2.
+  assert.deepEqual(comfortableSessions(5, { done28d: 4, since28d: true }), { usual: 1, suggested: 2 });
+  assert.deepEqual(comfortableSessions(6, { done28d: 12, since28d: true }), { usual: 3, suggested: 4 });
+  // Une de plus que d'habitude : rien à dire.
+  assert.equal(comfortableSessions(4, { done28d: 12, since28d: true }), null);
+  assert.equal(comfortableSessions(2, { done28d: 2, since28d: true }), null);
+  // Pas de vrai passé dans l'appli : on ne devine rien.
+  assert.equal(comfortableSessions(5, null), null);
+  assert.equal(comfortableSessions(5, { done28d: 6, since28d: false }), null);
+  assert.equal(comfortableSessions(5, { done28d: 0, since28d: true }), null);
 });

@@ -66,7 +66,7 @@ export async function GET(req: Request) {
     await notifyUser(clientId, {
       type: "roadmap_phase_started",
       title: `${icon} Nouvelle phase : ${phase.label}`,
-      body: `Ça commence aujourd'hui, jusqu'au ${until}. Ta road map te montre la suite.`,
+      body: `Ça commence aujourd'hui, jusqu'au ${until}. Ta roadmap te montre la suite.`,
       url,
     });
     sent++;

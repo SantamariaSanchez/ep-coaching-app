@@ -11,8 +11,8 @@ interface Data { roadmap: Roadmap; phases: RoadmapPhase[]; objectives: RoadmapOb
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
-/** La road map de la cliente en lecture, ouverte dans son éditeur d'un tap.
- *  Une erreur de lecture n'est jamais montrée comme « pas de road map ». */
+/** La roadmap de la cliente en lecture, ouverte dans son éditeur d'un tap.
+ *  Une erreur de lecture n'est jamais montrée comme « pas de roadmap ». */
 export default function ClientRoadmapTab({ clientId }: { clientId: string }) {
   const t = useT();
   const [data, setData] = useState<Data | null | undefined>(undefined);
@@ -27,8 +27,8 @@ export default function ClientRoadmapTab({ clientId }: { clientId: string }) {
 
   const href = `/dashboard/coach/clients/${clientId}/roadmap`;
   if (data === undefined) return <div className="ep-group" aria-busy="true" style={{ minHeight: 180 }} />;
-  if (failed) return <div className="ep-empty"><strong>{t("Impossible de lire sa road map")}</strong><p>{t("Recharge la page.")}</p></div>;
-  if (!data) return <div className="ep-empty"><strong>{t("Pas encore de road map")}</strong><Link href={href} className="ep-btn-primary">{t("La créer")}</Link></div>;
+  if (failed) return <div className="ep-empty"><strong>{t("Impossible de lire sa roadmap")}</strong><p>{t("Recharge la page.")}</p></div>;
+  if (!data) return <div className="ep-empty"><strong>{t("Pas encore de roadmap")}</strong><Link href={href} className="ep-btn-primary">{t("La créer")}</Link></div>;
 
   return (
     <div className="ep-stack">

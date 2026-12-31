@@ -52,8 +52,8 @@ export async function getClientRoadmap(clientId: string): Promise<RoadmapWithDat
     // Lecture seule pour des écrans d'appoint (nutrition, édition de
     // programme) et la détection des objectifs de poids : une erreur y reste
     // non bloquante, mais elle est journalisée au lieu d'être avalée en
-    // silence (audit 2026-09-28). Les vues road map, elles, passent par
-    // utils/phase-pilot.ts qui distingue "erreur" de "pas de road map".
+    // silence (audit 2026-09-28). Les vues roadmap, elles, passent par
+    // utils/phase-pilot.ts qui distingue "erreur" de "pas de roadmap".
     const { data: roadmap, error: roadmapError } = await supabase
       .from("roadmaps")
       .select("*")
@@ -92,8 +92,8 @@ export async function getClientRoadmap(clientId: string): Promise<RoadmapWithDat
 
 // ── Écriture partagée entre l'édition manuelle et l'application d'un modèle ──
 // Extrait de l'ancienne logique inline de app/api/roadmap/[clientId]/route.ts
-// (POST) : upsert de la road map (une seule par client) puis remplacement
-// complet des phases et objectifs. L'application d'un modèle de road map
+// (POST) : upsert de la roadmap (une seule par client) puis remplacement
+// complet des phases et objectifs. L'application d'un modèle de roadmap
 // (utils/roadmap-templates.ts) passe par exactement ce même chemin, aucune
 // logique dupliquée entre édition manuelle et application de modèle.
 
@@ -106,7 +106,7 @@ export interface RoadmapApplyInput {
 
 // Sécurité des données (audit 2026-09-28) : l'ancienne version supprimait
 // TOUTES les phases puis les réinsérait. Si l'insertion échouait après la
-// suppression (base saturée, contrainte, coupure), la road map se retrouvait
+// suppression (base saturée, contrainte, coupure), la roadmap se retrouvait
 // vide : les 6 phases de la prépa WNBF du fondateur pouvaient disparaître sur
 // un simple incident. Pas de vraie transaction possible sans fonction SQL
 // (donc sans migration) : on inverse l'ordre pour que chaque échec laisse
@@ -155,7 +155,7 @@ export async function applyRoadmapForClient(
   createdBy: string,
   input: RoadmapApplyInput
 ): Promise<{ roadmapId?: string; error?: string }> {
-  const UNTOUCHED = " La version précédente de la road map est intacte.";
+  const UNTOUCHED = " La version précédente de la roadmap est intacte.";
 
   // 1. État actuel. Une lecture ratée ici = on n'écrit rien du tout.
   const { data: previous, error: prevErr } = await supabase
@@ -165,7 +165,7 @@ export async function applyRoadmapForClient(
     .maybeSingle();
   if (prevErr) {
     console.error("applyRoadmapForClient read error:", prevErr);
-    return { error: "Lecture de la road map actuelle impossible, rien n'a été modifié." };
+    return { error: "Lecture de la roadmap actuelle impossible, rien n'a été modifié." };
   }
   const prev = previous as { id: string; start_date: string; end_date: string } | null;
   const untouched = prev ? UNTOUCHED : "";
@@ -187,16 +187,16 @@ export async function applyRoadmapForClient(
 
   if (rmErr || !roadmap) {
     console.error("applyRoadmapForClient upsert error:", rmErr);
-    return { error: "Erreur lors de la sauvegarde de la road map." + untouched };
+    return { error: "Erreur lors de la sauvegarde de la roadmap." + untouched };
   }
 
   const roadmapId = (roadmap as { id: string }).id;
 
   const restoreDates = async () => {
     if (!prev) {
-      // Première sauvegarde ratée : on retire la road map tout juste créée
+      // Première sauvegarde ratée : on retire la roadmap tout juste créée
       // plutôt que de laisser une coquille sans phases, qui s'afficherait
-      // ensuite comme une road map existante mais vide.
+      // ensuite comme une roadmap existante mais vide.
       const { error } = await supabase.from("roadmaps").delete().eq("id", roadmapId);
       if (error) console.error("applyRoadmapForClient cleanup new roadmap error:", error);
       return;
@@ -283,7 +283,7 @@ export async function applyRoadmapForClient(
 
 // ── Détection automatique des objectifs de poids atteints ──────────────────
 // Avant, un objectif "Poids" ne se cochait "atteint" que si le coach (ou le
-// client en autonomie) pensait à revenir sur la road map pour cocher la
+// client en autonomie) pensait à revenir sur la roadmap pour cocher la
 // case à la main — alors que le poids est déjà loggé chaque matin dans le
 // bilan quotidien. Appelé en fire-and-forget juste après l'enregistrement
 // d'un poids (voir app/dashboard/client/bilan/actions.ts et
@@ -313,7 +313,7 @@ export async function checkWeightObjectiveAchievements(
     const supabase = createAdminClient();
 
     // Référence pour déduire le sens de l'objectif (perdre vs prendre) : le
-    // dernier poids connu à ou avant le début de la road map, sinon (aucun
+    // dernier poids connu à ou avant le début de la roadmap, sinon (aucun
     // poids loggé avant cette date) le tout premier poids jamais loggé.
     const { data: beforeStart } = await supabase
       .from("daily_logs")
@@ -374,7 +374,7 @@ export async function checkWeightObjectiveAchievements(
       if (coach) {
         await notifyUser(coach.id, {
           type: "roadmap_objective_achieved",
-          title: "🎉 Objectif de road map atteint",
+          title: "🎉 Objectif de roadmap atteint",
           body: `Un client a atteint son objectif "${obj.label}" (${target} ${unit}).`,
           url: `/dashboard/coach/clients/${clientId}/roadmap`,
           senderId: clientId,

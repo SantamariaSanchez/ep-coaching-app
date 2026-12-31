@@ -103,6 +103,7 @@ export default function ProgramBuilder({
   saveAsTemplate,
   removeProgram,
   presets = [],
+  rhythm = null,
   startDay = 0,
   mode = "client",
   simple = false,
@@ -130,6 +131,8 @@ export default function ProgramBuilder({
   removeProgram?: (restore?: boolean) => Promise<{ error?: string }>;
   /** Programmes tout prêts, proposés comme modèles. */
   presets?: { id: string; name: string; input: ProgramInput }[];
+  /** Ses séances des 4 dernières semaines, pour proposer un nombre qui rentre dans sa vraie semaine. */
+  rhythm?: { done28d: number; since28d: boolean } | null;
   /** Séance ouverte à l'arrivée. */
   startDay?: number;
   /** "self" : le coach programme pour lui-même (pas de fiche client ni de notif). */
@@ -600,7 +603,7 @@ export default function ProgramBuilder({
         volume={liveVolume}
         priority={priorityMuscles}
         volumeBefore={program ? previousVolume : {}}
-        quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self" }}
+        quick={{ initial: quickInitial, busy: library.length === 0, self: mode === "self", rhythm }}
         onCreate={generateBase}
         onBlank={addSession}
         templates={models}
@@ -735,6 +738,7 @@ export default function ProgramBuilder({
               initial={quickInitial}
               self={mode === "self"}
               busy={library.length === 0}
+              rhythm={rhythm}
               onCreate={(a) => { setTemplateMenu(false); generateBase(a); }}
             />
 {templateList}
@@ -749,6 +753,7 @@ export default function ProgramBuilder({
             initial={quickInitial}
             self={mode === "self"}
             busy={library.length === 0}
+            rhythm={rhythm}
             onCreate={generateBase}
           />
 {templateList}

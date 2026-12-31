@@ -25,7 +25,7 @@ export default async function ClientCyclePage() {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <h1 className="ep-page-title">{t("Mon cycle")}</h1>
+      <h1 className="sr-only">{t("Mon cycle")}</h1>
       <ClientPeriodTracking
         clientId={user.id}
         logs={logs}

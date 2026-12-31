@@ -56,7 +56,7 @@ export default async function CoachMoiAgendaPage() {
         space="coach"
       />
       <div style={{ marginTop: 20 }}>
-        <PageLinks links={[{ kind: "roadmap", label: "Road map", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
+        <PageLinks links={[{ kind: "roadmap", label: "Roadmap", href: "/dashboard/coach/moi/roadmap" }, { kind: "rappels", label: "Rappels", href: "/dashboard/coach/moi/reminders" }, { kind: "semaine", label: "Ma semaine", href: "/dashboard/coach/moi/semaine" }]} />
       </div>
     </div>
   );

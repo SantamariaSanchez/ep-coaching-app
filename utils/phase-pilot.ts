@@ -5,11 +5,11 @@ import { addDaysIso, isValidIsoDate } from "@/lib/roadmap-weeks";
 import { eatingSafetyLevel, parseEatingRelation } from "@/lib/eating-safety";
 import { todayInParis } from "@/lib/dates";
 
-// La road map et où elle en est, pour les 3 vues : la sienne, celle du coach,
+// La roadmap et où elle en est, pour les 3 vues : la sienne, celle du coach,
 // et celle d'une cliente lue par son coach. Le client Supabase est fourni par
 // l'appelant APRÈS vérification des droits (getUser, requireOwnClient).
 //
-// Une erreur de lecture n'est JAMAIS maquillée en « pas de road map » : le
+// Une erreur de lecture n'est JAMAIS maquillée en « pas de roadmap » : le
 // formulaire de création vide s'afficherait, et l'enregistrer écraserait la
 // vraie (panne Supabase de septembre).
 
@@ -17,7 +17,7 @@ export interface RoadmapPageData {
   roadmap: Roadmap | null;
   phases: RoadmapPhase[];
   objectives: RoadmapObjective[];
-  /** La road map n'a pas pu être lue : ne rien afficher comme « vide ». */
+  /** La roadmap n'a pas pu être lue : ne rien afficher comme « vide ». */
   error: boolean;
   pilot: PhasePilot | null;
   /** Relation compliquée à la nourriture : ses poids ne s'affichent pas chez elle. */
@@ -43,7 +43,7 @@ export async function loadRoadmapPageData(supabase: SupabaseClient, clientId: st
     ]);
     if (phasesRes.error) throw phasesRes.error;
     if (objectivesRes.error) throw objectivesRes.error;
-    // Sans les pesées, la road map s'affiche quand même : il manque une phrase.
+    // Sans les pesées, la roadmap s'affiche quand même : il manque une phrase.
     if (weightsRes.error || profileRes.error) console.error("loadRoadmapPageData:", weightsRes.error ?? profileRes.error);
     const phases = (phasesRes.data ?? []) as RoadmapPhase[];
     const objectives = (objectivesRes.data ?? []) as RoadmapObjective[];

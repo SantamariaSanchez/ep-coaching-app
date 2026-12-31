@@ -12,7 +12,7 @@ import { addDaysIso, diffDaysIso, isValidIsoDate } from "@/lib/roadmap-weeks";
 import { formatIsoFr } from "@/lib/roadmap-weeks";
 import { dateToWeek, weekToDate } from "@/lib/roadmap-template-weeks";
 
-// Road map en 1 minute (2026-10-13, « la conception c'est trop compliqué,
+// Roadmap en 1 minute (2026-10-13, « la conception c'est trop compliqué,
 // des questions à remplir à chaque fois ») : plus de date de début / date de
 // fin à choisir pour chaque phase. On choisit le départ, des phases en
 // semaines qui s'enchaînent toutes seules (ou une trajectoire toute faite),

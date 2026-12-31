@@ -3,14 +3,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RoadmapPhase, RoadmapObjective, RoadmapApplyInput } from "@/utils/roadmap";
 import { phaseToDates, weekToDate } from "@/lib/roadmap-template-weeks";
 
-// ── Modèles de road map réutilisables ────────────────────────────────────────
+// ── Modèles de roadmap réutilisables ────────────────────────────────────────
 // Même forme que roadmaps/roadmap_phases/roadmap_objectives (utils/roadmap.ts),
 // mais détachée de tout client — même logique que program-templates.ts et
 // diet-templates.ts. Un modèle est la structure de conception d'un coach
 // ("Prépa compétition 12 semaines"...), appliquée ensuite à un ou plusieurs
-// clients pour générer leur road map réelle (voir roadmapTemplateToApplyInput).
+// clients pour générer leur roadmap réelle (voir roadmapTemplateToApplyInput).
 //
-// Différence clé avec un programme/une diète : une road map n'a pas de date
+// Différence clé avec un programme/une diète : une roadmap n'a pas de date
 // fixe dans un modèle (ça n'aurait aucun sens hors contexte client). Chaque
 // phase et chaque jalon stocke un décalage en semaines par rapport à la date
 // de démarrage, converti en vraie date seulement au moment de l'application.
@@ -239,7 +239,7 @@ export async function deleteRoadmapTemplate(
 // Convertit un modèle (décalages en semaines) en RoadmapApplyInput (dates
 // réelles) prêt pour applyRoadmapForClient — l'application d'un modèle à un
 // client passe par exactement le même chemin de code que la sauvegarde
-// manuelle d'une road map, aucune logique dupliquée entre les deux.
+// manuelle d'une roadmap, aucune logique dupliquée entre les deux.
 export function roadmapTemplateToApplyInput(
   template: RoadmapTemplateWithDetails,
   startDate: string

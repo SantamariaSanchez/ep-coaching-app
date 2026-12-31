@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BookOpen, Trophy, Map, Bell, CalendarCheck, Footprints, Brain, Image as ImageIcon } from "lucide-react";
 
 // Petits boutons vers les pages retirées du menu (audit 2026-11-13) :
-// Logbook et Performances depuis Programme, Road map et Rappels depuis
+// Logbook et Performances depuis Programme, Roadmap et Rappels depuis
 // Agenda, Steps et Mindset depuis Sommeil, Photos depuis Check-in.
 const ICONS = { logbook: BookOpen, performances: Trophy, roadmap: Map, rappels: Bell, semaine: CalendarCheck, steps: Footprints, mindset: Brain, photos: ImageIcon } as const;
 export type PageLinkKind = keyof typeof ICONS;

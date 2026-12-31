@@ -38,7 +38,7 @@ export default function MindsetView({ today, focus, entries }: { today: string; 
   const t = useT();
   return (
     <div className="page-transition ep-page-medium ep-stack" style={{ padding: "16px 16px 96px" }}>
-      <h1 className="sr-only">{t("Mental")}</h1>
+      <h1 className="ep-page-title">{t("Mental")}</h1>
       <Habit key={`${focus?.key}-${focus?.since}`} today={today} focus={focus} />
       <Journal today={today} entries={entries} />
     </div>

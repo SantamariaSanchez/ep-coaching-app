@@ -24,7 +24,7 @@ export default async function ClientRoadmapPage() {
 
   return (
     <div className="page-transition ep-page-medium" style={{ padding: "16px 16px 96px" }}>
-      <h1 className="sr-only">{t("Ma road map")}</h1>
+      <h1 className="sr-only">{t("Ma roadmap")}</h1>
       <RoadmapSpace ownerId={user.id} today={todayInParis()} data={data} canEdit={isFree} base={{ bilan: "/dashboard/client/bilan", weight: "/dashboard/client/progress" }} />
       {engagement?.status === "active" && <div style={{ marginTop: 24 }}><EngagementProgressCard progress={engagement} /></div>}
     </div>

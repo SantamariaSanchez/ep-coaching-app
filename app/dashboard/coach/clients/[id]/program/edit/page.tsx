@@ -4,6 +4,7 @@ import BackButton from "@/components/ui/BackButton";
 import { redirect, notFound } from "next/navigation";
 import { getUser, getProfile, getClientById } from "@/utils/auth";
 import { getActiveProgram } from "@/utils/programs";
+import { getSessionRhythm } from "@/utils/session-rhythm";
 import { getClientIntake } from "@/utils/client-intake";
 import { getMemberPreferences } from "@/utils/member-preferences";
 import { levelFromExperience, recoveryFromLogs } from "@/lib/plan-generator";
@@ -52,7 +53,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
   const user = await getUser();
   if (!user) redirect("/");
 
-  const [profile, client, program, intake, templates, scheduleBlocks, preferences, setup] = await Promise.all([
+  const [profile, client, program, intake, templates, scheduleBlocks, preferences, setup, rhythm] = await Promise.all([
     getProfile(user.id),
     getClientById(id, user.id),
     // includeCoachNotes : page réservée au coach, la note privée de conception
@@ -63,6 +64,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
     getScheduleBlocks(id),
     getMemberPreferences(id),
     getAppSetup(id),
+    getSessionRhythm(id),
   ]);
 
   if (profile?.role === "client") redirect("/dashboard/client");
@@ -103,6 +105,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         scheduleBlocks={scheduleBlocks}
         photos={photos}
         gyms={gyms}
+        rhythm={rhythm}
         saveProgram={saveProgram}
         removeProgram={removeClientProgram.bind(null, id)}
         saveAsTemplate={saveCurrentProgramAsTemplate}
