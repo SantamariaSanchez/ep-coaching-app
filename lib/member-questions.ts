@@ -374,6 +374,17 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "On commence souvent avec 5 séances, un menu et plus aucun resto, et ça tient jusqu'à la première grosse semaine. Garde 2 séances et une seule habitude pendant 14 jours. Quand ça se fait tout seul, tu ajoutes la suite.",
     link: { path: "mindset", label: "Choisir une habitude" },
   },
+  // Préparer la semaine difficile un jour calme (transcription « Préparez votre divorce », 31/12/2026).
+  {
+    id: "semaine-nulle", theme: "tete", q: "Je tiens, puis une grosse semaine arrive et j'arrête ?", short: "Prépare-la avant qu'elle arrive.",
+    a: "Un jour calme, écris dans ton téléphone la seule chose que tu feras quand même : une séance, tes 2 premiers exercices, et tu rentres. Le jour où tout part de travers, t'as plus rien à décider. Dans ta séance, touche « J'ai peu de temps », l'appli te dit quoi garder. La semaine d'après, tu reprends ton programme normal.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "que-du-tapis", theme: "tete", q: "Je fais que du tapis, les machines me font peur ?", short: "Commence par une machine, le tapis après.",
+    a: "Le tapis, tu sais faire, alors t'y vas en premier, et tu rentres sans avoir touché une machine. Fais l'inverse : une seule machine en arrivant, 2 séries avec un poids léger, puis ton tapis. La fois d'après, tu gardes celle-là et t'en ajoutes une. Dans ta séance, chaque exercice a ses conseils pour le geste.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
   // ── Compléments ──
   {
     id: "creatine", theme: "complements", q: "La créatine, c'est aussi pour les filles ?", short: "Oui.", him: { q: "Je prends de la créatine ?" },

@@ -89,3 +89,9 @@ test("la page et la recherche posent toutes les 2 la question du profil", () => 
   assert.match(readFileSync("app/api/library-search/route.ts", "utf8"), /questionsFor\(intake\?\.gender, eatingSafetyLevel\(eating\) === "stop"\)/);
   assert.match(readFileSync("components/client/LogbookClient.tsx", "utf8"), /!quiet && checkins\.length > 0/);
 });
+
+test("la semaine difficile se prépare avant : une seule séance, et le bouton cité existe", () => {
+  const q = MEMBER_QUESTIONS.find((x) => x.id === "semaine-nulle")!;
+  assert.match(q.a, /une séance, tes 2 premiers exercices/);
+  assert.match(readFileSync("components/client/SessionView.tsx", "utf8"), /J'ai peu de temps/);
+});

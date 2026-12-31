@@ -19,3 +19,9 @@ test("une seule question par message, et l'étape suit le lead", () => {
 test("le tout premier message tient en 150 signes", () => {
   for (const m of SETTING_STEPS.find((s) => s.id === "engager")!.messages) assert.ok(m.length <= 150, `${m.length} : ${m}`);
 });
+
+test("une douleur envoie d'abord vers un médecin ou un kiné, sans rien vendre", () => {
+  const m = SETTING_STEPS.find((s) => s.id === "sante")!.messages.find((x) => x.includes("T'as mal"))!;
+  assert.match(m, /médecin ou un kiné/);
+  assert.doesNotMatch(m, /calendly|appli|€/i);
+});
