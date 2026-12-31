@@ -38,8 +38,9 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "Salut [prénom], t'es tranquille, là ? On en a pour 15 minutes." },
         { text: "Qu'est-ce qui t'a donné envie qu'on se parle ?", why: "Sa première phrase est souvent la vraie raison. Note-la mot pour mot." },
       ] },
-      { id: "elle", label: "Elle", questions: [
+      { id: "elle", label: "Sa situation", questions: [
         { text: "Raconte-moi où t'en es en ce moment.", why: "Une question ouverte, puis tu te tais. Elle parle, toi tu notes." },
+        { text: "La dernière fois que ça a coincé, il s'est passé quoi ?", why: "« Motivation », « discipline » : ces mots sont prêts depuis des années. La dernière fois, c'est une vraie journée, et c'est là que tu vois ce qui bloque." },
         { text: "Depuis quand t'as envie que ça change ?" },
         { text: "T'as déjà essayé quoi ? Et ça s'est arrêté comment ?", why: "Sans juger ce qu'elle a fait, ni le coach d'avant." },
         { text: "D'après toi, il te faudrait quoi pour que ça marche cette fois ?", why: "Tu entends ce qu'elle croit déjà : manger moins, plus de cardio. Écoute sans la corriger. Une idée qui revient souvent devient un reel." },
@@ -89,7 +90,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { says: "De mon côté", text: "On se redit un mot dans 2 semaines, juste pour voir où t'en es ? Je note [jour].", why: "Jamais se quitter sans la date suivante. Si elle préfère pas, c'est oui aussi." },
         { text: "Je t'envoie ton plan par écrit ce soir.", why: "Et tu l'envoies ce soir, même si elle a dit non." },
       ] },
-      { id: "absente", label: "Pas venue", questions: [
+      { id: "absente", label: "Absence", questions: [
         { text: "Je t'attendais à [heure], tout va bien ? Si tu veux toujours qu'on se parle, j'ai [jour] ou [jour].", why: "À envoyer 15 minutes après l'heure. Aucun reproche." },
         { text: "Je te laisse tranquille. Le jour où tu veux ton plan, écris-moi ici et on cale une date.", why: "3 jours plus tard, et c'est le dernier." },
       ] },
@@ -114,7 +115,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { text: "C'est un vrai budget, je préfère te le dire simplement. C'est [prix].", why: "Puis tu te tais, 8 secondes au moins. Jamais « juste », jamais de calcul par jour." },
         { text: "T'en penses quoi ?" },
       ] },
-      { id: "hesite", label: "Elle hésite", questions: [
+      { id: "hesite", label: "Ça hésite", questions: [
         { says: "C'est trop cher", text: "C'est le budget, ou tu te demandes si ça va marcher pour toi ?", why: "Un budget et un doute ne se répondent pas pareil. Plusieurs fois : oui si c'est le budget, jamais pour cacher un doute." },
         { says: "Tu peux me faire un prix ?", text: "Non, c'est le même prix pour tout le monde. On peut l'étaler, ou tu démarres de ton côté avec ton plan et on en reparle quand tu veux.", why: "La même chose moins cher, et elle se demande ce que valait le premier prix." },
         { says: "Je dois réfléchir", text: "Bien sûr. À quoi, exactement ? Je peux peut-être t'aider à y voir clair.", why: "Si elle veut quand même attendre, on dit oui, on fixe un jour ensemble et tu envoies le récap. Jamais de faux délai, jamais de place limitée inventée." },
@@ -131,7 +132,7 @@ export const CALL_SCRIPTS: CallScript[] = [
         { says: "Oui, mais…", text: "À part ça, il y a autre chose qui te retient ?", why: "Une seule fois, quelle que soit l'hésitation. Le vrai doute vient souvent en 2e." },
         { says: "Ça comprend la diète ?", text: "Oui. Une autre question ?", why: "Une question n'est pas une objection : une phrase, puis tu reviens à sa décision." },
       ] },
-      { id: "oui", label: "Elle dit oui", questions: [
+      { id: "oui", label: "C'est oui", questions: [
         { text: "Bravo. On cale ton appel d'onboarding maintenant : [jour] ou [jour] ?", why: "Avant de raccrocher, et dans les 7 jours. Sa banque peut demander un code : reste avec elle jusqu'au bout du paiement." },
         { text: "Ça demande du travail et ça vient avec le temps, pas en 2 semaines. Écris-moi le jour où tu sens la première vraie différence." },
         { text: "Tu connais quelqu'un qui voudrait s'y mettre aussi ?", why: "Une fois, sans insister. Tu redemandes à la fin du premier mois." },

@@ -2439,7 +2439,7 @@ html[data-theme="claire"], html[data-theme="douce"] { --hue-kcal: #d9573f; --hue
 .ep-line-more { flex-shrink: 0; width: 40px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--ep-muted); cursor: pointer; }
 .ep-line-more:active { scale: 0.92; }
 @media (hover: hover) { .ep-line-more:hover { background: var(--ep-field); color: var(--ep-strong); } }
-.ep-call li > .ep-line-more { margin: 7px -10px 0 0; }
+.ep-call li > .ep-line-more { margin: 7px 6px 0 0; }
 .ep-call section > .ep-chips { margin-top: 10px; }
 .ep-chip > svg { vertical-align: -3px; }
 .ep-copyline { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; border-radius: 20px 20px 20px 6px; background: var(--ep-s2); color: var(--ep-ink); font: inherit; font-size: 16px; line-height: 1.42; text-align: left; cursor: pointer; transition: background-color 0.2s, scale 0.22s var(--ep-ease-out); }
@@ -3424,6 +3424,8 @@ input.ep-title-input.ep-title-input { margin-top: 20px; font-size: 25px !importa
 .ep-group[data-watch] .ep-pill-btn { border: 0; cursor: pointer; min-height: 40px; }
 .ep-client-page .ep-stack > .ep-figures { margin-block: 14px 6px; }
 .ep-sec-head > :is(a, button):has(> svg:only-child) { align-self: center; padding: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -12px -12px 0; }
+/* Un rond se voit : il s'aligne sur le bord de la carte et ne touche pas la liste. */
+.ep-sec-head > .ep-round-btn:has(> svg:only-child) { margin: -8px 0 -4px; }
 .ep-days-grid { display: grid; gap: 28px 40px; }
 @media (min-width: 1000px) { .ep-days-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ep-log-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 6px 0 18px; }
