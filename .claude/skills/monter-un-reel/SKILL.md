@@ -151,7 +151,34 @@ Autres motions en couleur, avec les autocollants d'`objets/` (`objet=mot dit`) :
 - **Le son suit l'objet** : clic ou pop pour un texte qui surgit, souffle pour un mouvement, clavier pour des mots tapés, feutre pour un trait à la main, déclencheur pour une photo, montée de 1 s qui s'arrête pile sur une rupture. Déjà branché dans chaque format.
 - **Les 4 premières secondes portent le plus de travail**, ensuite ça se calme : chez Marvin Ndiaye, tout le reste n'est que des sous-titres. L'accroche est surlignée toute seule à 0,2 s.
 - **Le mouvement, mesuré image par image** : un mot apparaît en 2 ou 3 images (0,1 s), flou dans le sens où il va, en montant de 70 à 95 px ; puis il continue de se poser tout doucement pendant 1 à 2 s. Jamais de gros rebond, jamais d'arrêt net. Le petit mot d'abord, le grand 0,1 s après, l'objet ensuite. C'est `pose()` et `file()` dans `serie/outils.py` : tout nouveau dessin s'en sert.
-- **Pas repris, exprès** : l'image réduite dans un cadre, le noir et blanc, le mot derrière la tête (détourage déjà refusé), les faux articles et faux messages, les néons, le jaune à la place de notre orange.
+- **Pas repris, exprès** : l'image réduite dans un cadre, le noir et blanc, les faux articles et faux messages, les néons, le jaune à la place de notre orange.
+
+### L'identité EP Coaching (31/12/2026, 9 références mesurées image par image)
+
+Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunner, Kallaway, Marvin Ndiaye, Charlie Cuning, et un créateur en voiture sur 10 principes de motion design. Leur point commun est devenu notre signature : **un gras très serré + 1 mot en italique à empattements** dans les titres, les cartes et les pages. Les sous-titres, eux, ne changent pas. Tout est dans `serie/scenes_identite.py`.
+
+| Il dit | Format |
+|---|---|
+| « 3 choses », « 5 erreurs » : le fil de tout le reel | `@programme 3 *idées \| flamme:manger et dépenser=déjà \| courses:tes aliments=- \| agenda:un plan=-` : la liste s'allume à gauche, la carte montre le point à droite. On la remet à chaque point : `=ok` déjà vu, `=-` pas encore dit. Elle garde la même place tout le reel. À la place d'un objet : `compte 5>1`, `coches 3`, `jauge 80`, `courbe` |
+| on passe au point suivant, on nomme une chose | `@fiche 3e chose / Plan alimentaire / mais *adapté \| agenda` : carte blanche penchée, posée vide puis remplie |
+| oui, non, à garder, à jeter | `@pastilles -frustré=frustré \| +bon=bon` (`-` barrée, `+` validée, rien : simple étiquette) |
+| 3 ou 4 exemples à la suite | `@creme à *découvrir \| pain:tes textures=textures \| …` : page crème plein écran, autocollants et étiquettes. 3 à 5 s, 1 par reel, 2 au plus. Il lui faut 1 s après le dernier mot |
+| les étapes d'une routine | `@feuillet sur la *journée \| tu manges=manges \| …` : papier déchiré, la ligne en cours surlignée |
+| la phrase à retenir, l'appel de fin | `@vogue ne pas te figer / sur une diète / *fixe` : gras blanc et italique crème qui se chevauchent |
+| 3 mots forts qui se suivent | `@empile classe=classe \| cultivée=cultivée` |
+
+`@creme`, `@feuillet`, `@vogue` et `@empile` remplacent le sous-titre pendant qu'ils sont là : y mettre ses mots à lui. 1 mot en italique par titre, pas 2.
+
+**Derrière la tête** (`@fiche`, `@vogue`, filmé de près seulement) : le dessin touche à peine la pointe des cheveux. Regarder ce bord sur une vraie image avant d'envoyer : si le détourage se voit, prendre `@chapitre` ou `@compose`. Assis, le moteur pose tout seul le dessin sur le buste.
+
+**Les 10 principes, et où ils sont dans le moteur** :
+1. Étirer puis écraser : `saute()`, tiré de la vitesse réelle de l'objet. 2. Anticiper : un petit recul avant de partir (`jauge`). 3. Jamais de vitesse constante : `pose()`, `souple()`. 4. Inertie : l'étiquette arrive 0,13 s après l'objet, monte trop haut, retombe. 5. Décaler : 1 seul élément à la fois. 6. Répondre vite : le dessin est là moins de 0,4 s après le mot. 7. Gros et proche de son visage. 8. Peu de choix : 4 éléments au plus. 9. 1 seul élément en couleur, celui dont il parle. 10. Soigner le moment fort et la fin : on revoit surtout ces 2 là.
+
+Chaque mouvement a son bruit, calé sur le contact. Le dernier élément reste au moins 1 s à l'écran (`tenue()`).
+
+**Outils en plus** (`installer.sh`, MIT) : skills `video-use` (règles de coupe et de rythme) et `manim-video`, avec Manim dans `~/.cache/ep-montage/manim/bin/python -m manim -t` (fond transparent) pour une courbe ou un schéma que le moteur ne sait pas faire. HyperFrames et Remotion sont déjà là en skills.
+
+**Vu, pas repris** : réduire son image dans un cadre, les logos et articles de presse, les captures de statistiques, les sous-titres 1 mot à la fois.
 
 Au trait fin (`@peau`, `@volume`, `@taches`, `@rare`) : seulement sur un buste sombre, jamais au-dessus de sa tête, on ne les voit pas.
 

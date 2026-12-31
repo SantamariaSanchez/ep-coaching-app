@@ -41,9 +41,10 @@ from scenes_fins import FORMATS as FINES  # noqa: E402
 from scenes_idees import FORMATS as IDEES  # noqa: E402
 from scenes_motion import FORMATS as MOTION  # noqa: E402
 from scenes_reference import FORMATS as REFERENCE  # noqa: E402
+from scenes_identite import FORMATS as IDENTITE  # noqa: E402
 from legendes import NOMS as LEGENDES, Legendes  # noqa: E402
 
-FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE}
+FORMATS = {**EPURES, **STUDIO, **CARTES, **TEXTURES, **TRAITS, **DIRECTS, **FINES, **IDEES, **MOTION, **REFERENCE, **IDENTITE}
 CADRES = {"coupe", "fenetre", "carte"}  # l'écran change : coupe franche, pas d'étiquette, il descend plus bas
 
 MODELES = pathlib.Path.home() / ".cache/ep-montage/modeles"
@@ -173,6 +174,7 @@ class Reel:
             if s["nom"] not in FORMATS:
                 raise SystemExit(f"Ligne {s['ligne']} : format inconnu @{s['nom']}. Au choix : {', '.join(FORMATS)}")
             s["z"], s["dossier"] = min(s["z"], self.d + 1), pathlib.Path(v).parent
+            s["assis"] = float(np.median(self.vis["menton"])) < 1000
             s.update(FORMATS[s["nom"]](s, self.acc, lambda t, s=s: self.appui(t, s)))
         self.scenes = scenes
         self.reperes()
@@ -266,7 +268,9 @@ class Reel:
             return 1600, .8
         if "perche" not in s:
             v = self.vis["haut"]
-            place = min(np.interp(q * 2, range(len(v)), v) for q in np.arange(max(0, s["a"]), min(self.d, s["z"]) + .25, .25)) - 70
+            # `stable` : une scène qui revient (la liste) garde la même place et la même taille tout le reel.
+            tours = [x for x in self.scenes if x["nom"] == s["nom"]] if s.get("stable") else [s]
+            place = min(np.interp(q * 2, range(len(v)), v) for x in tours for q in np.arange(max(0, x["a"]), min(self.d, x["z"]) + .25, .25)) - 70
             h = s.get("h", 420)
             k = borne(place / h, .72, 1.1 if h == 420 else 1.)
             s["perche"] = (max(75 + place / 2, 80 + h * .48 * k), k)

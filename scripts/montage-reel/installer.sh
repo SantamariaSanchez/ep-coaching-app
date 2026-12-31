@@ -61,8 +61,22 @@ skills() {
   git clone -q --depth 1 https://github.com/mankidev/antialgorithm "$t/anti" && { [ -e "$s/antialgorithm" ] || { q="$(dirname "$(find "$t/anti" -name SKILL.md | head -1)")"; cp -r "$q" "$s/antialgorithm"; rm -rf "$s/antialgorithm/.git"; }; }
   rm -rf "$t"
 }
+outils() {
+  # Les 4 dépôts cités dans la vidéo d'ariane.gif (31/12/2026). HyperFrames et Remotion sont déjà là en skills ; restent video-use (MIT) et Manim (MIT).
+  # video-use sert de guide (règles de coupe et de rythme) : sa transcription demande une clé payante, la nôtre suffit.
+  local s="$HOME/.claude/skills" v="$C/video-use" commit=43cfc56
+  mkdir -p "$s"
+  [ -f "$v/SKILL.md" ] || { git clone -q https://github.com/browser-use/video-use "$v" && git -C "$v" checkout -q "$commit"; }
+  [ -e "$s/video-use" ] || ln -s "$v" "$s/video-use"
+  [ -e "$s/manim-video" ] || ln -s "$v/skills/manim-video" "$s/manim-video"
+  # Manim dans son propre environnement : il ne touche pas aux versions du moteur.
+  "$C/manim/bin/python" -c "import manim" 2>/dev/null && return
+  { apt-get install -y -qq libpango1.0-dev || { apt-get update -qq && apt-get install -y -qq libpango1.0-dev; }; } >/dev/null 2>&1
+  [ -x "$C/manim/bin/python" ] || python3 -m venv "$C/manim"
+  "$C/manim/bin/python" -m pip -q install "manim==0.22.1"
+}
 [ "${1:-}" = musique ] && { musique; echo "PRET"; exit; }
-venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!; son & f=$!; skills & g=$!
-wait $a; wait $b; wait $c; wait $d; wait $e; wait $f; wait $g || echo "skills en plus : non installés, sans gravité"
+venv & a=$!; voix & b=$!; images & c=$!; web & d=$!; francais & e=$!; son & f=$!; skills & g=$!; outils & h=$!
+wait $a; wait $b; wait $c; wait $d; wait $e; wait $f; wait $g || echo "skills en plus : non installés, sans gravité"; wait $h || echo "video-use ou Manim : non installé, sans gravité"
 [ -d "$ICI/../../node_modules/playwright" ] || (cd "$ICI/../.." && npm ci --ignore-scripts --no-audit --no-fund >/dev/null)
 echo "PRET"
