@@ -15,3 +15,7 @@ test("une seule question par message, et l'étape suit le lead", () => {
   const ids = SETTING_STEPS.map((s) => s.id);
   for (const st of [null, "nouveau", "contacte", "interesse", "etape_perso"]) assert.ok(ids.includes(stepForStatus(st)));
 });
+
+test("le tout premier message tient en 150 signes", () => {
+  for (const m of SETTING_STEPS.find((s) => s.id === "engager")!.messages) assert.ok(m.length <= 150, `${m.length} : ${m}`);
+});

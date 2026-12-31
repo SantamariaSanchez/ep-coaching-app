@@ -24,7 +24,9 @@ export const SETTING_STEPS: SettingStep[] = [
     messages: [
       "[prénom] !",
       "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou tu t'entraînes déjà souvent en ce moment ?",
-      "Merci pour ton commentaire. C'est quoi le truc que t'aimerais voir changer en premier ?",
+      "Merci pour ton commentaire. C'est quoi qui t'a parlé là-dedans ?",
+      "J'ai vu que [ce que t'as remarqué sur son profil]. Ça fait longtemps ?",
+      "C'est quoi le truc que t'aimerais voir changer en premier ?",
       "C'est plutôt la prise de muscle ou la perte de gras qui t'intéresse ?",
     ],
   },
@@ -35,6 +37,10 @@ export const SETTING_STEPS: SettingStep[] = [
       "T'as déjà essayé quoi jusqu'ici ?",
       "C'est super fréquent, et c'est presque jamais une question de volonté. Tu dirais que tu reprends après combien de temps en général ?",
       "Et pourquoi maintenant, il s'est passé un truc ?",
+      "Ça fait combien de temps que t'as ça dans la tête ?",
+      // La vidéo conseille « des questions qui font mal ». On garde la mesure
+      // (dans 1 an), on enlève le mal : la même question, une fois que c'est réglé.
+      "Imagine, dans 1 an c'est réglé. Tu fais quoi, que tu fais pas aujourd'hui ?",
       "Si un pote te racontait la même semaine que la tienne, tu lui dirais de faire quoi ?",
       "T'as combien de temps dans ta semaine, en vrai ?",
       "T'as une blessure ou un truc de santé que je dois savoir ?",
@@ -48,6 +54,7 @@ export const SETTING_STEPS: SettingStep[] = [
       "Tu veux un coup de main ?",
       "Le conseil est bon, il reste à le caler sur ta semaine. Tu t'entraînes quels jours ?",
       "Si je résume : tu veux [objectif], tu t'entraînes déjà un peu, et ce qui bloque c'est surtout [blocage]. C'est ça ?",
+      "Y'a 3 façons de faire. Avec des vidéos, c'est toi qui tries. Avec l'appli, ta séance est prête et tu notes. Avec moi, je regarde chaque semaine et je corrige. Tu te vois où ?",
       "Ça se règle, mais pas en 2 messages. Le plus simple, c'est qu'on en parle au téléphone. On regarde où t'en es et par quoi commencer. Ça te dit ?",
     ],
   },
@@ -75,6 +82,7 @@ export const SETTING_STEPS: SettingStep[] = [
     id: "reserver",
     label: "Réserver",
     messages: [
+      "Demain, t'es plutôt tranquille le midi ou le soir ?",
       `Parfait. Voilà mon agenda, prends le créneau qui t'arrange : ${SETTING_BOOKING_LINK}`,
       "Dis-moi juste quand c'est fait, j'ai une dernière question à te poser avant l'appel.",
       "C'est quoi la chose que t'aimerais avoir réglée en raccrochant ?",
