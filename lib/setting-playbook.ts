@@ -10,7 +10,7 @@ export interface SettingStep {
   id: string;
   label: string;
   messages: string[];
-  /** Ce qu'elle vient d'écrire, message par message (étape « Elle demande »). */
+  /** Ce qu'elle vient d'écrire, message par message (étape « On te demande »). */
   says?: string[];
 }
 
@@ -23,8 +23,8 @@ export const SETTING_STEPS: SettingStep[] = [
     label: "Engager",
     messages: [
       "[prénom] !",
-      "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou t'es déjà régulière en ce moment ?",
-      "Merci pour ton commentaire. C'est quoi ton objectif principal en ce moment ?",
+      "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou tu t'entraînes déjà souvent en ce moment ?",
+      "Merci pour ton commentaire. C'est quoi le truc que t'aimerais voir changer en premier ?",
       "C'est plutôt la prise de muscle ou la perte de gras qui t'intéresse ?",
     ],
   },
@@ -54,7 +54,7 @@ export const SETTING_STEPS: SettingStep[] = [
     // Ce qui revient avant même l'appel. On répond pour de vrai, on ne « casse »
     // rien : si c'est non, c'est non.
     id: "demande",
-    label: "Elle demande",
+    label: "On te demande",
     says: ["C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour"],
     messages: [
       `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
@@ -63,7 +63,7 @@ export const SETTING_STEPS: SettingStep[] = [
       "C'était quoi, le dernier truc que t'as essayé, et ça a lâché à quel moment ?",
       "C'est plutôt les gens, ou pas savoir quelle machine prendre ?",
       `Je comprends que tu te méfies. Regarde mes vidéos, essaie l'appli ${FREE_TIER_DAYS} jours sans mettre ta carte, et on s'appelle seulement si t'en as envie.`,
-      "Oui. Je démarre, tu serais une de mes premières, et c'est moi qui te réponds, personne d'autre.",
+      "Oui. Je démarre, tu ferais partie des premières personnes que j'accompagne, et c'est moi qui te réponds, personne d'autre.",
       "Qui t'a dit ça, quelqu'un qui s'entraîne ? Raconte-moi, et je te dis franchement ce que j'en pense.",
       "Oui. Y'a des choses que je vis pas, alors je te pose la question au lieu de deviner. Et si tu te sens mieux avec une femme, je le comprends, t'as pas à te justifier.",
       "C'est normal qu'ils se posent des questions, ils me connaissent pas. Montre-leur mes vidéos, et s'ils veulent, ils peuvent être là pendant l'appel. Après, c'est toi qui décides.",
