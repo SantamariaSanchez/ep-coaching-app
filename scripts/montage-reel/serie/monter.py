@@ -5,6 +5,7 @@
     $P monter.py planche video.mp4                        24 images du reel fini sur une seule planche : video.planche.jpg
     $P monter.py rendre video.mp4 [video2.mp4 ...]        le ou les reels finis : video.monte.mp4
     $P monter.py son video.mp4 [...]                      refait seulement la bande son d'un reel monté (5 secondes)
+    $P monter.py refaire video.mp4 122 136                refait seulement ce passage (secondes) d'un reel monté, le reste est recollé tel quel
     $P monter.py clip nom fichier.mp4|adresse "consigne"   range un clip IA dans la réserve, prêt pour « @ia nom » (voir IA.md)
     $P monter.py broll nom fichier.mp4 [debut fin]        range une vraie image filmée, prête pour « @broll nom »
 
@@ -911,6 +912,37 @@ def rendre(v):
     print(f"{c['monte']}  {r.d:.1f} s de vidéo, {len(r.sons)} bruitages, monté en {time.time() - t0:.0f} s")
 
 
+def refaire(v, a, b):
+    """Refait de a à b secondes dans un reel déjà monté : la fiche a changé à cet endroit seulement. Le reste est recollé tel quel, sans être réencodé."""
+    t0, c = time.time(), chemins(v)
+    r, m = Reel(v), str(c["monte"])
+    N = round(r.d * FPS)
+    q = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-skip_frame", "nokey", "-show_entries", "frame=pts_time", "-of", "csv=p=0", m], capture_output=True, text=True, check=True).stdout.split()
+    cles = [round(float(x.strip(",")) * FPS) for x in q]
+    de, fin = max(x for x in cles if x <= a * FPS), min([x for x in cles if x >= b * FPS] + [N])
+    c["tmp"].mkdir(exist_ok=True)
+    k = os.cpu_count() or 4
+    pas = [de + round((fin - de) * i / k) for i in range(k + 1)]
+    with ProcessPoolExecutor(k) as e:
+        l = list(e.map(morceau, [(v, i, pas[i], pas[i + 1] - pas[i]) for i in range(k)]))
+    bornes = [x for x in (de, fin) if 0 < x < N]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", m, "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_times", ",".join(f"{(x - .5) / FPS:.4f}" for x in bornes), "-reset_timestamps", "1", str(c["tmp"] / "g%d.mp4")], check=True)
+    g = [str(c["tmp"] / f"g{i}.mp4") for i in range(len(bornes) + 1)]
+    suite = ([g[0]] if de else []) + l + ([g[-1]] if fin < N else [])
+    (c["tmp"] / "l.txt").write_text("".join(f"file '{pathlib.Path(x).resolve()}'\n" for x in suite))
+    img, neuf = c["tmp"] / "image.mp4", c["monte"].with_suffix(".neuf.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(c["tmp"] / "l.txt"), "-i", str(v), "-map", "0:v", "-map", "1:a", "-c", "copy", str(img)], check=True)
+    import bande_son
+    bande_son.poser(str(v), r.sons, r.mots, r.regl, str(neuf), str(img))
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", str(neuf)], capture_output=True, text=True).stdout.strip().strip(","))
+    assert abs(n - N) <= 1, f"{n} images au lieu de {N}"
+    neuf.replace(c["monte"])
+    for x in c["tmp"].iterdir():
+        x.unlink()
+    c["tmp"].rmdir()
+    print(f"{c['monte']}  refait de {de / FPS:.1f} à {fin / FPS:.1f} s en {time.time() - t0:.0f} s")
+
+
 def rythme(r):
     """Les références changent d'image toutes les 1 à 2 secondes et jamais 2 fois de suite de mise en page. Ce qui s'en écarte s'affiche avant le rendu."""
     fait, t = [], 0.
@@ -1049,6 +1081,8 @@ if __name__ == "__main__":
     elif quoi == "son" and l:
         for v in l:
             son(v)
+    elif quoi == "refaire" and len(l) == 3:
+        refaire(l[0], float(l[1]), float(l[2]))
     elif quoi == "rendre" and l:
         rates = 0
         for v in l:

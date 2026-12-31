@@ -179,7 +179,7 @@ Sources : ariane.gif, markynv, bae_leyjohnson, joanna.stoffregen, itsmariahbrunn
 | l'amplitude, la technique | `amplitude` |
 | le dossier, la position des pieds, l'écartement | `dossier`, `pieds`, `pieds ecart` |
 | trop petite pour la machine | `cale une plaque` (2e déclencheur : la plaque arrive) |
-| un nombre dit à l'oral | `compte 60 > 120 g`, `compte 0 > 100 %` |
+| un nombre dit à l'oral | `compte 0 > 100 %` ; un calcul : `compte x2 > 120 g:les *protéines=x2,120g` (« x2 », puis le résultat au mot dit). Jamais « 0 g » qui attend pendant qu'il explique |
 | une machine, un mouvement guidé | `trajet` |
 | plus, moins, autant que | `barres a > b`, `barres a < b`, `barres a ~ b` |
 | ça stagne, puis ce qui débloque | `plafond la maison > la salle` (2e déclencheur : la ligne casse le plafond) |
@@ -200,6 +200,8 @@ Comparés aux références, nos reels avaient toujours la même petite carte bla
 | 1 à 4 choses expliquées à la suite, une comparaison | `@duplex disques:ton *volume=volume \| semaine 5:la *fréquence=fréquence` : écran coupé, la page descend en haut, son visage glisse dessous, les cartes se remplacent au mot dit |
 | 2 à 4 choses qu'il nomme vite | `@autour courbe yoyo:la fatigue=fatigue \| escalier:l'intensité=intensité` : tuiles numérotées qui sortent de derrière lui, de chaque côté de la tête |
 | une phrase courte à retenir | `@affiche même volume // *mêmes / résultats` : le haut derrière ses cheveux, le bas en très grand sur le buste. Remplace le sous-titre : 1 à 3 s. Jamais d'apostrophe en tête d'un mot `*` |
+
+**1 seul passage à corriger dans un reel déjà rendu** : changer la fiche à cet endroit, puis `monter.py refaire video.mp4 122 136` (secondes). Seul ce passage est rendu, le reste est recollé tel quel, la bande son est refaite. Garder le même nombre de scènes.
 
 Couleur des cartes : elle tourne toute seule (blanc, noir, couleur du reel). En écran coupé, son image est seulement déplacée vers le bas, jamais retouchée ni zoomée.
 

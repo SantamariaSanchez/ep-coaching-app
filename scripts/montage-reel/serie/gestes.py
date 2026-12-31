@@ -318,7 +318,7 @@ def matieres(c, arg, u, acc, a, E):
         c.translate((i - 1) * 152, 0)
         c.scale(k, k)
         c.clipRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(-66, -84, 132, 168), 30, 30), True)
-        c.drawColor(teinte((acc, NOIR_, "#F0D9B5")[i], a))
+        c.drawColor(teinte((acc, "#3B3B47" if NOIR_ in _T else NOIR_, "#F0D9B5")[i], a))
         q = pinceau((NOIR_, "#FFFFFE", acc)[i], a * .9, 9)
         gl = v * 26  # la matière continue de défiler doucement
         for j in range(-1, 9):
@@ -381,12 +381,20 @@ def compte(c, arg, u, acc, a, E):
     arg, _, unite = arg.strip().rpartition(" ") if arg.strip()[-1] in "%gk" else (arg, "", "")
     pc = unite == "%"
     suite = " " + unite if unite else ""
-    de, fin = [float(x.replace(",", ".")) for x in arg.split(">")]
+    fois = arg.split(">")[0].strip() if arg.strip()[0] == "x" else ""  # « x2 > 120 g » : le calcul d'abord, le résultat au mot dit
+    de, fin = [float(x.replace(",", ".")) for x in (arg.replace(fois, "0", 1) if fois else arg).split(">")]
     n, t0 = int(abs(fin - de)) or 1, E[1] if len(E) > 1 else .15
     if n > 12:  # un grand nombre défile d'un trait, une barre le suit
         z = vite((u - t0) / .9)
         v = de + (fin - de) * z
         t = f"{v:.0f}" + suite
+        if fois:
+            q = 1 - doux((u - t0) / .25)
+            if q > .01:
+                ecrire(c, fois, 0, 74 - (1 - q) * 60, 235, "titre", acc, a * q, ombre=0)
+            a *= 1 - q
+            if a < .01:
+                return
         k = 1 + .06 * math.sin(borne((u - t0 - .55) / .3) * math.pi)
         c.save()
         c.translate(0, 30)
