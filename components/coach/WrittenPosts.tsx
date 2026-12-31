@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, CircleCheck, Copy, FolderPlus, MoreHorizontal, Pencil, Search, Send, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/I18nProvider";
-import { useToast } from "@/components/ui/ConfirmDialogProvider";
+import { useToast, type ToastOptions } from "@/components/ui/ConfirmDialogProvider";
 import { useHoldMenu } from "@/components/ui/useHoldMenu";
 import CopyButton from "@/components/ui/CopyButton";
 import SwipeRow from "@/components/ui/SwipeRow";
 import LiveText from "@/components/coach/LiveText";
-import { networkName, sendToNetwork } from "@/lib/post-to";
+import { networkName, ownComment, sendToNetwork } from "@/lib/post-to";
 import Sheet from "@/components/ui/Sheet";
 import { safeAction } from "@/lib/safe-action";
 import { frenchSpaces } from "@/lib/i18n";
@@ -104,10 +104,16 @@ export default function WrittenPosts({ initialPosts, studio, onStudio, onManageC
   /** Copie, ouvre le réseau, range : un seul geste (lib/post-to.ts). */
   function send(p: CoachScript) {
     sendToNetwork(p.platform, mainText(p));
-    publish([p], `${t("Copié")}. ${networkName(p.platform)}`);
+    const comment = ownComment(p);
+    if (!comment) return publish([p], `${t("Copié")}. ${networkName(p.platform)}`);
+    // Il revient de LinkedIn : le commentaire l'attend, à copier d'un toucher.
+    publish([p], t("Publie, puis colle ton commentaire dessous."), {
+      stay: true, actionLabel: t("Copier"),
+      onAction: () => void navigator.clipboard?.writeText(comment).catch(() => {}),
+    });
   }
 
-  function publish(items: CoachScript[], said?: string) {
+  function publish(items: CoachScript[], said?: string, options?: ToastOptions) {
     setStatus(items.map((p) => p.id), "publie");
     for (const p of items) count(p.platform, 1);
     setPicked(null);
@@ -121,7 +127,7 @@ export default function WrittenPosts({ initialPosts, studio, onStudio, onManageC
         return;
       }
       onBin(items.map(postedItem));
-      toast(said ?? t("Posté, il part à la corbeille."), { onAction: () => items.forEach(reopen) });
+      toast(said ?? t("Posté, il part à la corbeille."), options ?? { onAction: () => items.forEach(reopen) });
     });
   }
 
@@ -262,6 +268,7 @@ function PostSheet({ post, platform, editAtOpen, onClose, onPublished, onMenu, o
   const content = (post.content ?? "").trim();
   const caption = (post.instagram_caption ?? "").trim();
   const isText = f.shape === "texte";
+  const comment = ownComment(post);
   const [editing, setEditing] = useState(editAtOpen);
   // Seul ce qui bloquerait la publication se montre.
   const problems = checkWrittenPost({ platform: post.platform, content_format: post.content_format, content: post.content, instagram_caption: post.instagram_caption }).filter((c) => c.level === "erreur");
@@ -292,6 +299,12 @@ function PostSheet({ post, platform, editAtOpen, onClose, onPublished, onMenu, o
           {platform.hasCaption && caption && <p>{caption}</p>}
           {isText ? <p>{content}</p> : <ScriptBody formatId={formatId} content={content} />}
         </div>
+      )}
+      {comment && !editing && (
+        <section className="ep-sec">
+          <div className="ep-sec-head"><h2>{t("Ton commentaire dessous")}</h2><CopyButton text={comment} variant="round" label="Copier" /></div>
+          <div className="ep-post-text"><p>{comment}</p></div>
+        </section>
       )}
       {platform.hasCaption && !editing && content && <CopyButton text={content} label={f.shape === "slides" ? "Copier les slides" : "Copier le visuel"} />}
     </Sheet>

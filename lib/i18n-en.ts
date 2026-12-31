@@ -9,6 +9,8 @@ export const EN: Record<string, string> = {
   "Mes catégories": "My categories",
   "Quand t'as filmé, glisse le script vers la droite. Il arrive ici, prêt à poster.": "Once it's filmed, swipe the script to the right. It lands here, ready to post.",
   "Posté, il part à la corbeille.": "Posted, it goes to the bin.",
+  "Publie, puis colle ton commentaire dessous.": "Post it, then paste your comment underneath.",
+  "Ton commentaire dessous": "Your comment underneath",
   "posté": "posted",
   "Rangé dans « Tournés ».": "Moved to “Filmed”.",
   "Rechercher un post": "Search a post",
