@@ -26,6 +26,16 @@ export async function applyLighterProgram(sessions: number): Promise<{ error?: s
   return swapProgram(own, program.id, buildLighterProgram(program, sessions));
 }
 
+/** Elle passe cet exercice à chaque fois : il part du programme, « Annuler » le remet. */
+export async function dropExercise(name: string): Promise<{ error?: string; previousId?: string }> {
+  const own = await guardOwnProgram();
+  if ("error" in own) return own;
+  const program = await getActiveProgram(own.userId, { includeCoachNotes: true, raw: true });
+  if (!program) return { error: "Aucun programme actif." };
+  const input = typeof name === "string" ? withoutExercises(program, [name]) : null;
+  return input ? swapProgram(own, program.id, input) : { error: "Garde au moins un exercice." };
+}
+
 const zonesFrom = (raw: unknown) => PAIN_ZONE_KEYS.filter((z): z is PainZone => Array.isArray(raw) && raw.includes(z));
 
 async function savePain(userId: string, zones: PainZone[]): Promise<boolean> {
