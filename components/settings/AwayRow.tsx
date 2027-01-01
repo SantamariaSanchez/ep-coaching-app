@@ -38,7 +38,7 @@ export default function AwayRow({ initial, today }: { initial: string | null; to
     <PickRow
       icon={Luggage}
       title={t("Je pars")}
-      hint={t("Vacances, déplacement : aucun rappel jusqu'à ton retour")}
+      hint={t("Vacances, déménagement, gros mois : aucun rappel jusqu'à ton retour")}
       side={until ? day(until) : ""}
       value={until ? daysBetweenDateStr(today, until) : undefined}
       options={[

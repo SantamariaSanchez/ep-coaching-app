@@ -206,6 +206,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     a: "Une mauvaise nuit, pas assez mangé ou moins de repos que d'habitude, et ton poids normal paraît plus lourd. Tu mets moins lourd ce jour-là, tu gardes ta technique, et c'est tout. Si ça dure depuis plusieurs semaines, regarde ton sommeil et ce que tu manges.",
   },
   {
+    id: "metier-physique", theme: "salle", q: "Je porte toute la journée au travail, la salle me sert à quoi ?", short: "À choisir ce que tu travailles.",
+    a: "Ton métier te fait faire toujours les mêmes gestes. À la salle, tu prends ceux qu'il te fait jamais faire, tu t'assois, et tu montes un peu avec le temps. 2 séances par semaine suffisent, les jours où tu portes moins. Une douleur au travail, montre-la d'abord à un médecin ou à un kiné.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "vacances", theme: "salle", q: "Je pars en vacances, je fais quoi ?", short: "Tu profites.",
     a: "2 semaines sans salle, tu perds très peu. Marche si t'en as envie, et garde une séance si tu trouves une salle. Dans les réglages, touche « Je pars » : aucun rappel jusqu'à ton retour. Tu reprends un peu plus léger, et c'est tout.",
     link: { path: "parametres#notifications", label: "Dire que je pars" },
@@ -384,6 +389,12 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "semaine-nulle", theme: "tete", q: "Je tiens, puis une grosse semaine arrive et j'arrête ?", short: "Prépare-la avant qu'elle arrive.",
     a: "Un jour calme, écris dans ton téléphone la seule chose que tu feras quand même : une séance, tes 2 premiers exercices, et tu rentres. Le jour où tout part de travers, t'as plus rien à décider. Dans ta séance, touche « J'ai peu de temps », l'appli te dit quoi garder. La semaine d'après, tu reprends ton programme normal.",
     link: { path: "program", label: "Voir ma séance" },
+  },
+  // « On a fermé proprement » : une pause choisie, avec une date, fait revenir (transcription, 01/01/2027).
+  {
+    id: "pause-choisie", theme: "tete", q: "Je vais devoir arrêter quelques semaines ?", short: "Alors choisis ton retour maintenant.",
+    a: "Un déménagement, des examens, un gros mois au travail : tu le sais déjà, alors décide-le. À ta dernière séance, note bien tes charges. Puis touche « Je pars » et choisis ta date : aucun rappel jusque-là. Tu perds peu, et tu reprends un peu plus léger.",
+    link: { path: "parametres#notifications", label: "Choisir ma date" },
   },
   {
     id: "que-du-tapis", theme: "tete", q: "Je fais que du tapis, les machines me font peur ?", short: "Commence par une machine, le tapis après.",
