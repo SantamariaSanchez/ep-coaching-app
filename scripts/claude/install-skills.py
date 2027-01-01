@@ -14,7 +14,7 @@ Vibha-Ramprakash/claude-video-effects mimurchison/claude-chief-of-staff wheresry
 HaydenLundin/marketing-psychology mvanhorn/last30days-skill Panniantong/agent-reach
 lemomo-ai/lemo-opuscar dietrichgebert/ponytail NVIDIA/SkillSpector mankidev/antialgorithm
 heydamir/unslop Melvynx/video-agent-skills Melvynx/shared-skills coreyhaines31/marketingskills
-mattpocock/skills""".split()
+mattpocock/skills atomcut/soundexpert Leonxlnx/earshot""".split()
 
 # Catalogues trop gros : on ne garde que ce qui sert au business (contenu, vidéo, design, vente).
 ALLOW = {

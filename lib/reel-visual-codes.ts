@@ -1,8 +1,8 @@
 import { REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 
 /**
- * Codes visuels d'un reel, relevés sur les 20 captures données par Emmanuel
- * comme références de « ce à quoi ressemble un bon contenu » (22/12/2026).
+ * Codes visuels d'un reel, relevés sur les captures données par Emmanuel
+ * comme références de « ce à quoi ressemble un bon contenu » (22 et 24/12/2026).
  * C'est son choix de direction visuelle, pas une preuve que ces codes font
  * des vues : à juger sur les stats de ses propres reels.
  * Source unique : guide de format du Studio, mode tournage, prompts copiés et
@@ -11,7 +11,7 @@ import { REEL_TITLE_MAX_WORDS, REEL_TITLE_MIN_WORDS } from "@/lib/reel-title";
 export const REEL_CAPTION_MAX_WORDS = 4;
 
 export const REEL_VISUAL_CODES: { label: string; rule: string }[] = [
-  { label: "Titre", rule: "Le titre hook est écrit en gros au-dessus de ta tête dès la première image, dans un cartouche blanc à texte noir (ou blanc très épais), et il reste affiché." },
+  { label: "Titre", rule: "Le titre hook est écrit en gros au-dessus de ta tête dès la première image, dans un cartouche blanc à texte noir ou en blanc très épais, puis il s'efface après quelques secondes." },
   { label: "Cadre", rule: "Toi de la tête à la taille, de face, dans un vrai lieu (salle, cuisine, chambre). Laisse de la place au-dessus de ta tête pour le titre." },
   { label: "Sous-titres", rule: `${REEL_CAPTION_MAX_WORDS} mots au plus à la fois, en gras, sous le menton, jamais sur le visage.` },
   { label: "Incrustations", rule: "Ce que tu nommes apparaît à côté de toi au moment où tu le dis : photo de l'aliment ou de la machine, capture de l'appli, vrai commentaire, liste qui se remplit." },

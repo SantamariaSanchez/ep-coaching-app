@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Sans;src:url(polices/inter-tight.woff2);font-weight:100 900}
+@font-face{font-family:Main;src:url(polices/caveat.woff2);font-weight:400 700}
+@font-face{font-family:Serif;src:url(polices/serif.woff2);font-style:italic}
+@font-face{font-family:Anton;src:url(polices/anton.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1B0D11;font-family:Sans;color:#fff}
+.p{position:absolute;inset:0}img{position:absolute;inset:0;width:1080px;height:1920px}
+#visage{transform-origin:46% 36%}#texte{text-shadow:0 3px 10px rgba(50,5,25,.35),0 10px 44px rgba(50,5,25,.4)}
+#bas{background:linear-gradient(transparent 54%,rgba(30,6,16,.5) 78%,rgba(30,6,16,.62));transition:none}
+#eclat{background:radial-gradient(circle at 50% 45%,#fff,#FFC1D4 60%,#FF7FA9);mix-blend-mode:screen}#grain{mix-blend-mode:overlay;opacity:.16}
+</style><svg width="0" height="0" style="position:absolute"><filter id="file" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="gb" stdDeviation="0 0" edgeMode="duplicate"/></filter></svg>
+<div id="image" class="p"><div id="visage" class="p"><img id="rush"><div id="entre" class="p"></div><img id="cut"></div><div id="bas" class="p"></div><div id="fond" class="p"></div><div id="trois" class="p"></div><div id="dom" class="p"></div></div>
+<div id="ciel" class="p" style="background:linear-gradient(rgba(95,8,48,.46),rgba(95,8,48,.32) 22%,transparent 46%)"></div><div id="devant" class="p"></div><div id="texte" class="p"></div><div id="eclat" class="p"></div><div id="grain" class="p"></div>
+<script>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),d=x.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.backgroundImage=`url(${c.toDataURL()})`}</script>
+<script src="film.min.js"></script>

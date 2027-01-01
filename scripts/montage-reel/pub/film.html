@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Sans;src:url(a/inter-tight.woff2);font-weight:100 900}
+@font-face{font-family:Mont;src:url(a/montserrat-latin.woff2);font-weight:100 900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1a060d;font-family:Sans;-webkit-font-smoothing:antialiased}
+.p{position:absolute;inset:0;overflow:hidden}.c{position:absolute;white-space:nowrap}
+#trois canvas{position:absolute;left:0;top:0}
+</style><div id="fond" class="p"></div><div id="trois" class="p"></div><div id="dom" class="p"></div><div id="grain" class="p" style="mix-blend-mode:overlay;opacity:.1"></div>
+<script>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),d=x.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.backgroundImage=`url(${c.toDataURL()})`}</script>
+<script src="film.min.js"></script>

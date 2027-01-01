@@ -68,7 +68,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description d'un reel ou d'une vidéo YouTube",
     category: "Description",
     prompt:
-      `Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : première ligne = une phrase qui donne envie et le lien de l'appli (${APP_URL}/s/youtube/auth/client), puis 2 ou 3 phrases simples, puis 3 à 5 hashtags. Jamais un lien de guide. Jamais de chapitres ni de timecodes.`,
+      `Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : ligne 1, le lien de l'appli (${APP_URL}) ; ligne 2, la question à laquelle la vidéo répond ; ligne 3, la réponse en une phrase ; puis mes réseaux, un par ligne. Jamais un lien de guide. Jamais de chapitres ni de timecodes.`,
   },
   {
     title: "10 CTA différents pour la même offre",
@@ -158,7 +158,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description YouTube au modèle d'Emmanuel",
     category: "Description",
     prompt:
-      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : 1) une phrase qui donne envie puis le lien nu de l'appli (${APP_URL}/s/youtube/auth/client), jamais un guide ; 2) un paragraphe « Tu penses que ton problème, c'est X. En réalité, il est en amont : Y. » puis « Dans cette vidéo, je te montre... » ; 3) une phrase règle qui claque ; 4) une question simple pour les commentaires ; 5) « Abonne-toi si tu veux plus de vidéos sur [thèmes]. Bon visionnage ! » ; 6) les liens nus un par ligne avec un libellé (réserver ton Audit Stratégique : ${APP_URL}/s/youtube/audit, site, Instagram) ; 7) « qui je suis » en 2 ou 3 phrases vraies ; 8) 3 à 5 hashtags. Jamais de chapitres ni de timecodes dans la description, aucun chiffre de résultat inventé, aucune étude citée, pas de tiret cadratin. Les titres alternatifs et l'idée de miniature restent en note interne, jamais dans la description.`,
+      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : ligne 1, le lien de l'appli (${APP_URL}) ; ligne 2, la question à laquelle la vidéo répond, avec les mots qu'un débutant tape ; ligne 3, la réponse en une phrase, comme elle est dite dans la vidéo ; puis une ligne vide et mes réseaux, un par ligne : Instagram https://www.instagram.com/santamariasanchezep_/ , TikTok https://www.tiktok.com/@santamariasanchez_ , Threads https://www.threads.com/@santamariasanchezep_ . Aucun autre lien : ni guide, ni appel, ni site. Jamais de chapitres, de timecodes, de hashtags ni de tiret long. Rien que la vidéo ne dit pas.`,
   },
   {
     title: "Script vidéo YouTube \"vlog/dans les coulisses\"",
@@ -394,7 +394,6 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
   { text: "Le lien de l'appli est dans la description, tu peux l'essayer 60 jours sans carte bancaire.", goal: "YouTube · appli" },
-  { text: "Si tu veux qu'on regarde ta situation ensemble, le lien pour réserver ton Audit Stratégique (sans frais) est dans la description. Sinon, applique ce que tu vois dans cette vidéo, c'est gratuit.", goal: "YouTube · appel" },
   { text: "Abonne-toi, et dis-moi en commentaire [la question précise de cette vidéo].", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Dès que j'apprends un truc j'en fais une vidéo, donc si tu veux en voir plus souvent, abonne-toi.", goal: "Reel · culture" },

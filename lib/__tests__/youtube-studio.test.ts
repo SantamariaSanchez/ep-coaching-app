@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withYoutubeAppLink,
+  deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -89,30 +89,22 @@ test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre é
   assert.equal(a.checks.find((c) => c.id === "relances")!.ok, false);
 });
 
-test("description : modèle par défaut, conforme au contrôle", () => {
-  const d = buildYoutubeDescription({
-    falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
-    promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance. C'est pas ce qui te fait progresser.",
-    question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation et la progression", hashtags: ["motivation", "#musculation", "bodybuilding"],
-  });
+test("description : appli, question, réponse, puis seulement les réseaux", () => {
+  const d = buildYoutubeDescription({ question: "Pourquoi tu n'as plus envie d'aller à la salle ?", answer: "Tu n'as pas un problème de volonté." });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.match(d.split("\n").slice(0, 2).join("\n"), /\/s\/youtube\/auth\/client/);
-  assert.equal(checkDescription(`${d}\nhttps://ep-coaching.vercel.app/ressources/x`).find((c) => c.id === "no_guide")!.ok, false);
-  assert.ok(!/00:00/.test(d));
-  assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
+  assert.equal(d.split("\n")[0], YT_LINKS.app);
+  const fails = (extra: string) => checkDescription(`${d}\n${extra}`).filter((c) => !c.ok).map((c) => c.id);
+  assert.deepEqual(fails("https://ep-coaching.vercel.app/ressources/guide-motivation"), ["only_links"]);
+  assert.deepEqual(fails("https://ep-coaching.vercel.app/s/youtube/auth/client"), ["only_links"]);
+  assert.deepEqual(fails("00:00 Intro"), ["forbidden"]);
+  assert.deepEqual(fails("Commente 131 pour recevoir la checklist"), []);
 });
 
-test("description : un autre coach garde ses liens et sa présentation, le contrôle reste vert", () => {
-  const d = buildYoutubeDescription({
-    falseProblem: "tu as perdu ta motivation", trueProblem: "le problème est en amont : tu n'as aucun repère.",
-    promise: "le check-in d'une minute par semaine.", rule: "La motivation, c'est ce qui te lance.",
-    question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation", hashtags: ["motivation"],
-  }, { who: "Je suis Léa, coach à Lyon.", links: { instagram: "https://www.instagram.com/lea_coach/", site: "  " } });
-  assert.ok(d.includes("Je suis Léa, coach à Lyon."));
-  assert.ok(!d.includes("Emmanuel"));
+test("description : un autre coach n'a que ses propres réseaux", () => {
+  const d = buildYoutubeDescription({ question: "Par où commencer ?", answer: "Par 2 séances." }, { instagram: "https://www.instagram.com/lea_coach/", tiktok: " " });
   assert.ok(d.includes("https://www.instagram.com/lea_coach/"));
-  assert.ok(d.includes(YT_LINKS.site), "un lien vide garde la valeur par défaut");
-  assert.ok(checkDescription(d).find((c) => c.id === "who")!.ok);
+  assert.ok(!/santamaria/i.test(d));
+  assert.ok(checkDescription(d).every((c) => c.ok));
 });
 
 test("clips : passages de 1 à 2 minutes, 4 titres hook, une seule demande", () => {
@@ -266,13 +258,6 @@ test("ouverture au montage : des phrases du script, avec le moment où elles son
   assert.deepEqual(openingCuts(undefined, null), []);
 });
 
-test("l'adresse nue de l'appli devient le lien d'inscription YouTube, les autres liens ne bougent pas", () => {
-  const before = "Mon appli :\nhttps://ep-coaching.vercel.app\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et https://ep-coaching.vercel.app/ puis https://www.instagram.com/x/";
-  const after = withYoutubeAppLink(before)!;
-  assert.equal(after, `Mon appli :\n${YT_LINKS.app}\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et ${YT_LINKS.app} puis https://www.instagram.com/x/`);
-  assert.equal(withYoutubeAppLink(after), after);
-  assert.equal(withYoutubeAppLink(null), null);
-});
 
 test("la phrase de la vidéo revient mot pour mot au milieu et avant la fin", () => {
   const phrase = "La salle à prendre, c'est une salle banale à 10 minutes de chez toi.";
