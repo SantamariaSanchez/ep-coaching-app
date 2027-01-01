@@ -47,6 +47,20 @@ Trouvé le 01/01/2027 sur le reel 7337 (« T'as de la chance, toi »). Une seule
 
 Avant d'écrire un mot à la craie, mesurer sa largeur : à la taille 100, « énorme salade » prend 509 px, « beurre de cacahuètes » 781. Un mot qui touche un trait ou un autre mot se voit tout de suite.
 
+## Une phrase qui devient un petit logo
+
+Vu le 01/01/2027 dans ses 16 références YouTube, puis posé sur 5 reels : les petits mots en gras serré, et LE mot en grande italique qui mord dessus. Il arrive en 1 à 3 images, 0,2 s avant la voix, et s'en va d'un coup. 1 phrase sur 2 reste sans texte.
+
+```js
+import { bloc, tours, voix } from "pieces";
+bloc(c, { a: 31.68, lignes: [{ de: 30.25, t: "tu leur as pas laissé", g: "petit" }, { de: 31.21, t: "assez de temps", g: "fort", s: 190 }] });
+tours(c, { a: 24.86, fixe: { de: 22.8, t: "c'est" }, mots: [{ de: 22.96, t: "moins cher" }, { de: 24.48, t: "meilleur" }], taille: 200 }); // 1 ligne reste, 1 mot change
+voix(c, { de: 21.7, a: 23.06, texte: "ton exercice il est _nul_", y: 158 }); // bande sombre : ce que les autres disent ou gardent pour eux. clair: 1 : ce qu'on dit vraiment
+```
+
+Où le poser se décide en regardant sa vidéo. Du vide au-dessus de sa tête : derrière ses cheveux, comme dans 7403. La tête est haute, comme dans 7406 : les mots disparaissent dans ses cheveux, alors ils descendent sur ce qu'il a devant lui (`couche: "devant"`, en blanc), et le haut ne garde qu'1 ligne.
+Un dessin qui suit l'idée du début à la fin se retient mieux que 5 dessins : dans 7409, la même ligne monte pour les jambes, retombe à chaque changement pour les bras, puis remonte à la fin. Le blanc seul se lit sur une matière foncée : le bordeaux y disparaît.
+
 ## Le bon moment vient de lui, pas de l'horloge
 
 Vu le 31/12/2026 en regardant 11 références avec le mot prononcé écrit sous chaque image. L'histoire est dans Notion, « Filmer, monter, et ce qu'on voit » : la relire avant de monter.

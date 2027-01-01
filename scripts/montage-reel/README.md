@@ -6,10 +6,10 @@
 
 1. `plateau/installer.sh`, 1 fois par machine.
 2. Les mots : `transcrire.py` donne 1 temps par mot. Corriger à la main d'après le script du Studio.
-3. `~/.cache/ep-montage/venv/bin/python scripts/montage-reel/plateau/preparer.py rush.mp4 dossier` : les images, sa silhouette, le son tel quel.
+3. `~/.cache/ep-montage/venv/bin/python scripts/montage-reel/plateau/preparer.py rush.mp4 dossier` : les images, sa silhouette, le son tel quel. La silhouette ne sert que quand un texte passe derrière sa tête : `--moments 0-3,24.2-28` ne découpe que là.
 4. Écrire `film.js` à côté de la vidéo (jamais dans le dépôt : il contient ses mots). Le plus court possible, sur le modèle de `plateau/exemple.js`.
 5. `node scripts/montage-reel/plateau/rendu.cjs film.js dossier vue.jpg --images 0 3 8 …` : regarder, corriger, regarder encore.
-6. La même commande vers `reel.mp4`, sans `--images` : environ 4 minutes pour 1 minute de reel. `--de 0 --a 6` pour n'en rendre qu'un bout.
+6. La même commande vers `reel.mp4`, sans `--images` : environ 2 minutes pour 1 minute de reel, si rien d'autre ne tourne (2 calculs lourds en même temps, et chacun en prend 3 fois plus). `--de 0 --a 6` pour n'en rendre qu'un bout. Une correction sur un reel déjà rendu : `--refaire 5.5 6 71.8 72.3` ne refait que ces passages, et refuse si une seule image tombe à côté de l'horloge.
 
 Le dessin à la craie, les 2 réponses au-dessus de la tête et les gros mots du début sont dans `craie.js` (31/12/2026) : exemple dans `.claude/skills/monter-un-reel/SKILL.md`. La musique et les bruitages se posent ensuite avec `bande_son.py`, sous sa voix.
 
