@@ -19,7 +19,7 @@ export default function WaitlistJoinButton({ alreadyOnWaitlist }: { alreadyOnWai
   }
   return (
     <button type="button" className="ep-hero-btn" disabled={joined} onClick={() => void join()}>
-      {joined ? <><Check size={20} aria-hidden /> {t("Tu es prévenue dès qu'une place s'ouvre")}</> : t("Me prévenir")}
+      {joined ? <><Check size={20} aria-hidden /> {t("On te prévient dès qu'une place s'ouvre")}</> : t("Me prévenir")}
     </button>
   );
 }

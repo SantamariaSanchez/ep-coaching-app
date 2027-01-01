@@ -73,7 +73,7 @@ export async function FormationCatalogue({ who }: { who: FormationWho }) {
       {!available && (
         <div className="ep-empty">
           <strong>{t("Les vidéos arrivent")}</strong>
-          {who === "client" && <p>{t("Tu seras prévenue dès que la première est en ligne.")}</p>}
+          {who === "client" && <p>{t("On te prévient dès que la première est en ligne.")}</p>}
         </div>
       )}
       {rows.length > 0 && (

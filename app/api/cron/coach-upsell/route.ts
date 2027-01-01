@@ -22,8 +22,8 @@ import { APP_URL } from "@/lib/app-url";
 // qu'ils connaissent déjà. Garde-fou à 28 jours via last_upsell_notified_at :
 // même si le cron tourne 2x/mois, personne ne reçoit ce nudge plus d'une fois
 // par mois.
-const TITLE = "Tu préfères ne pas le faire toute seule ?";
-const BODY = "Un coach regarde ta semaine avec toi et adapte tes séances et tes repas à ce que t'arrives à faire.";
+const TITLE = "Tu veux que quelqu'un regarde ta semaine avec toi ?";
+const BODY = "En coaching, tes séances et tes repas changent avec ce que t'arrives à faire.";
 const URL = "/dashboard/client/abonnement";
 
 // Même habillage de marque que les autres emails de l'appli (logo, carte

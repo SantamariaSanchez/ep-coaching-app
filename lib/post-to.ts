@@ -21,6 +21,16 @@ export function networkLabel(platform: string): string {
   return names[platform] ?? "Reel";
 }
 
+/**
+ * LinkedIn : le commentaire qu'il colle lui-même sous son post, un morceau
+ * qu'on n'a pas mis dedans. Une 2e façon d'entrer dans la conversation
+ * (transcription sur LinkedIn). Jamais de lien.
+ */
+export function ownComment(p: { platform: string; instagram_caption?: string | null }): string | null {
+  const text = (p.instagram_caption ?? "").trim();
+  return p.platform === "linkedin" && text && !/https?:\/\/|www\./i.test(text) ? text : null;
+}
+
 /** À appeler dans le geste lui-même : Safari refuse la copie et l'ouverture après une attente. */
 export function sendToNetwork(platform: string, text: string): void {
   if (text) void navigator.clipboard?.writeText(text).catch(() => {});

@@ -5,6 +5,8 @@
 // sequence_sends (une étape ne part jamais deux fois). Fichier pur : les
 // règles d'échéance et le texte des mails, testés sans réseau.
 
+import { FREE_TIER_DAYS } from "./free-tier";
+
 export type SequenceKind = "lead" | "audit" | "onboarding";
 
 export interface Step {
@@ -125,7 +127,7 @@ export function leadMail(i: LeadMailInput): MailContent | null {
     case "j4":
       return {
         subject: "le plan qui tient, pas le plan parfait",
-        html: P("Salut,") + P("Ce qui te fait arriver à ton objectif, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P("Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. La version gratuite suffit pour commencer.") + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
+        html: P("Salut,") + P("Ce qui te fait arriver à ton objectif, c'est le plan que tu tiens encore dans 3 semaines, même avec un resto ou une soirée au milieu.") + P(`Pour le tenir, il faut voir où tu en es. L'appli EP Coaching te sert à ça : tes repas, tes séances et ta semaine au même endroit. Elle est à toi pendant ${FREE_TIER_DAYS} jours, sans carte bancaire.`) + LINK(`${i.appUrl}/auth/client?src=email`, "Créer mon compte gratuit") + SIGN + stop,
       };
     case "j8":
       return {

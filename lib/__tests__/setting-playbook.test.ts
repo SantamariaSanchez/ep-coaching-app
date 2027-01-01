@@ -15,3 +15,18 @@ test("une seule question par message, et l'étape suit le lead", () => {
   const ids = SETTING_STEPS.map((s) => s.id);
   for (const st of [null, "nouveau", "contacte", "interesse", "etape_perso"]) assert.ok(ids.includes(stepForStatus(st)));
 });
+
+test("le tout premier message tient en 150 signes", () => {
+  for (const m of SETTING_STEPS.find((s) => s.id === "engager")!.messages) assert.ok(m.length <= 150, `${m.length} : ${m}`);
+});
+
+test("une douleur envoie d'abord vers un médecin ou un kiné, sans rien vendre", () => {
+  const m = SETTING_STEPS.find((s) => s.id === "sante")!.messages.find((x) => x.includes("T'as mal"))!;
+  assert.match(m, /médecin ou un kiné/);
+  assert.doesNotMatch(m, /calendly|appli|€/i);
+});
+
+test("quelqu'un qui revient après un silence est accueilli sans reproche", () => {
+  const asks = SETTING_STEPS.find((s) => s.id === "demande")!;
+  assert.match(asks.messages[asks.says!.indexOf("Désolé, j'avais pas répondu")], /rien à expliquer/);
+});

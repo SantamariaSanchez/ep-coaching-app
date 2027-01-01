@@ -58,7 +58,7 @@ export default function MembresView({ members, relaunchMember, platformView = fa
   }));
 
   if (members.length === 0) {
-    return <div className="ep-empty"><Pic name="personnes" size={104} bare /><strong>{t("Personne pour l'instant")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Chaque inscrite apparaît ici.")}</p></div>;
+    return <div className="ep-empty"><Pic name="personnes" size={104} bare /><strong>{t("Personne pour l'instant")}</strong><p style={{ margin: 0, color: "var(--ep-muted)" }}>{t("Chaque personne inscrite apparaît ici.")}</p></div>;
   }
 
   const kind = (m: CommunityMemberWithActivity) =>

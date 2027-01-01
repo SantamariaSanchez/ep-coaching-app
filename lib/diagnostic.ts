@@ -35,7 +35,7 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       { value: "feeling", label: "Au feeling, je fais les machines libres" },
       { value: "videos", label: "Je pioche des séances sur les réseaux" },
       { value: "ecrit", label: "J'ai un programme écrit que je suis" },
-      { value: "coach", label: "Je suis déjà suivie par un coach" },
+      { value: "coach", label: "J'ai déjà un coach" },
     ],
   },
   {

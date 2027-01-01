@@ -8,9 +8,14 @@ export interface PrepQuestion {
   label: string;
   placeholder: string;
   max: number;
+  /** Réponse d'un doigt : on touche, c'est gardé, on passe à la suite. */
+  choices?: string[];
 }
 
 export const PREP_QUESTIONS: PrepQuestion[] = [
+  // Une demande minuscule d'abord : une fois qu'on a répondu à une chose
+  // facile, on répond à la suivante, et on vient à l'appel.
+  { key: "jour", label: "Ton jour préféré pour t'entraîner ?", placeholder: "", max: 40, choices: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Ça change tout le temps"] },
   { key: "objectif", label: "Tu voudrais quoi ?", placeholder: "Ex. : perdre du gras, prendre du muscle, tenir plus de 3 semaines", max: 300 },
   // Le déclencheur (Audit Live 100k→300k : « on peut demander dans le
   // formulaire c'est quoi votre déclencheur ») : sans raison d'agir
@@ -61,13 +66,15 @@ export const AUDIT_FAQ: { q: string; a: string }[] = [
   { q: "Je m'entraîne déjà, ça sert à quoi ?", a: "Si tu vas à la salle et que t'as pas ce que tu veux, c'est justement pour ça. On regarde ton programme, ce que tu manges et ta semaine, et on trouve ce qui bloque." },
   { q: "Et si je débute complètement ?", a: "On part de ce que tu sais faire aujourd'hui, et si je dis un mot que tu ne connais pas, tu m'arrêtes. Tu n'as rien à réviser avant l'appel." },
   { q: "Il faut que je prépare quelque chose ?", a: "Non. Ta chambre, ta cuisine en bazar, ta pause au travail, je m'en fiche complètement. Je ne suis pas là pour juger, je suis là pour comprendre ta semaine et trouver ce qui bloque." },
+  // Quelqu'un qui doute de son corps hésite aussi à cause de la visio.
+  { q: "Je dois allumer ma caméra ?", a: "Non, tu peux la laisser éteinte tout l'appel. Je te demanderai pas de te lever ni de montrer ton corps, on parle de ta semaine." },
   { q: "C'est vraiment fait pour moi ?", a: "Ton plan part de ta semaine et de ce que tu as déjà essayé, et on l'ajuste à chaque point de la semaine. Si je ne peux pas t'aider, je te le dis pendant l'appel." },
   { q: "Je devrais y arriver sans aide, non ?", a: "Demander de l'aide, on a l'impression d'avouer qu'on n'y arrive pas. Pour moi c'est tout l'inverse. Et ton plan est à toi : tu peux le suivre sans moi." },
   { q: "C'est toi qui me suis ?", a: "Oui. Je lis ton point chaque semaine et c'est moi qui te réponds, personne d'autre." },
   { q: "C'est quoi la différence avec tes vidéos ?", a: "Mes vidéos parlent à tout le monde. En coaching, on part de ta semaine, de ta salle et de ce que tu manges déjà. Et ton plan change quand ta vie change." },
-  { q: "Tu as déjà suivi des gens ?", a: "Je démarre, tu serais dans les premières personnes que je suis. Regarde mes vidéos, teste l'appli, et prends ton temps." },
+  { q: "Tu as déjà suivi des gens ?", a: "Je démarre, tu serais dans les premières personnes que je suis. Donc j'ai pas de photos avant/après à te montrer. Juge sur l'appel : tu repars avec ton plan, et tu vois tout de suite si j'ai compris ta semaine." },
   { q: "Tu me garantis un résultat ?", a: "Non, ça dépend aussi de ta vie et de ton corps. Ce que je te dois, c'est de lire ton point, de te répondre, et de changer le plan quand il ne tient pas dans ta semaine." },
-  { q: "Et si j'hésite encore à la fin de l'appel ?", a: "Tu repars avec ton plan, sans rien payer. Tu peux réfléchir et en parler à qui tu veux." },
+  { q: "Et si j'hésite encore à la fin de l'appel ?", a: "Tu me dis non, même au milieu de l'appel, et tu n'as pas à te justifier. Tu repars avec ton plan, sans rien payer, et tu peux revenir dans 6 mois." },
   { q: "Et si ça ne me va pas ?", a: "Tu m'écris et on arrête. Les 14 premiers jours, je te rembourse tout. Après, le mois commencé reste dû, pas les suivants." },
 ];
 

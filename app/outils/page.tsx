@@ -7,7 +7,7 @@ import { answerPage } from "@/lib/answer-pages";
 import { NUTRITION_RULES } from "@/lib/coaching-knowledge";
 import { entityGraph, breadcrumbNode, faqNode, SITE_URL } from "@/lib/seo-entity";
 
-const TITLE = "Calcul de calories et de macros pour une femme";
+const TITLE = "Calcul de calories par jour et de macros, femme ou homme";
 const DESCRIPTION =
   "Combien de calories par jour pour garder ton poids, perdre du gras ou prendre du muscle, et tes protéines. Le calcul se fait sans compte.";
 
@@ -17,7 +17,7 @@ const pct = (n: number) => Math.round(n * 100);
 const { deficitPct, deficitPctDefault, surplusPct } = NUTRITION_RULES;
 const FAQS = [
   {
-    q: "Combien de calories par jour pour une femme ?",
+    q: "Combien de calories par jour, pour une femme ou un homme ?",
     a: "Ça dépend de ton poids, de ta taille, de ton âge et de combien tu bouges. Le calcul te donne ce qu'il te faut pour garder ton poids. C'est une estimation : au bout de 2 semaines, ton poids te dit si c'est juste.",
   },
   {

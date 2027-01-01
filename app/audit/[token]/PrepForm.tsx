@@ -9,18 +9,18 @@ import { saveAuditPrep } from "./actions";
 // gardée tout de suite : si elle s'arrête à la 2e, Emmanuel a déjà les 2.
 export default function PrepForm({ token, initial }: { token: string; initial: Record<string, string> }) {
   const [values, setValues] = useState<Record<string, string>>(initial);
-  const answered = PREP_QUESTIONS.filter((q) => initial[q.key]).length;
-  const [at, setAt] = useState(answered ? PREP_QUESTIONS.length : 0);
+  // Quand elle revient, on reprend après sa dernière réponse.
+  const [at, setAt] = useState(() => PREP_QUESTIONS.findLastIndex((q) => initial[q.key]) + 1);
   const [error, setError] = useState<string | null>(null);
   const saved = useRef(JSON.stringify(initial));
   const q = PREP_QUESTIONS[at];
 
-  function go(next: number) {
+  function go(next: number, all = values) {
     setAt(next);
-    const now = JSON.stringify(values);
-    if (now === saved.current || !Object.values(values).some((v) => v.trim())) return;
+    const now = JSON.stringify(all);
+    if (now === saved.current || !Object.values(all).some((v) => v.trim())) return;
     setError(null);
-    saveAuditPrep(token, values)
+    saveAuditPrep(token, all)
       .then((res) => { if ("error" in res) setError(res.error); else saved.current = now; })
       .catch(() => setError("Pas encore enregistré, vérifie ta connexion."));
   }
@@ -43,6 +43,12 @@ export default function PrepForm({ token, initial }: { token: string; initial: R
     );
   }
 
+  function pick(choice: string) {
+    const all = { ...values, [q.key]: choice };
+    setValues(all);
+    go(at + 1, all);
+  }
+
   const filled = !!values[q.key]?.trim();
   return (
     <form className="gd-prep" onSubmit={(e) => { e.preventDefault(); go(at + 1); }}>
@@ -52,7 +58,16 @@ export default function PrepForm({ token, initial }: { token: string; initial: R
           {PREP_QUESTIONS.map((x, i) => <i key={x.key} style={{ "--p": i <= at ? 1 : 0 } as React.CSSProperties} />)}
         </div>
       </div>
-      <label key={q.key} className="ep-q-body">
+      {q.choices ? (
+        <div key={q.key} className="ep-q-body ep-q">
+          <h2 id="prep-q">{q.label}</h2>
+          <div className="ep-q-chips" role="radiogroup" aria-labelledby="prep-q">
+            {q.choices.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={values[q.key] === c} onClick={() => pick(c)}>{c}</button>
+            ))}
+          </div>
+        </div>
+      ) : <label key={q.key} className="ep-q-body">
         <h2>{q.label}</h2>
         <textarea
           value={values[q.key] ?? ""}
@@ -61,7 +76,7 @@ export default function PrepForm({ token, initial }: { token: string; initial: R
           rows={3}
           placeholder={q.placeholder}
         />
-      </label>
+      </label>}
       {error && <p className="ep-auth-error" role="alert">{error}</p>}
       <button type="submit" className={filled ? "ep-btn-primary" : "gd-skip"}>{filled ? (at + 1 === PREP_QUESTIONS.length ? "Envoyer" : "Suivant") : "Passer"}</button>
     </form>

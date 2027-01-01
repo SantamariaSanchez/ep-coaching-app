@@ -280,7 +280,7 @@ export function generateClientSuggestions(
     s.push({
       id: "why-joined",
       severity: "info",
-      text: `Pourquoi elle est venue : « ${intake.why_joined} »`,
+      text: `Sa raison de venir : « ${intake.why_joined} »`,
     });
   }
   if (intake.why_hesitated) {
@@ -458,7 +458,7 @@ export function generateFatigueTrendSuggestion(
   return {
     id: "fatigue-trend",
     severity: "warning",
-    text: `Elle est plus fatiguée sur ses 3 dernières séances que sur les 3 d'avant.${rirNote} Demande-lui son sommeil et son stress, et allège si besoin.`,
+    text: `Plus de fatigue sur ses 3 dernières séances que sur les 3 d'avant.${rirNote} Demande-lui son sommeil et son stress, et allège si besoin.`,
     tab: "programme",
   };
 }

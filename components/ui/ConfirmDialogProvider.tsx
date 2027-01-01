@@ -46,6 +46,8 @@ export interface ToastOptions {
   onAction?: () => void;
   /** Message d'erreur : liseré rouge, lu tout de suite par un lecteur d'écran. */
   error?: boolean;
+  /** Reste jusqu'au toucher : la personne est partie dans une autre appli et revient. */
+  stay?: boolean;
 }
 type ToastFn = (message: string, options?: ToastOptions) => void;
 const ToastContext = createContext<ToastFn>(() => {});
@@ -71,7 +73,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
     setToast({ id: toastId.current, message, options });
   }, []);
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.options.stay) return;
     const timer = setTimeout(() => setToast(null), TOAST_MS);
     return () => clearTimeout(timer);
   }, [toast]);
@@ -118,7 +120,7 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
             style={{ border: `1px solid ${toast.options.error ? "var(--ep-bad)" : "rgba(var(--ep-ink-rgb),0.16)"}` }}
           >
             <p className="flex-1 min-w-0 text-[13.5px] font-semibold leading-snug text-(--ep-ink) py-2">{toast.message}</p>
-            {toast.options.onAction ? (
+            {toast.options.onAction && (
               <button
                 type="button"
                 onClick={() => {
@@ -129,7 +131,8 @@ export default function ConfirmDialogProvider({ children }: { children: React.Re
               >
                 {toast.options.actionLabel ?? t("Annuler")}
               </button>
-            ) : (
+            )}
+            {(!toast.options.onAction || toast.options.stay) && (
               <button type="button" onClick={() => setToast(null)} aria-label={t("Fermer")} className="flex-shrink-0 w-11 h-11 inline-flex items-center justify-center text-(--ep-muted)">
                 <X size={16} />
               </button>

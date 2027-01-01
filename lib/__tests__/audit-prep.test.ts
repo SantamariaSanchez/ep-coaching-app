@@ -18,6 +18,14 @@ test("prepLines suit l'ordre des questions et saute le vide", () => {
   assert.deepEqual(prepLines(null), []);
 });
 
+test("la première question se répond d'un doigt, et le coach lit le jour choisi", () => {
+  const first = PREP_QUESTIONS[0];
+  assert.equal(first.key, "jour");
+  assert.ok(first.choices!.length >= 8);
+  for (const c of first.choices!) assert.deepEqual(cleanPrepAnswers({ jour: c }), { jour: c });
+  assert.deepEqual(prepLines({ jour: "Jeudi" }), [{ label: first.label, value: "Jeudi" }]);
+});
+
 test("isPrepToken n'accepte qu'un uuid", () => {
   assert.ok(isPrepToken("3f2b8c1e-0a4d-4b6e-9c2f-1a2b3c4d5e6f"));
   assert.ok(!isPrepToken("abc"));
@@ -64,4 +72,10 @@ test("AUDIT_FAQ : aucune réponse ne parle de prix ni ne met la pression", () =>
   for (const f of AUDIT_FAQ) {
     assert.doesNotMatch(f.a, /€|prix|tarif|promo|places? limitée|dernière chance|aujourd'hui seulement/i);
   }
+});
+
+test("AUDIT_FAQ : on peut garder sa caméra éteinte et dire non sans se justifier", () => {
+  const camera = AUDIT_FAQ.find((f) => f.q.includes("caméra"))!;
+  assert.match(camera.a, /éteinte/);
+  assert.match(AUDIT_FAQ.find((f) => f.q.includes("hésite"))!.a, /non.*justifier/);
 });
