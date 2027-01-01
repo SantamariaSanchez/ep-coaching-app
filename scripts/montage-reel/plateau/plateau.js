@@ -90,7 +90,7 @@ export function sousTitres(el, mots, cles, nomStyle, muets = []) {
       l.innerHTML = L.map((q, i) => `<div style="${S.petit && L.length > 1 && !i ? `font-size:${S.petit}em;font-weight:450;` : ""}"><span style="display:inline-block;${S.boite ? "background:var(--accent);padding:.05em .22em .12em;" : ""}">${q.map(mot).join("")}</span></div>`).join(""); }
     const ombre = surPage || S.boite ? "none" : S.contour ? "0 0 3px #000,0 3px 0 #000,0 5px 22px #000a" : "0 2px 4px #0007,0 6px 30px #0006";
     l.style.cssText = `visibility:visible;position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap;top:${y}px;opacity:${voile * (S.op || 1)};font-family:${S.serif ? "Instrument" : "InterTight"};font-size:${S.t}px;line-height:${S.serre || 1.16};letter-spacing:${S.espace ?? -0.035}em;font-weight:${S.p};text-transform:${S.haut ? "uppercase" : "none"};color:${surPage ? "var(--encre)" : "#fff"};text-shadow:${ombre}`;
-    [...l.querySelectorAll(".w")].forEach((s, i) => { const m = x.mots[i], p = pose(part(t, (S.bloc && !m.cle ? x.de : m.debut) - AVANCE, 0.16)); s.style.opacity = S.bloc ? p : mel(surPage ? 0.13 : 0.24, 1, p); s.style.filter = p < 0.98 ? `blur(${(1 - p) * 5}px)` : "none"; if (m.cle) s.style.color = "var(--accent)"; });
+    [...l.querySelectorAll(".w")].forEach((s, i) => { const m = x.mots[i], p = pose(part(t, (S.bloc && !(m.cle && m === x.mots.at(-1)) ? x.de : m.debut) - AVANCE, 0.16)); s.style.opacity = S.bloc ? p : mel(surPage ? 0.13 : 0.24, 1, p); s.style.filter = p < 0.98 ? `blur(${(1 - p) * 5}px)` : "none"; if (m.cle) s.style.color = "var(--accent)"; });
     const d = l.scrollWidth > 1000 ? 1000 / l.scrollWidth : 1; l.style.transform = `scale(${d})`;
   };
 }
