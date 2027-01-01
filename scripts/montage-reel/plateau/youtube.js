@@ -41,7 +41,7 @@ export async function youtube({ duree, mots = [], calme = 1e9, plans = [], visag
   const pieces = [], ctx = { sons: [], scene, derriere: q("#derriere"), devant: q("#devant"), mots, n, dit, duree, muets: [], masques: [], coupes: K, col: (t) => { const z = cadre(t + 0.05); return { y: z.y + z.s * face(t + 0.05)[2] * H, s: z.s }; }, ajoute: (p) => (pieces.push(p), p) };
   ctx.son = (t, nom, f = 0.5) => ctx.sons.push([+t.toFixed(3), nom, f]);
   // De quand à quand. Le texte appartient à son plan : il part avec la coupe, d'un coup (7367 à 3,7 s, 7369 à 2,7 s). Il arrive avec elle aussi, jamais avant. Sans coupe proche, il tient 0,5 s et s'en va en 3 images.
-  ctx.fenetre = ({ du, au, apres = 0, tient }) => { const x = dit(du, apres), y = au ? dit(au, x.debut) : x, cut = K.find((k) => k.t > y.fin - 0.12 && k.t < y.fin + 1.4), a = tient != null ? Math.min(y.fin + tient, cut?.t ?? 1e9) : cut ? cut.t : y.fin + 0.5; const avec = K.find((k) => k.t > x.debut - AVANCE && k.t <= x.debut); return { de: avec ? avec.t : x.debut - AVANCE, a, net: !!cut && tient == null, i: x.i, k: y.k }; };
+  ctx.fenetre = ({ du, au, apres = 0, tient }) => { const x = dit(du, apres), y = au ? dit(au, x.debut) : x, cut = K.find((k) => k.t > y.fin - 0.3 && k.t < y.fin + 1.4), a = tient != null ? Math.min(y.fin + tient, cut?.t ?? 1e9) : cut ? cut.t : y.fin + 0.5; const avec = K.find((k) => k.t > x.debut - AVANCE && k.t <= x.debut); return { de: avec ? avec.t : x.debut - AVANCE, a, net: !!cut && tient == null, i: x.i, k: y.k }; };
   await monter(ctx);
   const sous = petits ? sousTitres(q("#sous"), mots.filter((m) => m.debut < calme), cles, "youtube", ctx.muets) : null;
 

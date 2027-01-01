@@ -118,7 +118,7 @@ export default {
 };
 ```
 
-`node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60] [--son]`. L'intro demande environ 2 min 30 par minute, la suite est recadrée par ffmpeg. `--son` refait seulement le son.
+`node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60] [--son]`. L'intro demande environ 2 min 30 par minute, la suite est recadrée par ffmpeg. `--son` refait seulement le son. Pour 1 passage corrigé : `--de` et `--a` posés sur 2 images clés de la vidéo sortie, puis recoller sans réencoder (`-f segment -segment_frames`, `concat`), au lieu de refaire les 9 minutes.
 Relire la vidéo sortie avant de l'envoyer : l'intro à 3 images par seconde, le reste à 1. Un mot fort reste 0,6 s au moins (décaler la coupe d'après), et jamais plus de 7 s environ sans rien à l'écran, sauf passage sérieux.
 
 - `du` et `au` sont ses mots : le moteur trouve l'instant. Un mot écrit qu'il ne dit pas arrête le rendu. Chercher plus loin : `apres: 100`.
