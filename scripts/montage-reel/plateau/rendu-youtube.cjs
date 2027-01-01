@@ -1,4 +1,4 @@
-// Rend une vidéo YouTube : node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 4 7] [--de 0 --a 60]
+// Rend une vidéo YouTube : node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 4 7] [--de 0 --a 60] [--son]
 // dossier : base.mp4 (sa vidéo en 1920 x 1080, 30 images par seconde), mots.json et voix.wav. « serie/youtube.py preparer » les fabrique.
 // film.js exporte { calme, plans, visage, monter(c) }. Après l'intro, sa vidéo est seulement recadrée par ffmpeg : 12 minutes ne coûtent que l'intro et les schémas.
 const { spawn, execFileSync } = require("child_process"), fs = require("fs"), path = require("path"), os = require("os"), { servir, ouvrir } = require("./page.cjs");
@@ -22,6 +22,8 @@ const fondre = (l, de, a) => l.map(([i, j]) => [Math.max(de, Math.floor(i * FPS)
     const col = im.length === 1 ? 1 : Math.min(3, im.length); execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(tmp, "%03d.jpg"), "-vf", `scale=${im.length === 1 ? 1600 : 760}:-1,tile=${col}x${Math.ceil(im.length / col)}:padding=6:color=white`, "-frames:v", "1", "-q:v", "3", sortie]); fs.rmSync(tmp, { recursive: true }); await fini(un); return fermer();
   }
   await fini(un);
+  // --son : l'image est bonne, seuls les bruitages ou son.json ont changé
+  if (opt("son")) { const sons = path.join(dos, "sons.json"), neuf = sortie + ".son.mp4"; fs.writeFileSync(sons, JSON.stringify(plan.sons)); execFileSync(PY, [path.join(__dirname, "son_youtube.py"), dos, sortie, sons, neuf], { stdio: "inherit" }); fs.renameSync(neuf, sortie); return fermer(); }
   // Un passage calme, coupé à chaque changement de cadre
   const decoupe = (i, j) => { const R = plan.recadre.map(([x, y, ...c]) => [Math.round(x * FPS), Math.round(y * FPS), c]).filter(([x, y]) => x < j && y > i), r = []; for (const [x, y, c] of R) { const u = Math.max(i, x); if (r.length ? r.at(-1).j < u : i < u) r.push({ i: r.at(-1)?.j ?? i, j: u, calme: [1, 0, 0] }); r.push({ i: u, j: Math.min(j, y), calme: c }); } const v = r.at(-1)?.j ?? i; if (v < j) r.push({ i: v, j, calme: [1, 0, 0] }); return r; };
   const actif = fondre(plan.actif, de, a), tmp = sortie + ".morceaux", file = []; sortir(actif, fondre(plan.masques, de, a)); fs.mkdirSync(tmp, { recursive: true });
