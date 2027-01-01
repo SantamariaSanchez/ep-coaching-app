@@ -12,7 +12,7 @@ const LUEUR = `0 0 .09em #E8566B8C,0 0 .32em #E8566B59`; // le mot fort brille d
 
 // plans : [["ses mots" ou instant, serré (1, 1.2, 1.3), où il est (-1 à gauche, 0, 1 à droite), { elan }]]. Une coupe franche à chaque ligne.
 // calme : à partir d'ici, plus aucun texte. visage : le milieu de sa tête en largeur, le haut de ses cheveux, puis le bas de son col en hauteur (0 à 1) : on ne coupe jamais ses cheveux, et le texte posé sur lui commence sous son col, même de près. petits : 1 garde les sous-titres entre 2 phrases (7372, 7374).
-export async function youtube({ duree, mots = [], calme = 1e9, plans = [], visage = [0.5, 0.05, 0.56], petits = 0, cles = {}, monter, images = "/f/", masques = "/m/" }) {
+export async function youtube({ duree, mots = [], calme = 1e9, plans = [], visage = [0.5, 0.05, 0.56], petits = 0, rythme = 9, cles = {}, monter, images = "/f/", masques = "/m/" }) {
   const scene = document.getElementById("scene");
   scene.style.cssText = `width:${L}px;height:${H}px;--accent:${ROUGE};--craie:${ROUGE};--encre:${BORDEAUX}`;
   scene.innerHTML = `<div id="video"><canvas width="${L}" height="${H}"></canvas></div><div id="derriere"></div><div id="tete"><canvas width="${L}" height="${H}"></canvas></div><div id="devant"></div><div id="sous"></div>`;
@@ -27,16 +27,21 @@ export async function youtube({ duree, mots = [], calme = 1e9, plans = [], visag
   const K = []; plans.forEach(([w, z = 1, ou = 0, o = {}]) => K.push({ t: typeof w === "number" ? w : Math.max(0, dit(w, K.at(-1)?.t ?? 0).debut - 0.06), z, ou, ...o }));
   if (!K.length || K[0].t > 0.1) K.unshift({ t: 0, z: 1, ou: 0 });
   // Après l'intro, il parle : 2 cadres qui alternent au début d'une phrase, 1,12 (7375, de 30 à 68 s).
-  if (calme < duree) { K.push({ t: calme, z: 1, ou: 0 }); mots.forEach((m, i) => { if (i && m.debut > K.at(-1).t + 9 && /[.?!]$/.test(mots[i - 1].texte)) K.push({ t: m.debut - 0.06, z: K.at(-1).z === 1 ? 1.12 : 1, ou: 0 }); }); }
+  // Un plan écrit dans « plans » après l'intro garde sa place : les 2 cadres ne remplissent que les trous. rythme : au bout de combien de secondes le cadre peut changer.
+  if (calme < duree) {
+    if (!K.some((k) => Math.abs(k.t - calme) < 1)) K.push({ t: calme, z: 1, ou: 0 }); K.sort((a, b) => a.t - b.t); let d = K.findLast((k) => k.t <= calme + 1);
+    mots.forEach((m, i) => { if (!i || m.debut <= d.t) return; const e = K.findLast((k) => k.t <= m.debut); if (e.t > d.t) { d = e; return; } const suite = K.find((k) => k.t > m.debut); if (m.debut > d.t + rythme && /[.?!]$/.test(mots[i - 1].texte) && !(suite && suite.t < m.debut + 2.5)) { d = { t: m.debut - 0.06, z: d.z < 1.06 ? 1.12 : 1, ou: 0 }; K.push(d); K.sort((a, b) => a.t - b.t); } });
+  }
   K.forEach((k, i) => { k.t = Math.round(k.t / IM) * IM; k.fin = 1e9; if (i) K[i - 1].fin = k.t; });
+  const V = typeof visage[0] === "number" ? [[0, visage]] : visage, face = (t) => V.findLast((v) => v[0] <= t + 1e-4)[1]; // plusieurs morceaux, plusieurs places : [[0, [x, haut, col]], [292.2, [...]]]
   const plan = (t) => K.findLast((k) => k.t <= t + 1e-4) ?? K[0];
   const cadre = (t) => { const k = plan(t), fixe = k.t >= calme - 0.1, z = k.z * (fixe ? 1 : 1 + Math.min(0.05, 0.011 * (t - k.t))), e = k.elan ? 1 + k.elan * (1 - pose(part(t, k.t, 0.4))) : 1, s = Math.max(1, z * e); // elan : il arrive un peu plus près et se pose en 0,4 s (7367 à 8,0 s, 7378 à 50,9 s)
-    const x = borne((0.5 + 0.2 * k.ou) * L - visage[0] * L * s, L - L * s, 0), y = borne(visage[1] * H * (1 - s), H - H * s, 0); return { s, x, y, e }; };
+    const v = face(k.t), x = borne((0.5 + 0.2 * k.ou) * L - v[0] * L * s, L - L * s, 0), y = borne(v[1] * H * (1 - s), H - H * s, 0); return { s, x, y, e }; };
 
-  const pieces = [], ctx = { sons: [], scene, derriere: q("#derriere"), devant: q("#devant"), mots, n, dit, duree, muets: [], masques: [], coupes: K, col: (t) => { const z = cadre(t + 0.05); return { y: z.y + z.s * visage[2] * H, s: z.s }; }, ajoute: (p) => (pieces.push(p), p) };
+  const pieces = [], ctx = { sons: [], scene, derriere: q("#derriere"), devant: q("#devant"), mots, n, dit, duree, muets: [], masques: [], coupes: K, col: (t) => { const z = cadre(t + 0.05); return { y: z.y + z.s * face(t + 0.05)[2] * H, s: z.s }; }, ajoute: (p) => (pieces.push(p), p) };
   ctx.son = (t, nom, f = 0.5) => ctx.sons.push([+t.toFixed(3), nom, f]);
   // De quand à quand. Le texte appartient à son plan : il part avec la coupe, d'un coup (7367 à 3,7 s, 7369 à 2,7 s). Il arrive avec elle aussi, jamais avant. Sans coupe proche, il tient 0,5 s et s'en va en 3 images.
-  ctx.fenetre = ({ du, au, apres = 0, tient }) => { const x = dit(du, apres), y = au ? dit(au, x.debut) : x, cut = K.find((k) => k.t > y.fin - 0.12 && k.t < y.fin + 1.4), a = tient != null ? y.fin + tient : cut ? cut.t : y.fin + 0.5; const avec = K.find((k) => k.t > x.debut - AVANCE && k.t <= x.debut); return { de: avec ? avec.t : x.debut - AVANCE, a, net: !!cut && tient == null, i: x.i, k: y.k }; };
+  ctx.fenetre = ({ du, au, apres = 0, tient }) => { const x = dit(du, apres), y = au ? dit(au, x.debut) : x, cut = K.find((k) => k.t > y.fin - 0.12 && k.t < y.fin + 1.4), a = tient != null ? Math.min(y.fin + tient, cut?.t ?? 1e9) : cut ? cut.t : y.fin + 0.5; const avec = K.find((k) => k.t > x.debut - AVANCE && k.t <= x.debut); return { de: avec ? avec.t : x.debut - AVANCE, a, net: !!cut && tient == null, i: x.i, k: y.k }; };
   await monter(ctx);
   const sous = petits ? sousTitres(q("#sous"), mots.filter((m) => m.debut < calme), cles, "youtube", ctx.muets) : null;
 
@@ -101,20 +106,20 @@ export function phrase(c, { ou = "torse", y, lignes, entree = "flou", clair, tai
   const f = c.fenetre({ apres, ...o }), T = { ...TAILLE, ...taille }, cur = { i: f.i, t: c.mots[f.i].debut }, cote = Array.isArray(ou) ? "gauche" : ou, mil = cote === "torse", g = cote === "gauche"; let avant = null;
   const comptes = [], html = lignes.map((l) => {
     const z = typeof l === "string" ? { t: l } : l, tt = { ...T, ...z }; if (z.trait) return `<div class="trait" style="height:9px;width:100%;margin:16px 0 20px;border-radius:5px;background:${ROUGE};transform-origin:0 50%"></div>`;
-    const genre = z.n ? "gros" : /[_]/.test(z.t) ? "fort" : /\*/.test(z.t) ? "gros" : "petit", mord = z.serre ?? (avant == null ? 0 : genre === "fort" ? -0.2 * tt.fort : avant === "fort" ? -0.08 * tt.fort : genre === "gros" ? -0.04 * tt.gros : avant === "gros" ? 0.02 * tt.gros : -0.04 * tt.petit); const suite = genre === "petit" && avant && avant !== "petit"; avant = genre; // ce qui fait le logo : les lignes s'emboîtent
+    const genre = z.n ? "gros" : /[_]/.test(z.t) ? "fort" : /\*/.test(z.t) ? "gros" : "petit", mord = z.serre ?? (avant == null ? 0 : genre === "fort" ? -0.09 * tt.fort : avant === "fort" ? -0.08 * tt.fort : genre === "gros" ? -0.04 * tt.gros : avant === "gros" ? 0.02 * tt.gros : -0.04 * tt.petit); const suite = genre === "petit" && avant && avant !== "petit"; avant = genre; // ce qui fait le logo : les lignes s'emboîtent
     if (z.n) { const s = c.dit(z.quand || z.n.split(" ")[0], c.mots[cur.i]?.debut ?? f.de); cur.i = s.k + 1; cur.t = s.debut; comptes.push({ txt: z.n, t: s.debut - AVANCE }); c.son(s.debut - AVANCE, "remplit", 0.5); return `<div class="l" style="margin-top:${mord}px"><span class="compte" style="display:inline-block;font-family:InterTight;font-weight:800;font-size:${tt.gros}px;letter-spacing:-.05em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:${clair ? "#B4243B" : ROUGE};text-shadow:${clair ? "none" : LUEUR}">${z.n}</span></div>`; }
-    return `<div class="l" style="position:relative;z-index:${suite ? 3 : genre === "petit" ? 1 : 2};margin-top:${mord}px;transform:translateX(${z.dx || 0}px)">${ligne(c, z.t, f, cur, tt, clair, entree)}</div>`;
+    return `<div class="l" style="position:relative;z-index:${suite || genre === "petit" ? 3 : 2};margin-top:${mord}px;transform:translateX(${z.dx || 0}px)">${ligne(c, z.t, f, cur, tt, clair, entree)}</div>`;
   }).join("");
-  const x = Array.isArray(ou) ? ou[0] : 90, e = div(c.devant, `${mil ? `left:0;width:${L}px` : g ? `left:${x}px` : `left:auto;right:${x}px`};top:${Array.isArray(ou) ? ou[1] : y ?? (mil ? Math.min(790, c.col(f.de).y + 12) : 300)}px;display:flex;flex-direction:column;align-items:${mil ? "center" : g ? "flex-start" : "flex-end"};line-height:.92;white-space:nowrap`, html);
+  const x = Array.isArray(ou) ? ou[0] : 90, e = div(c.devant, `${mil ? `left:0;width:${L}px` : g ? `left:${x}px` : `left:auto;right:${x}px`};top:${Array.isArray(ou) ? ou[1] : y ?? (mil ? Math.min(790, c.col(f.de).y + 12) : 300)}px;display:flex;flex-direction:column;align-items:${mil ? "center" : g ? "flex-start" : "flex-end"};line-height:.92;white-space:nowrap;isolation:isolate`, html);
   const max = large ? large * (mil ? c.col(f.de).s : 1) : mil ? 1240 : 820, l = Math.max(...[...e.querySelectorAll(".l")].map((z) => z.offsetWidth)); if (l > max) { e.style.transformOrigin = mil ? "50% 0" : g ? "0 0" : "100% 0"; e.style.transform = `scale(${max / l})`; }
   if (mil) { const h = e.offsetHeight * Math.min(1, max / l); if (e.offsetTop + h > 1040) e.style.top = Math.max(c.col(f.de).y - 90, 1040 - h) + "px"; } // il reste dans l'image, quitte à remonter sur le col
-  const om = ombre ? div(c.derriere, `width:${L}px;height:${H}px;background:linear-gradient(${g ? 90 : 270}deg,rgba(20,6,9,.94) 0,rgba(20,6,9,.8) 24%,transparent 48%)`) : null, nb = [...e.querySelectorAll(".compte")], M = [...e.querySelectorAll(".m")], F = M.filter((m) => m.dataset.g !== "petit");
+  const om = ombre ? div(c.derriere, `width:${L}px;height:${H}px;background:linear-gradient(${g ? 90 : 270}deg,rgba(20,6,9,.97) 0,rgba(20,6,9,.84) 24%,transparent 48%)`) : null, nb = [...e.querySelectorAll(".compte")], M = [...e.querySelectorAll(".m")], F = M.filter((m) => m.dataset.g !== "petit");
   F.forEach((m, i) => (!i || +m.dataset.t - +F[i - 1].dataset.t > 0.7) && c.son(+m.dataset.t, entree === "frappe" ? "choc" : i ? "pose" : "volet", entree === "frappe" ? 0.6 : 0.45));
   const R = raye ? c.dit(raye, f.de).debut - AVANCE : 0, croix = raye ? div(c.devant, "", `<svg width="${L}" height="${H}">${[0, 1].map(() => `<path fill="none" stroke="${ROUGE}" stroke-width="20" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2"/>`).join("")}</svg>`) : null; if (raye) { c.son(R, "feutre", 0.8); f.a = Math.max(f.a, R + 0.7); const b = e.getBoundingClientRect(), s = c.scene.getBoundingClientRect(), q = L / s.width, w = [...e.querySelectorAll(".l")].map((z) => z.getBoundingClientRect()), X0 = Math.min(...w.map((r) => r.left)) * q - 30, X1 = Math.max(...w.map((r) => r.right)) * q + 20, Y = (b.top + b.height * 0.5) * q, h = b.height * 0.22 * q; croix.querySelectorAll("path").forEach((p, i) => p.setAttribute("d", i ? `M${X0},${Y + h} L${X1},${Y - h}` : `M${X0},${Y - h} L${X1},${Y + h}`)); }
   const trait = e.querySelector(".trait"), suite = trait?.previousElementSibling?.querySelector(".m:last-child"), U = suite ? +suite.dataset.t + 0.2 : f.de;
   c.muets.push([f.de, c.mots[f.k].fin]);
   return c.ajoute({ ...f, dessine(t) {
-    const on = vis(e, t >= f.de - 1e-3 && t < f.a - 1e-3); if (om && vis(om, on)) om.style.opacity = part(t, f.de, 0.2); if (croix) vis(croix, on && t >= R); if (!on) { [...M, ...nb].forEach((s) => (s.style.visibility = "")); return; }
+    const on = vis(e, t >= f.de - 1e-3 && t < f.a - 1e-3); if (om && vis(om, on)) om.style.opacity = part(t, f.de, 0.2); if (croix) vis(croix, on && t >= R); e.style.display = on ? "flex" : "none"; if (!on) return; // ses lettres ne restent pas quand la phrase part
     const q = f.net ? 0 : part(t, f.a - 3 * IM, 3 * IM); e.style.opacity = 1 - q * 0.7; e.style.filter = q ? `blur(${q * 12}px)` : "none";
     M.forEach((s) => entrer(s, t, entree, clair)); nb.forEach((b, i) => { if (vis(b, t >= comptes[i].t)) b.textContent = compte(comptes[i].txt, t - comptes[i].t); }); if (trait) trait.style.transform = `scaleX(${doux(part(t, U, 0.35))})`;
     croix?.querySelectorAll("path").forEach((p, i) => (p.style.strokeDashoffset = 1 - part(t, R + i * 3 * IM, 4 * IM)));
@@ -123,11 +128,11 @@ export function phrase(c, { ou = "torse", y, lignes, entree = "flou", clair, tai
 
 // Une ligne qui reste, 1 mot qui change à la même place : « beaucoup plus / rentable, structuré, processisé » (7374 à 33,3 s), « à gagner / plus d'argent, plus de liberté » (7378 à 38 s).
 // L'ancien s'écrase en 3 images, le nouveau s'ouvre de travers et se redresse.
-export function tours(c, { fixe, mots: W, ou = "torse", y, taille = {}, ...o }) {
+export function tours(c, { fixe, mots: W, ou = "torse", y, taille = {}, large, ...o }) {
   const f = c.fenetre({ ...o, du: fixe, au: W.at(-1) }), T = { ...TAILLE, ...taille }, cur = { i: f.i, t: 0 }, mil = ou === "torse", g = ou === "gauche"; let ap = f.de;
   const Q = W.map((w) => { const s = c.dit(w, ap); ap = s.debut; return s.debut - AVANCE; });
   const e = div(c.devant, `${mil ? `left:0;width:${L}px` : g ? "left:90px" : "left:auto;right:90px"};top:${y ?? (mil ? Math.min(790, c.col(f.de).y + 12) : 300)}px;display:flex;flex-direction:column;align-items:${mil ? "center" : g ? "flex-start" : "flex-end"};line-height:.92;white-space:nowrap`, `<div>${ligne(c, fixe, f, cur, T)}</div><div style="display:grid;justify-items:${mil ? "center" : g ? "start" : "end"};margin-top:${-0.2 * T.fort}px">${W.map((w) => `<b style="grid-area:1/1;font:italic 400 ${T.fort}px/.92 Instrument;letter-spacing:-.045em;color:${ROUGE};text-shadow:${LUEUR}">${w}</b>`).join("")}</div>`);
-  const B = [...e.lastChild.children], P = [...e.querySelectorAll(".m")]; B.forEach((b) => { const m = mil ? 1240 : 820; if (b.offsetWidth > m) b.style.fontSize = (T.fort * m) / b.offsetWidth + "px"; }); Q.forEach((t) => c.son(t, "volet", 0.45)); c.muets.push([f.de, c.mots[f.k].fin]);
+  const B = [...e.lastChild.children], P = [...e.querySelectorAll(".m")]; B.forEach((b) => { const m = large ?? (mil ? 1240 : 820); if (b.offsetWidth > m) b.style.fontSize = (T.fort * m) / b.offsetWidth + "px"; }); Q.forEach((t) => c.son(t, "volet", 0.45)); c.muets.push([f.de, c.mots[f.k].fin]);
   return c.ajoute({ ...f, dessine(t) { const on = vis(e, t >= f.de - 1e-3 && t < f.a - 1e-3); P.forEach((s) => (on ? entrer(s, t, "net") : (s.style.visibility = ""))); B.forEach((b, i) => { const d = Q[i], s = (Q[i + 1] ?? 1e9) - 3 * IM; if (!vis(b, on && t >= d - 1e-3 && t < s + 3 * IM - 1e-3)) return; const k = i ? pose(part(t, d, 6 * IM)) : 1, z = part(t, s, 3 * IM); b.style.transform = `rotate(${(1 - k) * -5 + z * 4}deg) scaleX(${(mel(0.5, 1, k) * (1 - z * 0.75)).toFixed(3)})`; b.style.filter = k < 0.7 || z > 0.3 ? "blur(4px)" : "none"; }); } });
 }
 
@@ -136,7 +141,7 @@ export function tours(c, { fixe, mots: W, ou = "torse", y, taille = {}, ...o }) 
 export function geant(c, { mot, y = 40, large = 1500, couleur = ROSE, italique, jusque, ...o }) {
   const W = [].concat(mot), s0 = c.fenetre({ ...o, du: o.du || W[0].replace(/[^\d\p{L}' ]/gu, ""), au: o.au || W.at(-1).replace(/[^\d\p{L}' ]/gu, "") }), f = jusque ? { ...c.fenetre({ ...o, du: o.du || W[0], au: jusque }), k: s0.k } : s0; let ap = f.de;
   const Q = W.map((w) => { const s = c.dit(w.replace(/[^\d\p{L}' ]/gu, "").trim(), ap); ap = s.debut; return s.debut - AVANCE; }), css = italique ? "font-family:Instrument;font-style:italic;letter-spacing:-.04em" : "font-family:InterTight;font-weight:800;letter-spacing:-.05em;text-transform:uppercase";
-  const E = W.map((w, i) => { const d = div(c.derriere, `${css};font-size:300px;line-height:1;white-space:nowrap;color:${couleur};text-shadow:${couleur === ROUGE ? LUEUR : "0 4px 40px #0006"};transform-origin:50% 50%`, w), z = (W.length > 1 ? 640 : large) / d.offsetWidth; d.style.fontSize = Math.min(470, 300 * z) + "px"; d.style.left = (W.length > 1 ? (i ? 1470 : 450) : L / 2) - d.offsetWidth / 2 + "px"; d.style.top = y + "px"; c.son(Q[i], "choc", 0.65); return d; });
+  const E = W.map((w, i) => { const d = div(c.derriere, `${css};font-size:300px;line-height:1;white-space:nowrap;color:${couleur};text-shadow:${couleur === ROUGE ? LUEUR : "0 4px 40px #0006"};transform-origin:50% 50%`, w), z = (W.length > 1 ? 560 : large) / d.offsetWidth; d.style.fontSize = Math.min(470, 300 * z) + "px"; d.style.left = (W.length > 1 ? (i ? 1600 : 400) : L / 2) - d.offsetWidth / 2 + "px"; d.style.top = y + (W.length > 1 ? (470 - d.offsetHeight) / 2 : 0) + "px"; c.son(Q[i], "choc", 0.65); return d; });
   c.masques.push([f.de, f.a]); c.muets.push([Q[0], c.mots[f.k].fin]);
   return c.ajoute({ ...f, dessine(t) { E.forEach((d, i) => { if (!vis(d, t >= Q[i] - 1e-3 && t < f.a - 1e-3)) return; const k = pose(part(t, Q[i], 5 * IM)); d.style.transform = `scale(${mel(1.16, 1, k)})`; d.style.filter = k < 0.9 ? `blur(${(1 - k) * 16}px)` : "none"; if (/\d/.test(W[i])) d.textContent = compte(W[i], t - Q[i]); }); } });
 }
@@ -166,6 +171,38 @@ export function frise(c, { titre, points, y = 520, x0 = 300, x1 = 1620, ...o }) 
     halo.style.transform = `translate(${suivre([[f.de, L / 2], ...quand.map((z, i) => [z, X[i]])], t, 0.7)}px,${y}px)`; halo.style.opacity = 0.25 + 0.75 * part(t, quand[0], 0.5);
     S.querySelectorAll("svg>g").forEach((g, i) => { const v = pose(part(t, d0 + 0.2 + i * 0.25, 0.4)), on = n === i ? pose(part(t, quand[i], 0.45)) : i < n ? 1 - pose(part(t, quand[i + 1], 0.45)) : 0, pale = n >= 0 ? mel(0.36, 1, on) : 1; g.style.opacity = v * pale; g.querySelector(".r").style.transform = `scale(${1 + 0.25 * on})`; g.querySelector(".o").style.opacity = on; g.querySelector("text").setAttribute("fill", `color-mix(in srgb,${ROSE} ${Math.round(on * 100)}%,${BORDEAUX})`);
       const w = pose(part(t, quand[i], 0.4)), fl = Math.max((1 - w) * 8, n >= 0 && w > 0.98 ? (1 - on) * 1.2 : 0); txt[i].style.opacity = w * mel(0.36, 1, on); txt[i].style.filter = fl > 0.05 ? `blur(${fl}px)` : "none"; }); } });
+}
+
+// La feuille de la vidéo : 1 seule page, du début à la fin. Elle revient, elle se remplit avec ce qu'il dit, et à la fin elle est complète (la page qui reste de 7361, de 15,5 à 36,3 s, mise debout).
+// colonnes : [{ titre, lignes: [{ id, t: "2 séances", r: "la réponse" }] }, ...]. vue : 0 ou 1 (une colonne, de près), rien (toute la feuille). deja : les lignes déjà écrites.
+// ecrit : [{ id, du: "ses mots", r: "ses mots" }] : du écrit t, r écrit la réponse. Une ligne déjà écrite s'allume seulement.
+export function feuille(c, { colonnes, vue, deja = [], ecrit = [], ...o }) {
+  const f = c.fenetre(o), p = page(c, f, `radial-gradient(80% 90% at 50% 40%,#F1E8E5,${PLATRE} 62%,#D6C8C3)`), N = "#B4243B"; c.muets.push([f.de, f.a]);
+  const mots = (t) => t.replace(/_(.+?)_/g, `<span style="font-family:Instrument;font-style:italic;font-weight:400;font-size:1.3em;line-height:.7;color:${N};letter-spacing:-.03em">$1</span>`);
+  const fond = div(p, `width:${L}px;height:${H}px;transform-origin:0 0`), X = [170, 990], W = [700, 790], l = []; let ap = f.de;
+  const E = ecrit.map((e) => { const t = e.du ? c.dit(e.du, ap).debut - AVANCE : f.de, q = e.r ? c.dit(e.r, t).debut - AVANCE : null; ap = t; return { ...e, t, q }; });
+  colonnes.forEach((col, k) => {
+    if (vue != null && k !== vue) return; // de près, 1 seule colonne
+    div(fond, `left:${X[k]}px;top:96px;font-size:84px;font-weight:660;letter-spacing:-.045em;line-height:1;white-space:nowrap;color:${BORDEAUX}`, mots(col.titre));
+    const n = col.lignes.length, vus = col.lignes.filter((g) => !g.cache || deja.includes(g.id) || E.some((e) => e.id === g.id)).length, y0 = 320, pas = col.pas ?? 590 / Math.max(1, n - 1), gros = n < 5, R = gros ? 38 : 30;
+    div(fond, `left:${X[k] + R - 1}px;top:${y0}px;width:3px;height:${pas * (vus - 1)}px;background:${BORDEAUX};opacity:.28`);
+    col.lignes.forEach((g, i) => {
+      const y = y0 + i * pas, rond = div(fond, `left:${X[k]}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;border-radius:50%;box-sizing:border-box;border:3.5px solid ${BORDEAUX};background:#EEE4E1;display:grid;place-items:center;font-size:${gros ? 44 : 34}px;font-weight:680;letter-spacing:-.04em;line-height:1`, `${i + 1}`);
+      const bloc = div(fond, `left:${X[k] + 2 * R + 34}px;top:${y}px;width:${W[k] - 2 * R}px;transform:translateY(-50%);color:${BORDEAUX};font-weight:660;letter-spacing:-.04em;line-height:1.04;font-size:${gros ? 56 : 42}px`, `<div class="t" style="white-space:nowrap">${mots(g.t)}</div>${g.r ? `<div class="r" style="font-family:Instrument;font-style:italic;font-weight:400;font-size:1.42em;line-height:.92;letter-spacing:-.03em;color:${N};white-space:nowrap">${g.r}</div>` : ""}`);
+      l.push({ ...g, k, rond, bloc, x: X[k], y, T: bloc.querySelector(".t"), R: bloc.querySelector(".r") });
+    });
+  });
+  E.forEach((e) => { if (!l.some((g) => g.id === e.id)) throw new Error(`feuille : pas de ligne « ${e.id} »`); c.son(e.t, deja.includes(e.id) ? "pop" : "feutre", 0.55); if (e.q) c.son(e.q, "feutre", 0.5); }); c.son(f.de, "papier", 0.55);
+  const teinte = (e, actif, force) => { const a = Math.round(actif * 100), trait = `color-mix(in srgb,${BORDEAUX} ${Math.round(force * 100)}%,#E6DAD6)`; e.style.background = `color-mix(in srgb,${BORDEAUX} ${a}%,#EEE4E1)`; e.style.borderColor = trait; e.style.color = `color-mix(in srgb,${ROSE} ${a}%,${trait})`; };
+  const trace = (e, t, d, long = 0.45) => { const k = part(t, d, long); e.style.clipPath = k < 1 ? `inset(-30% ${mel(100, -5, k)}% -30% -5%)` : "none"; };
+  return c.ajoute({ ...f, dessine(t) { if (t < f.de - 1e-3 || t >= f.a) return;
+    // de près, une longue liste se pose sur la ligne qui s'écrit
+    const pres = vue == null ? 0 : colonnes[vue].lignes.length < 5 ? 1.28 : 1.45, z = (pres || 1) * (1 + 0.006 * (t - f.de)), cx = pres ? X[vue] + W[vue] / 2 - 60 : L / 2, cy = !pres ? H / 2 : pres < 1.4 ? 452 : Math.max(406, (l.find((g) => g.id === E.at(-1)?.id)?.y ?? 0) - 180); fond.style.transform = `translate(${L / 2 - cx * z}px,${H / 2 - cy * z}px) scale(${z})`;
+    const on = E.findLast((e) => t >= e.t - 1e-3);
+    l.forEach((g) => { const e = E.findLast((x) => x.id === g.id && t >= x.t - 1e-3), vieux = deja.includes(g.id), la = vieux || e, actif = on?.id === g.id ? pose(part(t, on.t, 0.35)) : 0, passe = !on ? 1 : actif; if (!vis(g.bloc, !!la)) { teinte(g.rond, 0, 0.3); g.rond.style.opacity = g.cache ? 0 : 1; g.rond.style.transform = "none"; return; }
+      const op = mel(0.5, 1, passe), fl = (1 - passe) * 0.9; g.bloc.style.opacity = op; g.bloc.style.filter = fl > 0.05 ? `blur(${fl}px)` : "none"; g.rond.style.opacity = 1; g.rond.style.transform = `scale(${1 + 0.25 * actif})`; teinte(g.rond, actif, mel(0.5, 1, passe));
+      trace(g.T, t, vieux ? -9 : e.t); if (g.R) { const q = vieux ? -9 : E.find((x) => x.id === g.id && x.q != null)?.q ?? (e.t + 0.45); vis(g.R, t >= q); trace(g.R, t, q); } });
+  } });
 }
 
 // Le passage vers un autre moment : une brûlure de lumière de 0,5 s, aux couleurs de la marque (7367 à 5,2 s et 12 s, 7378 à 47,5 s). t : l'instant de la coupe, ou les mots qui la suivent.

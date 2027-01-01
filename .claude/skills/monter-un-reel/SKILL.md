@@ -97,7 +97,7 @@ Lire d'abord dans Notion « YOUTUBE : l'intro est un film, la suite est lui ». 
 
 **Rien qui ne se voie dans ses références** (01/01/2027, après une maison dessinée qu'il a refusée). Dans `youtube.js`, chaque pièce porte le numéro de la vidéo et la seconde d'où elle vient. Une nouvelle idée sans source n'entre pas.
 
-1. `$P serie/youtube.py preparer dossier 1.mp4 2.mp4` : base.mp4, voix.wav, mots.json. Relire `mots.json` en entier et corriger les mots mal entendus.
+1. `$P serie/youtube.py preparer dossier 1.mp4 2.mp4` : base.mp4, voix.wav, mots.json. Relire `mots.json` en entier et corriger les mots mal entendus. Une phrase sortie en anglais se réécoute seule, par bouts de 3 à 5 s : elle revient juste.
 2. Lire l'intro à voix haute. Où change-t-il d'idée ? C'est là qu'on coupe (`plans`). Quel est LE mot de chaque phrase ? Une phrase sur 2 n'a pas besoin de texte.
 3. Écrire `film.js`, regarder des images (`--images`) à côté d'une image de référence, corriger, rendre. `son.json` : 1 musique pour l'intro, puis `non`.
 
@@ -105,8 +105,8 @@ Lire d'abord dans Notion « YOUTUBE : l'intro est un film, la suite est lui ». 
 import { phrase, tours, geant, question, frise, lumiere, ROUGE } from "youtube";
 const PULL = { clair: 1, large: 860 };          // mots posés sur un habit clair : ils passent en bordeaux
 export default {
-  calme: 53,                                    // après 53 s, plus de texte : 2 cadres alternent seuls
-  visage: [0.515, 0.04, 0.6],                   // milieu de la tête, haut des cheveux, bas du col
+  calme: 53, rythme: 6.5,                       // après 53 s, 2 cadres alternent seuls là où « plans » ne dit rien ; une pièce peut toujours revenir
+  visage: [0.515, 0.04, 0.6],                   // milieu de la tête, haut des cheveux, creux du col ; plusieurs morceaux : [[0, [...]], [292.2, [...]]]
   plans: [["Mercredi", 1, 0], ["ton sac", 1.24, 1], ["je mange", 1.3, -1]], // ses mots, serré, où il est (1 : à droite)
   monter(c) {
     phrase(c, { du: "je mange", au: "j'y vais", ou: "droite", lignes: ["« je mange", "_2 minutes_", "et j'y vais »"] });
@@ -121,11 +121,15 @@ export default {
 `node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60]`. L'intro demande environ 2 min 30 par minute, la suite est recadrée par ffmpeg.
 
 - `du` et `au` sont ses mots : le moteur trouve l'instant. Un mot écrit qu'il ne dit pas arrête le rendu. Chercher plus loin : `apres: 100`.
+- Le mot rouge touche la ligne du dessus sans la cacher : « fois » se lisait « tois ».
 - **Le texte appartient à son plan** : il arrive avec la coupe et part avec elle. Texte à gauche, lui à droite, et l'inverse.
 - `entree` : `flou` (par défaut), `net`, `bond` : 1 à 4 images. `lettres`, `trace`, `frappe` : seulement quand sa voix étire le mot.
 - `{ n: "20 minutes" }` compte jusqu'à sa valeur. Une heure ou une date s'écrit en mots, elle ne compte pas.
 - `tours` : une ligne reste, 1 mot change. `raye` : 2 traits barrent la phrase. `ombre: 1` : le côté s'assombrit sous une pile de lignes.
-- `geant` : 1 ou 2 fois par intro. `lumiere` : pour partir ailleurs (un extrait, une autre partie), jamais entre 2 phrases.
+- `feuille` : 1 page qui revient du début à la fin et se remplit (`deja`, `ecrit`, `vue`). Seulement quand la vidéo construit quelque chose : un plan, une liste, une méthode. Elle fait aussi le récapitulatif.
+- Une phrase posée sur lui (`torse`) : cadre de 1,1 au plus, sinon elle sort en bas. De près, le texte va à côté (`large: 690` si sa tête prend la place).
+- La phrase qu'il répète garde la même mise en page à chaque fois : on la reconnaît.
+- `geant` : 1 ou 2 fois par intro. 1 mot seul passe derrière sa tête et se lit mal s'il est court : 2 mots, 1 de chaque côté. `lumiere` : pour partir ailleurs (un extrait, une autre partie), jamais entre 2 phrases.
 
 On recadre son image, on ne touche ni à ses couleurs, ni à sa netteté, ni à ses coupes. Des extraits au début déplaceraient ses coupes : le lui proposer, ne pas le faire seul.
 Passage sérieux (santé, moral) : rien. L'appli compresse les vidéos envoyées : s'il donne les originaux, relancer avec le même `film.js`.
