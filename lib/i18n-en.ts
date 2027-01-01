@@ -7109,7 +7109,7 @@ export const EN: Record<string, string> = {
   "Reprendre doucement": "Ease back in",
   "La muscu et toi ?": "You and lifting?",
   "Je commence": "I'm just starting",
-  "Quand on commence, 2 séances suffisent pour progresser. Tu en ajouteras quand celles-là se feront toutes seules.": "When you're starting out, 2 sessions are enough to progress. You'll add more once those feel automatic.",
+  "Quand on commence, 2 séances suffisent pour progresser. Tu les tiens 4 semaines de suite ? Là, tu en ajoutes une.": "When you're starting out, 2 sessions are enough to progress. Kept them up 4 weeks in a row? Then add one.",
   "Une semaine normale, pas ta meilleure.": "A normal week, not your best one.",
   "Le temps d'une séance": "Time per workout",
   "1 h": "1 h",

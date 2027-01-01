@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { EN } from "@/lib/i18n-en";
 import {
   answered, APP_QUESTIONS, autoNext, BIG_START_MESSAGE, canContinue, cleanAnswers, COACHING_QUESTIONS, PRIORITY_QUESTIONS, saidFor, toggleOption, visibleQuestions, withDefaults, type Answers,
 } from "@/lib/onboarding-questions";
@@ -138,6 +139,9 @@ test("5 séances pour commencer : on dit que 2 suffisent, et on garde son choix"
   const rythme = APP_QUESTIONS.find((q) => q.id === "rythme")!;
   const seances = rythme.fields.find((f) => f.id === "seances")!;
   assert.equal(saidFor(seances, { annees: "jamais", seances: "5" }), BIG_START_MESSAGE);
+  // Une condition qu'on peut vérifier, pas « quand tu te sentiras prêt », et la phrase existe en anglais.
+  assert.match(BIG_START_MESSAGE, /4 semaines de suite/);
+  assert.ok(EN[BIG_START_MESSAGE]);
   assert.equal(saidFor(seances, { annees: "1_3", objectif: "remise_en_forme", seances: "6" }), BIG_START_MESSAGE);
   assert.equal(saidFor(seances, { annees: "jamais", seances: "3" }), null);
   assert.equal(saidFor(seances, { annees: "plus_3", seances: "5" }), null);

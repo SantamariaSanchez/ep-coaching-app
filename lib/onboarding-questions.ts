@@ -104,8 +104,8 @@ const STEPS: Field = {
 /** Compteur de pas moyen tant que la personne n'a pas répondu. */
 export const DEFAULT_STEPS = 6500;
 
-/** 5 ou 6 séances pour commencer, c'est souvent 0 dès la première semaine chargée. On le dit, et on garde son choix. */
-export const BIG_START_MESSAGE = `Quand on commence, ${TRAINING_RULES.frequencyPerMuscle.start} séances suffisent pour progresser. Tu en ajouteras quand celles-là se feront toutes seules.`;
+/** 5 ou 6 séances pour commencer, c'est souvent 0 dès la première semaine chargée. On le dit, on donne la condition pour en ajouter une (4 semaines tenues, comme comfortableSessions), et on garde son choix. */
+export const BIG_START_MESSAGE = `Quand on commence, ${TRAINING_RULES.frequencyPerMuscle.start} séances suffisent pour progresser. Tu les tiens 4 semaines de suite ? Là, tu en ajoutes une.`;
 const startsBig = (a: Answers) => (one(a, "annees") === "jamais" || one(a, "objectif") === "remise_en_forme") && Number(one(a, "seances")) >= 5;
 
 const woman = (a: Answers) => one(a, "sexe") === "Femme";
