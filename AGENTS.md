@@ -56,7 +56,7 @@ Les skills disent seulement l'ordre des gestes : `ecrire-un-reel`, `ecrire-une-v
 Ce qui reste vrai partout : l'idée, la situation et la structure viennent des transcriptions, les phrases sont à Emmanuel (`lib/copy-check.ts` refuse une copie), aucun vécu ni client inventé, jamais la vie d'un inconnu ou d'un créateur, une info d'entraînement, de nutrition ou de santé vient du Mastermind.
 Ne jamais lui demander ni lui rappeler de filmer. Les objectifs, les durées et le maximum se règlent dans le Studio (« … » puis « Réglages », `lib/studio-rules.ts`, `lib/content-targets.ts`) : les lire avec `mes_objectifs_contenu`, jamais les recopier. Posts et stories : uniquement les textes.
 Montage : seulement quand il envoie une vidéo, avec `monter-un-reel`. On ne touche ni à sa voix, ni à ses coupes, ni à son image ; la musique et les bruitages vont dessous. Quand un dessin arrive, les sous-titres s'en vont.
-Description YouTube : l'appli, la question, la réponse, puis ses réseaux. Jamais un guide, jamais un lien `/s/youtube` (26/12/2026).
+Les 2 seuls liens dans un contenu publié, partout (01/01/2027) : son site `https://coachingep.com` ou son Instagram (`lib/brand-links.ts`). Jamais l'appli, TikTok, Threads, un guide ni un lien `/s/`. Description YouTube : le site, la question, la réponse, puis Instagram.
 Un choix business difficile à annuler passe par l'agent `jury-business`.
 
 # Guides (lead magnets)

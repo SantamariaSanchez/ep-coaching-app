@@ -5,7 +5,7 @@
 // juste un import — beaucoup plus simple à faire évoluer/relire qu'une
 // table qu'il faudrait migrer à chaque ajustement de texte.
 
-import { APP_URL } from "@/lib/app-url";
+import { INSTAGRAM_URL, SITE_URL } from "@/lib/brand-links";
 
 export interface ContentPrompt {
   title: string;
@@ -68,7 +68,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description d'un reel ou d'une vidéo YouTube",
     category: "Description",
     prompt:
-      `Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : ligne 1, le lien de l'appli (${APP_URL}) ; ligne 2, la question à laquelle la vidéo répond ; ligne 3, la réponse en une phrase ; puis mes réseaux, un par ligne. Jamais un lien de guide. Jamais de chapitres ni de timecodes.`,
+      `Écris-moi la description de cette vidéo : [RÉSUMÉ DE LA VIDÉO], plateforme : [REEL ou YOUTUBE]. REEL (Instagram, TikTok, Shorts, Facebook) : ligne 1 « Abonne toi », puis 3 à 4 lignes courtes en tu avec les mots de la vidéo (la fausse croyance, ce qu'elle coûte, le vrai déclic), dernière ligne : le même appel à commenter que dans la vidéo (« Abonne-toi, commente [NUMÉRO DU GUIDE] et je t'envoie le guide en privé » ou un mot clé). Jamais de lien, jamais « lien en bio ». YOUTUBE : ligne 1, mon site (${SITE_URL}) ; ligne 2, la question à laquelle la vidéo répond ; ligne 3, la réponse en une phrase ; puis mon Instagram (${INSTAGRAM_URL}). Aucun autre lien. Jamais de chapitres ni de timecodes.`,
   },
   {
     title: "10 CTA différents pour la même offre",
@@ -158,7 +158,7 @@ export const CONTENT_PROMPTS: ContentPrompt[] = [
     title: "Description YouTube au modèle d'Emmanuel",
     category: "Description",
     prompt:
-      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : ligne 1, le lien de l'appli (${APP_URL}) ; ligne 2, la question à laquelle la vidéo répond, avec les mots qu'un débutant tape ; ligne 3, la réponse en une phrase, comme elle est dite dans la vidéo ; puis une ligne vide et mes réseaux, un par ligne : Instagram https://www.instagram.com/santamariasanchezep_/ , TikTok https://www.tiktok.com/@santamariasanchez_ , Threads https://www.threads.com/@santamariasanchezep_ . Aucun autre lien : ni guide, ni appel, ni site. Jamais de chapitres, de timecodes, de hashtags ni de tiret long. Rien que la vidéo ne dit pas.`,
+      `Écris la description de cette vidéo YouTube : [SCRIPT OU RÉSUMÉ]. Ordre exact : ligne 1, mon site (${SITE_URL}) ; ligne 2, la question à laquelle la vidéo répond, avec les mots qu'un débutant tape ; ligne 3, la réponse en une phrase, comme elle est dite dans la vidéo ; puis une ligne vide et mon Instagram : ${INSTAGRAM_URL} . Aucun autre lien : ni guide, ni appel, ni appli, ni autre réseau. Jamais de chapitres, de timecodes, de hashtags ni de tiret long. Rien que la vidéo ne dit pas.`,
   },
   {
     title: "Script vidéo YouTube \"vlog/dans les coulisses\"",
@@ -393,12 +393,12 @@ export const CTA_EXAMPLES: CTAExample[] = [
   { text: "Commente PROG, un seul mot, et je t'envoie ton programme dans l'appli.", goal: "Reel · appli (programme)" },
   { text: "Mets DIETE en commentaire et je t'envoie tout.", goal: "Reel · appli (diète)" },
   { text: "Commente COACHING si tu veux qu'on regarde ta situation ensemble.", goal: "Reel · coaching" },
-  { text: "Le lien de l'appli est dans la description, tu peux l'essayer 60 jours sans carte bancaire.", goal: "YouTube · appli" },
+  { text: "Le lien de mon site est dans la description, tu peux essayer l'appli 60 jours sans carte bancaire.", goal: "YouTube · appli" },
   { text: "Abonne-toi, et dis-moi en commentaire [la question précise de cette vidéo].", goal: "YouTube · abonnement" },
   { text: "Dis-moi en commentaire où tu bloques en ce moment.", goal: "Engagement (tous formats)" },
   { text: "Dès que j'apprends un truc j'en fais une vidéo, donc si tu veux en voir plus souvent, abonne-toi.", goal: "Reel · culture" },
   { text: "Envoie cette vidéo à quelqu'un qui s'entraîne dur et qui ne voit rien bouger.", goal: "Partage" },
-  { text: `L'appli fait tout le calcul pour toi, juste ici :\n${APP_URL}/s/linkedin/auth/client`, goal: "LinkedIn · lien seul sur sa ligne" },
+  { text: `L'appli fait tout le calcul pour toi, juste ici :\n${SITE_URL}`, goal: "LinkedIn · lien seul sur sa ligne" },
   { text: "Et toi, c'est quoi la croyance qui t'a le plus bloqué ?", goal: "LinkedIn / Threads · question" },
 ];
 

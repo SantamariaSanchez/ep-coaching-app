@@ -15,7 +15,7 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
-import { APP_URL } from "@/lib/app-url";
+import { INSTAGRAM_URL, SITE_URL } from "@/lib/brand-links";
 import { REEL_CAPTION_FOLLOW } from "@/lib/reel-caption";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
@@ -499,14 +499,12 @@ function wordCount(s: string): number {
 }
 
 // ── Description YouTube ─────────────────────────────────────────
-// YouTube éduque et gagne la confiance : les seuls liens sont l'appli et les
-// réseaux du coach, jamais un guide ni un appel (Emmanuel, 26/12/2026).
+// YouTube éduque et gagne la confiance : les seuls liens sont son site et son
+// Instagram, jamais un guide ni un appel (Emmanuel, 01/01/2027).
 
 export const YT_LINKS = {
-  app: APP_URL,
-  instagram: "https://www.instagram.com/santamariasanchezep_/",
-  tiktok: "https://www.tiktok.com/@santamariasanchez_",
-  threads: "https://www.threads.com/@santamariasanchezep_",
+  site: SITE_URL,
+  instagram: INSTAGRAM_URL,
 };
 
 export interface DescriptionInput {
@@ -516,17 +514,11 @@ export interface DescriptionInput {
   answer: string;
 }
 
-/** Réseaux du coach qui publie. L'appli sert à plusieurs coachs : dès qu'un
- * réseau est réglé, ceux du compte fondateur ne complètent jamais la liste. */
-export type DescriptionLinks = Partial<Omit<typeof YT_LINKS, "app">>;
+/** L'Instagram du coach qui publie : réglé, il remplace celui du compte fondateur. */
+export type DescriptionLinks = Partial<Omit<typeof YT_LINKS, "site">>;
 
 export function buildYoutubeDescription(d: DescriptionInput, own: DescriptionLinks = {}): string {
-  const hasOwn = Object.values(own).some((v) => v?.trim());
-  const nets: DescriptionLinks = hasOwn ? own : YT_LINKS;
-  const socials = ([["Instagram", nets.instagram], ["TikTok", nets.tiktok], ["Threads", nets.threads]] as const)
-    .filter(([, url]) => url?.trim())
-    .map(([name, url]) => `${name} : ${url}`);
-  return [YT_LINKS.app, d.question.trim(), d.answer.trim(), "", ...socials].join("\n");
+  return [YT_LINKS.site, d.question.trim(), d.answer.trim(), "", `Instagram : ${own.instagram?.trim() || YT_LINKS.instagram}`].join("\n");
 }
 
 export interface DescriptionIssue {
@@ -540,13 +532,13 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
   const d = (desc ?? "").trim();
   const lines = d.split("\n").map((l) => l.trim()).filter(Boolean);
   const links = d.match(/https?:\/\/\S+/g) ?? [];
-  const allowed = /^https:\/\/(?:ep-coaching\.vercel\.app\/?|(?:www\.)?(?:instagram|tiktok|threads)\.com\/\S+)$/;
+  const allowed = /^https:\/\/(?:coachingep\.com\/?|(?:www\.)?instagram\.com\/\S+)$/;
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
-    { id: "app_first", ok: /^https:\/\/ep-coaching\.vercel\.app\/?$/.test(lines[0] ?? ""), text: "La première ligne est le lien de l'appli." },
+    { id: "site_first", ok: /^https:\/\/coachingep\.com\/?$/.test(lines[0] ?? ""), text: "La première ligne est ton site, coachingep.com." },
     { id: "question", ok: /\?$/.test(lines[1] ?? ""), text: "La deuxième ligne est la question d'un débutant." },
     { id: "answer", ok: !!lines[2] && !/https?:\/\//.test(lines[2]), text: "La troisième ligne est ta réponse, comme dans la vidéo." },
-    { id: "only_links", ok: links.every((l) => allowed.test(l)), text: "Les seuls liens sont l'appli et tes réseaux." },
+    { id: "only_links", ok: links.every((l) => allowed.test(l)), text: "Les seuls liens sont ton site et ton Instagram." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret long, de « lien en bio » ni de chapitres horodatés." },
   ];
   return checks;
@@ -903,7 +895,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque nouvelle idée" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
-  { id: "description_collee", group: "publication", label: "Description collée : appli en première ligne, puis seulement tes réseaux" },
+  { id: "description_collee", group: "publication", label: "Description collée : ton site en première ligne, puis ton Instagram" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },
@@ -923,7 +915,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
 /** Les gestes du jour de mise en ligne, affichés dans la fiche du script. Mêmes ids que la liste complète. */
 export const PUBLISH_STEPS: { id: string; label: string }[] = [
   { id: "miniature_posee", label: "Miniature posée" },
-  { id: "description_collee", label: "Description collée : appli en première ligne, puis seulement tes réseaux" },
+  { id: "description_collee", label: "Description collée : ton site en première ligne, puis ton Instagram" },
   { id: "commentaire_epingle", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", label: "Écran de fin vers une seule vidéo" },
   { id: "clips_poses", label: "3 extraits sortis en reels" },

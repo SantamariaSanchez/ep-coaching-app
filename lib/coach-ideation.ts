@@ -1,6 +1,6 @@
 import { digitsIn } from "@/lib/digits";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { APP_URL } from "@/lib/app-url";
+import { SITE_URL } from "@/lib/brand-links";
 
 // Studio — deux ajouts du 2026-08-15 : prise
 // de notes libre et swipe file de références externes. Tables distinctes
@@ -102,6 +102,11 @@ export function isMissingColumnError(error: { code?: string; message?: string } 
   return error.code === "PGRST204" || error.code === "42703" || /column .* does not exist|could not find the .* column/i.test(error.message ?? "");
 }
 
+/** Une description gardée d'avant le 01/01/2027 montre les bons liens : le site et Instagram. */
+export function siteLinks(caption: string | null | undefined): string | null {
+  return caption?.replace(/https:\/\/ep-coaching\.vercel\.app(?:\/s\/youtube\/auth\/client)?\/?(?=\s|$)/g, SITE_URL).replace(/\n(?:TikTok|Threads) : https:\S+/g, "") ?? null;
+}
+
 export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
   try {
     const admin = createAdminClient();
@@ -115,7 +120,7 @@ export async function getCoachScripts(coachId: string): Promise<CoachScript[]> {
     if (isMissingColumnError(error)) ({ data, error } = await query(base));
     const rows = (data as unknown as CoachScript[]) ?? [];
     // Les nombres s'affichent en chiffres, même dans un script enregistré avant la règle.
-    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: r.instagram_caption?.replaceAll(`${APP_URL}/s/youtube/auth/client`, APP_URL) ?? null, hook_variants: r.hook_variants, bullets: r.bullets }) }));
+    return rows.map((r) => ({ ...r, ...digitsIn({ title: r.title, content: r.content, hook: r.hook, cta: r.cta, instagram_caption: siteLinks(r.instagram_caption), hook_variants: r.hook_variants, bullets: r.bullets }) }));
   } catch {
     return [];
   }

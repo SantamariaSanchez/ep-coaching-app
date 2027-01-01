@@ -11,6 +11,6 @@ Quelqu'un va passer 10 ou 20 minutes avec Emmanuel. Ce qui fait qu'il reste, et 
 4. **Fiches fermées**, prends 1 conseil dans « Ce qu'on m'a appris et que je n'ai pas encore essayé », puis **écris** : une chose qu'on suit et qui n'est pas finie, des parties qui s'appellent, son avis dit clairement, ce que la personne fait à sa prochaine séance ou à son prochain repas. Les phrases sont à toi, les infos viennent du Mastermind, la vie du créateur reste chez lui. La durée suit la matière.
 5. **Rouvre la longue vidéo et compare.** L'endroit où la tienne est plus plate se reprend.
 6. **L'appli** arrive juste après le conseil qu'elle aide à suivre, pour une fonction qui existe. La fin mène à la vidéo suivante si elle est en ligne, sinon à l'appli.
-7. **La description** commence par le lien de l'appli (`lib/brand-links.ts`). Aucun lien de guide : il passe par un message.
+7. **La description** commence par son site, `https://coachingep.com`, et finit par son Instagram (`lib/brand-links.ts`). Aucun autre lien.
 
 Avant d'enregistrer : `npx tsx scripts/check-reel.mts` avec `platform: "youtube"`, `relecteur-oral`, `verificateur-de-faits`. `source.matiere` : 6 passages au moins.

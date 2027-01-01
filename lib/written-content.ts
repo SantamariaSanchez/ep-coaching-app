@@ -16,7 +16,7 @@
 //
 // Fichier partagé client/serveur, sans import serveur.
 
-import { LINKEDIN_APP_URL } from "@/lib/source-links";
+import { SITE_URL } from "@/lib/brand-links";
 import { CONTENT_FORMATS, VIDEO_CONTENT_FORMATS, getContentFormat, parseScript, type ContentFormat, type StoryFrame } from "@/lib/content-formats";
 
 export type WrittenPlatformId = "linkedin" | "threads" | "post_insta" | "story_insta";
@@ -211,9 +211,9 @@ export function checkWrittenPost(post: WrittenPostInput): WrittenCheck[] {
     const urls = content.match(/https?:\/\/\S+/g) ?? [];
     if (urls.length > 1) out.push({ level: "conseil", message: "Plusieurs liens : un post, un seul appel à l'action." });
     if (urls.some((u) => /\/ressources\/|\/g\/\d/.test(u))) {
-      out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets l'appli à la place : ${LINKEDIN_APP_URL}` });
-    } else if (w.id === "linkedin" && urls.some((u) => /ep-coaching\.vercel\.app/.test(u) && !/\/s\/(linkedin|li)\//.test(u))) {
-      out.push({ level: "conseil", message: `Lien pas suivi : on ne saura pas s'il a amené quelqu'un. Mets ${LINKEDIN_APP_URL}` });
+      out.push({ level: "conseil", message: `Lien vers un guide : un guide s'ouvre seulement avec le lien envoyé en DM. Mets ton site à la place : ${SITE_URL}` });
+    } else if (w.id === "linkedin" && urls.some((u) => !/^https?:\/\/(www\.)?(coachingep\.com|instagram\.com)(\/|$)/.test(u))) {
+      out.push({ level: "conseil", message: `Les seuls liens à mettre : ton site ${SITE_URL} ou ton Instagram.` });
     }
   }
 
@@ -275,8 +275,8 @@ export const LINKEDIN_FORMS: LinkedinForm[] = [
   { id: "question", label: "Question", perDay: 5, link: false, goal: "faire répondre", end: "une question à laquelle on répond en 1 mot (« Matin, midi ou soir ? »)" },
   { id: "avis", label: "Avis tranché", perDay: 5, link: false, goal: "être vu, puis faire ouvrir le profil", end: "pour qui c'est faux, puis une question d'avis ou rien" },
   { id: "guide", label: "Début de réponse", perDay: 3, link: false, goal: "faire commenter un numéro de guide", end: "« Commente 804. Le guide est à 10 €, je t'envoie le lien en message. »" },
-  { id: "google", label: "Question Google", perDay: 3, link: true, goal: "faire cliquer sur la réponse complète", end: "ce que la page dit en plus, puis son lien suivi /s/linkedin/reponses/<page>" },
-  { id: "frein", label: "Un frein enlevé", perDay: 3, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${LINKEDIN_APP_URL}` },
+  { id: "google", label: "Question Google", perDay: 3, link: true, goal: "faire cliquer sur la réponse complète", end: `ce qu'il reste à savoir, puis ${SITE_URL}` },
+  { id: "frein", label: "Un frein enlevé", perDay: 3, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${SITE_URL}` },
   { id: "promesse", label: "Promesse précise", perDay: 1, link: false, goal: "ouvrir une conversation privée", end: "1 mot à écrire en message privé, et ce que tu réponds exactement" },
 ];
 export const LINKEDIN_SHAPES = `1 post = 1 seul but, et la fin sert ce but. ${LINKEDIN_FORMS.map((f, i) => `${i + 1}. ${f.label} (${f.perDay} sur 20) : pour ${f.goal} ; fin : ${f.end}${f.link ? "" : " ; aucun lien"}.`).join(" ")}`;

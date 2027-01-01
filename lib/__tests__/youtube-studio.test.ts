@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  YT_LINKS, analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
+  analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
   deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS,
 } from "../youtube-studio";
 
@@ -89,19 +89,21 @@ test("analyse : repère ouverture générique, vouvoiement, tiret et chapitre é
   assert.equal(a.checks.find((c) => c.id === "relances")!.ok, false);
 });
 
-test("description : appli, question, réponse, puis seulement les réseaux", () => {
+test("description : site, question, réponse, puis seulement Instagram", () => {
   const d = buildYoutubeDescription({ question: "Pourquoi tu n'as plus envie d'aller à la salle ?", answer: "Tu n'as pas un problème de volonté." });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.equal(d.split("\n")[0], YT_LINKS.app);
+  assert.equal(d.split("\n")[0], "https://coachingep.com");
+  assert.equal(d.match(/https:/g)!.length, 2);
   const fails = (extra: string) => checkDescription(`${d}\n${extra}`).filter((c) => !c.ok).map((c) => c.id);
   assert.deepEqual(fails("https://ep-coaching.vercel.app/ressources/guide-motivation"), ["only_links"]);
   assert.deepEqual(fails("https://ep-coaching.vercel.app/s/youtube/auth/client"), ["only_links"]);
+  assert.deepEqual(fails("https://www.tiktok.com/@santamariasanchez_"), ["only_links"]);
   assert.deepEqual(fails("00:00 Intro"), ["forbidden"]);
   assert.deepEqual(fails("Commente 131 pour recevoir la checklist"), []);
 });
 
-test("description : un autre coach n'a que ses propres réseaux", () => {
-  const d = buildYoutubeDescription({ question: "Par où commencer ?", answer: "Par 2 séances." }, { instagram: "https://www.instagram.com/lea_coach/", tiktok: " " });
+test("description : un autre coach a son propre Instagram", () => {
+  const d = buildYoutubeDescription({ question: "Par où commencer ?", answer: "Par 2 séances." }, { instagram: "https://www.instagram.com/lea_coach/" });
   assert.ok(d.includes("https://www.instagram.com/lea_coach/"));
   assert.ok(!/santamaria/i.test(d));
   assert.ok(checkDescription(d).every((c) => c.ok));
