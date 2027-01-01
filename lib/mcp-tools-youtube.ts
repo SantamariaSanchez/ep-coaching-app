@@ -6,7 +6,7 @@ import { fuzzyScore } from "@/lib/fuzzy-search";
 import { SCRIPT_VOICE_NOTES } from "@/lib/content-vocabulary";
 import { isMissingColumnError } from "@/lib/coach-ideation";
 import {
-  HOOK_TYPES, TITLE_ANGLES, YT_STRUCTURES, analyzeYoutubeScript, blueprintToText, buildVideoBlueprint, checkDescription,
+  withSiteLinks, HOOK_TYPES, TITLE_ANGLES, YT_STRUCTURES, analyzeYoutubeScript, blueprintToText, buildVideoBlueprint, checkDescription,
   cleanVideoPlan, deriveClips, fmtTime, generateTitles, getYtStructure, journalRow, openingCuts, scoreTitle, thumbnailIdeas,
   type TitleInput,
 } from "@/lib/youtube-studio";
@@ -165,7 +165,7 @@ export async function callYoutubeTool(ownerId: string, role: Role, name: string,
       const script = await findScript(ownerId, str(args.script, 200));
       if (!script) return text("Script introuvable dans ton Studio. Utilise mes_scripts pour voir les identifiants.");
       const a = analyzeYoutubeScript({ content: script.content, durationSec: script.duration_seconds, title: script.title });
-      const desc = checkDescription(script.instagram_caption).filter((d) => !d.ok);
+      const desc = checkDescription(withSiteLinks(script.instagram_caption)).filter((d) => !d.ok);
       return text([
         `« ${script.title} » : ${a.passed}/${a.total} points tenus · ${a.words} mots · ${a.minutes} min · plus longue durée sans relance ${fmtTime(a.longestGapSec)}`,
         ...a.checks.map((c) => `- ${c.ok ? "ok" : "À CORRIGER"} · ${c.label}${c.ok || !c.detail ? "" : ` : ${c.detail}`}`),

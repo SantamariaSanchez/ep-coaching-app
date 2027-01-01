@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   YT_LINKS, analyzeYoutubeScript, centralPhrase, buildVideoBlueprint, buildYoutubeDescription, checkDescription, cleanVideoPlan, clipHooks,
-  deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withYoutubeAppLink,
+  deriveClips, generateTitles, lastWords, openingCuts, scoreTitle, thumbnailIdeas, thumbnailTextOptions, titleKeywords, YT_STRUCTURES, CLIP_CTA, PUBLISH_CHECKLIST, PUBLISH_STEPS, withSiteLinks,
 } from "../youtube-studio";
 
 const filler = (n: number, seed = "mot") => Array.from({ length: n }, (_, i) => `${seed}${i % 7}`).join(" ");
@@ -96,8 +96,10 @@ test("description : modèle par défaut, conforme au contrôle", () => {
     question: "Depuis combien de semaines tu t'entraînes sans te peser ? Écris-moi le chiffre en commentaire !", themes: "la motivation et la progression", hashtags: ["motivation", "#musculation", "bodybuilding"],
   });
   assert.ok(checkDescription(d).every((c) => c.ok), JSON.stringify(checkDescription(d).filter((c) => !c.ok)));
-  assert.match(d.split("\n").slice(0, 2).join("\n"), /\/s\/youtube\/auth\/client/);
+  assert.match(d.split("\n").slice(0, 2).join("\n"), /https:\/\/coachingep\.com/);
   assert.equal(checkDescription(`${d}\nhttps://ep-coaching.vercel.app/ressources/x`).find((c) => c.id === "no_guide")!.ok, false);
+  assert.equal(d.match(/https:/g)!.length, 2);
+  for (const u of ["https://www.tiktok.com/@x", "https://ep-coaching.vercel.app/s/youtube/audit", "https://coachingep.com.evil.fr"]) assert.equal(checkDescription(`${d}\n${u}`).find((c) => c.id === "only_links")!.ok, false, u);
   assert.ok(!/00:00/.test(d));
   assert.equal(checkDescription(d + "\n\n00:00 Intro\n01:10 Partie 1").find((c) => c.id === "forbidden")!.ok, false);
 });
@@ -266,12 +268,12 @@ test("ouverture au montage : des phrases du script, avec le moment où elles son
   assert.deepEqual(openingCuts(undefined, null), []);
 });
 
-test("l'adresse nue de l'appli devient le lien d'inscription YouTube, les autres liens ne bougent pas", () => {
-  const before = "Mon appli :\nhttps://ep-coaching.vercel.app\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et https://ep-coaching.vercel.app/ puis https://www.instagram.com/x/";
-  const after = withYoutubeAppLink(before)!;
-  assert.equal(after, `Mon appli :\n${YT_LINKS.app}\n\nhttps://ep-coaching.vercel.app/s/youtube/audit et ${YT_LINKS.app} puis https://www.instagram.com/x/`);
-  assert.equal(withYoutubeAppLink(after), after);
-  assert.equal(withYoutubeAppLink(null), null);
+test("une description d'avant montre le site 1 seule fois et Instagram, sans TikTok ni Threads", () => {
+  const before = "Mon appli :\nhttps://ep-coaching.vercel.app/s/youtube/auth/client\n\nLe texte.\n\nAppli : https://ep-coaching.vercel.app\nSite : https://coachingep.com\nInstagram : https://www.instagram.com/x/\nTikTok : https://www.tiktok.com/@x\nThreads : https://www.threads.com/@x\n\n#musculation";
+  const after = withSiteLinks(before)!;
+  assert.equal(after, `Mon appli :\n${YT_LINKS.site}\n\nLe texte.\n\nInstagram : https://www.instagram.com/x/\n\n#musculation`);
+  assert.equal(withSiteLinks(after), after);
+  assert.equal(withSiteLinks(null), null);
 });
 
 test("la phrase de la vidéo revient mot pour mot au milieu et avant la fin", () => {

@@ -94,6 +94,6 @@ test("l'adresse du site est la même partout, et l'ancienne n'est plus nulle par
   const { SITE_VITRINE_URL } = await import("@/lib/nav-trail");
   const { YT_LINKS } = await import("@/lib/youtube-studio");
   assert.equal(SITE_VITRINE_URL, SHOWCASE_URL);
-  assert.equal(YT_LINKS.site, SHOWCASE_URL);
+  assert.equal(`${YT_LINKS.site}/`, SHOWCASE_URL);
   for (const f of ["public/llms.txt", "lib/seo-entity.ts", "lib/nav-trail.ts", "lib/youtube-studio.ts", "app/api/newsletter/subscribe/route.ts"]) assert.ok(!/santamariasanchez\.github\.io/.test(read(f)), f);
 });

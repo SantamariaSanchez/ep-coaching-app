@@ -55,6 +55,7 @@ Tout ce qui fait écrire bien est dans Notion, pas ici : « CERVEAU CLAUDE » (p
 Les skills disent seulement l'ordre des gestes : `ecrire-un-reel`, `ecrire-une-video-youtube`, `controler-un-contenu`, `decliner-un-contenu`, `repondre-et-convertir`, `monter-un-reel`.
 Ce qui reste vrai partout : l'idée, la situation et la structure viennent des transcriptions, les phrases sont à Emmanuel (`lib/copy-check.ts` refuse une copie), aucun vécu ni client inventé, jamais la vie d'un inconnu ou d'un créateur, une info d'entraînement, de nutrition ou de santé vient du Mastermind.
 Ne jamais lui demander ni lui rappeler de filmer. Les objectifs, les durées et le maximum se règlent dans le Studio (« … » puis « Réglages », `lib/studio-rules.ts`, `lib/content-targets.ts`) : les lire avec `mes_objectifs_contenu`, jamais les recopier. Posts et stories : uniquement les textes.
+Dans tout ce qu'on publie, 2 liens seulement : son site https://coachingep.com ou son Instagram (`SITE_URL`, `INSTAGRAM_URL`, `lib/brand-links.ts`).
 Montage : seulement quand il envoie un reel. On ne touche ni au son ni aux coupes.
 Un choix business difficile à annuler passe par l'agent `jury-business`.
 

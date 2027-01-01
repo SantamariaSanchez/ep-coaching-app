@@ -15,7 +15,7 @@
 // connecteur Claude. Testé dans lib/__tests__/youtube-studio.test.ts.
 
 import { checkVocabulary, usesVous } from "@/lib/content-vocabulary";
-import { APP_URL, FIRST_APP_URL } from "@/lib/app-url";
+import { INSTAGRAM_URL, SITE_URL } from "@/lib/brand-links";
 import { REEL_CAPTION_FOLLOW } from "@/lib/reel-caption";
 
 // ── Constantes de la méthode ─────────────────────────────────────────────
@@ -500,17 +500,26 @@ function wordCount(s: string): number {
 
 // ── Description YouTube (modèle du Centre de commandes A4) ──────
 
-export const YT_LINKS = {
-  app: `${APP_URL}/s/youtube/auth/client`,
-  call: `${APP_URL}/s/youtube/audit`,
-  site: "https://coachingep.com/",
-  instagram: "https://www.instagram.com/santamariasanchezep_/",
-};
+/** Les seuls liens d'une description : son site et son Instagram (Emmanuel, 01/01/2027). */
+export const YT_LINKS = { site: SITE_URL, instagram: INSTAGRAM_URL };
 
-/** L'adresse nue de l'appli dans une description devient le lien d'inscription
- * YouTube : elle arrive au bon endroit, et on sait qu'elle vient d'une vidéo. */
-export function withYoutubeAppLink(description: string | null): string | null {
-  return description?.replace(/https:\/\/[^\s)]+/g, (url) => ([APP_URL, FIRST_APP_URL].includes(url.replace(/\/$/, "")) ? YT_LINKS.app : url)) ?? null;
+/** Une description enregistrée avant cette règle montre les bons liens : le lien
+ * de l'appli devient le site (1 seule fois), TikTok et Threads s'en vont. */
+export function withSiteLinks(description: string | null): string | null {
+  if (!description) return description;
+  let seen = false;
+  return description
+    .replace(/https:\/\/(?:ep-coaching|ep-coaching-app)\.vercel\.app(?:\/s\/\w+\/auth\/client)?\/?(?=[\s).,]|$)/g, SITE_URL)
+    .split("\n")
+    .filter((line) => {
+      if (/^(?:TikTok|Threads)\s*:\s*https:\/\/\S+$/i.test(line.trim())) return false;
+      if (!line.includes(SITE_URL)) return true;
+      const again = seen;
+      seen = true;
+      return !again;
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
 }
 
 export const YT_WHO =
@@ -541,18 +550,16 @@ export interface DescriptionBrand {
 export function buildYoutubeDescription(d: DescriptionInput, brand: DescriptionBrand = {}): string {
   const links = { ...YT_LINKS, ...Object.fromEntries(Object.entries(brand.links ?? {}).filter(([, v]) => typeof v === "string" && v.trim())) };
   const who = brand.who?.trim() || YT_WHO;
-  // La première ligne mène à l'appli, jamais à un guide (règle du 25/12/2026).
+  // La première ligne mène au site, jamais à un guide.
   const first = d.firstLine?.trim() || "Pour suivre tes séances et tes repas, mon application (60 jours d'essai) :";
   const lines: string[] = [
-    `${first}\n${links.app}`,
+    `${first}\n${links.site}`,
     `${d.falseProblem.charAt(0).toUpperCase()}${d.falseProblem.slice(1).replace(/[.?!]*$/, "")}. ${d.trueProblem} Dans la vidéo, je te montre ${d.promise.replace(/^je te montre /i, "")}`,
     d.rule,
     d.question,
     `Abonne-toi si tu veux plus de vidéos sur ${d.themes}.`,
   ];
   lines.push(
-    `Réserver ton Audit Stratégique (sans frais) :\n${links.call}`,
-    `Mon site :\n${links.site}`,
     `Mon Instagram :\n${links.instagram}`,
     who,
     d.hashtags.slice(0, 5).map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" "),
@@ -573,12 +580,12 @@ export function checkDescription(desc: string | null | undefined): DescriptionIs
   const links = d.match(/https?:\/\/\S+/g) ?? [];
   const checks: DescriptionIssue[] = [
     { id: "empty", ok: d.length > 0, text: "La description est écrite." },
-    { id: "app_first", ok: /ep-coaching\.vercel\.app\/(s\/youtube\/)?auth\/client/.test(firstLines), text: "La première ligne mène à l'appli." },
+    { id: "site_first", ok: /https:\/\/coachingep\.com/.test(firstLines), text: "La première ligne mène à ton site." },
     { id: "no_guide", ok: !/\/ressources\/|\/g\/\d|guides? gratuit/i.test(d), text: "Aucun guide dans la description : il s'ouvre seulement avec le lien envoyé en DM." },
     { id: "clean_links", ok: links.every((l) => !/[?&](utm_|ref=)/.test(l)), text: "Les liens sont nus, sans paramètre." },
     { id: "subscribe", ok: /abonne/i.test(d), text: "Une phrase d'abonnement." },
     { id: "question", ok: /\?/.test(d), text: "Une question pour les commentaires." },
-    { id: "links_block", ok: ["/auth/client", "/audit", "coachingep.com", "instagram.com/santamariasanchezep_"].every((l) => d.includes(l)), text: "Le bloc de liens est complet (appli, appel, site, Instagram)." },
+    { id: "only_links", ok: links.every((l) => /^https:\/\/(?:coachingep\.com|(?:www\.)?instagram\.com)(?:\/|[).,]*$)/.test(l)), text: "Les seuls liens sont ton site et ton Instagram." },
     { id: "who", ok: /\bje suis\b/i.test(d), text: "Le « qui je suis » avec ton nom public." },
     { id: "hashtags", ok: (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 3 && (d.match(/#[\p{L}\p{N}_]+/gu) ?? []).length <= 5, text: "3 à 5 hashtags." },
     { id: "forbidden", ok: !/[—–]/.test(d) && !/lien en bio/i.test(d) && !/commente\s+\d{3}/i.test(d) && !/\b\d{1,2}:\d{2}\b/.test(d), text: "Pas de tiret cadratin, de « lien en bio », de « commente un numéro » ni de chapitres horodatés." },
@@ -937,7 +944,7 @@ export const PUBLISH_CHECKLIST: ChecklistItem[] = [
   { id: "relances_filmees", group: "tournage", label: "Du neuf toutes les 90 secondes et la boucle est refermée" },
   { id: "montage_rythme", group: "tournage", label: "Respirations coupées, un changement visuel à chaque nouvelle idée" },
   { id: "dix_secondes", group: "tournage", label: "Les 5 premières secondes tiennent la promesse du titre et de la miniature, dites et montrées" },
-  { id: "description_collee", group: "publication", label: "Description collée : lien de l'appli en première ligne, liens nus, 3 à 5 hashtags" },
+  { id: "description_collee", group: "publication", label: "Description collée : ton site en première ligne, ton Instagram, 3 à 5 hashtags" },
   { id: "miniature_posee", group: "publication", label: "Miniature A posée" },
   { id: "commentaire_epingle", group: "publication", label: "Commentaire épinglé avec la question de la vidéo" },
   { id: "playlist_fin", group: "publication", label: "Playlist, écran de fin et carte vers une seule vidéo, celle qui règle le problème d'après" },

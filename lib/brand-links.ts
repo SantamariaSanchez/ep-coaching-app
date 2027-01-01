@@ -6,6 +6,9 @@
 // (retour direct : « grande nouvelle, on a re Instagram, c'est
 // santamariasanchezep_, donc re Threads »). Threads reprend toujours
 // l'identifiant Instagram.
+/** Les 2 seuls liens d'un contenu publié, partout : ce site ou son Instagram (Emmanuel, 01/01/2027). */
+export const SITE_URL = "https://coachingep.com";
+
 export const INSTAGRAM_HANDLE = "santamariasanchezep_";
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
 export const THREADS_URL = `https://www.threads.com/@${INSTAGRAM_HANDLE}`;

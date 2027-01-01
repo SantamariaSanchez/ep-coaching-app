@@ -112,13 +112,13 @@ test("LinkedIn : tiret cadratin, lien en bio, puces et longueur signalés", () =
 });
 
 test("LinkedIn : un post court et propre passe", () => {
-  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nTa semaine s'écrit là :\nhttps://ep-coaching.vercel.app/s/linkedin/auth/client" }), []);
+  assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Tu ne manques pas de motivation.\n\nTu manques d'un plan.\n\nTa semaine s'écrit là :\nhttps://coachingep.com" }), []);
   assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/s/linkedin/ressources/mon-guide" }).some((m) => m.message.includes("Lien vers un guide")));
-  assert.match(writtenPromptRules("linkedin") ?? "", /s\/linkedin\/auth\/client/);
+  assert.match(writtenPromptRules("linkedin") ?? "", /https:\/\/coachingep\.com/);
   assert.doesNotMatch(writtenPromptRules("linkedin") ?? "", /\/ressources\//);
   // Un post qui fait répondre n'a pas besoin de lien (29/12/2026).
   assert.deepEqual(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nTu commences par quoi ?" }), []);
-  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine" }).some((m) => m.message.includes("Lien pas suivi")));
+  assert.ok(checkWrittenPost({ platform: "linkedin", content_format: "post_texte", content: "Une idée.\n\nhttps://ep-coaching.vercel.app/reponses/musculation-2-fois-par-semaine" }).some((m) => m.message.includes("Les seuls liens")));
 });
 
 test("post Insta : légende manquante et slide trop chargée signalées", () => {
