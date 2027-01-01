@@ -130,6 +130,12 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "mal", theme: "salle", q: "J'ai mal, j'y vais quand même ?", short: "Ça dépend de la douleur.",
     a: "Un muscle raide qui se détend en bougeant : tu peux y aller, en commençant plus léger. Une douleur vive, dans une articulation, ou qui revient à chaque séance : tu arrêtes cet exercice et tu montres ça à un médecin ou à un kiné.",
   },
+  // « Je suis en béquilles, qu'est-ce que je peux faire ? » (transcription, 01/01/2027).
+  {
+    id: "blessure", theme: "salle", q: "J'ai une blessure, j'arrête tout ?", short: "Demande ce que t'as le droit de faire.",
+    a: "Pose cette question-là à ton médecin ou à ton kiné, et note la réponse : ce qui est interdit, et aussi ce qui est permis. Tant que t'as pas leur accord, tu laisses la salle. Touche « Je pars » et choisis la date qu'ils t'ont donnée. Tes charges restent notées, et tu reprendras plus léger.",
+    link: { path: "parametres#notifications", label: "Choisir ma date" },
+  },
   {
     id: "regles", her: true, theme: "salle", q: "Je peux m'entraîner pendant mes règles ?", short: "Oui, si t'en as envie.",
     a: "En moyenne la force change très peu pendant le cycle, et ça varie beaucoup d'une femme à l'autre. Les jours où ça va pas, tu mets moins lourd ou tu décales. Si tu as très mal tous les mois, ou si tes règles ont disparu depuis 3 mois, parles-en à ton médecin.",

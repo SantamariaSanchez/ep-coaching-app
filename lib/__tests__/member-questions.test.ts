@@ -68,6 +68,13 @@ test("premier jour et mauvais accueil : une phrase à dire, et quelqu'un à qui 
   assert.match(rude.a, /change de salle/);
 });
 
+test("une blessure : le médecin décide, l'appli garde les charges", () => {
+  const x = MEMBER_QUESTIONS.find((q) => q.id === "blessure")!;
+  assert.match(x.a, /médecin/);
+  assert.match(x.a, /Tant que t'as pas leur accord, tu laisses la salle/);
+  assert.equal(x.link?.path, "parametres#notifications");
+});
+
 test("un homme ne lit ni règles, ni filles", () => {
   assert.equal(questionsFor("Femme").length, MEMBER_QUESTIONS.length);
   assert.equal(questionsFor(null).length, MEMBER_QUESTIONS.length);
