@@ -107,6 +107,21 @@ export interface TrackedClickRow {
   utm_source: string | null;
 }
 
+// Un post LinkedIn publié ouvre son propre lien (aperçu, ou le coach qui vérifie
+// dans l'appli LinkedIn, sans notre cookie). Le 01/01/2027, les 8 derniers
+// « clics » tombaient tous autour de la publication : aucun lecteur.
+const PUBLISHING_MINUTES = 5;
+
+/** Enlève les clics LinkedIn tombés dans les 5 minutes autour d'une publication. */
+export function withoutPublishingClicks<T extends { utm_source: string | null; created_at: string }>(rows: T[], publishedAt: string[]): T[] {
+  const times = publishedAt.map((d) => Date.parse(d)).filter(Number.isFinite);
+  return rows.filter((r) => {
+    if (r.utm_source !== "linkedin") return true;
+    const at = Date.parse(r.created_at);
+    return !times.some((t) => Math.abs(at - t) <= PUBLISHING_MINUTES * 60_000);
+  });
+}
+
 /** Clics groupés par réseau et page, les plus cliqués d'abord (page Leads). */
 export function groupTrackedClicks(rows: TrackedClickRow[]): { source: string; path: string; clicks: number }[] {
   const m = new Map<string, { source: string; path: string; clicks: number }>();

@@ -265,19 +265,17 @@ export function copyText(post: WrittenPostInput): string {
   return content;
 }
 
-// 88 posts, tous avec la même forme et la même fin (la phrase « Dans l'appli »,
-// puis le lien) : 1 clic, 0 inscription (mesuré le 29/12/2026). Les transcriptions
-// qui enseignent LinkedIn disent toutes la même chose : un post a un seul but, le
-// lien n'est là que si le but est le clic, et c'est la conversation qui fait voir
-// le post, puis le profil. 6 formes, chacune avec sa fin.
+// Les 6 formes du 30/12 étaient devenues 6 moules : mêmes fins, même décor (la
+// salle), et personne derrière. Ses vidéos les plus aimées prennent le parti de
+// gens qui travaillent, et LinkedIn se lit au travail (01/01/2027) : on part de
+// la personne qui lit. Les liens n'amenaient personne, il en reste 2 par jour.
 export interface LinkedinForm { id: string; label: string; perDay: number; goal: string; end: string; link: boolean }
 export const LINKEDIN_FORMS: LinkedinForm[] = [
-  { id: "question", label: "Question", perDay: 5, link: false, goal: "faire répondre", end: "une question à laquelle on répond en 1 mot (« Matin, midi ou soir ? »)" },
-  { id: "avis", label: "Avis tranché", perDay: 5, link: false, goal: "être vu, puis faire ouvrir le profil", end: "pour qui c'est faux, puis une question d'avis ou rien" },
-  { id: "guide", label: "Début de réponse", perDay: 3, link: false, goal: "faire commenter un numéro de guide", end: "« Commente 804. Le guide est à 10 €, je t'envoie le lien en message. »" },
-  { id: "google", label: "Question Google", perDay: 3, link: true, goal: "faire cliquer sur la réponse complète", end: "ce que la page dit en plus, puis son lien suivi /s/linkedin/reponses/<page>" },
-  { id: "frein", label: "Un frein enlevé", perDay: 3, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${LINKEDIN_APP_URL}` },
-  { id: "promesse", label: "Promesse précise", perDay: 1, link: false, goal: "ouvrir une conversation privée", end: "1 mot à écrire en message privé, et ce que tu réponds exactement" },
+  { id: "metier", label: "Un métier", perDay: 8, link: false, goal: "que quelqu'un de CE métier se reconnaisse et réponde (l'heure et le détail que lui seul connaît, sans prétendre l'avoir vécu)", end: "une question sur sa journée, qu'on peut lire devant ses collègues" },
+  { id: "construis", label: "Ce que je construis", perDay: 4, link: false, goal: "qu'on sache qui parle : ce que le coach fait ou pense en se lançant, uniquement du vrai", end: "ce que l'autre vit de pareil dans son travail, ou rien" },
+  { id: "avis", label: "Avis tranché", perDay: 4, link: false, goal: "être vu, puis faire ouvrir le profil", end: "sa dernière phrase, ou le cas où c'est faux" },
+  { id: "guide", label: "Début de réponse", perDay: 2, link: false, goal: "faire commenter un numéro de guide", end: "« Commente 804. Le guide est à 10 €, je t'envoie le lien en message. »" },
+  { id: "frein", label: "Un frein enlevé", perDay: 2, link: true, goal: "faire essayer l'appli", end: `ce que l'appli fait pour CE frein, puis ${LINKEDIN_APP_URL}` },
 ];
 export const LINKEDIN_SHAPES = `1 post = 1 seul but, et la fin sert ce but. ${LINKEDIN_FORMS.map((f, i) => `${i + 1}. ${f.label} (${f.perDay} sur 20) : pour ${f.goal} ; fin : ${f.end}${f.link ? "" : " ; aucun lien"}.`).join(" ")}`;
 
@@ -288,7 +286,7 @@ export function writtenPromptRules(platform: string | null | undefined): string 
   const lines: string[] = [];
   if (w.maxChars) lines.push(`${w.label} : ${w.maxChars} caractères au plus${w.foldChars ? `, et seuls les ${w.foldChars} premiers se voient avant « voir plus »` : ""}.`);
   if (w.id === "linkedin") {
-    lines.push(`Post LinkedIn : une seule idée, avec tes phrases à toi (une transcription apprend, elle ne se recopie pas), sur ce que vit quelqu'un qui débute, doute de son corps et veut vraiment changer, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Une forme qui a fait répondre ou cliquer se refait. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
+    lines.push(`Post LinkedIn : une seule idée, avec tes phrases à toi (une transcription apprend, elle ne se recopie pas), sur ce que vit quelqu'un qui débute, doute de son corps et veut vraiment changer, ou sur l'argent et le travail (jamais un réglage d'exercice). ${LINKEDIN_SHAPES} Ces fins sont des directions, jamais des phrases à recopier : une fin déjà vue hier ne revient pas. La 1re ligne est une phrase que quelqu'un dirait, comprise sans « voir plus ». Une précision entre parenthèses rend le texte humain. Jamais un lien de guide dans le post (il part en message après le commentaire), jamais « guide gratuit » : le prix se dit. Jamais « lien en bio ».`);
   }
   if (w.id === "post_insta") {
     lines.push("Post Instagram : le visuel (ou les slides) d'abord, puis la légende à part, 1re ligne courte, un seul appel à l'action. Aucune preuve, aucun résultat client inventé.");

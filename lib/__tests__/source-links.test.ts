@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditPrefilled, auditRedirect, groupTrackedClicks, isAuditLink, sourceRedirect, trackedAuditUrl, trackedClickPath } from "../source-links";
+import { auditPrefilled, auditRedirect, groupTrackedClicks, isAuditLink, sourceRedirect, trackedAuditUrl, trackedClickPath, withoutPublishingClicks } from "../source-links";
 import { shouldTrack } from "../visit-tracking";
 
 test("lien de bio : page publique + source", () => {
@@ -78,4 +78,16 @@ test("audit depuis l'inscription : Calendly reçoit le nom et l'email, plus l'an
   assert.equal(u.searchParams.get("email"), "lea@ex.fr");
   assert.equal(u.searchParams.get("utm_source"), "app");
   assert.equal(new URL(auditPrefilled("", "")).searchParams.has("name"), false);
+});
+
+test("un clic LinkedIn dans les 5 minutes autour d'une publication n'est pas un lecteur", () => {
+  const published = ["2027-01-01T10:28:06Z"];
+  const rows = [
+    { path: "/s/reponses/a", utm_source: "linkedin", created_at: "2027-01-01T10:28:55Z" },
+    { path: "/s/reponses/a", utm_source: "linkedin", created_at: "2027-01-01T10:25:00Z" },
+    { path: "/s/reponses/a", utm_source: "linkedin", created_at: "2027-01-01T11:40:00Z" },
+    { path: "/s/accueil", utm_source: "instagram", created_at: "2027-01-01T10:28:10Z" },
+  ];
+  assert.deepEqual(withoutPublishingClicks(rows, published).map((r) => r.created_at), ["2027-01-01T11:40:00Z", "2027-01-01T10:28:10Z"]);
+  assert.equal(withoutPublishingClicks(rows, []).length, 4);
 });

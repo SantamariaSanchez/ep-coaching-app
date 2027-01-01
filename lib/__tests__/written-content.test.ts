@@ -205,10 +205,10 @@ test("accroche écrite : phrase tranchée courte puis relance (Lara Acosta)", ()
   assert.match(writtenPromptRules("threads") ?? "", /8 mots au plus/);
 });
 
-test("LinkedIn : 6 formes, 20 posts par jour, 1 but par post", () => {
+test("LinkedIn : on part de la personne qui lit, 20 posts par jour, 2 liens au plus", () => {
   const rules = writtenPromptRules("linkedin") ?? "";
   assert.equal(LINKEDIN_FORMS.reduce((n, f) => n + f.perDay, 0), 20);
-  assert.ok(LINKEDIN_FORMS.filter((f) => f.link).reduce((n, f) => n + f.perDay, 0) <= 6);
+  assert.ok(LINKEDIN_FORMS.filter((f) => f.link).reduce((n, f) => n + f.perDay, 0) <= 2);
   for (const f of LINKEDIN_FORMS) assert.ok(rules.includes(f.label), f.label);
   assert.match(rules, /1 seul but/);
   assert.doesNotMatch(getContentFormat("post_texte").template ?? "", /vrai problème/i);

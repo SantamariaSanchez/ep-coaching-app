@@ -157,7 +157,7 @@ export const EXTRA_TOOLS: ToolDef[] = [
         cta: { type: "string", description: "L'appel à l'action de fin" },
         plateforme: { type: "string", enum: ["reel", "youtube", "linkedin"], description: "reel = format court (Instagram, TikTok, Facebook), par défaut. linkedin = post écrit." },
         sujet: { type: "string", description: "Reel : de quoi parle la vidéo, en une phrase naturelle (20 à 140 caractères, sans hashtag), avec les mots que quelqu'un taperait dans la recherche Instagram. Posée dans la description, jamais dite. Obligatoire pour un nouveau reel ou un nouveau sujet, sauf si « description » est donnée." },
-        commentaire: { type: "string", description: "LinkedIn, posts « Question » et « Avis tranché » : le commentaire que le coach colle lui-même sous son post juste après l'avoir publié. 1 ou 2 phrases, un morceau qu'on a gardé hors du post (un exemple, le cas où c'est l'inverse, pourquoi il pose la question). Aucun vécu inventé, jamais un lien, jamais un résumé du post." },
+        commentaire: { type: "string", description: "LinkedIn, posts sans lien (« Un métier », « Ce que je construis », « Avis tranché ») : le commentaire que le coach colle lui-même sous son post juste après l'avoir publié. 1 ou 2 phrases, un morceau qu'on a gardé hors du post (un exemple, le cas où c'est l'inverse, pourquoi il pose la question). Aucun vécu inventé, jamais un lien, jamais un résumé du post." },
         description: { type: "string", description: "Légende publiée sous un post Instagram (post_insta) ou sous un reel" },
         pilier: { type: "string", description: `Reel : le format du compte, obligatoire (${REEL_SERIES.map((s) => s.label).join(", ")}). YouTube et LinkedIn : libre.` },
         source: SOURCE_SCHEMA,
@@ -613,7 +613,7 @@ export async function callExtraTool(ownerId: string, role: Role, name: string, a
       }
       const comment = platform === "linkedin" && typeof args.commentaire === "string" ? args.commentaire.trim().slice(0, 1200) : "";
       if (comment && !ownComment({ platform, instagram_caption: comment })) return text("Refusé : un commentaire sous son propre post n'a jamais de lien. Garde la phrase, enlève le lien. Rien n'a été enregistré.");
-      if (platform === "linkedin" && !comment && /question|avis/i.test(String(args.pilier ?? "")) && !/google/i.test(String(args.pilier ?? ""))) notes.push("Ce post fait parler les gens : au prochain, donne aussi « commentaire », la phrase que le coach colle sous son post (pourquoi il pose la question, ou le cas où c'est l'inverse).");
+      if (platform === "linkedin" && !comment && /question|avis|métier|construis/i.test(String(args.pilier ?? "")) && !/google/i.test(String(args.pilier ?? ""))) notes.push("Ce post fait parler les gens : au prochain, donne aussi « commentaire », la phrase que le coach colle sous son post (pourquoi il pose la question, ou le cas où c'est l'inverse).");
       const caption = comment ? comment : givenCaption ?? (platform === "reel" ? withCaptionSubject(buildReelCaption(spokenCta, { title, content, pillar: typeof args.pilier === "string" ? args.pilier : null }), args.sujet as string) : null);
       if (platform === "reel") {
         const mismatch = captionAskRefusal(caption, [spokenCta, content]);

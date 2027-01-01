@@ -14,7 +14,7 @@ import PrequalInbox, { type AuditCall, type PrequalRow } from "@/components/coac
 import { prepLines } from "@/lib/audit-prep";
 import { auditFollowUp, auditWhen, auditsWindowStart, prequalAnswerLines, prequalForEmail } from "@/lib/prequal-inbox";
 import { LEAD_PERIODS, leadKpiNow, parseLeadPeriod, periodStartIso } from "@/lib/lead-kpi";
-import { AUDIT_CLICK_PATH, groupTrackedClicks, type TrackedClickRow } from "@/lib/source-links";
+import { AUDIT_CLICK_PATH, groupTrackedClicks, withoutPublishingClicks, type TrackedClickRow } from "@/lib/source-links";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { updateLeadStatus, updateLeadNote, saveLeadPipeline } from "./actions";
 import { getLeadPipeline } from "@/lib/lead-pipeline-store";
@@ -75,9 +75,15 @@ export default async function LeadsAdminPage({ searchParams }: { searchParams: P
   const auditClicks = ((await clickQuery).data ?? []) as { utm_source: string | null }[];
   // Clics des liens suivis, page par page : zéro clic = le post ne donne pas
   // envie ; des clics sans lead = la page perd les gens.
-  let linkQuery = createAdminClient().from("page_visits").select("path, utm_source").like("path", "/s/%").neq("path", AUDIT_CLICK_PATH).limit(50_000);
+  let linkQuery = createAdminClient().from("page_visits").select("path, utm_source, created_at").like("path", "/s/%").neq("path", AUDIT_CLICK_PATH).limit(50_000);
   if (periodStart !== null) linkQuery = linkQuery.gte("created_at", periodStart);
-  const trackedClicks = groupTrackedClicks(((await linkQuery).data ?? []) as TrackedClickRow[]);
+  let postedQuery = createAdminClient().from("content_published_log").select("published_at").eq("coach_id", user.id).eq("platform", "linkedin").limit(10_000);
+  if (periodStart !== null) postedQuery = postedQuery.gte("published_at", periodStart);
+  const [links, posted] = await Promise.all([linkQuery, postedQuery]);
+  const trackedClicks = groupTrackedClicks(withoutPublishingClicks(
+    (links.data ?? []) as (TrackedClickRow & { created_at: string })[],
+    ((posted.data ?? []) as { published_at: string }[]).map((p) => p.published_at),
+  ));
   const kpi = leadKpiNow(leads, period);
   // CRM « Ce qui rapporte » : toutes les réservations d'audit (passées comprises).
   const allBookings = (((await createAdminClient().from("prospect_bookings").select("email, status, prep_answers").limit(5000)).data ?? []) as CrmBooking[]);
