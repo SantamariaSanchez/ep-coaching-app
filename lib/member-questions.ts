@@ -158,6 +158,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   },
   // Les objections qui reviennent le plus dans les transcriptions (29/12/2026).
   {
+    id: "premier-jour", theme: "salle", q: "C'est mon premier jour à la salle, je dis quoi ?", short: "« J'y connais rien, tu me montres ? »",
+    a: "Dis-le à l'accueil dès que t'arrives : c'est leur travail, et t'as plus rien à cacher. Demande où sont les vestiaires et comment se règle ta première machine. Fais 2 ou 3 exercices légers, puis rentre chez toi. Aujourd'hui, tu viens surtout repérer les lieux.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "salle-pleine", theme: "salle", q: "Y'a trop de monde à la salle, je fais quoi ?", short: "Passe à l'exercice d'après.",
     a: "Tu reviendras à celui-là quand la machine sera libre, l'ordre peut changer un jour. Tu peux aussi demander à la personne combien de séries il lui reste. Et si ça se libère pas, touche « Occupée » dans ta séance : l'appli te propose un exercice qui travaille le même muscle.",
     link: { path: "program", label: "Voir ma séance" },
@@ -336,6 +341,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Un peu, 2 secondes, et ça passe.",
     a: "Ça arrive, comme toi quand quelqu'un passe devant toi. Puis la personne retourne à ses répétitions ou à son téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver : quand tu sais où tu vas, t'y penses beaucoup moins.",
     link: { path: "program", label: "Voir ma séance" },
+  },
+  {
+    id: "mal-recu", theme: "tete", q: "On m'a mal parlé à la salle, j'ose plus y aller ?", short: "T'as le droit d'être en colère.",
+    a: "Et ta séance, elle est à toi. Reviens à une autre heure, mets tes écouteurs, ou prends une autre machine. Si ça recommence, ou si quelqu'un te met mal à l'aise, dis-le à l'accueil : ils doivent s'en occuper. Et si rien ne change, change de salle. Ce que t'as déjà appris vient avec toi.",
   },
   {
     id: "pas-envie", theme: "tete", q: "J'ai pas envie d'y aller, je fais quoi ?", short: "Vas-y 10 minutes.",

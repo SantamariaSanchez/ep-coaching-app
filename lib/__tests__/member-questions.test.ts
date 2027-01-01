@@ -60,6 +60,14 @@ test("on trouve une réponse avec ses mots à elle, même mal écrits", () => {
   assert.ok(ids("courbature").includes("pas-de-courbatures"));
 });
 
+test("premier jour et mauvais accueil : une phrase à dire, et quelqu'un à qui parler", () => {
+  const first = MEMBER_QUESTIONS.find((x) => x.id === "premier-jour")!;
+  const rude = MEMBER_QUESTIONS.find((x) => x.id === "mal-recu")!;
+  assert.match(first.short, /^« .+ »$/);
+  for (const x of [first, rude]) assert.match(x.a, /l'accueil/, x.id);
+  assert.match(rude.a, /change de salle/);
+});
+
 test("un homme ne lit ni règles, ni filles", () => {
   assert.equal(questionsFor("Femme").length, MEMBER_QUESTIONS.length);
   assert.equal(questionsFor(null).length, MEMBER_QUESTIONS.length);
