@@ -148,3 +148,15 @@ test("5 séances pour commencer : on dit que 2 suffisent, et on garde son choix"
   assert.equal(saidFor(seances, { annees: "jamais" }), null);
   assert.equal(canContinue(rythme, { annees: "jamais", seances: "5", duree: "60" }), true);
 });
+
+test("ce qui a fait arrêter : une raison énorme ou minuscule se dit aussi, et le coach la lit", () => {
+  const essais = COACHING_QUESTIONS.find((q) => q.id === "essais")!;
+  const labels = essais.fields.flatMap((f) => (f.options ?? []).map((o) => o.label));
+  for (const s of ["Ma vie a changé", "Un petit truc bête"]) assert.ok(labels.includes(s), s);
+  for (const s of labels) {
+    assert.ok(EN[s], `pas de traduction : ${s}`);
+    assert.doesNotMatch(s, /\bseule\b/i, "la question parle aussi à un homme");
+  }
+  const notes = String(coachingIntakeFrom({ essais: ["Une appli"], arret: ["Un petit truc bête"] }).additional_notes);
+  assert.match(notes, /A arrêté parce que : Un petit truc bête/);
+});

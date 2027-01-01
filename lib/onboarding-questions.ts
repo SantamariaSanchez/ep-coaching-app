@@ -262,12 +262,12 @@ export const COACHING_QUESTIONS: Question[] = [
       {
         id: "essais", type: "chips", multi: true,
         options: [
-          { value: "Rien encore", label: "Rien encore", alone: true }, ...["Un régime", "Une appli", "Un coach", "Un programme gratuit", "Les cours collectifs", "Seule à la salle"].map((v) => ({ value: v, label: v })),
+          { value: "Rien encore", label: "Rien encore", alone: true }, ...["Un régime", "Une appli", "Un coach", "Un programme gratuit", "Les cours collectifs", "La salle, sans aide"].map((v) => ({ value: v, label: v })),
         ],
       },
       {
         id: "arret", type: "chips", multi: true, optional: true, label: "Ce qui t'a fait arrêter", showIf: (a) => many(a, "essais").some((v) => v !== "Rien encore"),
-        options: ["J'avais faim", "J'avais plus d'énergie", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait"].map((v) => ({ value: v, label: v })),
+        options: ["J'avais faim", "J'avais plus d'énergie", "Je voyais rien", "Plus le temps", "Je me suis fait mal", "Je m'ennuyais", "Personne me suivait", "Ma vie a changé", "Un petit truc bête"].map((v) => ({ value: v, label: v })),
       },
     ],
   },

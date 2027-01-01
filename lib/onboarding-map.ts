@@ -149,7 +149,7 @@ export function coachingIntakeFrom(a: Answers): Record<string, unknown> {
     ["Déjà essayé", list(a, "essais")], ["A arrêté parce que", list(a, "arret")],
     ["Cycle", { regulier: "régulier", irregulier: "irrégulier", absent: "plus de règles depuis 3 mois ou plus, à orienter vers son médecin", menopause: "ménopausée", enceinte: "enceinte ou jeune maman, accord de sa sage-femme avant le programme" }[one(a, "cycle")] ?? null],
     ["Temps pour cuisiner", one(a, "cuisine") || null], ["Veut", { calories: "gérer ses calories", coach: "que tu choisisses sa diète" }[one(a, "plan")] ?? null],
-    ["À la salle", one(a, "aise") || null], ["Si elle décroche", one(a, "relance") || null], ["À savoir", text(a, "autre")],
+    ["À la salle", one(a, "aise") || null], ["En cas de décrochage", one(a, "relance") || null], ["À savoir", text(a, "autre")],
   ].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`);
   put("additional_notes", notes.join("\n").slice(0, 5000));
   return out;
