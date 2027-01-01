@@ -208,7 +208,7 @@ export const ANSWER_PAGES: AnswerPage[] = [
       },
       {
         h: "Est-ce que tout le monde te regarde ?",
-        p: ["Beaucoup moins que tu crois. Des chercheurs ont fait porter un T-shirt bien gênant à des étudiants avant de les envoyer dans une pièce avec d'autres gens. Ils pensaient que la moitié l'avait remarqué. En vrai, c'était une personne sur 4, et le T-shirt était fait exprès pour qu'on le voie."],
+        p: ["Un peu, et beaucoup moins que tu crois. Des chercheurs ont fait porter un T-shirt bien gênant à des étudiants avant de les envoyer dans une pièce avec d'autres gens. Ils pensaient que la moitié l'avait remarqué. En vrai, c'était une personne sur 4, et le T-shirt était fait exprès pour qu'on le voie."],
       },
       {
         h: "Les moments gênants",

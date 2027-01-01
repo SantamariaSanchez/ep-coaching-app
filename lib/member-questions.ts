@@ -168,6 +168,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     link: { path: "program", label: "Voir ma séance" },
   },
   {
+    id: "on-attend", theme: "salle", q: "Quelqu'un attend ma machine, je me dépêche ?", short: "Non, finis ton repos.",
+    a: "T'as payé ton abonnement comme tout le monde, t'as pas à rendre ta place. Dis juste combien il te reste : « Encore 2 séries ». La personne peut aussi tourner avec toi, et faire sa série pendant que tu te reposes. Si tu coupes tes repos pour aller plus vite, tu fais moins de répétitions derrière.",
+    link: { path: "program", label: "Voir ma séance" },
+  },
+  {
     id: "peu-de-temps", theme: "salle", q: "J'ai que 30 minutes, ça vaut le coup ?", short: "Oui, fais tes 2 premiers exercices.",
     a: "C'est eux qui comptent le plus, c'est pour ça qu'ils sont en premier. Échauffe-toi un peu, garde ton repos normal, et rentre chez toi. Le reste, t'as pas besoin de le rattraper le lendemain. Dans ta séance, touche « J'ai peu de temps », l'appli te dit quoi garder.",
     link: { path: "program", label: "Voir ma séance" },
@@ -323,13 +328,13 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
     },
   },
   {
-    id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Beaucoup moins que tu crois.",
-    a: "On se croit toujours plus regardée qu'on l'est vraiment. Les autres comptent leurs répétitions ou regardent leur téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver.",
+    id: "regard", theme: "tete", q: "Tout le monde me regarde à la salle ?", short: "Un peu, 2 secondes, et ça passe.",
+    a: "Ça arrive, comme toi quand quelqu'un passe devant toi. Puis la personne retourne à ses répétitions ou à son téléphone. Pour les premières fois, choisis une heure calme, et décide de tes 3 premières machines avant d'arriver : quand tu sais où tu vas, t'y penses beaucoup moins.",
     link: { path: "program", label: "Voir ma séance" },
   },
   {
     id: "pas-envie", theme: "tete", q: "J'ai pas envie d'y aller, je fais quoi ?", short: "Vas-y 10 minutes.",
-    a: "Fais ton premier exercice. Si au bout de 10 minutes t'as toujours pas envie, tu rentres, et t'es quand même venue. L'envie arrive souvent une fois que t'as commencé. Et si t'as plus envie depuis 2 semaines, allège ton programme.",
+    a: "Fais ton premier exercice. Si au bout de 10 minutes t'as toujours pas envie, tu rentres, et t'as quand même bougé. L'envie arrive souvent une fois que t'as commencé. Et si t'as plus envie depuis 2 semaines, allège ton programme.",
     link: { path: "program", label: "Voir ma séance" },
   },
   {

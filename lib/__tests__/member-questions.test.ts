@@ -95,3 +95,12 @@ test("la semaine difficile se prépare avant : une seule séance, et le bouton c
   assert.match(q.a, /une séance, tes 2 premiers exercices/);
   assert.match(readFileSync("components/client/SessionView.tsx", "utf8"), /J'ai peu de temps/);
 });
+
+test("les réponses que tout le monde lit ne s'adressent pas à une femme seulement", () => {
+  for (const x of questionsFor("Homme")) assert.doesNotMatch(questionText(x).join(" "), /\b(venue|regardée|fatiguée|habituée|sportive)\b/, x.id);
+});
+
+test("le regard des autres : on ne répond pas que la personne se trompe", () => {
+  const q = MEMBER_QUESTIONS.find((x) => x.id === "regard")!;
+  assert.match(q.a, /^Ça arrive/);
+});
