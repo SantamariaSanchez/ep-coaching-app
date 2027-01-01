@@ -25,7 +25,9 @@ export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }
   // Le mot à commenter : il arrive après l'accroche et reste jusqu'au bout, sous les mots dits. commente = "577" ou { mot: "577", de: 3, a, y: 1420 }. Il se tait avec les mots dits, quand un dessin prend la place.
   const rappel = commente && { de: 3, y: 1420, ...(typeof commente === "object" ? commente : { mot: commente }) };
   if (rappel) { rappel.el = document.createElement("div"); rappel.el.className = "centre"; rappel.el.innerHTML = `Commente <b style="font-weight:760">${rappel.mot}</b>`; scene.append(rappel.el); }
-  const sous = sousTitres(q("#sous"), mots, cles, style, muets, pieces.map((p) => p.a).filter(Number.isFinite)), geo = (o) => VUES[o.vue](visage, o);
+  // Quand le dessin est vraiment parti : la fin de sa pièce, si elle dépasse un peu la plage muette. Rien ne revient avant.
+  const parti = (b) => Math.max(b, ...pieces.map((p) => p.a).filter((a) => a > b && a < b + 0.3));
+  const sous = sousTitres(q("#sous"), mots, cles, style, muets, parti), geo = (o) => VUES[o.vue](visage, o);
 
   // Le passage d'une vue à l'autre est 1 seul mouvement : sa vidéo se range, elle n'est jamais coupée.
   function place(t) { let g = geo(vues[0]), c = vues[0], k = 1, av = c; for (const v of vues.slice(1)) if (t >= v.a) { k = doux(part(t, v.a, v.d || 0.55)); const n = geo(v), m = {}; for (const z in n) m[z] = mel(g[z], n[z], k); g = m; av = c; c = v; } return { g, vue: c, avant: av, k }; }
@@ -55,7 +57,7 @@ export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }
     // Pendant un passage, les mots s'effacent là où ils sont et reviennent à leur nouvelle place : ils ne traversent jamais son visage.
     const o = k < 0.5 ? avant : vue, hautMots = o.mots ?? { plein: 1235, absent: 1210, carte: geo(o).y - 172, bas: (o.y || 800) - 46, haut: 800 }[o.vue];
     sous(t, { surPage: o.vue === "carte" || o.vue === "absent", y: hautMots, voile: borne(Math.abs(k - 0.5) * 5 - 1.5) });
-    if (rappel) { const page = o.vue === "absent"; rappel.el.style.cssText = `top:${rappel.y}px;font-size:40px;font-weight:480;opacity:${muets.some(([a, b]) => t >= a - AVANCE && t < b - AVANCE) || t >= (rappel.a ?? 1e9) ? 0 : pose(part(t, rappel.de, 0.4))};color:${page ? "var(--encre)" : "#fff"};${page ? "" : "text-shadow:0 2px 18px #000a"}`; }
+    if (rappel) { const page = o.vue === "absent"; rappel.el.style.cssText = `top:${rappel.y}px;font-size:40px;font-weight:480;opacity:${muets.some(([a, b]) => t >= a - AVANCE && t < parti(b)) || t >= (rappel.a ?? 1e9) ? 0 : pose(part(t, rappel.de, 0.4))};color:${page ? "var(--encre)" : "#fff"};${page ? "" : "text-shadow:0 2px 18px #000a"}`; }
   };
 }
 
@@ -77,7 +79,7 @@ export const STYLES = {
 export const AVANCE = 0.2;
 // Un bloc ne finit pas sur un petit mot qui appelle la suite (« la », « de », « que »…) : il passe au bloc suivant.
 const LIEN = /^(le|la|les|l'|un|une|des|du|de|au|aux|à|et|ou|mais|que|qu'|qui|dans|sur|sous|pour|par|avec|sans|ton|ta|tes|son|sa|ses|mon|ma|mes|ce|cette|ces|ne|si|en|comme|quand|te|tu|très|plus|pas|t'as|t'es)$/i;
-export function sousTitres(el, mots, cles, nomStyle, muets = [], fins = []) {
+export function sousTitres(el, mots, cles, nomStyle, muets = [], parti = (b) => b) {
   const tait = (m) => muets.some(([a, b]) => m.debut >= a && m.debut < b);
   const S = { ...STYLES[nomStyle] }, nu = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9%]/g, ""), blocs = [];
   let b = null;
@@ -85,7 +87,7 @@ export function sousTitres(el, mots, cles, nomStyle, muets = [], fins = []) {
   for (let i = blocs.length - 1; i > 0; i--) if (blocs[i].muet === blocs[i - 1].muet && blocs[i].mots.length === 1 && blocs[i].long < 5 && blocs[i].de - blocs[i - 1].fin < 0.3 && blocs[i - 1].long < S.long + 2 && !/[.?!]$/.test(blocs[i - 1].mots.at(-1).texte)) { blocs[i - 1].mots.push(...blocs[i].mots); blocs[i - 1].fin = blocs[i].fin; blocs.splice(i, 1); }
   blocs.forEach((x, i) => { x.a = Math.min(blocs[i + 1]?.de ?? 1e9, x.fin + 0.5); if (S.lignes === 2 && x.mots.length > 1) { let q = 0, m = 0, best = 1e9; x.mots.slice(0, -1).forEach((w, j) => { q += w.texte.length + 1; const e = Math.abs(q - (x.long - q)); if (e < best) { best = e; m = j + 1; } }); x.coupe = m; } });
   // Après un dessin, les mots attendent qu'il soit parti : jamais l'un sur l'autre, même 3 images.
-  blocs.forEach((x) => { x.vu = x.de - AVANCE; if (!x.muet) muets.forEach(([, b]) => { const f = Math.max(b, ...fins.filter((q) => q > b && q < b + 0.3)); if (x.de >= b - 1e-3 && x.vu < f) x.vu = f; }); });
+  blocs.forEach((x) => { x.vu = x.de - AVANCE; if (!x.muet) muets.forEach(([, b]) => { const f = parti(b); if (x.de >= b - 1e-3 && x.vu < f) x.vu = f; }); });
   const l = document.createElement("div"), W = el.offsetWidth || 1080; l.className = "abs centre"; el.append(l); let cur = null;
   const italique = "font-family:Instrument;font-style:italic;font-weight:400;font-size:1.2em;letter-spacing:-.025em;line-height:.8;-webkit-text-stroke:.016em currentColor";
   return (t, { surPage, y, voile = 1, cache }) => {
