@@ -24,6 +24,8 @@ export const SETTING_STEPS: SettingStep[] = [
     messages: [
       "[prénom] !",
       "J'ai vu ton message, merci d'avoir écrit. T'es plutôt en train de te remettre au sport, ou tu t'entraînes déjà souvent en ce moment ?",
+      // Un message d'un seul mot, souvent écrit sur un coup de tête, un soir (transcription, 01/01/2027).
+      "Hey, bien reçu. Tu m'écris aujourd'hui, il s'est passé un truc ?",
       "Merci pour ton commentaire. C'est quoi qui t'a parlé là-dedans ?",
       "J'ai vu que [ce que t'as remarqué sur son profil]. Ça fait longtemps ?",
       "C'est quoi le truc que t'aimerais voir changer en premier ?",
@@ -63,7 +65,7 @@ export const SETTING_STEPS: SettingStep[] = [
     // rien : si c'est non, c'est non.
     id: "demande",
     label: "On te demande",
-    says: ["Je sais pas par où commencer", "C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour", "Tu coaches en salle ?", "Désolé, j'avais pas répondu"],
+    says: ["Je sais pas par où commencer", "C'est combien ?", "C'est quoi, ton appel ?", "J'ai pas le temps", "J'ai déjà tout essayé", "J'ose pas aller à la salle", "C'est encore une arnaque ?", "T'auras le temps pour moi ?", "On m'a dit que ça servait à rien", "T'es un mec, tu coaches des femmes ?", "Chez moi, ils sont pas pour", "Tu coaches en salle ?", "Désolé, j'avais pas répondu", "Ton truc marche pas chez moi"],
     messages: [
       "On fait simple. Cette semaine, tu choisis 1 jour, tu y vas, et tu fais 3 machines : une pour les jambes, une où tu tires, une où tu pousses. 2 séries de chaque, tranquille. Raconte-moi après comment c'était.",
       `Je te le dis à l'appel, une fois que je sais si je peux t'aider. L'appel est sans frais. Et si tu préfères commencer de ton côté, l'appli est à toi ${FREE_TIER_DAYS} jours, sans mettre ta carte.`,
@@ -78,6 +80,7 @@ export const SETTING_STEPS: SettingStep[] = [
       "C'est normal qu'ils se posent des questions, ils me connaissent pas. Montre-leur mes vidéos, et s'ils veulent, ils peuvent être là pendant l'appel. Après, c'est toi qui décides.",
       "Non, je coache en ligne. Si tu veux quelqu'un à côté de toi pour apprendre les gestes, prends un coach de ta salle pour 2 ou 3 séances, c'est une bonne idée. Après, pour savoir quoi faire chaque semaine, je suis là.",
       "T'inquiète, t'as rien à expliquer. T'en es où, là, en ce moment ?",
+      "Merci de me le dire, la plupart des gens partent sans rien dire. Ça coince à quel moment ?",
     ],
   },
   {
