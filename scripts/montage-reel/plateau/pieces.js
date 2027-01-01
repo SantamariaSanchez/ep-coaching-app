@@ -2,7 +2,7 @@
 import { borne, part, pose, file, doux, mel, passe, suivre, filtreVitesse } from "./bouge.js";
 
 const el = (parent, html, css = "", cls = "") => { const d = document.createElement("div"); d.className = "abs " + cls; d.style.cssText = css; d.innerHTML = html; parent.append(d); return d; };
-export const piece = (c, couche, html, css, cls, de, a, opt, dessine) => { const e = el(c[couche || "devant"], html, css, cls); return c.ajoute({ el: e, dessine(t) { if (passe(e, t, de, a, opt)) dessine?.(t, e); } }); };
+export const piece = (c, couche, html, css, cls, de, a, opt, dessine) => { const e = el(c[couche || "devant"], html, css, cls); return c.ajoute({ de, a, el: e, dessine(t) { if (passe(e, t, de, a, opt)) dessine?.(t, e); } }); };
 const esc = (s) => String(s).replace(/_(.+?)_/g, '<span class="serif" style="font-size:1.17em;color:var(--accent)">$1</span>');
 
 // 3 lignes, 3 poids : petite, l'idée en grande italique, petite.

@@ -204,6 +204,34 @@ def bruitages(l, n):
     return out
 
 
+def par_parties(parts, mots, D):
+    """1 ambiance par partie : [["premiers mots", "ambiance ou non", écart en dB], ...], fondues l'une dans l'autre."""
+    from fiche import nu
+    n, i, l, F = int(round(D * SR)), 0, [], .9
+    for ph, nom, *ec in parts:
+        c = [nu(x) for x in ph.split()]
+        i = next((j for j in range(i, len(mots)) if [nu(m["texte"]) for m in mots[j: j + len(c)]] == c), None)
+        if i is None:
+            sys.exit(f"son.json : « {ph} » introuvable, ou pas dans l'ordre")
+        l.append((max(0, mots[i]["debut"] - .35) if l else 0., nom, (ec or [0])[0]))
+    mus = np.zeros((n, 2))
+    for (a, nom, ec), z in zip(l, [p[0] for p in l[1:]] + [D]):
+        if nom == "non":
+            continue
+        fin = min(D, z + F)
+        x, dit = musique({"musique": nom}, [{**w, "debut": w["debut"] - a, "fin": w["fin"] - a} for w in mots if a <= w["debut"] < fin], fin - a)
+        p = int(a * SR)
+        x = x[: n - p] * db(ec)
+        q = int(F * SR)
+        r = np.sin(np.linspace(0, np.pi / 2, q))[:, None]
+        if a:
+            x[:q] *= r
+        x[-q:] *= r[::-1]
+        mus[p: p + len(x)] += x
+        print(f"{a:6.1f} s  {dit}")
+    return mus
+
+
 def poser(video, sons, mots, regl, sortie, image=None, mus=None):
     """La voix vient de video, l'image de image (ou de video)."""
     sys.path.insert(0, str(ICI / "serie"))

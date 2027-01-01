@@ -79,18 +79,39 @@ Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` 
 
 ## Une vidéo YouTube (couchée)
 
-Il envoie 2 ou 3 morceaux déjà coupés, dans l'ordre : on lui rend **1 seule vidéo**, 1920 × 1080. Moteur : `scripts/montage-reel/serie/youtube.py`, scènes : `serie/scenes_youtube.py` (liste en tête du fichier).
+Lire d'abord dans Notion « YOUTUBE : l'intro est un film, la suite est lui ». Il envoie 1 à 3 morceaux déjà coupés, dans l'ordre : on lui rend **1 seule vidéo**, 1920 × 1080.
 
-1. `$P youtube.py preparer dossier 1.mp4 2.mp4 3.mp4` : mots calés, 1080p, détourage. Environ 3 minutes pour 12 minutes de vidéo, plus l'écoute.
-2. Relire `mots.json` en entier et corriger les mots mal entendus (« suffixe » pour « se fixe »). Un sous-titre faux se voit plus qu'un effet raté.
-3. Écrire `fiche.txt` : 1 scène toutes les 6 à 10 secondes, l'ouverture la plus travaillée, puis de vrais passages où il parle seul. Chaque partie a son carton, les listes numérotées gardent la même mise en page.
-4. Écrire `son.json` : 1 ambiance par partie, jamais 2 fois la même de suite.
-5. `$P youtube.py planche dossier` et regarder toutes les planches, puis `$P youtube.py rendre dossier`. Pour corriger 1 passage : `rendre dossier 120-135`.
+Vu le 01/01/2027 sur 16 vidéos : **la 1re minute est un film à part, ensuite plus rien**, ni texte, ni dessin, ni musique. Lui. On ne revient que pour 1 changement de partie ou 1 vrai schéma. Et c'est la nature de la vidéo qui décide : une confidence se monte avec presque rien, même au début.
 
-Tableau dessiné à la main (29/12/2026), lui dans sa carte, 1 seule couleur : `@foule 8 sur 40 : arrêtent`, `@trous Je m'entraîne > 2 fois | le > mardi`, `@dents ta force : tes séances`, `@barres *ta séance : 45 : 45 min | la vaisselle : 10 : 10 min`, `@part 5 : en ligne`. Un nombre seulement s'il le dit.
+1. `$P serie/youtube.py preparer dossier 1.mp4 2.mp4` : base.mp4, voix.wav, mots.json. Relire `mots.json` en entier et corriger les mots mal entendus.
+2. Trouver dans ses mots : la promesse, le mot de toute la vidéo, ce qu'il annonce (« 3 choses »), la raison de rester, le début de la partie 1. C'est l'intro. Puis les 2 ou 3 endroits où il calcule ou compare : ce sont les schémas.
+3. Écrire `film.js`, regarder des images (`--images`), corriger, puis rendre. `son.json` : 1 musique pour l'intro, puis `non`.
 
-Passage sérieux (santé, moral) : aucune scène, musique très basse (écart de -5).
-L'appli compresse les vidéos envoyées (environ 588 × 332) : la qualité reste celle du fichier reçu. S'il donne les originaux, relancer avec la même fiche.
+```js
+import { compo, geant, frise, partie, lumiere, voyage, courbes } from "youtube";
+export default {
+  calme: 53,                                   // après 53 s, plus de sous-titres
+  monter(c) {
+    // il glisse à droite, les mots prennent sa place : ordinaire fin, *gros*, _italique en couleur_
+    compo(c, { du: "Et le pire", au: "juste après", lignes: ["Et le *pire*,", { t: "c'est la _phrase_", serre: 18 }, "qui arrive juste après"] });
+    geant(c, { du: "je n'ai aucune volonté", jusque: "totalement fausse", gauche: "*aucune*", droite: "*volonté*", raye: "totalement fausse" });
+    frise(c, { du: "On va faire", au: "un mauvais jour", titre: "On va faire _3 choses_", points: [{ t: "la volonté", du: "D'abord" }, { t: "7 questions", du: "Ensuite" }, { t: "reprendre", du: "Et enfin" }] });
+    partie(c, { n: 1, du: "Première partie", au: "mauvaise question", lignes: ["Pourquoi *la volonté*", "est la _mauvaise question_"] });
+  },
+};
+```
+
+`node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60]`. 1 minute dessinée demande environ 2 min 30, le calme est recopié.
+
+- `du` et `au` sont ses mots : le moteur trouve l'instant. Un mot écrit qu'il ne dit pas arrête le rendu. Chercher plus loin dans la vidéo : `apres: 100`.
+- `compo` : `cote: "droite"`, `pousse: 0` s'il ne doit pas bouger (texte court, à côté de sa tête), `coupe: 0.6` pour que les mots s'effacent lentement. Dans `lignes` : `{ n: [["18:00", 0], ["18:20", "20 minutes"]] }` pour un nombre qui roule, `{ tours: ["rentable", "structuré"] }` pour 1 mot qui change à la même place.
+- `voyage` : une histoire dessinée, 1 seule ligne de sol, la caméra la longe. 1 seule chose en rouge. `cadre` : il est déjà là, dans un tableau au mur, et on y entre.
+- `courbes` : un calcul qu'il fait à voix haute. La page reste, chaque ligne se trace quand il en parle.
+- `lumiere` : seulement entre 2 parties (`partie` la pose toute seule).
+- `c.sur(page)` donne accès à `craie` et aux pièces debout.
+
+Son image garde sa taille et ses couleurs : elle glisse, et un voile passe sous les mots. Des extraits au début déplaceraient ses coupes : le lui proposer, ne pas le faire seul.
+Passage sérieux (santé, moral) : rien. L'appli compresse les vidéos envoyées : s'il donne les originaux, relancer avec le même `film.js`.
 
 ## La miniature YouTube
 

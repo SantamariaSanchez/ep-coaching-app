@@ -60,6 +60,7 @@ export async function plateau({ duree, mots = [], vues = [{ a: 0, vue: "plein" }
 // max : mots par écran. long : lettres par écran. lignes : 2 = la 2e ligne porte le poids.
 export const STYLES = {
   ep: { t: 72, p: 720, max: 4, long: 20, cle: "italique", espace: -0.052, bloc: 1 },                        // la sienne, la même sur tous ses reels : blanc, gras serré. Le bloc se pose d'un coup, le mot fort arrive à part, en italique fine (réf 6200)
+  youtube: { t: 60, p: 700, max: 7, long: 34, cle: "italique", espace: -0.045, bloc: 1 },                  // la même, couchée : seulement dans l'intro, elle se tait dès qu'une composition parle
   simple: { t: 60, p: 650, max: 4, long: 19 },                                                             // blanc, posé, rien d'autre
   italique: { t: 60, p: 520, max: 4, long: 22, cle: "italique" },                                           // le mot fort passe en italique de couleur, sur la même ligne
   fin: { t: 52, p: 380, max: 5, long: 26, op: 0.94 },                                                       // très fin, presque une pensée
@@ -80,18 +81,18 @@ export function sousTitres(el, mots, cles, nomStyle, muets = []) {
   mots.forEach((m, i) => { const trop = b && (b.mots.length >= S.max || (b.long + m.texte.length > S.long && b.mots.length > 1)), pause = b && m.debut - b.fin > 0.32, point = b && /[.?!,:;…]$/.test(b.mots.at(-1).texte), muet = tait(m); if (!b || trop || pause || point || muet !== b.muet) { const r = []; if (trop && !pause && !point && muet === b.muet) while (b.mots.length > 1 && LIEN.test(b.mots.at(-1).texte)) { const w = b.mots.pop(); b.long -= w.texte.length + 1; b.fin = b.mots.at(-1).fin; r.unshift(w); } b = { de: (r[0] || m).debut, mots: r, long: r.reduce((n, w) => n + w.texte.length + 1, 0), muet }; blocs.push(b); } b.mots.push({ ...m, cle: cles[i] || cles[nu(m.texte)] }); b.long += m.texte.length + 1; b.fin = m.fin; });
   for (let i = blocs.length - 1; i > 0; i--) if (blocs[i].muet === blocs[i - 1].muet && blocs[i].mots.length === 1 && blocs[i].long < 5 && blocs[i].de - blocs[i - 1].fin < 0.3 && blocs[i - 1].long < S.long + 2 && !/[.?!]$/.test(blocs[i - 1].mots.at(-1).texte)) { blocs[i - 1].mots.push(...blocs[i].mots); blocs[i - 1].fin = blocs[i].fin; blocs.splice(i, 1); }
   blocs.forEach((x, i) => { x.a = Math.min(blocs[i + 1]?.de ?? 1e9, x.fin + 0.5); if (S.lignes === 2 && x.mots.length > 1) { let q = 0, m = 0, best = 1e9; x.mots.slice(0, -1).forEach((w, j) => { q += w.texte.length + 1; const e = Math.abs(q - (x.long - q)); if (e < best) { best = e; m = j + 1; } }); x.coupe = m; } });
-  const l = document.createElement("div"); l.className = "abs centre"; el.append(l); let cur = null;
+  const l = document.createElement("div"), W = el.offsetWidth || 1080; l.className = "abs centre"; el.append(l); let cur = null;
   const italique = "font-family:Instrument;font-style:italic;font-weight:400;font-size:1.2em;letter-spacing:-.025em;line-height:.8";
   return (t, { surPage, y, voile = 1, cache }) => {
     const x = blocs.find((c) => t >= c.de - AVANCE && t < c.a - AVANCE);
     if (!x || x.muet || cache) { l.style.visibility = "hidden"; cur = null; return; }
-    if (x !== cur) { cur = x; const mot = (m) => `<span class="w" style="display:inline-block;margin:0 .115em;${m.cle && S.cle === "italique" ? italique : ""}">${m.texte.replace(/[.,;]$/, "")}</span>`;
+    if (x !== cur) { cur = x; const mot = (m) => `<span class="w" style="display:inline-block;margin:0 .115em;${m.cle && S.cle === "italique" ? italique : ""}">${m.texte.replace(/\s*[.,;:]$/, "")}</span>`;
       const L = x.coupe ? [x.mots.slice(0, x.coupe), x.mots.slice(x.coupe)] : [x.mots];
       l.innerHTML = L.map((q, i) => `<div style="${S.petit && L.length > 1 && !i ? `font-size:${S.petit}em;font-weight:450;` : ""}"><span style="display:inline-block;${S.boite ? "background:var(--accent);padding:.05em .22em .12em;" : ""}">${q.map(mot).join("")}</span></div>`).join(""); }
     const ombre = surPage || S.boite ? "none" : S.contour ? "0 0 3px #000,0 3px 0 #000,0 5px 22px #000a" : "0 2px 4px #0007,0 6px 30px #0006";
-    l.style.cssText = `visibility:visible;position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap;top:${y}px;opacity:${voile * (S.op || 1)};font-family:${S.serif ? "Instrument" : "InterTight"};font-size:${S.t}px;line-height:${S.serre || 1.16};letter-spacing:${S.espace ?? -0.035}em;font-weight:${S.p};text-transform:${S.haut ? "uppercase" : "none"};color:${surPage ? "var(--encre)" : "#fff"};text-shadow:${ombre}`;
+    l.style.cssText = `visibility:visible;position:absolute;left:0;width:${W}px;text-align:center;white-space:nowrap;top:${y}px;opacity:${voile * (S.op || 1)};font-family:${S.serif ? "Instrument" : "InterTight"};font-size:${S.t}px;line-height:${S.serre || 1.16};letter-spacing:${S.espace ?? -0.035}em;font-weight:${S.p};text-transform:${S.haut ? "uppercase" : "none"};color:${surPage ? "var(--encre)" : "#fff"};text-shadow:${ombre}`;
     [...l.querySelectorAll(".w")].forEach((s, i) => { const m = x.mots[i], p = pose(part(t, (S.bloc && !(m.cle && m === x.mots.at(-1)) ? x.de : m.debut) - AVANCE, 0.16)); s.style.opacity = S.bloc ? p : mel(surPage ? 0.13 : 0.24, 1, p); s.style.filter = p < 0.98 ? `blur(${(1 - p) * 5}px)` : "none"; if (m.cle) s.style.color = "var(--accent)"; });
-    const d = l.scrollWidth > 1000 ? 1000 / l.scrollWidth : 1; l.style.transform = `scale(${d})`;
+    const d = l.scrollWidth > W - 80 ? (W - 80) / l.scrollWidth : 1; l.style.transform = `scale(${d})`;
   };
 }
 export { passe };

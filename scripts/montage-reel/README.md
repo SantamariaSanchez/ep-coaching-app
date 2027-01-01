@@ -19,7 +19,7 @@ Le reel demande un numéro : `commente: "577"` dans `film.js`. « Commente 577 �
 
 ## L'ancien moteur
 
-Il sert encore aux vidéos YouTube couchées, à la miniature et à la bande son. Un reel se monte avec le plateau.
+Il sert encore à préparer les vidéos YouTube, à la miniature et à la bande son. Un reel et une vidéo YouTube se montent avec le plateau.
 
 Emmanuel envoie une vidéo face caméra, déjà coupé, avec sa voix. On pose l'image (motion design et sous-titres) et, sous sa voix, une musique et des bruitages (`bande_son.py`).
 Sa voix n'est jamais retraitée, aucune coupe sauf demande (`gardes` n'existe plus : la durée ne change jamais), aucun reel fabriqué sans lui.
@@ -44,9 +44,9 @@ $R montage.json                                                      # le reel e
 
 L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper réglé sur le français donne le texte. Sur 46 s, 3 mots à corriger au lieu d'une vingtaine.
 
-### `serie/youtube.py` : les vidéos YouTube
+### Les vidéos YouTube : `plateau/youtube.js`
 
-1 vidéo couchée à partir de plusieurs morceaux. `preparer`, `planche`, `rendre`, `son` : mode d'emploi en tête du fichier, scènes dans `serie/scenes_youtube.py`, calage des mots dans `recaler.py` (2 écoutes par petits blocs).
+`serie/youtube.py preparer` assemble et écoute, `plateau/rendu-youtube.cjs` rend (`youtube.js` les pièces, `images_youtube.py` les images et la silhouette, `son_youtube.py` le son). Seuls les moments dessinés passent par Chromium, le reste est recopié : mesuré le 01/01/2027, 62 s d'intro en 144 s sur 4 cœurs. Mode d'emploi dans le skill `monter-un-reel`. Les scènes d'avant (`serie/scenes_youtube.py`) ne servent plus.
 
 ### montage.json
 

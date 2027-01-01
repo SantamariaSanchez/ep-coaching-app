@@ -1,7 +1,11 @@
 """Le moteur YouTube : 1 vidéo couchée (1920 × 1080) à partir d'une ou plusieurs vidéos déjà coupées, dans l'ordre.
 
     P=~/.cache/ep-montage/venv/bin/python
-    $P youtube.py preparer dossier 1.mp4 2.mp4 ...   écoute, met bout à bout, passe en 1080p, détoure (1 fois par vidéo)
+    $P youtube.py preparer dossier 1.mp4 2.mp4 ...   écoute, met bout à bout, passe en 1080p (1 fois par vidéo)
+
+Ensuite, depuis le 01/01/2027, le montage se fait sur le plateau couché : plateau/youtube.js et plateau/rendu-youtube.cjs.
+Les commandes d'avant, avec scenes_youtube.py :
+    $P youtube.py detourer dossier                   sa silhouette sur toute la vidéo
     $P youtube.py planche dossier [secondes ...]     1 image par scène sur des planches : dossier/planche-1.jpg ...
     $P youtube.py rendre dossier                     dossier/finie.mp4
     $P youtube.py son dossier                        refait seulement la bande son
@@ -44,7 +48,7 @@ def ecouter(v):
 
 def grandir(a):
     v, s = a
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v, "-an", "-vf", f"fps={FPS},hqdn3d=1.2:1.2:3:3,scale={L}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={L}:{H},unsharp=7:7:0.75:5:5:0,format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "13", "-g", str(FPS), "-threads", "2", s], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v, "-an", "-vf", f"fps={FPS},scale={L}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={L}:{H},format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "13", "-g", str(FPS), "-threads", "2", s], check=True)
 
 
 def lire(v, de, n, l=L, h=H, pix="bgr24"):
@@ -131,6 +135,11 @@ def preparer(d, l):
     if not (d / "mots.json").exists():
         mots = [{**m, "debut": round(m["debut"] + dep[i] / FPS, 2), "fin": round(m["fin"] + dep[i] / FPS, 2)} for i, v in enumerate(l) for m in ecouter(v)]
         (d / "mots.json").write_text("[\n" + ",\n".join(json.dumps(m, ensure_ascii=False) for m in mots) + "\n]")
+    print(f"{N / FPS:.1f} s, {N} images, raccords à {[round(x / FPS, 2) for x in dep[1:-1]]} s")
+
+
+def detourer_tout(d):
+    N = compte(d / "base.mp4")
     if not (d / "masque.mkv").exists():
         k = 8
         p = [N * i // k // 2 * 2 for i in range(k)] + [N]
@@ -141,7 +150,6 @@ def preparer(d, l):
         (d / "tete.json").write_text(json.dumps([t for _, q in r for t in q]))
         for s, _ in r:
             pathlib.Path(s).unlink()
-    print(f"{N / FPS:.1f} s, {N} images, raccords à {[round(x / FPS, 2) for x in dep[1:-1]]} s")
 
 
 # --- La fiche
@@ -342,29 +350,7 @@ def son(d):
     """1 musique par partie (son.json : [["premiers mots", "ambiance ou non", écart en dB], ...]), fondues l'une dans l'autre."""
     import bande_son as B
     f = Film(d)
-    voix = B.lire(f.d / "voix.wav")
-    n, mus, i = len(voix), np.zeros((len(voix), 2)), 0
-    parts = []
-    for ph, nom, *ec in json.loads((f.d / "son.json").read_text()):
-        c = [nu(x) for x in ph.split()]
-        i = next(j for j in range(i, len(f.mots)) if [nu(m["texte"]) for m in f.mots[j: j + len(c)]] == c)
-        parts.append((max(0, f.mots[i]["debut"] - .35) if parts else 0., nom, (ec or [0])[0]))
-    F = .9
-    for (a, nom, ec), z in zip(parts, [p[0] for p in parts[1:]] + [f.D]):
-        if nom == "non":
-            continue
-        fin = min(f.D, z + F)
-        m = [{**w, "debut": w["debut"] - a, "fin": w["fin"] - a} for w in f.mots if a <= w["debut"] < fin]
-        x, dit = B.musique({"musique": nom}, m, fin - a)
-        p = int(a * B.SR)
-        x = x[: n - p] * B.db(ec)
-        q = int(F * B.SR)
-        r = np.sin(np.linspace(0, np.pi / 2, q))[:, None]
-        if a:
-            x[:q] *= r
-        x[-q:] *= r[::-1]
-        mus[p: p + len(x)] += x
-        print(f"{a:6.1f} s  {dit}")
+    mus = B.par_parties(json.loads((f.d / "son.json").read_text()), f.mots, f.D)
     s = f.sons()
     neuf = f.d / "finie.neuf.mp4"
     B.poser(str(f.d / "voix.wav"), s, f.mots, {}, str(neuf), str(f.d / "image.mp4"), mus)
@@ -400,6 +386,8 @@ if __name__ == "__main__":
     quoi, l = (sys.argv + ["", ""])[1], sys.argv[2:]
     if quoi == "preparer" and len(l) > 1:
         preparer(pathlib.Path(l[0]), l[1:])
+    elif quoi == "detourer" and l:
+        detourer_tout(pathlib.Path(l[0]))
     elif quoi == "planche" and l:
         planche(l[0], [float(x) for x in l[1:]])
     elif quoi == "rendre" and l:
