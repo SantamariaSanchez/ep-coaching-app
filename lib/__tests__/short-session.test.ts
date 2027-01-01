@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isCompoundName, planShortSession, SHORT_SESSION_TIPS, type ShortSessionExercise } from "../short-session";
+import { EN as en } from "../i18n-en";
 
 const ex = (key: string, name: string, remainingSets: number, restSeconds: number | null = null, doneSets = 0): ShortSessionExercise =>
   ({ key, name, remainingSets, doneSets, restSeconds });
@@ -72,4 +73,7 @@ test("repères sans tiret cadratin ni culpabilisation", () => {
   const all = SHORT_SESSION_TIPS.join(" ");
   assert.doesNotMatch(all, /[—–]/);
   assert.doesNotMatch(all, /discipline|paresse|flemme/i);
+  // Présentée pour ce qu'elle garde, pas comparée à une séance ratée.
+  assert.doesNotMatch(all, /sautée|mieux que rien|quand même/i);
+  for (const tip of SHORT_SESSION_TIPS) assert.ok(en[tip], `traduction manquante : ${tip}`);
 });

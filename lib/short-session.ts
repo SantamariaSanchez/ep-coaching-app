@@ -7,7 +7,7 @@
 //   moins : on réduit les séries AVANT de retirer un exercice ;
 // - l'ordre du programme dit la priorité (le coach met le principal en
 //   premier), les mouvements polyarticulaires passent avant l'isolation ;
-// - une séance courte vaut mieux qu'une séance sautée, sans culpabiliser ;
+// - une séance courte est une vraie séance, sans culpabiliser ;
 // - rien ne change dans le programme : seulement la séance d'aujourd'hui,
 //   proposée, jamais appliquée sans que la personne touche « Appliquer » ;
 // - les séries déjà faites ne sont jamais effacées.
@@ -132,11 +132,15 @@ export function planShortSession(exercises: ShortSessionExercise[], minutes: num
 /** Choix proposés à l'écran, en minutes. */
 export const SHORT_SESSION_CHOICES = [15, 20, 30, 45, 60] as const;
 
-/** Repère à afficher avec la proposition (enseignement du mentor, sans chiffre imposé). */
+/**
+ * Repères affichés avec la proposition (enseignement du mentor, sans chiffre
+ * imposé). La séance courte se présente pour ce qu'elle garde, jamais comme
+ * un lot de consolation : elle compte comme les autres dans la semaine.
+ */
 export const SHORT_SESSION_TIPS = [
-  "Garde le même effort sur les séries qui restent : moins de séries, pas des séries plus faciles.",
-  "Repos au bas de ta fourchette habituelle, sans le raccourcir à l'extrême sur les mouvements lourds.",
-  "Une séance courte compte : elle vaut mieux qu'une séance sautée.",
+  "Ton exercice principal reste : c'est une vraie séance, et elle compte dans ta semaine.",
+  "Garde le même effort : moins de séries, pas des séries plus faciles.",
+  "Repose-toi un peu moins longtemps, sans te presser sur les exercices lourds.",
 ];
 
 export { SESSION_TIME_RULES };

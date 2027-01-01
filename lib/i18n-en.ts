@@ -4692,7 +4692,7 @@ export const EN: Record<string, string> = {
   "Une phrase suffit : « 2 œufs, du riz et du poulet ».": "One sentence is enough: \"2 eggs, rice and chicken\".",
   "🏋️ On repart doucement": "🏋️ Let's ease back in",
   "Le même programme existe en {n} séances par semaine, avec tes exercices. Regarde, et garde-le si ça te va mieux en ce moment.": "The same program exists in {n} sessions a week, with your exercises. Have a look, and keep it if it suits you better right now.",
-  "Demain, juste la version courte : 25 minutes, et la semaine repart.": "Tomorrow, just the short version: 25 minutes, and the week is back on.",
+  "Demain, la version courte : 25 minutes, tu gardes le principal, et elle compte comme les autres.": "Tomorrow, the short version: 25 minutes, you keep the main part, and it counts like any other.",
   "Ton repas est déjà prêt dans ton plan, un tap pour le valider.": "Your meal is already in your plan, one tap to confirm it.",
   "Rapport du jour": "Daily report",
   "2 minutes pour tes chiffres, ta victoire et ton blocage.": "Two minutes for your numbers, your win and your blocker.",
@@ -9366,4 +9366,7 @@ export const EN: Record<string, string> = {
   "Ton message est prêt": "Your message is ready",
   "Message copié": "Message copied",
   "{name} : {from} au début, {to} maintenant. Je note tout dans cette appli, essaie si tu veux.": "{name}: {from} when I started, {to} now. I log everything in this app, try it if you want.",
+  "Ton exercice principal reste : c'est une vraie séance, et elle compte dans ta semaine.": "Your main exercise stays: it's a real session, and it counts for your week.",
+  "Garde le même effort : moins de séries, pas des séries plus faciles.": "Keep the same effort: fewer sets, not easier sets.",
+  "Repose-toi un peu moins longtemps, sans te presser sur les exercices lourds.": "Rest a little less, without rushing the heavy exercises.",
 };

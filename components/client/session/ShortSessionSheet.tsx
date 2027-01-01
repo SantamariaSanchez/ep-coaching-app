@@ -38,7 +38,7 @@ export default function ShortSessionSheet({
           {t("Ton programme ne change pas : on adapte seulement la séance d'aujourd'hui. Tes séries déjà faites restent.")}
         </p>
 
-        <div className="flex gap-1.5 flex-wrap mb-3" role="radiogroup" aria-label={t("Temps disponible")}>
+        <div className="flex gap-1.5 mb-3" role="radiogroup" aria-label={t("Temps disponible")}>
           {SHORT_SESSION_CHOICES.map((m) => (
             <button
               key={m}
@@ -46,7 +46,7 @@ export default function ShortSessionSheet({
               role="radio"
               aria-checked={minutes === m}
               onClick={() => setMinutes(m)}
-              className="min-h-10 px-3.5 rounded-full text-[13px] font-semibold border"
+              className="flex-1 min-h-10 px-1 rounded-full text-[13px] font-semibold whitespace-nowrap border"
               style={{
                 borderColor: minutes === m ? "var(--ep-accent)" : "rgba(var(--ep-ink-rgb),0.15)",
                 background: minutes === m ? "rgba(var(--ep-accent-rgb),0.16)" : "transparent",

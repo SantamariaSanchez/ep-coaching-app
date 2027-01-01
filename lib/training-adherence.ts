@@ -47,7 +47,7 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
       level: "fragile",
       rate,
       suggestedPerWeek: null,
-      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Ouvre-la quand même, menu « J'ai peu de temps » : une séance courte vaut mieux qu'une séance sautée.`,
+      reminder: `${label[0].toUpperCase()}${label.slice(1)} n'est pas encore validée. Pas le temps ? Menu « J'ai peu de temps » : tu gardes le principal, et elle compte comme les autres.`,
     };
   }
   const perWeek = Math.max(2, Math.min(input.plannedPerWeek - 1, Math.ceil(input.done14d / 2) + 1));
@@ -60,7 +60,7 @@ export function trainingAdherence(input: { plannedPerWeek: number; done14d: numb
     reminder:
       perWeek < input.plannedPerWeek
         ? `Le même programme existe en ${perWeek} séances par semaine, avec tes exercices. Regarde, et garde-le si ça te va mieux en ce moment.`
-        : "Demain, juste la version courte : 25 minutes, et la semaine repart.",
+        : "Demain, la version courte : 25 minutes, tu gardes le principal, et elle compte comme les autres.",
   };
 }
 

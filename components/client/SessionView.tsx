@@ -1391,7 +1391,7 @@ export default function SessionView({
   // de minutes il lui reste, lib/short-session.ts propose quoi garder, et on
   // applique seulement ce qu'il a validé. Les séries déjà faites restent ;
   // le programme n'est pas touché. Pas de culpabilité : une séance courte
-  // vaut mieux qu'une séance sautée.
+  // compte comme les autres.
   const handleApplyShortPlan = useCallback(
     (plan: ShortSessionPlan) => {
       const byKey = new Map(plan.lines.map((l) => [l.key, l]));
