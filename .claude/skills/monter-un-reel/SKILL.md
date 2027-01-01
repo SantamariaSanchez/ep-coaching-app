@@ -81,36 +81,39 @@ Choisir l'ambiance avec ce qu'elle doit ressentir, pas avec le sujet : `malice` 
 
 Lire d'abord dans Notion « YOUTUBE : l'intro est un film, la suite est lui ». Il envoie 1 à 3 morceaux déjà coupés, dans l'ordre : on lui rend **1 seule vidéo**, 1920 × 1080.
 
-Vu le 01/01/2027 sur 16 vidéos : **la 1re minute est un film à part, ensuite plus rien**, ni texte, ni dessin, ni musique. Lui. On ne revient que pour 1 changement de partie ou 1 vrai schéma. Et c'est la nature de la vidéo qui décide : une confidence se monte avec presque rien, même au début.
+**Rien qui ne se voie dans ses références** (01/01/2027, après une maison dessinée qu'il a refusée). Dans `youtube.js`, chaque pièce porte le numéro de la vidéo et la seconde d'où elle vient. Une nouvelle idée sans source n'entre pas.
 
 1. `$P serie/youtube.py preparer dossier 1.mp4 2.mp4` : base.mp4, voix.wav, mots.json. Relire `mots.json` en entier et corriger les mots mal entendus.
-2. Trouver dans ses mots : la promesse, le mot de toute la vidéo, ce qu'il annonce (« 3 choses »), la raison de rester, le début de la partie 1. C'est l'intro. Puis les 2 ou 3 endroits où il calcule ou compare : ce sont les schémas.
-3. Écrire `film.js`, regarder des images (`--images`), corriger, puis rendre. `son.json` : 1 musique pour l'intro, puis `non`.
+2. Lire l'intro à voix haute. Où change-t-il d'idée ? C'est là qu'on coupe (`plans`). Quel est LE mot de chaque phrase ? Une phrase sur 2 n'a pas besoin de texte.
+3. Écrire `film.js`, regarder des images (`--images`) à côté d'une image de référence, corriger, rendre. `son.json` : 1 musique pour l'intro, puis `non`.
 
 ```js
-import { compo, geant, frise, partie, lumiere, voyage, courbes } from "youtube";
+import { phrase, tours, geant, question, frise, lumiere, ROUGE } from "youtube";
+const PULL = { clair: 1, large: 860 };          // mots posés sur un habit clair : ils passent en bordeaux
 export default {
-  calme: 53,                                   // après 53 s, plus de sous-titres
+  calme: 53,                                    // après 53 s, plus de texte : 2 cadres alternent seuls
+  visage: [0.515, 0.04, 0.6],                   // milieu de la tête, haut des cheveux, bas du col
+  plans: [["Mercredi", 1, 0], ["ton sac", 1.24, 1], ["je mange", 1.3, -1]], // ses mots, serré, où il est (1 : à droite)
   monter(c) {
-    // il glisse à droite, les mots prennent sa place : ordinaire fin, *gros*, _italique en couleur_
-    compo(c, { du: "Et le pire", au: "juste après", lignes: ["Et le *pire*,", { t: "c'est la _phrase_", serre: 18 }, "qui arrive juste après"] });
-    geant(c, { du: "je n'ai aucune volonté", jusque: "totalement fausse", gauche: "*aucune*", droite: "*volonté*", raye: "totalement fausse" });
+    phrase(c, { du: "je mange", au: "j'y vais", ou: "droite", lignes: ["« je mange", "_2 minutes_", "et j'y vais »"] });
+    phrase(c, { du: "L'envie", au: "a disparu", ...PULL, lignes: ["L'envie d'aller", "à la salle a", "_disparu_"], entree: "trace" });
+    geant(c, { du: "volonté", mot: "volonté", couleur: ROUGE });
     frise(c, { du: "On va faire", au: "un mauvais jour", titre: "On va faire _3 choses_", points: [{ t: "la volonté", du: "D'abord" }, { t: "7 questions", du: "Ensuite" }, { t: "reprendre", du: "Et enfin" }] });
-    partie(c, { n: 1, du: "Première partie", au: "mauvaise question", lignes: ["Pourquoi *la volonté*", "est la _mauvaise question_"] });
+    question(c, { du: "Pourquoi la volonté est", au: "mauvaise question", texte: "Pourquoi la volonté est _la mauvaise question_" });
   },
 };
 ```
 
-`node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60]`. 1 minute dessinée demande environ 2 min 30, le calme est recopié.
+`node scripts/montage-reel/plateau/rendu-youtube.cjs film.js dossier sortie.mp4 [--images 2.5 7] [--de 0 --a 60]`. L'intro demande environ 2 min 30 par minute, la suite est recadrée par ffmpeg.
 
-- `du` et `au` sont ses mots : le moteur trouve l'instant. Un mot écrit qu'il ne dit pas arrête le rendu. Chercher plus loin dans la vidéo : `apres: 100`.
-- `compo` : `cote: "droite"`, `pousse: 0` s'il ne doit pas bouger (texte court, à côté de sa tête), `coupe: 0.6` pour que les mots s'effacent lentement. Dans `lignes` : `{ n: [["18:00", 0], ["18:20", "20 minutes"]] }` pour un nombre qui roule, `{ tours: ["rentable", "structuré"] }` pour 1 mot qui change à la même place.
-- `voyage` : une histoire dessinée, 1 seule ligne de sol, la caméra la longe. 1 seule chose en rouge. `cadre` : il est déjà là, dans un tableau au mur, et on y entre.
-- `courbes` : un calcul qu'il fait à voix haute. La page reste, chaque ligne se trace quand il en parle.
-- `lumiere` : seulement entre 2 parties (`partie` la pose toute seule).
-- `c.sur(page)` donne accès à `craie` et aux pièces debout.
+- `du` et `au` sont ses mots : le moteur trouve l'instant. Un mot écrit qu'il ne dit pas arrête le rendu. Chercher plus loin : `apres: 100`.
+- **Le texte appartient à son plan** : il arrive avec la coupe et part avec elle. Texte à gauche, lui à droite, et l'inverse.
+- `entree` : `flou` (par défaut), `net`, `bond` : 1 à 4 images. `lettres`, `trace`, `frappe` : seulement quand sa voix étire le mot.
+- `{ n: "20 minutes" }` compte jusqu'à sa valeur. Une heure ou une date s'écrit en mots, elle ne compte pas.
+- `tours` : une ligne reste, 1 mot change. `raye` : 2 traits barrent la phrase. `ombre: 1` : le côté s'assombrit sous une pile de lignes.
+- `geant` : 1 ou 2 fois par intro. `lumiere` : pour partir ailleurs (un extrait, une autre partie), jamais entre 2 phrases.
 
-Son image garde sa taille et ses couleurs : elle glisse, et un voile passe sous les mots. Des extraits au début déplaceraient ses coupes : le lui proposer, ne pas le faire seul.
+On recadre son image, on ne touche ni à ses couleurs, ni à sa netteté, ni à ses coupes. Des extraits au début déplaceraient ses coupes : le lui proposer, ne pas le faire seul.
 Passage sérieux (santé, moral) : rien. L'appli compresse les vidéos envoyées : s'il donne les originaux, relancer avec le même `film.js`.
 
 ## La miniature YouTube

@@ -46,7 +46,7 @@ L'écoute se fait 2 fois : Parakeet donne l'instant de chaque mot, Whisper régl
 
 ### Les vidéos YouTube : `plateau/youtube.js`
 
-`serie/youtube.py preparer` assemble et écoute, `plateau/rendu-youtube.cjs` rend (`youtube.js` les pièces, `images_youtube.py` les images et la silhouette, `son_youtube.py` le son). Seuls les moments dessinés passent par Chromium, le reste est recopié : mesuré le 01/01/2027, 62 s d'intro en 144 s sur 4 cœurs. Mode d'emploi dans le skill `monter-un-reel`. Les scènes d'avant (`serie/scenes_youtube.py`) ne servent plus.
+`serie/youtube.py preparer` assemble et écoute, `plateau/rendu-youtube.cjs` rend (`youtube.js` les pièces, `images_youtube.py` les images et la silhouette, `son_youtube.py` le son). Seuls l'intro et les moments dessinés passent par Chromium, le reste est recadré par ffmpeg : mesuré le 01/01/2027, 27 s d'intro en 61 s sur 4 cœurs, avec un autre rendu en même temps. Mode d'emploi dans le skill `monter-un-reel`. Les scènes d'avant (`serie/scenes_youtube.py`) ne servent plus.
 
 ### montage.json
 
