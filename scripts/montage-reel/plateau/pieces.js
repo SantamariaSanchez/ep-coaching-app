@@ -1,5 +1,5 @@
 // Ce qu'on pose sur le plateau, relevé sur de vrais reels. Un visuel est toujours une vraie chose : une capture, une photo, un document, une page de l'appli.
-import { borne, part, pose, doux, mel, passe, suivre, filtreVitesse } from "./bouge.js";
+import { borne, part, pose, file, doux, mel, passe, suivre, filtreVitesse } from "./bouge.js";
 
 const el = (parent, html, css = "", cls = "") => { const d = document.createElement("div"); d.className = "abs " + cls; d.style.cssText = css; d.innerHTML = html; parent.append(d); return d; };
 export const piece = (c, couche, html, css, cls, de, a, opt, dessine) => { const e = el(c[couche || "devant"], html, css, cls); return c.ajoute({ el: e, dessine(t) { if (passe(e, t, de, a, opt)) dessine?.(t, e); } }); };
@@ -70,5 +70,16 @@ export function courbe(c, { de, a, x = 110, y = 360, w = 860, h = 460, traits, b
 
 // Une flèche dessinée et 2 mots écrits à la main, pour nommer ce qu'on montre.
 export const fleche = (c, { de, a, x, y, texte, d = "M10,70 C50,10 120,10 160,62", pointe = "M134,58 L161,64 L164,36", tx = -20, ty = -60, clair, couche }) => piece(c, couche, `<svg width="220" height="120" style="overflow:visible"><g fill="none" stroke="${clair ? "#fff" : "var(--encre)"}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" pathLength="1" stroke-dasharray="1"/><path d="${pointe}" pathLength="1" stroke-dasharray="1"/></g></svg><div class="main" style="position:absolute;left:${tx}px;top:${ty}px;font-size:64px;white-space:nowrap;color:${clair ? "#fff" : "var(--encre)"}">${texte}</div>`, `left:${x}px;top:${y}px`, "", de, a, { d: 0.25, dy: 0 }, (t, e) => { const [p, q] = e.querySelectorAll("path"); p.style.strokeDashoffset = 1 - doux(part(t, de + 0.12, 0.35)); q.style.strokeDashoffset = 1 - doux(part(t, de + 0.42, 0.16)); q.style.opacity = t > de + 0.42 ? 1 : 0; });
+
+// Ce que les autres lui disent : une bande aux couleurs du logo, au-dessus de lui et derrière ses cheveux. Jamais sa phrase à lui : on sait qui parle sans le lire.
+// La même bande revient quand la phrase revient. raye : l'instant où elle ne compte plus. Un mot entre _ _ passe en italique fine.
+const ROSE = "#F8EDEE", BORDEAUX = "#3A1218", ROUGE = "#E8566B", FIXE = { d: 0.01, dy: 0, flou: 0, taille: 1, sortie: 0.01, sy: 0 };
+const fin = (s) => String(s).replace(/_(.+?)_/g, '<span class="serif" style="font-size:1.2em;line-height:.7">$1</span>'), LETTRES = "letter-spacing:-.045em;word-spacing:.07em;line-height:1;font-weight:720;white-space:nowrap";
+export const voix = (c, { de, a, texte, y = 210, taille = 84, r = -1.5, dx = 0, raye }) => piece(c, "derriere", `<div style="display:inline-block;position:relative;transform:translateX(${dx}px) rotate(${r}deg)"><div style="background:${BORDEAUX};color:${ROSE};font-size:${taille}px;${LETTRES};padding:.2em .36em .27em;border-radius:8px">${fin(texte)}</div><div style="position:absolute;left:-2%;top:50%;width:104%;height:15px;margin-top:-6px;border-radius:9px;background:${ROUGE};transform-origin:0 50%"></div></div>`, `top:${y}px`, "centre", de, a, FIXE, (t, e) => {
+  const p = de <= 0 ? 1 : pose(part(t, de, 0.32)), q = file(part(t, a - 0.18, 0.18)), [b, x] = e.firstChild.children;
+  b.style.clipPath = `inset(-6% ${100 * (1 - p)}% -6% ${100 * q}%)`; x.style.transform = `rotate(-1.2deg) scaleX(${raye ? pose(part(t, raye, 0.26)) * (1 - q) : 0})`; x.style.opacity = 1 - q; });
+// La même phrase, encore et encore : 3 à 5 rubans qui passent derrière lui, 1 sombre, 1 clair, dans 2 sens (sens : 1 ou -1).
+export const ruban = (c, { de, a, texte, y, r = -3, sens = 1, clair, taille = 78 }) => piece(c, "derriere", `<div style="position:absolute;left:-260px;width:1600px;transform:rotate(${r}deg)"><div style="background:${clair ? ROSE : BORDEAUX};color:${clair ? BORDEAUX : ROSE};font-size:${taille}px;${LETTRES};padding:.2em 0 .27em;overflow:hidden;text-indent:${sens > 0 ? -150 : -420}px">${Array(4).fill(fin(texte)).join('<span style="opacity:.45;margin:0 .34em">/</span>')}</div></div>`, `top:${y}px;width:1080px`, "", de, a, FIXE, (t, e) => {
+  e.firstChild.firstChild.style.transform = `translateX(${sens * (-1500 * (1 - pose(part(t, de, 0.5))) + 14 * (t - de) + 1500 * file(part(t, a - 0.26, 0.26)))}px)`; });
 
 export { suivre };

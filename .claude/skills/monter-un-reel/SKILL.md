@@ -36,6 +36,17 @@ monter(c) {
 }
 ```
 
+## Qui parle se voit sans se lire
+
+Trouvé le 01/01/2027 sur le reel 7337 (« T'as de la chance, toi »). Une seule idée a porté tout le montage : **2 endroits dans l'image, 2 voix**.
+
+- Ce que les autres disent est au-dessus de lui, derrière ses cheveux, dans une bande bordeaux : `voix(c, { de, a, texte: "« T'as de la _chance_ »", raye: 7.1 })`. Une phrase qu'on entend tout le temps devient des rubans qui s'empilent : `ruban(c, { de, a, texte, y, r, sens, clair })`.
+- Ce que lui explique est dessiné sur ce qu'il a devant lui (son pull, un coussin, une table), en suivant sa pente : `craie(c, { tourne: -11, … })`.
+- La phrase du début revient à la fin, rayée. Un même objet revient 3 fois, changé : le bol qui déborde, le bol où on ajoute, le bol immense rayé.
+- 3 couleurs pour tout le reel, celles du logo : bordeaux `#3A1218`, blanc rosé `#F8EDEE`, rouge rosé `#E8566B`. Un dessin tout blanc fait vide : une forme pleine (`fond`) et 1 chose en couleur (`couleur`), comme la part d'assiette de Marvin.
+
+Avant d'écrire un mot à la craie, mesurer sa largeur : à la taille 100, « énorme salade » prend 509 px, « beurre de cacahuètes » 781. Un mot qui touche un trait ou un autre mot se voit tout de suite.
+
 ## Le bon moment vient de lui, pas de l'horloge
 
 Vu le 31/12/2026 en regardant 11 références avec le mot prononcé écrit sous chaque image. L'histoire est dans Notion, « Filmer, monter, et ce qu'on voit » : la relire avant de monter.
@@ -53,7 +64,7 @@ Pour étudier une référence : `montage-reel/etude/mot_image.py` écrit le mot 
 
 - Sa voix, ses coupes, la durée. Aucun mot, chiffre, message ou client inventé : ce qui est écrit, il le dit.
 - Son image : ni couleur, ni netteté, ni détourage. L'avance lente du plateau reste sous 5 %, et l'échelle ne change que sur ses vraies coupes (`camera`).
-- Les sous-titres : style `ep`, blancs, gras serré, le mot fort en italique fine, à la même place sur tous ses reels.
+- Les sous-titres : style `ep`, blancs, gras serré, le mot fort en italique fine, à la même place sur tous ses reels. Le bloc se pose d'un coup, le mot fort arrive à part. Si sa bouche est à cette hauteur (il est allongé, filmé de près), ils descendent avec `mots`.
 - Jamais : icône, emoji, corps dessiné, objet 3D qui flotte, carte blanche, dégradé, noir et blanc.
 - Rien d'important dans les 220 px du haut, les 420 du bas, les 180 de droite.
 
