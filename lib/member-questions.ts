@@ -336,11 +336,10 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   // ── Dans ta tête ──
   {
     id: "jamais-sportive", theme: "tete", q: "J'ai jamais été sportive, je peux m'y mettre ?", short: "Oui, comme tu es là.",
-    a: "T'es juste pas habituée à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
+    a: "Si c'est l'école qui te l'a fait croire, c'est du passé. T'as juste pas l'habitude. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
     link: { path: "program", label: "Voir ma séance" },
     him: {
       q: "J'ai jamais été sportif, je peux m'y mettre ?",
-      a: "T'es juste pas habitué à faire du sport. Les premières séances sont inconfortables, puis ton corps s'y fait. Commence avec des poids légers et une séance assez courte pour avoir envie de la refaire. Si t'as un problème de santé ou des douleurs, demande d'abord à ton médecin.",
     },
   },
   {
@@ -393,6 +392,11 @@ export const MEMBER_QUESTIONS: MemberQuestion[] = [
   {
     id: "proches", theme: "tete", q: "On se moque de moi parce que je vais à la salle ?", short: "T'as pas besoin de leur accord.",
     a: "Dis-leur une fois que ça te gêne, et après t'en parles plus. Tu gardes tes jours, et t'y vas. Si ça te touche beaucoup, parles-en à quelqu'un en qui t'as confiance.",
+  },
+  // « C'était mieux avant » : ceux qui regrettent l'ancienne version (transcription du 23/12/2026).
+  {
+    id: "mieux-avant", theme: "tete", q: "On me dit que j'étais plus drôle avant ?", short: "« Je viens, garde-moi une place. »",
+    a: "Souvent, la personne a surtout peur de te voir moins. Dis-lui quel jour t'es là, viens vraiment, et mange avec tout le monde. Ta séance est un autre jour. Si elle continue après ça, dis-lui une fois que ça te blesse.",
   },
   {
     id: "abandon", theme: "tete", q: "J'abandonne toujours au bout d'un mois ?", short: "Ton plan est sûrement trop lourd.",
